@@ -25,3 +25,7 @@ logs
 
 # Identification model, shipped in the Docker image but not versioned (see scripts/model)
 models/*.onnx
+
+# End-to-end test reports
+test-results
+playwright-report
