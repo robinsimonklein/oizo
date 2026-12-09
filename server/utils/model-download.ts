@@ -50,10 +50,33 @@ export const modelState = (t: Translate = translator()): ModelState => ({
   selected: selectedTier(),
   models: MODEL_CATALOG.map(({ tier, name, size, version }) => {
     const installed = installedModelVersion(tier);
-    return { tier, name, size, installed, upToDate: installed === version };
+    return { tier, name, size, installed, upToDate: installed === version, removable: !removalBlocker(tier) };
   }),
   download: modelDownload(t),
 });
+
+const installedCount = () => MODEL_CATALOG.filter(({ tier }) => installedModelVersion(tier)).length;
+
+/** Why a model cannot be uninstalled (the translation key of the reason), undefined when it can. */
+export const removalBlocker = (tier: ModelTier) => {
+  if (!modelSpec(tier)) return 'errors.modelUnknown';
+  if (!installedModelVersion(tier)) return 'errors.modelNotInstalled';
+  // A file kept elsewhere (NUXT_MODEL_PATH, shipped with the image) is not ours to delete.
+  if (!existsSync(uploadedModelPath(tier))) return 'errors.modelNotRemovable';
+  if (tier === selectedTier()) return 'errors.modelActive';
+  if (installedCount() <= 1) return 'errors.modelLast';
+  if (download.status === 'downloading' && download.tier === tier) return 'errors.modelDownloading';
+  return undefined;
+};
+
+/** Deletes an installed model and its recorded version; the chosen one and the last installed one are kept. */
+export const uninstallModel = (tier: ModelTier) => {
+  const blocker = removalBlocker(tier);
+  if (blocker) throw new TranslatedError(blocker);
+  rmSync(uploadedModelPath(tier), { force: true });
+  recordModelVersion(tier, null);
+  resetModel();
+};
 
 /** Starts the download in the background; the administration follows its progress. One at a time. */
 export const startModelDownload = (tier: ModelTier = selectedTier()) => {

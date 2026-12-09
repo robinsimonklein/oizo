@@ -47,7 +47,7 @@ interface.
 of the cache folder (next to the database by default, see "Storage"). Its source, SHA-256 and version are in
 `server/database/models.json`: the file comes from the releases of the Oizo repository (see `scripts/model/README.md`).
 It is checked then loaded as a trial before replacing the previous one, and the administration offers the update when
-`models.json` changes. A `birds.onnx` file can also be imported by hand; `scripts/model/` explains how to produce one.
+An installed model can be uninstalled from the same page, except the one in use and the last one installed. `models.json` changes. A `birds.onnx` file can also be imported by hand; `scripts/model/` explains how to produce one.
 Without a model, visits are recorded without a species and will be identified once the model is installed.
 
 **The suggested species** depend on the site. With its position, the application asks [GBIF](https://www.gbif.org) for

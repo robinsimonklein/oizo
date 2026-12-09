@@ -1,4 +1,5 @@
-import { existsSync, rmSync } from 'node:fs';
+import { existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { dirname } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { uploadedModelPath } from '../../server/utils/classifier';
 import type { ModelTier } from '../../shared/utils/model';
@@ -8,14 +9,25 @@ import {
   installedModelVersion,
   modelState,
   modelDownload,
+  recordModelVersion,
   startModelDownload,
+  uninstallModel,
 } from '../../server/utils/model-download';
 
 const settle = () => vi.waitFor(() => expect(modelDownload().status).not.toBe('downloading'));
 
+const install = (tier: ModelTier) => {
+  mkdirSync(dirname(uploadedModelPath(tier)), { recursive: true });
+  writeFileSync(uploadedModelPath(tier), 'model');
+  recordModelVersion(tier, MODEL_CATALOG.find(model => model.tier === tier)!.version);
+};
+
 afterEach(() => {
   vi.unstubAllGlobals();
-  rmSync(uploadedModelPath(), { force: true });
+  for (const { tier } of MODEL_CATALOG) {
+    rmSync(uploadedModelPath(tier), { force: true });
+    recordModelVersion(tier, null);
+  }
 });
 
 describe('téléchargement du modèle', () => {
@@ -75,5 +87,31 @@ describe('téléchargement du modèle', () => {
     startModelDownload('unknown' as ModelTier);
     expect(modelDownload().status).not.toBe('downloading');
     expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it('désinstalle un modèle qui n’est ni utilisé ni le dernier', () => {
+    install('default');
+    install('light');
+    expect(modelState().models.find(model => model.tier === 'light')?.removable).toBe(true);
+
+    uninstallModel('light');
+    expect(existsSync(uploadedModelPath('light'))).toBe(false);
+    expect(installedModelVersion('light')).toBeNull();
+    expect(installedModelVersion('default')).not.toBeNull();
+  });
+
+  it('garde le modèle utilisé et le dernier modèle installé', () => {
+    install('default');
+    expect(() => uninstallModel('default')).toThrow(/only installed|in use/);
+
+    install('light');
+    expect(() => uninstallModel('default')).toThrow(/in use/);
+    expect(modelState().models.find(model => model.tier === 'default')?.removable).toBe(false);
+    expect(existsSync(uploadedModelPath('default'))).toBe(true);
+  });
+
+  it('refuse un modèle qui n’est pas installé', () => {
+    install('default');
+    expect(() => uninstallModel('light')).toThrow(/not installed/);
   });
 });
