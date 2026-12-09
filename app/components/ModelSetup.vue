@@ -13,6 +13,9 @@
       <template #description="{ item }">
         <div class="space-y-2">
           <p>{{ t(`model.tier.${item.tier}.description`) }}</p>
+          <p class="text-muted text-xs">
+            <span class="tabular-nums">{{ formatBytes(item.size) }}</span> · {{ item.name }}
+          </p>
           <div class="flex flex-wrap items-center gap-2" @click.stop>
             <UBadge
               v-if="item.upToDate"
@@ -28,7 +31,6 @@
               variant="subtle"
             />
             <UBadge v-else :label="t('model.notInstalled')" color="neutral" variant="subtle" />
-            <span class="text-muted text-xs tabular-nums">{{ formatBytes(item.size) }}</span>
             <UButton
               v-if="!item.upToDate && state.download.status !== 'downloading'"
               :label="item.installed ? t('model.update') : t('model.download')"
