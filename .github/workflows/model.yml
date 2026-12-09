@@ -1,10 +1,16 @@
-# Builds the identification model (Birder weights → ONNX), checks it and publishes it in a release.
-# Manual run: Actions > Model > Run workflow, with the tag name (e.g. models-birds-v1).
+# Builds an identification model (Birder weights → ONNX), checks it and publishes it in a release.
+# Manual run: Actions > Model > Run workflow, with the model (light, default, accurate) and the tag name (e.g. models-birds-v1).
 name: Model
 
 on:
   workflow_dispatch:
     inputs:
+      tier:
+        description: Model to build (an entry of scripts/model/models.json)
+        required: true
+        default: default
+        type: choice
+        options: [light, default, accurate]
       tag:
         description: Tag of the release to create
         required: true
@@ -13,40 +19,41 @@ on:
 permissions:
   contents: write
 
-env:
-  # Pinned Birder weights: Hugging Face revision and SHA-256 of the file.
-  WEIGHTS_REVISION: fbb4911adde1da69322737da74c04f77d4181c14
-  WEIGHTS_SHA256: 056ffe5d4e761c2b9ca59fe7b4063dc749e9bf24d74fe1c5e0f2376898af53c0
-
 jobs:
   model:
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    timeout-minutes: 60
+    env:
+      TIER: ${{ inputs.tier }}
     steps:
       - uses: actions/checkout@v7
       - name: Birder weights
         run: |
+          # Pinned weights: Hugging Face revision and SHA-256 of the file, from scripts/model/models.json.
+          eval "$(jq -r '.[env.TIER] | "REPO=\(.repo) FILE=\(.file) REVISION=\(.revision) SHA256=\(.sha256)"' scripts/model/models.json)"
           mkdir -p dl out
-          curl -fL -o dl/convnext_v2_tiny_eu-common256px.pt \
-            "https://huggingface.co/birder-project/convnext_v2_tiny_eu-common/resolve/${WEIGHTS_REVISION}/convnext_v2_tiny_eu-common256px.pt"
-          echo "${WEIGHTS_SHA256}  dl/convnext_v2_tiny_eu-common256px.pt" | sha256sum -c -
+          curl -fL -o "dl/$FILE" "https://huggingface.co/birder-project/${REPO}/resolve/${REVISION}/${FILE}"
+          echo "${SHA256}  dl/${FILE}" | sha256sum -c -
+          echo "REPO=$REPO" >> "$GITHUB_ENV"
+          echo "REVISION=$REVISION" >> "$GITHUB_ENV"
       - name: Conversion image
         run: docker build -t oizo-convert scripts/model
       - name: Export and verification
         run: |
-          docker run --rm --network none \
+          docker run --rm --network none -e MODEL_TIER="$TIER" \
             -v "$PWD/dl:/dl:ro" -v "$PWD/out:/out" \
             -v "$PWD/scripts/model/export.py:/export.py:ro" \
+            -v "$PWD/scripts/model/models.json:/models.json:ro" \
             -v "$PWD/server/database/species.json:/species.json:ro" \
             oizo-convert python /export.py
           cp scripts/model/NOTICE.md out/NOTICE.md
-          cd out && sha256sum birds.onnx | tee birds.onnx.sha256
+          cd out && sha256sum *.onnx | tee onnx.sha256
       - name: Release
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ inputs.tag }}
         run: |
-          SHA=$(cut -d' ' -f1 out/birds.onnx.sha256)
-          gh release create "$TAG" out/birds.onnx out/birds.onnx.sha256 out/report.json out/NOTICE.md \
-            --title "Identification model ($TAG)" \
-            --notes "Birder convnext_v2_tiny_eu-common (256 px, 707 species of Europe) exported to ONNX. Apache 2.0 license, see NOTICE.md. SHA-256: \`$SHA\`. Built by the Model workflow from the weights pinned at revision \`$WEIGHTS_REVISION\`."
+          # The release may already exist (one per model, or several models in one): add to it.
+          NOTES="Birder ${REPO} (707 species of Europe) exported to ONNX. Apache 2.0 license, see NOTICE.md. Built by the Model workflow from the weights pinned at revision \`$REVISION\`; checksums in onnx.sha256."
+          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --title "Identification models ($TAG)" --notes "$NOTES"
+          gh release upload "$TAG" out/*.onnx out/onnx.sha256 out/report.json out/NOTICE.md --clobber

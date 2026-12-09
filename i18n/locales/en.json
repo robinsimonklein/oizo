@@ -41,6 +41,7 @@
     "adminOnly": "Reserved for administrators.",
     "fileMissing": "File missing.",
     "modelRejected": "Model rejected: {message}",
+    "modelUnknown": "Unknown model",
     "modelClasses": "the model outputs {count} classes, {expected} expected",
     "modelServer": "the server answered {status}",
     "modelChecksum": "the received file is damaged (different checksum)",
@@ -544,7 +545,21 @@
     }
   },
   "model": {
-    "description": "The Birder model recognizes European birds from Frigate’s images. It is downloaded once (about {size}) and stays in the data volume.",
+    "description": "Birder models recognize European birds from Frigate’s images. Each one is downloaded once and stays in the data volume. Download one to be able to choose it.",
+    "tier": {
+      "light": {
+        "name": "Light",
+        "description": "The smallest and fastest, for a small server. Less accurate, and less sure of itself: you may want to lower the confidence thresholds."
+      },
+      "default": {
+        "name": "Balanced",
+        "description": "The recommended choice: accurate enough for most gardens, light enough for most servers."
+      },
+      "accurate": {
+        "name": "Accurate",
+        "description": "The most accurate of the three, about 2.5 times slower than the balanced one and 3 times heavier."
+      }
+    },
     "upToDate": "Installed, up to date",
     "notInstalled": "Not installed yet",
     "imported": "Imported by hand",

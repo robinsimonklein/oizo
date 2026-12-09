@@ -2,9 +2,10 @@ import { existsSync, rmSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { uploadedModelPath } from '../../server/utils/classifier';
 import { translator } from '../../server/utils/i18n';
+import { MODEL_CATALOG } from '../../server/utils/model-catalog';
 import {
   installedModelVersion,
-  MODEL_SOURCE,
+  modelState,
   modelDownload,
   startModelDownload,
 } from '../../server/utils/model-download';
@@ -26,8 +27,12 @@ describe('téléchargement du modèle', () => {
     expect(modelDownload().status).toBe('downloading');
     await settle();
 
-    expect(modelDownload(translator('fr'))).toEqual({ status: 'failed', error: expect.stringContaining('empreinte') });
-    expect(modelDownload()).toEqual({ status: 'failed', error: expect.stringContaining('checksum') });
+    expect(modelDownload(translator('fr'))).toEqual({
+      status: 'failed',
+      tier: 'default',
+      error: expect.stringContaining('empreinte'),
+    });
+    expect(modelDownload()).toEqual({ status: 'failed', tier: 'default', error: expect.stringContaining('checksum') });
     expect(existsSync(uploadedModelPath())).toBe(false);
     expect(existsSync(`${uploadedModelPath()}.download`)).toBe(false);
     expect(installedModelVersion()).toBeNull();
@@ -40,8 +45,12 @@ describe('téléchargement du modèle', () => {
     );
     startModelDownload();
     await settle();
-    expect(modelDownload(translator('fr'))).toEqual({ status: 'failed', error: 'le serveur répond 404' });
-    expect(modelDownload()).toEqual({ status: 'failed', error: 'the server answered 404' });
+    expect(modelDownload(translator('fr'))).toEqual({
+      status: 'failed',
+      tier: 'default',
+      error: 'le serveur répond 404',
+    });
+    expect(modelDownload()).toEqual({ status: 'failed', tier: 'default', error: 'the server answered 404' });
   });
 
   it('va chercher la version annoncée', async () => {
@@ -49,6 +58,21 @@ describe('téléchargement du modèle', () => {
     vi.stubGlobal('fetch', fetch);
     startModelDownload();
     await settle();
-    expect(fetch).toHaveBeenCalledWith(MODEL_SOURCE.url, expect.anything());
+    expect(fetch).toHaveBeenCalledWith(MODEL_CATALOG.find(model => model.tier === 'default')!.url, expect.anything());
+  });
+
+  it('annonce le modèle choisi et l’état de chacun', () => {
+    const state = modelState();
+    expect(state.selected).toBe('default');
+    expect(state.models.map(model => model.tier)).toContain('default');
+    expect(state.models.every(model => model.size > 0)).toBe(true);
+  });
+
+  it('ne télécharge pas un modèle qui n’est pas publié', async () => {
+    const fetch = vi.fn();
+    vi.stubGlobal('fetch', fetch);
+    startModelDownload('accurate');
+    expect(modelDownload().status).not.toBe('downloading');
+    expect(fetch).not.toHaveBeenCalled();
   });
 });

@@ -41,6 +41,7 @@
     "adminOnly": "Réservé aux administrateurs.",
     "fileMissing": "Fichier manquant.",
     "modelRejected": "Modèle refusé : {message}",
+    "modelUnknown": "Modèle inconnu",
     "modelClasses": "le modèle donne {count} classes, {expected} attendues",
     "modelServer": "le serveur répond {status}",
     "modelChecksum": "le fichier reçu est abîmé (empreinte différente)",
@@ -544,7 +545,21 @@
     }
   },
   "model": {
-    "description": "Le modèle Birder reconnaît les oiseaux d’Europe à partir des images de Frigate. Il se télécharge une fois (environ {size}) et reste dans le volume des données.",
+    "description": "Les modèles Birder reconnaissent les oiseaux d’Europe à partir des images de Frigate. Chacun se télécharge une fois et reste dans le volume des données. Téléchargez-en un pour pouvoir le choisir.",
+    "tier": {
+      "light": {
+        "name": "Léger",
+        "description": "Le plus petit et le plus rapide, pour un petit serveur. Moins précis et moins sûr de lui : vous voudrez peut-être baisser les seuils de confiance."
+      },
+      "default": {
+        "name": "Équilibré",
+        "description": "Le choix recommandé : assez précis pour la plupart des jardins, assez léger pour la plupart des serveurs."
+      },
+      "accurate": {
+        "name": "Précis",
+        "description": "Le plus précis des trois, environ 2,5 fois plus lent que l’équilibré et 3 fois plus lourd."
+      }
+    },
     "upToDate": "Installé, à jour",
     "notInstalled": "Pas encore installé",
     "imported": "Importé à la main",

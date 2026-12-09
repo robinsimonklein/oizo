@@ -23,6 +23,7 @@ const defaults = (): Settings => {
     mqttUsername: text(config.mqttUsername),
     mqttPassword: text(config.mqttPassword),
     mqttTopicPrefix: text(config.mqttTopicPrefix, 'frigate'),
+    identificationModel: 'default',
     minSpeciesScore: MIN_SPECIES_SCORE,
     sureSpeciesScore: SURE_SPECIES_SCORE,
     visitGapSeconds: VISIT_GAP_SECONDS,

@@ -1,39 +1,62 @@
 <template>
   <div class="space-y-3">
-    <p class="text-muted text-sm">{{ t('model.description', { size: sizeLabel }) }}</p>
+    <p class="text-muted text-sm">{{ t('model.description') }}</p>
 
-    <div v-if="state" class="flex flex-wrap items-center gap-3">
-      <UBadge
-        v-if="state.upToDate"
-        :label="t('model.upToDate')"
-        icon="i-lucide-check"
-        color="success"
-        variant="subtle"
-      />
-      <UBadge v-else-if="state.installed" :label="installedLabel" color="warning" variant="subtle" />
-      <UBadge v-else :label="t('model.notInstalled')" color="neutral" variant="subtle" />
+    <URadioGroup
+      v-if="state"
+      :model-value="state.selected"
+      :items="items"
+      variant="card"
+      value-key="tier"
+      @update:model-value="choose"
+    >
+      <template #description="{ item }">
+        <div class="space-y-2">
+          <p>{{ t(`model.tier.${item.tier}.description`) }}</p>
+          <div class="flex flex-wrap items-center gap-2" @click.stop>
+            <UBadge
+              v-if="item.upToDate"
+              :label="t('model.upToDate')"
+              icon="i-lucide-check"
+              color="success"
+              variant="subtle"
+            />
+            <UBadge
+              v-else-if="item.installed"
+              :label="installedLabel(item.installed)"
+              color="warning"
+              variant="subtle"
+            />
+            <UBadge v-else :label="t('model.notInstalled')" color="neutral" variant="subtle" />
+            <span class="text-muted text-xs tabular-nums">{{ formatBytes(item.size) }}</span>
+            <UButton
+              v-if="!item.upToDate && state.download.status !== 'downloading'"
+              :label="item.installed ? t('model.update') : t('model.download')"
+              icon="i-lucide-download"
+              size="xs"
+              color="neutral"
+              variant="outline"
+              @click="start(item.tier)"
+            />
+          </div>
+          <div v-if="state.download.status === 'downloading' && state.download.tier === item.tier" class="space-y-1">
+            <UProgress :model-value="progress" :max="100" />
+            <p class="text-muted text-xs tabular-nums">
+              {{
+                t('model.progress', {
+                  received: formatBytes(state.download.received),
+                  total: formatBytes(state.download.total),
+                })
+              }}
+            </p>
+          </div>
+        </div>
+      </template>
+      <template #label="{ item }">{{ t(`model.tier.${item.tier}.name`) }}</template>
+    </URadioGroup>
 
-      <UButton
-        v-if="!state.upToDate && state.download.status !== 'downloading'"
-        :label="state.installed ? t('model.update') : t('model.download')"
-        icon="i-lucide-download"
-        @click="start"
-      />
-    </div>
-
-    <div v-if="state?.download.status === 'downloading'" class="space-y-1">
-      <UProgress :model-value="progress" :max="100" />
-      <p class="text-muted text-xs tabular-nums">
-        {{
-          t('model.progress', {
-            received: formatBytes(state.download.received),
-            total: formatBytes(state.download.total),
-          })
-        }}
-      </p>
-    </div>
     <UAlert
-      v-else-if="state?.download.status === 'failed'"
+      v-if="state?.download.status === 'failed'"
       color="error"
       variant="subtle"
       :title="t('model.downloadFailed')"
@@ -82,7 +105,7 @@
 </template>
 
 <script setup lang="ts">
-// Installing the identification model: download (and update), or importing a file as a fallback.
+// Choosing, installing and updating the identification model, or importing a file as a fallback.
 defineProps<{ manual?: boolean }>();
 const emit = defineEmits<{ installed: [] }>();
 
@@ -90,38 +113,55 @@ const t = useTranslate();
 const { formatBytes } = useFormat();
 const toast = useToast();
 const { data: state, refresh } = useFetch<ModelState>('/api/model', { key: 'model', server: false });
+const { save } = useAppSettings();
 
-const sizeLabel = computed(() => formatBytes(state.value?.available.size ?? 114_000_000));
-const installedLabel = computed(() =>
-  t(state.value?.installed === MODEL_IMPORTED ? 'model.imported' : 'model.newVersion'),
-);
+// A model that is not installed cannot be chosen: it is downloaded first, then chosen.
+const items = computed(() => (state.value?.models ?? []).map(model => ({ ...model, disabled: !model.installed })));
+const installedLabel = (version: string) => t(version === MODEL_IMPORTED ? 'model.imported' : 'model.newVersion');
+
 const progress = computed(() => {
   const download = state.value?.download;
   return download?.status === 'downloading' && download.total ? (download.received / download.total) * 100 : 0;
 });
 
-// Tells the page as soon as a model is in place, downloaded, imported or already there.
+const choose = async (tier: ModelTier) => {
+  if (!state.value || tier === state.value.selected) return;
+  await save({ identificationModel: tier });
+  await refresh();
+};
+
+// Tells the page as soon as the chosen model is in place, downloaded, imported or already there.
 watch(
-  () => state.value?.installed,
+  () => state.value?.models.find(model => model.tier === state.value?.selected)?.installed,
   installed => installed && emit('installed'),
   { immediate: true },
 );
 
 // Follows the download while it lasts.
 const { pause, resume } = useIntervalFn(refresh, 1000, { immediate: false });
+let downloading: ModelTier | undefined;
 watch(
-  () => state.value?.download.status,
-  (status, before) => {
-    if (status === 'downloading') return resume();
+  () => state.value?.download,
+  async (download, before) => {
+    if (download?.status === 'downloading') {
+      downloading = download.tier;
+      return resume();
+    }
     pause();
-    if (before === 'downloading' && state.value?.upToDate) {
+    if (before?.status !== 'downloading' || !state.value) return;
+    const model = state.value.models.find(({ tier }) => tier === downloading);
+    if (download?.status === 'idle' && model?.upToDate) {
+      // Without an installed chosen model (first installation), the one just downloaded becomes the chosen one.
+      if (!state.value.models.some(other => other.installed && other.tier === state.value?.selected)) {
+        await choose(model.tier);
+      }
       toast.add({ title: t('model.installed'), color: 'success' });
     }
   },
 );
 
-const start = async () => {
-  await $fetch('/api/model/download', { method: 'POST' });
+const start = async (tier: ModelTier) => {
+  await $fetch('/api/model/download', { method: 'POST', query: { tier } });
   await refresh();
 };
 

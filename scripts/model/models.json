@@ -1,0 +1,62 @@
+{
+  "light": {
+    "repo": "regnet_y_1_6g_eu-common",
+    "file": "regnet_y_1_6g_eu-common.pt",
+    "network": "regnet_y_1_6g",
+    "size": 256,
+    "revision": "6c8e4b2a138e2e9a5ebfcac04a38a720ae77fec0",
+    "sha256": "a984384cbdd41d47ec179b24b49b3a9f097cc71d120caea27c2cce15b0499287",
+    "rgb_stats": {
+      "mean": [
+        0.5248,
+        0.5372,
+        0.5086
+      ],
+      "std": [
+        0.2135,
+        0.2103,
+        0.2622
+      ]
+    }
+  },
+  "default": {
+    "repo": "convnext_v2_tiny_eu-common",
+    "file": "convnext_v2_tiny_eu-common256px.pt",
+    "network": "convnext_v2_tiny",
+    "size": 256,
+    "revision": "fbb4911adde1da69322737da74c04f77d4181c14",
+    "sha256": "056ffe5d4e761c2b9ca59fe7b4063dc749e9bf24d74fe1c5e0f2376898af53c0",
+    "rgb_stats": {
+      "mean": [
+        0.5191,
+        0.5306,
+        0.4877
+      ],
+      "std": [
+        0.2316,
+        0.2304,
+        0.2588
+      ]
+    }
+  },
+  "accurate": {
+    "repo": "rope_vit_reg4_b14_capi-intermediate-eu-common",
+    "file": "rope_vit_reg4_b14_capi-intermediate-eu-common.pt",
+    "network": "rope_vit_reg4_b14",
+    "size": 336,
+    "revision": "04624a2fbbb5a50346ef553dc1b65dcfe707692c",
+    "sha256": "5f9529dbb354ac755ee7c584fdc9227f469233ca35a09998ddf57afa54199e44",
+    "rgb_stats": {
+      "mean": [
+        0.5191,
+        0.5306,
+        0.4877
+      ],
+      "std": [
+        0.2316,
+        0.2304,
+        0.2588
+      ]
+    }
+  }
+}

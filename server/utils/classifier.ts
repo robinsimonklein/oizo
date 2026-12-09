@@ -5,52 +5,60 @@ import * as ort from 'onnxruntime-node';
 import sharp from 'sharp';
 import { dataDir, modelsDir } from './dirs';
 import { TranslatedError } from './i18n';
+import type { ModelTier } from '../../shared/utils/model';
+import { defaultSpec, type ModelSpec, modelSpec, selectedTier } from './model-catalog';
 import { bestClass } from './prediction';
 
-// Birder `convnext_v2_tiny_eu-common256px`: input size and normalization published with the model.
-const SIZE = 256;
-const MEAN = [0.5191, 0.5306, 0.4877];
-const STD = [0.2316, 0.2304, 0.2588];
-
 /**
- * `NUXT_MODEL_PATH` if given, otherwise `models/birds.onnx` in the cache folder (see `dirs.ts`), otherwise the old
- * location in the data volume (migrated at startup), otherwise the one shipped with the application (`models/` of the
- * Docker image).
+ * `NUXT_MODEL_PATH` if given (for the chosen model), otherwise the file of the model in the cache folder (see
+ * `dirs.ts`): `birds.onnx` for the default model, `birds-<tier>.onnx` for the others. The default one may also be in the
+ * old location in the data volume (migrated at startup), or shipped with the application (`models/` of the Docker
+ * image).
  */
-export const modelPath = () => {
+export const modelFile = (tier: ModelTier) => (tier === 'default' ? 'birds.onnx' : `birds-${tier}.onnx`);
+
+export const modelPath = (tier: ModelTier = selectedTier()) => {
   const { modelPath } = useRuntimeConfig();
   if (modelPath) return String(modelPath);
 
-  const candidates = [
-    join(modelsDir(), 'birds.onnx'),
-    join(dataDir(), 'models', 'birds.onnx'),
-    join(process.cwd(), 'models', 'birds.onnx'),
-  ];
+  const candidates = [join(modelsDir(), modelFile(tier))];
+  if (tier === 'default') {
+    candidates.push(join(dataDir(), 'models', 'birds.onnx'), join(process.cwd(), 'models', 'birds.onnx'));
+  }
   return candidates.find(path => existsSync(path)) ?? candidates[0]!;
 };
 
-export const hasModel = () => existsSync(modelPath());
+export const hasModel = (tier: ModelTier = selectedTier()) => existsSync(modelPath(tier));
 
-let session: Promise<ort.InferenceSession> | undefined;
+// One session per model, loaded when first used.
+const sessions = new Map<string, Promise<ort.InferenceSession>>();
 
-const loadSession = () =>
-  (session ??= ort.InferenceSession.create(modelPath()).catch(error => {
-    session = undefined;
-    throw error;
-  }));
+const loadSession = (tier: ModelTier) => {
+  const path = modelPath(tier);
+  const key = `${tier}:${path}`;
+  let session = sessions.get(key);
+  if (!session) {
+    session = ort.InferenceSession.create(path).catch(error => {
+      sessions.delete(key);
+      throw error;
+    });
+    sessions.set(key, session);
+  }
+  return session;
+};
 
 /** Where to put an imported or downloaded model: in the cache folder. */
-export const uploadedModelPath = () => join(modelsDir(), 'birds.onnx');
+export const uploadedModelPath = (tier: ModelTier = selectedTier()) => join(modelsDir(), modelFile(tier));
 
 /**
  * Checks that a file is a usable model: it loads, and gives a probability for each known species. Then the next
  * classification reloads it.
  */
-export const checkModel = async (path: string, classes: number) => {
+export const checkModel = async (path: string, classes: number, size = defaultSpec().input) => {
   const candidate = await ort.InferenceSession.create(path);
   try {
     const { output } = await candidate.run({
-      [candidate.inputNames[0]!]: new ort.Tensor('float32', new Float32Array(3 * SIZE * SIZE), [1, 3, SIZE, SIZE]),
+      [candidate.inputNames[0]!]: new ort.Tensor('float32', new Float32Array(3 * size * size), [1, 3, size, size]),
     });
     if (output?.data.length !== classes) {
       throw new TranslatedError('errors.modelClasses', { count: output?.data.length ?? 0, expected: classes });
@@ -61,11 +69,11 @@ export const checkModel = async (path: string, classes: number) => {
 };
 
 export const resetModel = () => {
-  session = undefined;
+  sessions.clear();
 };
 
 // Square image stretched to the model's size, channels split then normalized.
-const toTensor = async (image: Buffer) => {
+const toTensor = async (image: Buffer, { input: SIZE, mean: MEAN, std: STD }: ModelSpec) => {
   const pixels = await sharp(image)
     .resize(SIZE, SIZE, { fit: 'fill', kernel: 'cubic' })
     .removeAlpha()
@@ -85,9 +93,11 @@ const toTensor = async (image: Buffer) => {
 
 /** The most probable allowed species for a cropped bird image, and its probability. */
 export const classifyBird = async (image: Buffer, allowed?: number[]) => {
-  const model = await loadSession();
+  const tier = selectedTier();
+  const spec = modelSpec(tier) ?? defaultSpec();
+  const model = await loadSession(tier);
   // The input is called `image` in our conversion and `input` in other exports: we take the only one there is.
-  const { output } = await model.run({ [model.inputNames[0]!]: await toTensor(image) });
+  const { output } = await model.run({ [model.inputNames[0]!]: await toTensor(image, spec) });
 
   return bestClass(output!.data as Float32Array, allowed);
 };
