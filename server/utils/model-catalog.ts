@@ -1,9 +1,9 @@
-import source from '../database/model.json';
+import source from '../database/models.json';
 import type { ModelTier } from '../../shared/utils/model';
 import { getSettings } from './settings';
 
 /**
- * A published identification model. `model.json` lists them: each time a model is published, this file changes and the
+ * A published identification model. `models.json` lists them: each time a model is published, this file changes and the
  * administration offers the download or the update. `input`, `mean` and `std` are the size and normalization the
  * model was trained with (published by Birder with the weights).
  */

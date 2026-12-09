@@ -1,6 +1,7 @@
 import { existsSync, rmSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { uploadedModelPath } from '../../server/utils/classifier';
+import type { ModelTier } from '../../shared/utils/model';
 import { translator } from '../../server/utils/i18n';
 import { MODEL_CATALOG } from '../../server/utils/model-catalog';
 import {
@@ -71,7 +72,7 @@ describe('téléchargement du modèle', () => {
   it('ne télécharge pas un modèle qui n’est pas publié', async () => {
     const fetch = vi.fn();
     vi.stubGlobal('fetch', fetch);
-    startModelDownload('accurate');
+    startModelDownload('unknown' as ModelTier);
     expect(modelDownload().status).not.toBe('downloading');
     expect(fetch).not.toHaveBeenCalled();
   });

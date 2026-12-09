@@ -13,7 +13,7 @@ import { MODEL_CATALOG, modelSpec, selectedTier } from './model-catalog';
 
 /**
  * The identification models are downloaded from the administration: they are too heavy for the Docker image built
- * from the repository. `model.json` says where to find each one and its checksum; each time a new model is published,
+ * from the repository. `models.json` says where to find each one and its checksum; each time a new model is published,
  * this file changes and the administration offers the update.
  */
 

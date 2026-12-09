@@ -33,8 +33,8 @@ then publishes the `.onnx`, its SHA-256, a report and `NOTICE.md` (Apache 2.0) i
 reproducible: two runs give the same file, byte for byte.
 
 To publish a model: run the workflow, then copy the address, checksum, size, input size, mean and standard deviation
-(from the weights' normalization) into `server/database/model.json`; the administration then offers the download or the
-update. A model absent from `model.json` is not offered. To test locally, see the header of `export.py` (`docker run`
+(from the weights' normalization) into `server/database/models.json`; the administration then offers the download or the
+update. A model absent from that catalog is not offered (not to be confused with `scripts/model/models.json`, the build manifest of the weights). To test locally, see the header of `export.py` (`docker run`
 with `MODEL_TIER`, `/dl`, `/out`, `/models.json` and `/species.json`).
 
 Releases of a private repository cannot be downloaded without authentication: the repository must be public for other
