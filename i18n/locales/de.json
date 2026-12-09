@@ -1,0 +1,705 @@
+{
+  "nav": {
+    "today": "Heute",
+    "visits": "Besuche",
+    "species": "Arten",
+    "stats": "Statistik",
+    "settings": "Einstellungen",
+    "main": "Hauptnavigation"
+  },
+  "common": {
+    "save": "Speichern",
+    "cancel": "Abbrechen",
+    "delete": "Löschen",
+    "close": "Schließen",
+    "back": "Zurück",
+    "retry": "Erneut versuchen",
+    "confirm": "Bestätigen",
+    "loading": "Wird geladen …",
+    "yes": "Ja",
+    "no": "Nein",
+    "none": "Keine",
+    "all": "Alle",
+    "edit": "Bearbeiten",
+    "add": "Hinzufügen",
+    "remove": "Entfernen",
+    "refresh": "Aktualisieren",
+    "search": "Suchen",
+    "error": "Etwas ist schiefgelaufen",
+    "unknown": "Unbekannt"
+  },
+  "format": {
+    "onDay": "am {day}",
+    "hour": "{hour} Uhr"
+  },
+  "errors": {
+    "visitNotFound": "Besuch nicht gefunden.",
+    "speciesNotFound": "Art nicht gefunden.",
+    "speciesMissing": "Art fehlt.",
+    "visitOrSpeciesNotFound": "Besuch oder Art nicht gefunden.",
+    "signInRequired": "Anmeldung erforderlich.",
+    "adminOnly": "Nur für Administratoren.",
+    "fileMissing": "Datei fehlt.",
+    "modelRejected": "Modell abgelehnt: {message}",
+    "modelUnknown": "Unbekanntes Modell",
+    "modelClasses": "das Modell liefert {count} Klassen, erwartet werden {expected}",
+    "modelServer": "der Server antwortet mit {status}",
+    "modelChecksum": "die empfangene Datei ist beschädigt (andere Prüfsumme)",
+    "modelNotInstalled": "Dieses Modell ist nicht installiert.",
+    "modelNotRemovable": "Dieses Modell wird außerhalb der Anwendung bereitgestellt: Es kann hier nicht deinstalliert werden.",
+    "modelActive": "Das verwendete Modell kann nicht deinstalliert werden: Wähle zuerst ein anderes.",
+    "modelLast": "Das einzige installierte Modell kann nicht deinstalliert werden.",
+    "modelDownloading": "Dieses Modell wird gerade heruntergeladen.",
+    "setupInProgress": "Die Einrichtung läuft bereits.",
+    "alreadyConfigured": "Die Anwendung ist bereits eingerichtet.",
+    "cannotMerge": "Diese Besuche können nicht zusammengeführt werden.",
+    "cannotSplit": "Der Besuch kann hier nicht geteilt werden.",
+    "cameraOrSiteInvalid": "Ungültige Kamera oder Stelle.",
+    "siteNotFound": "Stelle nicht gefunden.",
+    "siteInvalid": "Ungültiger Name, Typ oder Standort.",
+    "imageInvalid": "Ungültiges Bild.",
+    "imageNotFound": "Bild nicht gefunden.",
+    "siteInUse": "Diese Stelle hat noch Kameras oder Besuche.",
+    "choiceInvalid": "Ungültige Auswahl.",
+    "siteOrSpeciesNotFound": "Stelle oder Art nicht gefunden.",
+    "gbifUnavailable": "GBIF antwortet nicht: {message}",
+    "gbifUnavailableKeepingFranceList": "GBIF antwortet nicht ({message}): Die Liste für Frankreich bleibt bestehen.",
+    "periodInvalid": "Ungültiger Zeitraum.",
+    "readOnly": "Frigate ist schreibgeschützt: Es werden keine Benachrichtigungen gesendet.",
+    "pushNotDelivered": "Kein Gerät hat den Test erhalten.",
+    "frigateNotConfigured": "Frigate ist nicht eingerichtet.",
+    "frigateTimeout": "Frigate antwortet nicht.",
+    "frigateStatus": "Frigate hat mit {status} geantwortet.",
+    "notFrigate": "Diese Adresse scheint nicht zu Frigate zu gehören.",
+    "unreachable": "Adresse nicht erreichbar.",
+    "brokerTimeout": "Der Broker antwortet nicht."
+  },
+  "validation": {
+    "required": "Erforderlich",
+    "minLength": "Mindestens {count} Zeichen",
+    "maxLength": "Höchstens {count} Zeichen",
+    "username": "Nur Buchstaben ohne Akzente, Ziffern, „_“ und „.“",
+    "confirmPassword": "Bestätige das Passwort",
+    "passwordMismatch": "Die Passwörter stimmen nicht überein",
+    "httpUrl": "Eine http(s)-Adresse wird erwartet",
+    "mqttUrl": "Eine mqtt://-Adresse wird erwartet",
+    "topicPrefix": "Präfix erforderlich",
+    "pushContact": "Eine E-Mail-Adresse, mailto: oder https:// wird erwartet",
+    "aboveMinimum": "Muss über dem Mindestwert liegen",
+    "between": "Zwischen {min} und {max}",
+    "positionTogether": "Breiten- und Längengrad gehören zusammen"
+  },
+  "storage": {
+    "missingImages": "{missing} der letzten {sample} kopierten Bilder fehlen in {dir}. Wenn sich NUXT_MEDIA_DIR oder das Volume geändert hat, verschiebe die Dateien aus dem alten Ordner in diesen.",
+    "missingClips": "{missing} der letzten {sample} kopierten Videos fehlen in {dir}: wahrscheinlich dieselbe Ursache, oder sie wurden durch die Aufbewahrungsdauer gelöscht.",
+    "missingModel": "Es wurden bereits Erkennungen bestimmt, aber das Modell ist nicht auffindbar (Cache: {dir}). Wenn sich NUXT_CACHE_DIR geändert hat, verschiebe den alten Ordner models/ oder lade das Modell erneut herunter (Einstellungen > Bestimmung)."
+  },
+  "sun": {
+    "atSunrise": "Bei Sonnenaufgang",
+    "before": {
+      "sunrise": "{gap} vor Sonnenaufgang",
+      "sunset": "{gap} vor Sonnenuntergang"
+    },
+    "after": {
+      "sunrise": "{gap} nach Sonnenaufgang",
+      "sunset": "{gap} nach Sonnenuntergang"
+    }
+  },
+  "summary": {
+    "none": "Noch keine Besuche.",
+    "visits": "{count} Besuch | {count} Besuche",
+    "speciesCount": "{count} Art | {count} Arten",
+    "ofSpecies": " von {species}",
+    "sameAsBefore": ", genauso viele wie am Vortag",
+    "moreThanBefore": ", {count} mehr als am Vortag",
+    "fewerThanBefore": ", {count} weniger als am Vortag",
+    "opening": "{visits}{species}{compared}.",
+    "peak": "Höchste Aktivität: zwischen {from} und {to} ({visits}).",
+    "firstTime": "Zum ersten Mal an dieser Stelle: {names}. | Zum ersten Mal an dieser Stelle: {names}.",
+    "group": "Bis zu {birds} Vögel gleichzeitig: {name}.",
+    "top": "Am häufigsten gesehene Art: {name} ({visits}).",
+    "range": "von {min} bis {max}",
+    "weather": "Wetter: {sky}{rain}, {range}.",
+    "sky": {
+      "dry": "trocken",
+      "rain": "Regen",
+      "snow": "Schnee"
+    }
+  },
+  "weather": {
+    "sky": {
+      "clear": "Klarer Himmel",
+      "partly": "Sonnige Abschnitte",
+      "overcast": "Bedeckt",
+      "fog": "Nebel",
+      "drizzle": "Nieselregen",
+      "rain": "Regen",
+      "snow": "Schnee",
+      "thunderstorm": "Gewitter"
+    },
+    "precipitation": {
+      "dry": "Trocken",
+      "rain": "Regen",
+      "snow": "Schnee"
+    }
+  },
+  "visit": {
+    "identifying": "Bestimmung läuft …",
+    "unknownSpecies": "Unbekannte Art",
+    "videoUnavailable": "Video nicht verfügbar",
+    "title": "Besuch",
+    "removeFavorite": "Aus den Favoriten entfernen",
+    "addFavorite": "Zu den Favoriten hinzufügen",
+    "moreActions": "Weitere Aktionen",
+    "loadFailed": "Dieser Besuch konnte nicht geladen werden.",
+    "confirmed": "Bestätigt",
+    "wind": "Wind {speed}",
+    "detections": "Erkennungen ({count})",
+    "splitHere": "Besuch hier teilen",
+    "splitBefore": "Besuch vor dieser Erkennung teilen",
+    "notABirdTitle": "Kein Vogel?",
+    "notABirdHint": "Der Besuch verschwindet aus den Listen und der Statistik. Frigate bringt ihn nicht zurück.",
+    "remove": "Besuch entfernen",
+    "splitDone": "Besuch in zwei geteilt",
+    "mergePrevious": "Mit dem vorherigen zusammenführen",
+    "mergeNext": "Mit dem nächsten zusammenführen",
+    "notABird": "Kein Vogel"
+  },
+  "notifications": {
+    "types": {
+      "new_species": {
+        "label": "Neue Art",
+        "description": "Eine Art, die an der Stelle noch nie gesehen wurde."
+      },
+      "season_first": {
+        "label": "Erste der Saison",
+        "description": "Eine Art, die zu Beginn einer Saison nach einer Pause zurückkehrt."
+      },
+      "rare": {
+        "label": "Selten hier",
+        "description": "Eine Art, die in der Umgebung selten beobachtet wird und überprüft werden sollte."
+      },
+      "to_review": {
+        "label": "Besuche zu prüfen",
+        "description": "Eine Erinnerung, wenn mehrere Besuche auf eine Einschätzung warten."
+      },
+      "health": {
+        "label": "Systemzustand",
+        "description": "Stumme Kamera, Frigate oder MQTT ausgefallen (Administratoren)."
+      }
+    },
+    "seasons": {
+      "spring": "im Frühling",
+      "summer": "im Sommer",
+      "autumn": "im Herbst",
+      "winter": "im Winter"
+    },
+    "messages": {
+      "newSpecies": {
+        "title": "Neue Art: {species}",
+        "body": "Erster Besuch bei {site}.",
+        "bodyRare": "Erster Besuch bei {site}, und sie ist in der Gegend selten: bitte prüfen."
+      },
+      "rare": {
+        "title": "Selten hier: {species}",
+        "body": "Bei {site} selten beobachtet: Prüfe den Besuch."
+      },
+      "seasonFirst": {
+        "title": "Zurück: {species}",
+        "body": "Erster Besuch {season} bei {site}."
+      },
+      "toReview": {
+        "title": "{count} Besuch zu prüfen | {count} Besuche zu prüfen",
+        "body": "Das Modell ist unsicher: Ein kurzer Blick genügt, um zu bestätigen oder zu korrigieren."
+      },
+      "mqttDown": {
+        "title": "MQTT ausgefallen",
+        "body": "Oizo erhält die Erkennungen von Frigate nicht mehr."
+      },
+      "frigateDown": {
+        "title": "Frigate nicht erreichbar",
+        "body": "Die Kameras werden nicht mehr verfolgt."
+      },
+      "digest": "{count} Benachrichtigung | {count} Benachrichtigungen",
+      "test": "Die Benachrichtigungen funktionieren."
+    }
+  },
+  "species": {
+    "iucn": {
+      "LC": "Nicht gefährdet",
+      "NT": "Potenziell gefährdet",
+      "VU": "Gefährdet",
+      "EN": "Stark gefährdet",
+      "CR": "Vom Aussterben bedroht",
+      "EW": "In der Wildnis ausgestorben",
+      "EX": "Ausgestorben",
+      "DD": "Datenlage unzureichend"
+    },
+    "migration": {
+      "resident": "Standvogel",
+      "partial": "Teilzieher",
+      "migratory": "Zugvogel"
+    },
+    "habitat": {
+      "forest": "Wälder",
+      "woodland": "Lichte Wälder",
+      "shrubland": "Gebüsch",
+      "grassland": "Wiesen",
+      "humanModified": "Städte, Dörfer und Gärten",
+      "wetland": "Feuchtgebiete",
+      "riverine": "Flussufer",
+      "coastal": "Küste",
+      "marine": "Meer",
+      "desert": "Wüsten",
+      "rock": "Felslandschaften"
+    },
+    "diet": {
+      "granivore": {
+        "label": "Vor allem Samen",
+        "feeding": "Schwarze Sonnenblumenkerne, Hirse, Körnermischungen; im Winter ungesalzene Erdnüsse."
+      },
+      "invertivore": {
+        "label": "Vor allem Insekten und andere Wirbellose",
+        "feeding": "Fettkugeln oder Fettfutter, Mehlwürmer, Insektenfutter; Samen interessieren sie kaum."
+      },
+      "omnivore": {
+        "label": "Abwechslungsreiche Kost",
+        "feeding": "Körnermischungen, Fett, Apfelstücke, Mehlwürmer."
+      },
+      "frugivore": {
+        "label": "Vor allem Früchte",
+        "feeding": "Geschnittene Äpfel und Birnen, eingeweichte Rosinen, Beeren."
+      },
+      "nectarivore": {
+        "label": "Vor allem Nektar",
+        "feeding": "Kommt selten an eine Futterstelle."
+      },
+      "terrestrialHerbivore": {
+        "label": "Pflanzen, am Boden",
+        "feeding": "Frisst am Boden: ein paar Körner ins Gras streuen."
+      },
+      "aquaticHerbivore": {
+        "label": "Wasserpflanzen",
+        "feeding": "Besucht keine Futterstellen."
+      },
+      "aquaticPredator": {
+        "label": "Fische und andere Wassertiere",
+        "feeding": "Besucht keine Futterstellen."
+      },
+      "vertivore": {
+        "label": "Kleine Wirbeltiere",
+        "feeding": "Besucht keine Futterstellen, kann dort aber jagen."
+      },
+      "scavenger": {
+        "label": "Aas",
+        "feeding": "Besucht keine Futterstellen."
+      }
+    },
+    "loadFailed": "Die Arten konnten nicht geladen werden.",
+    "empty": "Die gesehenen Arten bilden hier dein Notizbuch.",
+    "seen": "{count} Art gesehen | {count} Arten gesehen",
+    "sorts": {
+      "visits": "Am häufigsten",
+      "recent": "Zuletzt",
+      "name": "A–Z"
+    },
+    "title": "Art",
+    "detailLoadFailed": "Diese Art konnte nicht geladen werden.",
+    "firstSeen": "Zum ersten Mal gesehen: {day}",
+    "lastSeen": "Zuletzt gesehen: {day}",
+    "redList": "Rote Liste: {status}",
+    "referencePhoto": "Referenzfoto: {species}",
+    "readMore": "Mehr auf Wikipedia lesen",
+    "athome": "Bei dir",
+    "landmarksTitle": "Kennzahlen",
+    "atFeeder": "An der Futterstelle",
+    "feedingNote": "Allgemeiner Rat für die Ernährung, nicht artspezifisch. Niemals Brot oder Milch.",
+    "favoriteHours": "Lieblingszeiten",
+    "gallery": "Galerie",
+    "seeVisit": "Besuch ansehen",
+    "unpin": "Nicht mehr als Bild verwenden",
+    "pin": "Als Bild verwenden",
+    "sources": "Quellen: Wikipedia (CC BY-SA), Wikidata und die IUCN-Rote-Liste für Beschreibung und Status; AVONET (Tobias et al. 2022, CC BY 4.0) für Gewicht, Flügel, Ernährung und Zug.",
+    "seeVisits": "Besuch ansehen | Alle {count} Besuche ansehen",
+    "pinned": "Bild für diese Art festgelegt.",
+    "unpinned": "Bild nicht mehr festgelegt.",
+    "pinFailed": "Das Bild konnte nicht geändert werden.",
+    "averageDuration": "Durchschnittliche Dauer",
+    "totalTime": "Gesamtzeit",
+    "landmarks": {
+      "size": "Größe",
+      "wingspan": "Spannweite",
+      "mass": "Gewicht",
+      "wing": "Flügellänge",
+      "diet": "Ernährung",
+      "habitat": "Lebensraum"
+    },
+    "habits": {
+      "firstOfDay": "Meist der erste Besuch des Tages: {when}.",
+      "together": "Bis zu {max} gleichzeitig, durchschnittlich {average}.",
+      "oneDay": "In dieser Saison nur an einem Tag gesehen, {day}.",
+      "season": "Diese Saison: erster Besuch {first}, letzter {last}.",
+      "temperature": "Kommt bei {min} bis {max} ({average} im Durchschnitt){wet}.",
+      "wet": ", {share} der Besuche bei Regen oder Schnee"
+    }
+  },
+  "language": {
+    "label": "Sprache"
+  },
+  "auth": {
+    "signIn": "Anmelden",
+    "signInTitle": "Anmeldung",
+    "signInDescription": "Melde dich an, um die Futterstelle zu sehen.",
+    "username": "Benutzername",
+    "password": "Passwort",
+    "confirmPassword": "Passwort bestätigen",
+    "usernameRequired": "Benutzername erforderlich",
+    "passwordRequired": "Passwort erforderlich",
+    "errors": {
+      "INVALID_USERNAME_OR_PASSWORD": "Benutzername oder Passwort falsch.",
+      "INVALID_PASSWORD": "Aktuelles Passwort falsch.",
+      "USERNAME_IS_ALREADY_TAKEN": "Dieser Benutzername ist bereits vergeben.",
+      "BANNED_USER": "Dieses Konto ist gesperrt.",
+      "tooManyAttempts": "Zu viele Versuche, versuche es gleich noch einmal.",
+      "failed": "Der Vorgang ist fehlgeschlagen, versuche es erneut."
+    }
+  },
+  "setup": {
+    "pageTitle": "Erster Start",
+    "title": "Willkommen bei Oizo",
+    "description": "Erstelle das Administratorkonto.",
+    "submit": "Konto erstellen",
+    "failed": "Das Konto konnte nicht erstellt werden, lade die Seite neu."
+  },
+  "welcome": {
+    "pageTitle": "Willkommen",
+    "title": "Willkommen bei Oizo",
+    "description": "Drei Schritte, um die ersten Besuche zu empfangen. Alles findest du später in den Einstellungen wieder.",
+    "steps": {
+      "frigate": "Frigate und MQTT",
+      "sites": "Stellen",
+      "identification": "Bestimmung"
+    },
+    "frigateIntro": "Oizo empfängt die Erkennungen von Frigate über MQTT und liest dann dessen Bilder und Videos. Frigate dient nur dazu, Vögel zu erkennen: Die Art wird von Oizo bestimmt.",
+    "continue": "Weiter",
+    "later": "Später einrichten",
+    "sitesIntro": "Jede Kamera beobachtet eine Stelle: eine Futterstelle oder einen Nistkasten. Zwei Kameras können dieselbe Stelle beobachten. Der Standort ist optional: Er dient dazu, nur die in der Region beobachteten Arten vorzuschlagen.",
+    "noCamera": "In Frigate wurde keine Kamera gefunden.",
+    "noCameraHint": "Du kannst sie später in den Einstellungen unter „Stellen und Kameras“ zuordnen.",
+    "sitesFailed": "Die Stellen konnten nicht gespeichert werden.",
+    "noModel": "Ohne Modell werden Besuche ohne Art gespeichert; sie werden bestimmt, sobald das Modell installiert ist.",
+    "skip": "Überspringen",
+    "finish": "Fertig"
+  },
+  "sites": {
+    "all": "Alle Stellen",
+    "name": "Name der Stelle",
+    "type": "Art der Stelle",
+    "latitude": "Breitengrad",
+    "longitude": "Längengrad",
+    "useMyPosition": "Meinen Standort verwenden",
+    "positionUnavailable": "Standort nicht verfügbar.",
+    "types": {
+      "feeder": "Futterstelle",
+      "nestbox": "Nistkasten"
+    },
+    "speciesModal": {
+      "title": "Arten · {site}",
+      "search": "Nach einer Art suchen",
+      "refresh": "Von GBIF aktualisieren",
+      "onlyAllowed": "Nur die ausgewählten Arten",
+      "loadFailed": "Die Arten konnten nicht geladen werden.",
+      "observations": "{count} Beob.",
+      "manual": "Manuelle Auswahl",
+      "none": "Keine Arten.",
+      "fromGbif": "Laut GBIF im Umkreis von 25 km seit 2015 mindestens 20-mal beobachtet. Aktualisiert am {date}.",
+      "franceList": "Liste für Frankreich, da die Stelle keinen Standort hat. Füge einen hinzu, um nur die Arten der Region zu behalten."
+    },
+    "localSpecies": "{count} lokale Art | {count} lokale Arten",
+    "franceSpecies": "{count} Art aus Frankreich | {count} Arten aus Frankreich"
+  },
+  "frigate": {
+    "address": "Frigate-Adresse",
+    "addressHint": "Die API ohne Authentifizierung (Port 5000), vom Server von Oizo aus erreichbar.",
+    "test": "Testen",
+    "responds": "Frigate {version} antwortet",
+    "cameras": "Kameras: {list}",
+    "noActiveCamera": "Keine aktive Kamera in der Konfiguration.",
+    "broker": "MQTT-Broker",
+    "brokerAddress": "Broker-Adresse",
+    "brokerHint": "Der Broker, über den Frigate seine Ereignisse veröffentlicht. Leer: Es werden keine Erkennungen empfangen.",
+    "user": "Benutzer",
+    "password": "Passwort",
+    "unchanged": "Unverändert",
+    "topicPrefix": "Topic-Präfix",
+    "topicPrefixHint": "„frigate“, sofern nicht anders konfiguriert.",
+    "readOnly": "Frigate schreibgeschützt",
+    "readOnlyHint": "Es wird nichts an Frigate zurückgeschrieben (Unterbezeichnungen der Arten) und es werden keine Push-Benachrichtigungen gesendet. Erkennungen werden weiterhin empfangen und bestimmt. Nützlich für eine Testinstanz, die mit einem echten Frigate verbunden ist.",
+    "readOnlyLocked": "Durch die Umgebungsvariable NUXT_FRIGATE_READ_ONLY erzwungen.",
+    "readOnlyBadge": "Schreibgeschützt",
+    "readOnlyBadgeHint": "Frigate ist schreibgeschützt: Es wird nichts zurückgeschrieben und keine Benachrichtigung gesendet.",
+    "testBroker": "Broker testen",
+    "connected": "Verbindung erfolgreich"
+  },
+  "settings": {
+    "saved": "Einstellungen gespeichert",
+    "rejected": "Einstellungen abgelehnt",
+    "application": "Anwendung",
+    "myAccount": "Mein Konto · {name}",
+    "appearance": "Darstellung",
+    "chooseSection": "Wähle einen Bereich.",
+    "loadFailed": "Die Einstellungen konnten nicht geladen werden.",
+    "frigate": {
+      "title": "Frigate und MQTT"
+    },
+    "identification": {
+      "title": "Bestimmung und Besuche",
+      "model": "Bestimmungsmodell",
+      "minScore": "Mindestsicherheit: {value}",
+      "minScoreHint": "Darunter bleibt der Besuch „Unbekannte Art“.",
+      "sureScore": "Sichere Bestimmung: {value}",
+      "sureScoreHint": "Darunter wird die Art als „zu prüfen“ vorgeschlagen. Darüber kann sie einen eigenen Besuch eröffnen.",
+      "gap": "Abstand zwischen zwei Besuchen",
+      "gapHint": "Nach einer längeren Abwesenheit eröffnet ein zurückkehrender Vogel einen neuen Besuch.",
+      "note": "Diese Einstellungen gelten für kommende Erkennungen und die Besuche, die sie betreffen: Vergangene Besuche werden nicht neu berechnet."
+    },
+    "storage": {
+      "title": "Aufbewahrung und Speicher",
+      "keepVisits": "Besuche aufbewahren",
+      "keepVisitsHint": "Ältere Besuche werden jede Nacht gelöscht. 0: Alle werden behalten.",
+      "imagesNote": "Die Bilder jeder Erkennung werden in die Anwendung kopiert und so lange wie der Besuch aufbewahrt. Sie sind klein (etwa 100 KB pro Erkennung).",
+      "saveClips": "Video jedes Besuchs kopieren",
+      "saveClipsHint": "Größer: einige MB pro Besuch, je nach Länge.",
+      "keepClips": "Videos aufbewahren",
+      "keepClipsHint": "Außer denen von Favoriten und bestätigten Besuchen, die so lange wie der Besuch aufbewahrt werden. 0: Alle werden behalten.",
+      "detections": "Erkennungen",
+      "database": "Datenbank",
+      "media": "Medien"
+    },
+    "about": {
+      "title": "Info und Diagnose",
+      "positive": "Positiv!",
+      "pageTitle": "Info",
+      "loadFailed": "Der Zustand der Anwendung konnte nicht gelesen werden.",
+      "credits": "Oizo bestimmt die von Frigate erkannten Vögel mit dem Modell Birder (Apache 2.0). Artnamen: {ioc} 15.2 (CC BY 3.0). Wetter: {openMeteo} (CC BY 4.0).",
+      "notConfigured": "Nicht eingerichtet.",
+      "unknownVersion": "unbekannt",
+      "frigateOk": "Version {version}, Kameras: {cameras}.",
+      "broker": {
+        "connected": "Verbunden.",
+        "connecting": "Verbindung wird hergestellt …",
+        "off": "Nicht eingerichtet."
+      },
+      "pending": "{count} Erkennung wartet auf die Bestimmung. | {count} Erkennungen warten auf die Bestimmung.",
+      "modelMissing": "Fehlt: Lade es unter Einstellungen > Bestimmung und Besuche herunter. Bis dahin werden Vögel nicht bestimmt.",
+      "storage": "Speicher",
+      "paths": "Datenbank: {database}. Medien: {media}. Cache: {cache}.",
+      "database": "Datenbank",
+      "databaseSince": "{size}, {visits} seit {date}.",
+      "databaseSize": "{size}, {visits}."
+    },
+    "users": {
+      "title": "Benutzer",
+      "loadFailed": "Die Konten konnten nicht geladen werden.",
+      "resetFor": "Passwort von {name} zurücksetzen",
+      "deleteAccount": "{name} löschen",
+      "new": "Neuer Benutzer",
+      "administrator": "Administrator",
+      "create": "Erstellen",
+      "newPasswordFor": "Neues Passwort für {name}",
+      "reset": "Zurücksetzen",
+      "deleteTitle": "{name} löschen?",
+      "deleteHint": "Das kann nicht rückgängig gemacht werden.",
+      "resetDone": "Passwort zurückgesetzt"
+    },
+    "sites": {
+      "title": "Stellen und Kameras",
+      "loadFailed": "Die Stellen konnten nicht geladen werden.",
+      "speciesOf": "Arten von {name}",
+      "edit": "{name} bearbeiten",
+      "delete": "{name} löschen",
+      "cameras": "Kameras",
+      "camerasHint": "Die Kameras von Frigate und die Stelle, die sie beobachten. Wird eine Kamera einer anderen Stelle zugeordnet, bleiben ihre bisherigen Besuche, wo sie sind.",
+      "missingInFrigate": "In Frigate nicht vorhanden",
+      "ignored": "Ignoriert",
+      "noCamera": "Noch keine Kamera.",
+      "editTitle": "Stelle bearbeiten",
+      "newTitle": "Neue Stelle",
+      "fieldName": "Name",
+      "fieldType": "Typ",
+      "position": "Standort",
+      "positionHint": "Optional. Er dient dazu, nur die in der Region beobachteten Arten vorzuschlagen."
+    },
+    "notifications": {
+      "title": "Benachrichtigungen",
+      "thisDevice": "Dieses Gerät",
+      "unavailable": "Benachrichtigungen hier nicht verfügbar",
+      "unavailableHint": "Füge Oizo auf dem iPhone zuerst zum Home-Bildschirm hinzu (Teilen, Zum Home-Bildschirm) und öffne es dann über das Symbol.",
+      "denied": "Benachrichtigungen verweigert",
+      "deniedHint": "Erlaube sie für Oizo in den Einstellungen des Geräts oder Browsers und komm dann hierher zurück.",
+      "enable": "Benachrichtigungen aktivieren",
+      "enabled": "Aktiviert",
+      "sendTest": "Test senden",
+      "disable": "Deaktivieren",
+      "loadFailed": "Deine Einstellungen konnten nicht geladen werden.",
+      "whatToReceive": "Was ich erhalten möchte",
+      "quietHours": "Ruhezeiten",
+      "quietHint": "In diesen Stunden wird nichts gesendet: Die Benachrichtigungen kommen beim Aufwachen, bei mehreren als eine einzige Nachricht. Ausfälle (Systemzustand) werden trotzdem zugestellt.",
+      "to": "bis",
+      "service": "Benachrichtigungsdienst (Administratoren)",
+      "contact": "Kontakt",
+      "contactHint": "Eine Adresse, die Push-Dienste (Apple, Google, Mozilla) bei Problemen erreichen können: eine E-Mail-Adresse oder eine https-URL.",
+      "contactPlaceholder": "notification{'@'}example.org",
+      "saveContact": "Kontakt speichern",
+      "activated": "Benachrichtigungen aktiviert",
+      "activationFailed": "Aktivierung nicht möglich",
+      "testFailed": "Test fehlgeschlagen"
+    }
+  },
+  "model": {
+    "description": "Wähle das Modell, das europäische Vögel anhand der Bilder von Frigate bestimmt.",
+    "tier": {
+      "light": {
+        "name": "Leicht",
+        "description": "Bestimmt Vögel am schnellsten. Für Server mit wenig Leistung gemacht."
+      },
+      "default": {
+        "name": "Ausgewogen",
+        "description": "Das Beste für die meisten Gärten."
+      },
+      "accurate": {
+        "name": "Genau",
+        "description": "Unterscheidet ähnliche Arten am besten. Langsamer und größer."
+      }
+    },
+    "upToDate": "Installiert, aktuell",
+    "notInstalled": "Noch nicht installiert",
+    "imported": "Von Hand importiert",
+    "newVersion": "Eine neue Version ist verfügbar",
+    "update": "Aktualisieren",
+    "uninstall": "Deinstallieren",
+    "uninstallTitle": "Dieses Modell deinstallieren?",
+    "uninstallBody": "Die Datei {name} wird vom Server gelöscht. Du kannst sie später erneut herunterladen.",
+    "uninstalled": "Modell deinstalliert.",
+    "uninstallFailed": "Das Modell konnte nicht deinstalliert werden.",
+    "download": "Modell herunterladen",
+    "progress": "{received} von {total}",
+    "downloadFailed": "Der Download ist fehlgeschlagen.",
+    "importFile": "Oder eine Datei birds.onnx importieren",
+    "chooseModel": "birds.onnx auswählen",
+    "chooseFile": "Datei auswählen",
+    "import": "Importieren",
+    "installed": "Modell installiert: Wartende Vögel werden bestimmt.",
+    "importedToast": "Modell importiert: Wartende Vögel werden bestimmt.",
+    "importFailed": "Der Import ist fehlgeschlagen."
+  },
+  "today": {
+    "bestImage": "Das beste Bild des Tages",
+    "summaryTitle": "Der Tag · {day}",
+    "unconfigured": "Frigate ist noch nicht mit Oizo verbunden.",
+    "configure": "Einrichten",
+    "latest": "Letzte Besuche"
+  },
+  "stats": {
+    "weekGridCaption": "Besuche nach Wochentag und Uhrzeit",
+    "loadFailed": "Die Statistik konnte nicht geladen werden.",
+    "empty": "Keine Besuche in diesem Zeitraum.",
+    "visitsPerDay": "Besuche pro Tag",
+    "visitsPerDayAria": "Besuche pro Tag und Art",
+    "speciesPerDay": "Arten pro Tag",
+    "speciesPerDayAria": "Verschiedene Arten pro Tag",
+    "arrivalHours": "Ankunftszeiten",
+    "arrivalHoursAria": "Besuche nach Ankunftsstunde und Art",
+    "byWeather": "Nach Wetter",
+    "byWeatherHint": "Besuche pro Tageslichtstunde, abhängig vom Wetter zu dieser Zeit (Open-Meteo). Je mehr Stunden hinter einem Balken stehen, desto zuverlässiger ist er.",
+    "visitsPerHour": "Besuche pro Stunde",
+    "speciesHours": "Zeiten jeder Art",
+    "speciesHoursCaption": "Besuche nach Art und Uhrzeit",
+    "firsts": "Erstbeobachtungen",
+    "new": "Neu",
+    "topSpecies": "Am häufigsten anwesende Arten",
+    "upTo": "bis zu {count}",
+    "periods": {
+      "week": "7 Tage",
+      "month": "30 Tage",
+      "season": "Saison"
+    },
+    "sunToday": "Heute geht die Sonne um {sunrise} auf und um {sunset} unter.",
+    "firstBird": "Der erste Vogel des Tages kommt meist {when}.",
+    "affluenceLabel": "{label} ({hours} h)",
+    "visitsPerHourByRain": "Besuche pro Stunde nach Regen oder Schnee",
+    "visitsPerHourByTemperature": "Besuche pro Stunde nach Temperatur",
+    "presence": "Anwesenheit",
+    "maxCount": "Höchstzahl",
+    "others": "Andere"
+  },
+  "review": {
+    "confirm": "Stimmt",
+    "which": "Welche Art?",
+    "whichHint": "Sie gilt für den ganzen Besuch.",
+    "other": "Eine andere Art",
+    "name": "Art benennen",
+    "search": "Nach einem gebräuchlichen oder wissenschaftlichen Namen suchen",
+    "rather": "Eher",
+    "maybe": "Vielleicht",
+    "saveFailed": "Die Art konnte nicht gespeichert werden.",
+    "onSite": "An dieser Stelle",
+    "otherSpecies": "Andere Arten",
+    "title": "Prüfen",
+    "loadFailed": "Die zu prüfenden Besuche konnten nicht geladen werden.",
+    "allDone": "Alles ist geprüft",
+    "allDoneHint": "Kein Besuch wartet auf eine Bestätigung.",
+    "backToVisits": "Zurück zu den Besuchen",
+    "imageAlt": "Bild des Besuchs: {species}",
+    "modelProposes": "Das Modell schlägt vor",
+    "modelUnsure": "Das Modell hat die Art nicht erkannt",
+    "skip": "Überspringen",
+    "seePage": "Seite ansehen",
+    "dismissFailed": "Der Besuch konnte nicht entfernt werden."
+  },
+  "visits": {
+    "favorite": "Favorit",
+    "inProgress": "Laufend",
+    "toReview": "Zu prüfen",
+    "loadFailed": "Die Besuche konnten nicht geladen werden.",
+    "none": "Noch keine Besuche.",
+    "speciesFilter": "Art: {species}",
+    "reviewOneByOne": "Einzeln prüfen",
+    "select": "Wähle einen Besuch, um seine Seite zu sehen.",
+    "filters": {
+      "all": "Alle",
+      "review": "Zu prüfen",
+      "starred": "Favoriten"
+    }
+  },
+  "broker": {
+    "lastDetection": "Letzte Erkennung um {time} empfangen.",
+    "live": "Erkennungen werden live empfangen.",
+    "connecting": "Verbindung zum Broker wird hergestellt …",
+    "unreachable": "Broker nicht erreichbar",
+    "none": "Kein Broker: Es werden keine Erkennungen empfangen."
+  },
+  "camera": {
+    "liveLabel": "Live-Ansicht der Kamera: {site}",
+    "imageAlt": "Kamerabild: {site}",
+    "unavailable": "Kamera nicht verfügbar",
+    "live": "Live",
+    "watchLive": "Live ansehen",
+    "exitFullscreen": "Vollbild beenden",
+    "fullscreen": "Vollbild",
+    "liveFailed": "Live-Ansicht nicht verfügbar",
+    "liveFailedHint": "Frigate antwortet nicht, oder dieser Browser kann sie nicht abspielen."
+  },
+  "account": {
+    "changePassword": "Mein Passwort ändern",
+    "changePasswordHint": "Deine anderen Sitzungen werden beendet.",
+    "currentPassword": "Aktuelles Passwort",
+    "newPassword": "Neues Passwort",
+    "change": "Ändern",
+    "passwordChanged": "Passwort geändert",
+    "signOut": "Abmelden"
+  },
+  "app": {
+    "description": "Die Vögel an der Futterstelle"
+  }
+}

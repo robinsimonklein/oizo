@@ -16,7 +16,7 @@ better-auth. pnpm, Node 24. Commands are in `README.md`; before handing back: `p
   auto-imported.
 - Accounts: username and password, no email. The first account (`/setup`) is the administrator, no open sign-up.
 - Do not put `allowedHosts: ['*']` in better-auth's `baseURL`: every origin would be accepted.
-- Route names (pages, URL parameters, API) in English; interface texts in English and French (`i18n/locales/`,
+- Route names (pages, URL parameters, API) in English; interface texts in English, French, German and Spanish (`i18n/locales/`,
   default English).
 - Code conventions: see `eslint.config.mjs` and `.prettierrc.json`.
 
@@ -25,9 +25,9 @@ better-auth. pnpm, Node 24. Commands are in `README.md`; before handing back: `p
 - Commit messages: English, Conventional Commits (`feat:`, `fix:`, `chore:`, `docs:`, `refactor:`, `test:`…).
 - Code comments: English.
 - Markdown files (README, docs, CONTRIBUTING, NOTICE, release notes, release titles): English.
-- The application's user interface is in English (default) and French: every text goes through `t()` with a key in
-  both `i18n/locales/en.json` and `fr.json`; server texts use `server/utils/i18n.ts`. Species names are stored locally
-  in both languages.
+- The application's user interface is in English (default), French, German and Spanish: every text goes through `t()` with a key in
+  every file of `i18n/locales/`; server texts use `server/utils/i18n.ts`. Species names are stored locally
+  in all languages.
 
 ## Database
 

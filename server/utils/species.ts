@@ -6,9 +6,11 @@ import { useDrizzle } from './drizzle';
 
 /** Fills the species reference (IOC names, https://worldbirdnames.org, CC BY 3.0). Can be replayed without duplicates. */
 export const seedSpecies = () => {
-  const rows = species.flatMap(({ en, scientific, fr }) =>
+  const rows = species.flatMap(({ en, scientific, fr, de, es }) =>
     // The model's "Unknown" class is not a species.
-    fr ? [{ englishName: en, scientificName: scientific, frenchName: fr }] : [],
+    fr && de && es
+      ? [{ englishName: en, scientificName: scientific, frenchName: fr, germanName: de, spanishName: es }]
+      : [],
   );
 
   useDrizzle()
@@ -16,19 +18,35 @@ export const seedSpecies = () => {
     .values(rows)
     .onConflictDoUpdate({
       target: speciesTable.englishName,
-      set: { scientificName: sql`excluded.scientific_name`, frenchName: sql`excluded.french_name` },
+      set: {
+        scientificName: sql`excluded.scientific_name`,
+        frenchName: sql`excluded.french_name`,
+        germanName: sql`excluded.german_name`,
+        spanishName: sql`excluded.spanish_name`,
+      },
     })
     .run();
 };
 
-type SpeciesNames = { englishName: string; frenchName: string };
-
-/** A species' name in a language: the IOC English name, or the IOC French one. */
-export const speciesName = (species: SpeciesNames, locale: Locale) =>
-  locale === 'fr' ? species.frenchName : species.englishName;
+type SpeciesNames = { englishName: string; frenchName: string; germanName: string; spanishName: string };
 
 /** The column holding species names in a language, to select or sort by. */
-export const nameColumn = (locale: Locale) => (locale === 'fr' ? speciesTable.frenchName : speciesTable.englishName);
+export const nameColumn = (locale: Locale) =>
+  ({
+    en: speciesTable.englishName,
+    fr: speciesTable.frenchName,
+    de: speciesTable.germanName,
+    es: speciesTable.spanishName,
+  })[locale];
+
+/** A species' name in a language: the IOC name in English, French, German or Spanish. */
+export const speciesName = (species: SpeciesNames, locale: Locale) =>
+  ({
+    en: species.englishName,
+    fr: species.frenchName,
+    de: species.germanName,
+    es: species.spanishName,
+  })[locale];
 
 /**
  * The name written as a sub-label in Frigate, whatever the language of the interface: the IOC English name, the one

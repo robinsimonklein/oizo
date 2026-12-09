@@ -4,7 +4,7 @@ A logbook for the birds of your garden. Oizo plugs into [Frigate](https://frigat
 detections, identifies the species, groups the comings and goings into **visits** and builds stats from them, with the
 photo, video and weather of each visit.
 
-> A personal, self-hosted project. The interface is available in English and French. Inspired by
+> A personal, self-hosted project. The interface is available in English, French, German and Spanish. Inspired by
 > [YA-WAMF](https://github.com/Jellman86/YetAnother-WhosAtMyFeeder), whose idea it builds on.
 
 ## What it does
@@ -12,7 +12,7 @@ photo, video and weather of each visit.
 - **Visits**: detections of the same bird are grouped into one visit, with its images, video, species, weather and
   time relative to sunrise.
 - **Identification**: the [Birder](https://huggingface.co/birder-project/convnext_v2_tiny_eu-common) model (707 species
-  of Europe) runs locally, restricted to the species plausible near you. Species names in English and French.
+  of Europe) runs locally, restricted to the species plausible near you. Species names in English, French, German and Spanish.
 - **One-gesture correction**: confirm, correct, merge or split a visit; a "To review" queue can be run through with the
   keyboard.
 - **Stats**: visits per day and per hour, species, first sightings of the season, peak headcount, influence of rain and
@@ -20,7 +20,7 @@ photo, video and weather of each visit.
 - **Several sites**: feeder, nest box… each Frigate camera is put on a site.
 - **Live view** of the camera and **notifications** (new species, rare species, first of the season) through Web Push
   / PWA.
-- **English and French**: dates, numbers, species names, notifications and the Wikipedia sheets follow each account's
+- **English, French, German and Spanish**: dates, numbers, species names, notifications and the Wikipedia sheets follow each account's
   language (see [Languages](#languages)).
 - **Your data stays at home**: a SQLite database and files in a volume; images and videos are copied from Frigate,
   which purges its own.
@@ -82,19 +82,20 @@ Everything can then be changed in Settings. To update, change the image tag in `
 
 ## Languages
 
-The interface is in English and French. The language is chosen, in this order, by the account's **Language** setting
+The interface is in English, French, German and Spanish. The language is chosen, in this order, by the account's **Language** setting
 (Settings), by the `oizo-locale` cookie the interface keeps, then by the browser's `Accept-Language`; English
 otherwise. A new account without a setting saves the language it first used. The sign-in, setup and welcome pages have
 their own switcher.
 
-- **What follows the language**: texts, dates, hours, numbers and units (`Intl`), species names (English or French;
+- **What follows the language**: texts, dates, hours, numbers and units (`Intl`), species names (the IOC name in each language;
   the scientific name stays the key), the Wikipedia sheet of a species, the text of push notifications (each
   recipient is written to in their own language) and the messages the server returns to the interface.
 - **What does not**: server logs (English) and the sub-label written in Frigate, which is always the English (IOC)
   name of the species, so that it does not depend on who reviewed a visit.
 - **Adding a language**: add its code to `LOCALES` and its `Intl` tag to `INTL_LOCALES` in
-  `shared/utils/locale.ts`, copy `i18n/locales/en.json` to `i18n/locales/<code>.json` and translate it, and declare it
-  in the `i18n` block of `nuxt.config.ts`. `test/unit/i18n.test.ts` checks that every file has the same keys and
+  `shared/utils/locale.ts`, copy `i18n/locales/en.json` to `i18n/locales/<code>.json` and translate it, declare it
+  in the `i18n` block of `nuxt.config.ts`, and add the species names (a column in `species`, filled from
+  `server/database/species.json`, see `nameColumn` in `server/utils/species.ts`). `test/unit/i18n.test.ts` checks that every file has the same keys and
   placeholders. The server reads the very same files (`server/utils/i18n.ts`).
 - **Plurals**: a `count` parameter chooses the form, `"{count} visit | {count} visits"`.
 

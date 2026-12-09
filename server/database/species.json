@@ -2,3536 +2,4950 @@
   {
     "en": "African blue tit",
     "scientific": "Cyanistes teneriffae",
-    "fr": "Mésange nord-africaine"
+    "fr": "Mésange nord-africaine",
+    "de": "Kanarenmeise",
+    "es": "Herrerillo canario"
   },
   {
     "en": "African desert warbler",
     "scientific": "Curruca deserti",
-    "fr": "Fauvette du désert"
+    "fr": "Fauvette du désert",
+    "de": "Saharagrasmücke",
+    "es": "Curruca sahariana"
   },
   {
     "en": "Algerian nuthatch",
     "scientific": "Sitta ledanti",
-    "fr": "Sittelle kabyle"
+    "fr": "Sittelle kabyle",
+    "de": "Kabylenkleiber",
+    "es": "Trepador de Kabilia"
   },
   {
     "en": "Alpine accentor",
     "scientific": "Prunella collaris",
-    "fr": "Accenteur alpin"
+    "fr": "Accenteur alpin",
+    "de": "Alpenbraunelle",
+    "es": "Acentor alpino"
   },
   {
     "en": "Alpine chough",
     "scientific": "Pyrrhocorax graculus",
-    "fr": "Chocard à bec jaune"
+    "fr": "Chocard à bec jaune",
+    "de": "Alpendohle",
+    "es": "Chova piquigualda"
   },
   {
     "en": "Alpine swift",
     "scientific": "Tachymarptis melba",
-    "fr": "Martinet à ventre blanc"
+    "fr": "Martinet à ventre blanc",
+    "de": "Alpensegler",
+    "es": "Vencejo real"
   },
   {
     "en": "American bittern",
     "scientific": "Botaurus lentiginosus",
-    "fr": "Butor d’Amérique"
+    "fr": "Butor d’Amérique",
+    "de": "Schwarzbart-Rohrdommel",
+    "es": "Avetoro lentiginoso"
   },
   {
     "en": "American black duck",
     "scientific": "Anas rubripes",
-    "fr": "Canard noir"
+    "fr": "Canard noir",
+    "de": "Dunkelente",
+    "es": "Ánade sombrío"
   },
   {
     "en": "American golden plover",
     "scientific": "Pluvialis dominica",
-    "fr": "Pluvier bronzé"
+    "fr": "Pluvier bronzé",
+    "de": "Prärie-Goldregenpfeifer",
+    "es": "Chorlito dorado americano"
   },
   {
     "en": "American robin",
     "scientific": "Turdus migratorius",
-    "fr": "Merle d’Amérique"
+    "fr": "Merle d’Amérique",
+    "de": "Wanderdrossel",
+    "es": "Zorzal robín"
   },
   {
     "en": "American wigeon",
     "scientific": "Mareca americana",
-    "fr": "Canard d’Amérique"
+    "fr": "Canard d’Amérique",
+    "de": "Kanadapfeifente",
+    "es": "Silbón americano"
   },
   {
     "en": "Aquatic warbler",
     "scientific": "Acrocephalus paludicola",
-    "fr": "Phragmite aquatique"
+    "fr": "Phragmite aquatique",
+    "de": "Seggenrohrsänger",
+    "es": "Carricerín cejudo"
   },
   {
     "en": "Arabian babbler",
     "scientific": "Argya squamiceps",
-    "fr": "Cratérope écaillé"
+    "fr": "Cratérope écaillé",
+    "de": "Graudrosselhäherling",
+    "es": "Turdoide árabe"
   },
   {
     "en": "Arabian green bee-eater",
     "scientific": "Merops cyanophrys",
-    "fr": "Guêpier à sourcils bleus"
+    "fr": "Guêpier à sourcils bleus",
+    "de": "Blaukehl-Smaragdspint",
+    "es": "Abejaruco esmeralda árabe"
   },
   {
     "en": "Arabian warbler",
     "scientific": "Curruca leucomelaena",
-    "fr": "Fauvette d’Arabie"
+    "fr": "Fauvette d’Arabie",
+    "de": "Akaziengrasmücke",
+    "es": "Curruca árabe"
   },
   {
     "en": "Arctic redpoll",
     "scientific": "Acanthis hornemanni",
-    "fr": "Sizerin blanchâtre"
+    "fr": "Sizerin blanchâtre",
+    "de": "Polarbirkenzeisig",
+    "es": "Pardillo ártico"
   },
   {
     "en": "Arctic tern",
     "scientific": "Sterna paradisaea",
-    "fr": "Sterne arctique"
+    "fr": "Sterne arctique",
+    "de": "Küstenseeschwalbe",
+    "es": "Charrán ártico"
   },
   {
     "en": "Arctic warbler",
     "scientific": "Phylloscopus borealis",
-    "fr": "Pouillot boréal"
+    "fr": "Pouillot boréal",
+    "de": "Wanderlaubsänger",
+    "es": "Mosquitero boreal"
   },
   {
     "en": "Armenian gull",
     "scientific": "Larus armenicus",
-    "fr": "Goéland d’Arménie"
+    "fr": "Goéland d’Arménie",
+    "de": "Armenienmöwe",
+    "es": "Gaviota armenia"
   },
   {
     "en": "Asian brown flycatcher",
     "scientific": "Muscicapa dauurica",
-    "fr": "Gobemouche brun"
+    "fr": "Gobemouche brun",
+    "de": "Braunschnäpper",
+    "es": "Papamoscas asiático"
   },
   {
     "en": "Asian crimson-winged finch",
     "scientific": "Rhodopechys sanguineus",
-    "fr": "Roselin à ailes roses"
+    "fr": "Roselin à ailes roses",
+    "de": "Rotflügelgimpel",
+    "es": "Camachuelo alirrojo asiático"
   },
   {
     "en": "Asian desert warbler",
     "scientific": "Curruca nana",
-    "fr": "Fauvette naine"
+    "fr": "Fauvette naine",
+    "de": "Wüstengrasmücke",
+    "es": "Curruca enana"
   },
   {
     "en": "Atlantic canary",
     "scientific": "Serinus canaria",
-    "fr": "Serin des Canaries"
+    "fr": "Serin des Canaries",
+    "de": "Kanarengirlitz",
+    "es": "Serín canario"
   },
   {
     "en": "Atlantic puffin",
     "scientific": "Fratercula arctica",
-    "fr": "Macareux moine"
+    "fr": "Macareux moine",
+    "de": "Papageitaucher",
+    "es": "Frailecillo atlántico"
   },
   {
     "en": "Atlas pied flycatcher",
     "scientific": "Ficedula speculigera",
-    "fr": "Gobemouche de l’Atlas"
+    "fr": "Gobemouche de l’Atlas",
+    "de": "Atlasschnäpper",
+    "es": "Papamoscas del Atlas"
   },
   {
     "en": "Atlas wheatear",
     "scientific": "Oenanthe seebohmi",
-    "fr": "Traquet de Seebohm"
+    "fr": "Traquet de Seebohm",
+    "de": "Atlassteinschmätzer",
+    "es": "Collalba del Atlas"
   },
   {
     "en": "Audouins gull",
     "scientific": "Ichthyaetus audouinii",
-    "fr": "Goéland d’Audouin"
+    "fr": "Goéland d’Audouin",
+    "de": "Korallenmöwe",
+    "es": "Gaviota de Audouin"
   },
   {
     "en": "Azure tit",
     "scientific": "Cyanistes cyanus",
-    "fr": "Mésange azurée"
+    "fr": "Mésange azurée",
+    "de": "Lasurmeise",
+    "es": "Herrerillo azul"
   },
   {
     "en": "Azure-winged magpie",
     "scientific": "Cyanopica cyanus",
-    "fr": "Pie-bleue à calotte noire"
+    "fr": "Pie-bleue à calotte noire",
+    "de": "Azurelster",
+    "es": "Rabilargo asiático"
   },
   {
     "en": "Baikal teal",
     "scientific": "Sibirionetta formosa",
-    "fr": "Sarcelle élégante"
+    "fr": "Sarcelle élégante",
+    "de": "Gluckente",
+    "es": "Cerceta del Baikal"
   },
   {
     "en": "Baillons crake",
     "scientific": "Zapornia pusilla",
-    "fr": "Marouette de Baillon"
+    "fr": "Marouette de Baillon",
+    "de": "Zwergsumpfhuhn",
+    "es": "Polluela chica"
   },
   {
     "en": "Bairds sandpiper",
     "scientific": "Calidris bairdii",
-    "fr": "Bécasseau de Baird"
+    "fr": "Bécasseau de Baird",
+    "de": "Bairdstrandläufer",
+    "es": "Correlimos de Baird"
   },
   {
     "en": "Balearic shearwater",
     "scientific": "Puffinus mauretanicus",
-    "fr": "Puffin des Baléares"
+    "fr": "Puffin des Baléares",
+    "de": "Balearensturmtaucher",
+    "es": "Pardela balear"
   },
   {
     "en": "Balearic warbler",
     "scientific": "Curruca balearica",
-    "fr": "Fauvette des Baléares"
+    "fr": "Fauvette des Baléares",
+    "de": "Balearengrasmücke",
+    "es": "Curruca balear"
   },
   {
     "en": "Band-rumped storm petrel",
     "scientific": "Hydrobates castro",
-    "fr": "Océanite de Castro"
+    "fr": "Océanite de Castro",
+    "de": "Madeirawellenläufer",
+    "es": "Paíño de Madeira"
   },
   {
     "en": "Bar-headed goose",
     "scientific": "Anser indicus",
-    "fr": "Oie à tête barrée"
+    "fr": "Oie à tête barrée",
+    "de": "Streifengans",
+    "es": "Ánsar indio"
   },
   {
     "en": "Bar-tailed godwit",
     "scientific": "Limosa lapponica",
-    "fr": "Barge rousse"
+    "fr": "Barge rousse",
+    "de": "Pfuhlschnepfe",
+    "es": "Aguja colipinta"
   },
   {
     "en": "Bar-tailed lark",
     "scientific": "Ammomanes cinctura",
-    "fr": "Ammomane élégante"
+    "fr": "Ammomane élégante",
+    "de": "Sandlerche",
+    "es": "Terrera colinegra"
   },
   {
     "en": "Barbary partridge",
     "scientific": "Alectoris barbara",
-    "fr": "Perdrix gambra"
+    "fr": "Perdrix gambra",
+    "de": "Felsenhuhn",
+    "es": "Perdiz moruna"
   },
   {
     "en": "Barn owl",
     "scientific": "Tyto alba",
-    "fr": "Effraie des clochers"
+    "fr": "Effraie des clochers",
+    "de": "Schleiereule",
+    "es": "Lechuza común"
   },
   {
     "en": "Barn swallow",
     "scientific": "Hirundo rustica",
-    "fr": "Hirondelle rustique"
+    "fr": "Hirondelle rustique",
+    "de": "Rauchschwalbe",
+    "es": "Golondrina común"
   },
   {
     "en": "Barnacle goose",
     "scientific": "Branta leucopsis",
-    "fr": "Bernache nonnette"
+    "fr": "Bernache nonnette",
+    "de": "Weißwangengans",
+    "es": "Barnacla cariblanca"
   },
   {
     "en": "Barolo shearwater",
     "scientific": "Puffinus baroli",
-    "fr": "Puffin de Macaronésie"
+    "fr": "Puffin de Macaronésie",
+    "de": "Barolosturmtaucher",
+    "es": "Pardela chica macaronésica"
   },
   {
     "en": "Barred warbler",
     "scientific": "Curruca nisoria",
-    "fr": "Fauvette épervière"
+    "fr": "Fauvette épervière",
+    "de": "Sperbergrasmücke",
+    "es": "Curruca gavilana"
   },
   {
     "en": "Barrows goldeneye",
     "scientific": "Bucephala islandica",
-    "fr": "Garrot d’Islande"
+    "fr": "Garrot d’Islande",
+    "de": "Spatelente",
+    "es": "Porrón islándico"
   },
   {
     "en": "Basra reed warbler",
     "scientific": "Acrocephalus griseldis",
-    "fr": "Rousserolle d’Irak"
+    "fr": "Rousserolle d’Irak",
+    "de": "Basrarohrsänger",
+    "es": "Carricero de Basora"
   },
   {
     "en": "Bearded reedling",
     "scientific": "Panurus biarmicus",
-    "fr": "Panure à moustaches"
+    "fr": "Panure à moustaches",
+    "de": "Bartmeise",
+    "es": "Bigotudo"
   },
   {
     "en": "Bearded vulture",
     "scientific": "Gypaetus barbatus",
-    "fr": "Gypaète barbu"
+    "fr": "Gypaète barbu",
+    "de": "Bartgeier",
+    "es": "Quebrantahuesos"
   },
   {
     "en": "Belted kingfisher",
     "scientific": "Megaceryle alcyon",
-    "fr": "Martin-pêcheur d’Amérique"
+    "fr": "Martin-pêcheur d’Amérique",
+    "de": "Gürtelfischer",
+    "es": "Martín gigante norteamericano"
   },
   {
     "en": "Berthelots pipit",
     "scientific": "Anthus berthelotii",
-    "fr": "Pipit de Berthelot"
+    "fr": "Pipit de Berthelot",
+    "de": "Kanarenpieper",
+    "es": "Bisbita caminero"
   },
   {
     "en": "Bimaculated lark",
     "scientific": "Melanocorypha bimaculata",
-    "fr": "Alouette monticole"
+    "fr": "Alouette monticole",
+    "de": "Bergkalanderlerche",
+    "es": "Calandria bimaculada"
   },
   {
     "en": "Black francolin",
     "scientific": "Francolinus francolinus",
-    "fr": "Francolin noir"
+    "fr": "Francolin noir",
+    "de": "Halsbandfrankolin",
+    "es": "Francolín ventrinegro"
   },
   {
     "en": "Black grouse",
     "scientific": "Lyrurus tetrix",
-    "fr": "Tétras lyre"
+    "fr": "Tétras lyre",
+    "de": "Birkhuhn",
+    "es": "Gallo lira común"
   },
   {
     "en": "Black guillemot",
     "scientific": "Cepphus grylle",
-    "fr": "Guillemot à miroir"
+    "fr": "Guillemot à miroir",
+    "de": "Gryllteiste",
+    "es": "Arao aliblanco"
   },
   {
     "en": "Black kite",
     "scientific": "Milvus migrans",
-    "fr": "Milan noir"
+    "fr": "Milan noir",
+    "de": "Schwarzmilan",
+    "es": "Milano negro"
   },
   {
     "en": "Black lark",
     "scientific": "Melanocorypha yeltoniensis",
-    "fr": "Alouette nègre"
+    "fr": "Alouette nègre",
+    "de": "Schwarzsteppenlerche",
+    "es": "Calandria negra"
   },
   {
     "en": "Black redstart",
     "scientific": "Phoenicurus ochruros",
-    "fr": "Rougequeue noir"
+    "fr": "Rougequeue noir",
+    "de": "Hausrotschwanz",
+    "es": "Colirrojo tizón"
   },
   {
     "en": "Black scoter",
     "scientific": "Melanitta americana",
-    "fr": "Macreuse à bec jaune"
+    "fr": "Macreuse à bec jaune",
+    "de": "Pazifiktrauerente",
+    "es": "Negrón americano"
   },
   {
     "en": "Black stork",
     "scientific": "Ciconia nigra",
-    "fr": "Cigogne noire"
+    "fr": "Cigogne noire",
+    "de": "Schwarzstorch",
+    "es": "Cigüeña negra"
   },
   {
     "en": "Black tern",
     "scientific": "Chlidonias niger",
-    "fr": "Guifette noire"
+    "fr": "Guifette noire",
+    "de": "Trauerseeschwalbe",
+    "es": "Fumarel común"
   },
   {
     "en": "Black wheatear",
     "scientific": "Oenanthe leucura",
-    "fr": "Traquet rieur"
+    "fr": "Traquet rieur",
+    "de": "Trauersteinschmätzer",
+    "es": "Collalba negra"
   },
   {
     "en": "Black woodpecker",
     "scientific": "Dryocopus martius",
-    "fr": "Pic noir"
+    "fr": "Pic noir",
+    "de": "Schwarzspecht",
+    "es": "Picamaderos negro"
   },
   {
     "en": "Black-bellied sandgrouse",
     "scientific": "Pterocles orientalis",
-    "fr": "Ganga unibande"
+    "fr": "Ganga unibande",
+    "de": "Sandflughuhn",
+    "es": "Ganga ortega"
   },
   {
     "en": "Black-billed cuckoo",
     "scientific": "Coccyzus erythropthalmus",
-    "fr": "Coulicou à bec noir"
+    "fr": "Coulicou à bec noir",
+    "de": "Schwarzschnabelkuckuck",
+    "es": "Cuclillo piquinegro"
   },
   {
     "en": "Black-browed albatross",
     "scientific": "Thalassarche melanophris",
-    "fr": "Albatros à sourcils noirs"
+    "fr": "Albatros à sourcils noirs",
+    "de": "Schwarzbrauenalbatros",
+    "es": "Albatros ojeroso"
   },
   {
     "en": "Black-crowned night heron",
     "scientific": "Nycticorax nycticorax",
-    "fr": "Bihoreau gris"
+    "fr": "Bihoreau gris",
+    "de": "Nachtreiher",
+    "es": "Martinete común"
   },
   {
     "en": "Black-crowned sparrow-lark",
     "scientific": "Eremopterix nigriceps",
-    "fr": "Moinelette à front blanc"
+    "fr": "Moinelette à front blanc",
+    "de": "Weißstirnlerche",
+    "es": "Terrera negrita"
   },
   {
     "en": "Black-crowned tchagra",
     "scientific": "Tchagra senegalus",
-    "fr": "Tchagra à tête noire"
+    "fr": "Tchagra à tête noire",
+    "de": "Senegaltschagra",
+    "es": "Chagra del Senegal"
   },
   {
     "en": "Black-headed bunting",
     "scientific": "Emberiza melanocephala",
-    "fr": "Bruant mélanocéphale"
+    "fr": "Bruant mélanocéphale",
+    "de": "Kappenammer",
+    "es": "Escribano cabecinegro"
   },
   {
     "en": "Black-headed gull",
     "scientific": "Chroicocephalus ridibundus",
-    "fr": "Mouette rieuse"
+    "fr": "Mouette rieuse",
+    "de": "Lachmöwe",
+    "es": "Gaviota reidora"
   },
   {
     "en": "Black-legged kittiwake",
     "scientific": "Rissa tridactyla",
-    "fr": "Mouette tridactyle"
+    "fr": "Mouette tridactyle",
+    "de": "Dreizehenmöwe",
+    "es": "Gaviota tridáctila"
   },
   {
     "en": "Black-necked grebe",
     "scientific": "Podiceps nigricollis",
-    "fr": "Grèbe à cou noir"
+    "fr": "Grèbe à cou noir",
+    "de": "Schwarzhalstaucher",
+    "es": "Zampullín cuellinegro"
   },
   {
     "en": "Black-tailed godwit",
     "scientific": "Limosa limosa",
-    "fr": "Barge à queue noire"
+    "fr": "Barge à queue noire",
+    "de": "Uferschnepfe",
+    "es": "Aguja colinegra"
   },
   {
     "en": "Black-throated accentor",
     "scientific": "Prunella atrogularis",
-    "fr": "Accenteur à gorge noire"
+    "fr": "Accenteur à gorge noire",
+    "de": "Schwarzkehlbraunelle",
+    "es": "Acentor gorjinegro"
   },
   {
     "en": "Black-throated loon",
     "scientific": "Gavia arctica",
-    "fr": "Plongeon arctique"
+    "fr": "Plongeon arctique",
+    "de": "Prachttaucher",
+    "es": "Colimbo ártico"
   },
   {
     "en": "Black-throated thrush",
     "scientific": "Turdus atrogularis",
-    "fr": "Grive à gorge noire"
+    "fr": "Grive à gorge noire",
+    "de": "Schwarzkehldrossel",
+    "es": "Zorzal papinegro"
   },
   {
     "en": "Black-winged kite",
     "scientific": "Elanus caeruleus",
-    "fr": "Élanion blanc"
+    "fr": "Élanion blanc",
+    "de": "Gleitaar",
+    "es": "Elanio común"
   },
   {
     "en": "Black-winged pratincole",
     "scientific": "Glareola nordmanni",
-    "fr": "Glaréole à ailes noires"
+    "fr": "Glaréole à ailes noires",
+    "de": "Schwarzflügel-Brachschwalbe",
+    "es": "Canastera alinegra"
   },
   {
     "en": "Black-winged stilt",
     "scientific": "Himantopus himantopus",
-    "fr": "Échasse blanche"
+    "fr": "Échasse blanche",
+    "de": "Stelzenläufer",
+    "es": "Cigüeñuela común"
   },
   {
     "en": "Blackstart",
     "scientific": "Oenanthe melanura",
-    "fr": "Traquet à queue noire"
+    "fr": "Traquet à queue noire",
+    "de": "Schwarzschwanz-Steinschmätzer",
+    "es": "Colinegro común"
   },
   {
     "en": "Blue rock thrush",
     "scientific": "Monticola solitarius",
-    "fr": "Monticole bleu"
+    "fr": "Monticole bleu",
+    "de": "Blaumerle",
+    "es": "Roquero solitario"
   },
   {
     "en": "Blue-cheeked bee-eater",
     "scientific": "Merops persicus",
-    "fr": "Guêpier de Perse"
+    "fr": "Guêpier de Perse",
+    "de": "Blauwangenspint",
+    "es": "Abejaruco persa"
   },
   {
     "en": "Blue-winged teal",
     "scientific": "Spatula discors",
-    "fr": "Sarcelle à ailes bleues"
+    "fr": "Sarcelle à ailes bleues",
+    "de": "Blauflügelente",
+    "es": "Cerceta aliazul"
   },
   {
     "en": "Bluethroat",
     "scientific": "Luscinia svecica",
-    "fr": "Gorgebleue à miroir"
+    "fr": "Gorgebleue à miroir",
+    "de": "Blaukehlchen",
+    "es": "Ruiseñor pechiazul"
   },
   {
     "en": "Blyths pipit",
     "scientific": "Anthus godlewskii",
-    "fr": "Pipit de Godlewski"
+    "fr": "Pipit de Godlewski",
+    "de": "Steppenpieper",
+    "es": "Bisbita estepario"
   },
   {
     "en": "Blyths reed warbler",
     "scientific": "Acrocephalus dumetorum",
-    "fr": "Rousserolle des buissons"
+    "fr": "Rousserolle des buissons",
+    "de": "Buschrohrsänger",
+    "es": "Carricero de Blyth"
   },
   {
     "en": "Bohemian waxwing",
     "scientific": "Bombycilla garrulus",
-    "fr": "Jaseur boréal"
+    "fr": "Jaseur boréal",
+    "de": "Seidenschwanz",
+    "es": "Ampelis europeo"
   },
   {
     "en": "Bolles pigeon",
     "scientific": "Columba bollii",
-    "fr": "Pigeon de Bolle"
+    "fr": "Pigeon de Bolle",
+    "de": "Kanarentaube",
+    "es": "Paloma turqué"
   },
   {
     "en": "Bonapartes gull",
     "scientific": "Chroicocephalus philadelphia",
-    "fr": "Mouette de Bonaparte"
+    "fr": "Mouette de Bonaparte",
+    "de": "Bonapartemöwe",
+    "es": "Gaviota de Bonaparte"
   },
   {
     "en": "Bonellis eagle",
     "scientific": "Aquila fasciata",
-    "fr": "Aigle de Bonelli"
+    "fr": "Aigle de Bonelli",
+    "de": "Habichtsadler",
+    "es": "Águila perdicera"
   },
   {
     "en": "Booted eagle",
     "scientific": "Hieraaetus pennatus",
-    "fr": "Aigle botté"
+    "fr": "Aigle botté",
+    "de": "Zwergadler",
+    "es": "Águila calzada"
   },
   {
     "en": "Booted warbler",
     "scientific": "Iduna caligata",
-    "fr": "Hypolaïs bottée"
+    "fr": "Hypolaïs bottée",
+    "de": "Buschspötter",
+    "es": "Zarcero escita"
   },
   {
     "en": "Boreal owl",
     "scientific": "Aegolius funereus",
-    "fr": "Nyctale de Tengmalm"
+    "fr": "Nyctale de Tengmalm",
+    "de": "Raufußkauz",
+    "es": "Mochuelo boreal"
   },
   {
     "en": "Brambling",
     "scientific": "Fringilla montifringilla",
-    "fr": "Pinson du Nord"
+    "fr": "Pinson du Nord",
+    "de": "Bergfink",
+    "es": "Pinzón real"
   },
   {
     "en": "Brant",
     "scientific": "Branta bernicla",
-    "fr": "Bernache cravant"
+    "fr": "Bernache cravant",
+    "de": "Ringelgans",
+    "es": "Barnacla carinegra"
   },
   {
     "en": "Bridled tern",
     "scientific": "Onychoprion anaethetus",
-    "fr": "Sterne bridée"
+    "fr": "Sterne bridée",
+    "de": "Zügelseeschwalbe",
+    "es": "Charrán embridado"
   },
   {
     "en": "Broad-billed sandpiper",
     "scientific": "Calidris falcinellus",
-    "fr": "Bécasseau falcinelle"
+    "fr": "Bécasseau falcinelle",
+    "de": "Sumpfläufer",
+    "es": "Correlimos falcinelo"
   },
   {
     "en": "Brown booby",
     "scientific": "Sula leucogaster",
-    "fr": "Fou brun"
+    "fr": "Fou brun",
+    "de": "Weißbauchtölpel",
+    "es": "Piquero pardo"
   },
   {
     "en": "Brown fish owl",
     "scientific": "Ketupa zeylonensis",
-    "fr": "Grand-duc brun"
+    "fr": "Grand-duc brun",
+    "de": "Fischuhu",
+    "es": "Búho pescador de Ceilán"
   },
   {
     "en": "Brown shrike",
     "scientific": "Lanius cristatus",
-    "fr": "Pie-grièche brune"
+    "fr": "Pie-grièche brune",
+    "de": "Braunwürger",
+    "es": "Alcaudón pardo"
   },
   {
     "en": "Brown-necked raven",
     "scientific": "Corvus ruficollis",
-    "fr": "Corbeau brun"
+    "fr": "Corbeau brun",
+    "de": "Wüstenrabe",
+    "es": "Cuervo desertícola"
   },
   {
     "en": "Brown-throated martin",
     "scientific": "Riparia paludicola",
-    "fr": "Hirondelle paludicole"
+    "fr": "Hirondelle paludicole",
+    "de": "Braunkehl-Uferschwalbe",
+    "es": "Avión paludícola africano"
   },
   {
     "en": "Buff-bellied pipit",
     "scientific": "Anthus rubescens",
-    "fr": "Pipit d’Amérique"
+    "fr": "Pipit d’Amérique",
+    "de": "Pazifikpieper",
+    "es": "Bisbita norteamericano"
   },
   {
     "en": "Buff-breasted sandpiper",
     "scientific": "Calidris subruficollis",
-    "fr": "Bécasseau roussâtre"
+    "fr": "Bécasseau roussâtre",
+    "de": "Grasläufer",
+    "es": "Correlimos canelo"
   },
   {
     "en": "Bufflehead",
     "scientific": "Bucephala albeola",
-    "fr": "Petit Garrot"
+    "fr": "Petit Garrot",
+    "de": "Büffelkopfente",
+    "es": "Porrón albeola"
   },
   {
     "en": "Bulwers petrel",
     "scientific": "Bulweria bulwerii",
-    "fr": "Pétrel de Bulwer"
+    "fr": "Pétrel de Bulwer",
+    "de": "Bulwersturmvogel",
+    "es": "Petrel de Bulwer"
   },
   {
     "en": "Cackling goose",
     "scientific": "Branta hutchinsii",
-    "fr": "Bernache de Hutchins"
+    "fr": "Bernache de Hutchins",
+    "de": "Zwergkanadagans",
+    "es": "Barnacla canadiense chica"
   },
   {
     "en": "Calandra lark",
     "scientific": "Melanocorypha calandra",
-    "fr": "Alouette calandre"
+    "fr": "Alouette calandre",
+    "de": "Kalanderlerche",
+    "es": "Calandria común"
   },
   {
     "en": "Canada goose",
     "scientific": "Branta canadensis",
-    "fr": "Bernache du Canada"
+    "fr": "Bernache du Canada",
+    "de": "Kanadagans",
+    "es": "Barnacla canadiense grande"
   },
   {
     "en": "Canary Islands chiffchaff",
     "scientific": "Phylloscopus canariensis",
-    "fr": "Pouillot des Canaries"
+    "fr": "Pouillot des Canaries",
+    "de": "Kanarenzilpzalp",
+    "es": "Mosquitero canario"
   },
   {
     "en": "Canary Islands stonechat",
     "scientific": "Saxicola dacotiae",
-    "fr": "Tarier des Canaries"
+    "fr": "Tarier des Canaries",
+    "de": "Kanarenschmätzer",
+    "es": "Tarabilla canaria"
   },
   {
     "en": "Canvasback",
     "scientific": "Aythya valisineria",
-    "fr": "Fuligule à dos blanc"
+    "fr": "Fuligule à dos blanc",
+    "de": "Riesentafelente",
+    "es": "Porrón coacoxtle"
   },
   {
     "en": "Carrion crow",
     "scientific": "Corvus corone",
-    "fr": "Corneille noire"
+    "fr": "Corneille noire",
+    "de": "Rabenkrähe",
+    "es": "Corneja negra"
   },
   {
     "en": "Caspian gull",
     "scientific": "Larus cachinnans",
-    "fr": "Goéland pontique"
+    "fr": "Goéland pontique",
+    "de": "Steppenmöwe",
+    "es": "Gaviota del Caspio"
   },
   {
     "en": "Caspian plover",
     "scientific": "Anarhynchus asiaticus",
-    "fr": "Pluvier asiatique"
+    "fr": "Pluvier asiatique",
+    "de": "Wermutregenpfeifer",
+    "es": "Chorlitejo asiático chico"
   },
   {
     "en": "Caspian snowcock",
     "scientific": "Tetraogallus caspius",
-    "fr": "Tétraogalle de Perse"
+    "fr": "Tétraogalle de Perse",
+    "de": "Kaspikönigshuhn",
+    "es": "Perdigallo del Caspio"
   },
   {
     "en": "Caspian tern",
     "scientific": "Hydroprogne caspia",
-    "fr": "Sterne caspienne"
+    "fr": "Sterne caspienne",
+    "de": "Raubseeschwalbe",
+    "es": "Pagaza piquirroja"
   },
   {
     "en": "Cattle egret",
     "scientific": "Ardea ibis",
-    "fr": "Héron garde-bœufs"
+    "fr": "Héron garde-bœufs",
+    "de": "Kuhreiher",
+    "es": "Garcilla bueyera occidental"
   },
   {
     "en": "Caucasian grouse",
     "scientific": "Lyrurus mlokosiewiczi",
-    "fr": "Tétras du Caucase"
+    "fr": "Tétras du Caucase",
+    "de": "Kaukasusbirkhuhn",
+    "es": "Gallo lira caucasiano"
   },
   {
     "en": "Caucasian snowcock",
     "scientific": "Tetraogallus caucasicus",
-    "fr": "Tétraogalle du Caucase"
+    "fr": "Tétraogalle du Caucase",
+    "de": "Kaukasuskönigshuhn",
+    "es": "Perdigallo caucasiano"
   },
   {
     "en": "Cettis warbler",
     "scientific": "Cettia cetti",
-    "fr": "Bouscarle de Cetti"
+    "fr": "Bouscarle de Cetti",
+    "de": "Seidensänger",
+    "es": "Cetia ruiseñor"
   },
   {
     "en": "Chestnut bunting",
     "scientific": "Emberiza rutila",
-    "fr": "Bruant roux"
+    "fr": "Bruant roux",
+    "de": "Rötelammer",
+    "es": "Escribano herrumbroso"
   },
   {
     "en": "Chukar partridge",
     "scientific": "Alectoris chukar",
-    "fr": "Perdrix choukar"
+    "fr": "Perdrix choukar",
+    "de": "Chukarhuhn",
+    "es": "Perdiz chúcar"
   },
   {
     "en": "Cinereous bunting",
     "scientific": "Emberiza cineracea",
-    "fr": "Bruant cendré"
+    "fr": "Bruant cendré",
+    "de": "Türkenammer",
+    "es": "Escribano cinéreo"
   },
   {
     "en": "Cinereous vulture",
     "scientific": "Aegypius monachus",
-    "fr": "Vautour moine"
+    "fr": "Vautour moine",
+    "de": "Mönchsgeier",
+    "es": "Buitre negro"
   },
   {
     "en": "Cirl bunting",
     "scientific": "Emberiza cirlus",
-    "fr": "Bruant zizi"
+    "fr": "Bruant zizi",
+    "de": "Zaunammer",
+    "es": "Escribano soteño"
   },
   {
     "en": "Citril finch",
     "scientific": "Carduelis citrinella",
-    "fr": "Venturon montagnard"
+    "fr": "Venturon montagnard",
+    "de": "Zitronenzeisig",
+    "es": "Verderón serrano"
   },
   {
     "en": "Citrine wagtail",
     "scientific": "Motacilla citreola",
-    "fr": "Bergeronnette citrine"
+    "fr": "Bergeronnette citrine",
+    "de": "Zitronenstelze",
+    "es": "Lavandera cetrina"
   },
   {
     "en": "Clamorous reed warbler",
     "scientific": "Acrocephalus stentoreus",
-    "fr": "Rousserolle stentor"
+    "fr": "Rousserolle stentor",
+    "de": "Stentorrohrsänger",
+    "es": "Carricero estentóreo"
   },
   {
     "en": "Coal tit",
     "scientific": "Periparus ater",
-    "fr": "Mésange noire"
+    "fr": "Mésange noire",
+    "de": "Tannenmeise",
+    "es": "Carbonero garrapinos"
   },
   {
     "en": "Collared flycatcher",
     "scientific": "Ficedula albicollis",
-    "fr": "Gobemouche à collier"
+    "fr": "Gobemouche à collier",
+    "de": "Halsbandschnäpper",
+    "es": "Papamoscas acollarado"
   },
   {
     "en": "Collared pratincole",
     "scientific": "Glareola pratincola",
-    "fr": "Glaréole à collier"
+    "fr": "Glaréole à collier",
+    "de": "Rotflügel-Brachschwalbe",
+    "es": "Canastera común"
   },
   {
     "en": "Common blackbird",
     "scientific": "Turdus merula",
-    "fr": "Merle noir"
+    "fr": "Merle noir",
+    "de": "Amsel",
+    "es": "Mirlo común"
   },
   {
     "en": "Common bulbul",
     "scientific": "Pycnonotus barbatus",
-    "fr": "Bulbul des jardins"
+    "fr": "Bulbul des jardins",
+    "de": "Graubülbül",
+    "es": "Bulbul naranjero"
   },
   {
     "en": "Common buttonquail",
     "scientific": "Turnix sylvaticus",
-    "fr": "Turnix d’Andalousie"
+    "fr": "Turnix d’Andalousie",
+    "de": "Laufhühnchen",
+    "es": "Torillo andaluz"
   },
   {
     "en": "Common buzzard",
     "scientific": "Buteo buteo",
-    "fr": "Buse variable"
+    "fr": "Buse variable",
+    "de": "Mäusebussard",
+    "es": "Busardo ratonero"
   },
   {
     "en": "Common chaffinch",
     "scientific": "Fringilla coelebs",
-    "fr": "Pinson des arbres"
+    "fr": "Pinson des arbres",
+    "de": "Buchfink",
+    "es": "Pinzón vulgar"
   },
   {
     "en": "Common chiffchaff",
     "scientific": "Phylloscopus collybita",
-    "fr": "Pouillot véloce"
+    "fr": "Pouillot véloce",
+    "de": "Zilpzalp",
+    "es": "Mosquitero común"
   },
   {
     "en": "Common crane",
     "scientific": "Grus grus",
-    "fr": "Grue cendrée"
+    "fr": "Grue cendrée",
+    "de": "Kranich",
+    "es": "Grulla común"
   },
   {
     "en": "Common cuckoo",
     "scientific": "Cuculus canorus",
-    "fr": "Coucou gris"
+    "fr": "Coucou gris",
+    "de": "Kuckuck",
+    "es": "Cuco común"
   },
   {
     "en": "Common eider",
     "scientific": "Somateria mollissima",
-    "fr": "Eider à duvet"
+    "fr": "Eider à duvet",
+    "de": "Eiderente",
+    "es": "Éider común"
   },
   {
     "en": "Common firecrest",
     "scientific": "Regulus ignicapilla",
-    "fr": "Roitelet triple-bandeau"
+    "fr": "Roitelet triple-bandeau",
+    "de": "Sommergoldhähnchen",
+    "es": "Reyezuelo listado"
   },
   {
     "en": "Common goldeneye",
     "scientific": "Bucephala clangula",
-    "fr": "Garrot à œil d’or"
+    "fr": "Garrot à œil d’or",
+    "de": "Schellente",
+    "es": "Porrón osculado"
   },
   {
     "en": "Common grasshopper warbler",
     "scientific": "Locustella naevia",
-    "fr": "Locustelle tachetée"
+    "fr": "Locustelle tachetée",
+    "de": "Feldschwirl",
+    "es": "Buscarla pintoja"
   },
   {
     "en": "Common greenshank",
     "scientific": "Tringa nebularia",
-    "fr": "Chevalier aboyeur"
+    "fr": "Chevalier aboyeur",
+    "de": "Grünschenkel",
+    "es": "Archibebe claro"
   },
   {
     "en": "Common gull",
     "scientific": "Larus canus",
-    "fr": "Goéland cendré"
+    "fr": "Goéland cendré",
+    "de": "Sturmmöwe",
+    "es": "Gaviota cana"
   },
   {
     "en": "Common house martin",
     "scientific": "Delichon urbicum",
-    "fr": "Hirondelle de fenêtre"
+    "fr": "Hirondelle de fenêtre",
+    "de": "Mehlschwalbe",
+    "es": "Avión común occidental"
   },
   {
     "en": "Common kestrel",
     "scientific": "Falco tinnunculus",
-    "fr": "Faucon crécerelle"
+    "fr": "Faucon crécerelle",
+    "de": "Turmfalke",
+    "es": "Cernícalo vulgar"
   },
   {
     "en": "Common kingfisher",
     "scientific": "Alcedo atthis",
-    "fr": "Martin-pêcheur d’Europe"
+    "fr": "Martin-pêcheur d’Europe",
+    "de": "Eisvogel",
+    "es": "Martín pescador común"
   },
   {
     "en": "Common linnet",
     "scientific": "Linaria cannabina",
-    "fr": "Linotte mélodieuse"
+    "fr": "Linotte mélodieuse",
+    "de": "Bluthänfling",
+    "es": "Pardillo común"
   },
   {
     "en": "Common loon",
     "scientific": "Gavia immer",
-    "fr": "Plongeon huard"
+    "fr": "Plongeon huard",
+    "de": "Eistaucher",
+    "es": "Colimbo grande"
   },
   {
     "en": "Common merganser",
     "scientific": "Mergus merganser",
-    "fr": "Grand Harle"
+    "fr": "Grand Harle",
+    "de": "Gänsesäger",
+    "es": "Serreta grande"
   },
   {
     "en": "Common moorhen",
     "scientific": "Gallinula chloropus",
-    "fr": "Gallinule poule-d’eau"
+    "fr": "Gallinule poule-d’eau",
+    "de": "Teichhuhn",
+    "es": "Gallineta común"
   },
   {
     "en": "Common murre",
     "scientific": "Uria aalge",
-    "fr": "Guillemot marmette"
+    "fr": "Guillemot marmette",
+    "de": "Trottellumme",
+    "es": "Arao común"
   },
   {
     "en": "Common nighthawk",
     "scientific": "Chordeiles minor",
-    "fr": "Engoulevent d’Amérique"
+    "fr": "Engoulevent d’Amérique",
+    "de": "Falkennachtschwalbe",
+    "es": "Añapero yanqui"
   },
   {
     "en": "Common nightingale",
     "scientific": "Luscinia megarhynchos",
-    "fr": "Rossignol philomèle"
+    "fr": "Rossignol philomèle",
+    "de": "Nachtigall",
+    "es": "Ruiseñor común"
   },
   {
     "en": "Common pheasant",
     "scientific": "Phasianus colchicus",
-    "fr": "Faisan de Colchide"
+    "fr": "Faisan de Colchide",
+    "de": "Jagdfasan",
+    "es": "Faisán vulgar"
   },
   {
     "en": "Common pochard",
     "scientific": "Aythya ferina",
-    "fr": "Fuligule milouin"
+    "fr": "Fuligule milouin",
+    "de": "Tafelente",
+    "es": "Porrón europeo"
   },
   {
     "en": "Common quail",
     "scientific": "Coturnix coturnix",
-    "fr": "Caille des blés"
+    "fr": "Caille des blés",
+    "de": "Wachtel",
+    "es": "Codorniz común"
   },
   {
     "en": "Common raven",
     "scientific": "Corvus corax",
-    "fr": "Grand Corbeau"
+    "fr": "Grand Corbeau",
+    "de": "Kolkrabe",
+    "es": "Cuervo grande"
   },
   {
     "en": "Common redpoll",
     "scientific": "Acanthis flammea",
-    "fr": "Sizerin flammé"
+    "fr": "Sizerin flammé",
+    "de": "Taigabirkenzeisig",
+    "es": "Pardillo norteño"
   },
   {
     "en": "Common redshank",
     "scientific": "Tringa totanus",
-    "fr": "Chevalier gambette"
+    "fr": "Chevalier gambette",
+    "de": "Rotschenkel",
+    "es": "Archibebe común"
   },
   {
     "en": "Common redstart",
     "scientific": "Phoenicurus phoenicurus",
-    "fr": "Rougequeue à front blanc"
+    "fr": "Rougequeue à front blanc",
+    "de": "Gartenrotschwanz",
+    "es": "Colirrojo real"
   },
   {
     "en": "Common reed bunting",
     "scientific": "Emberiza schoeniclus",
-    "fr": "Bruant des roseaux"
+    "fr": "Bruant des roseaux",
+    "de": "Rohrammer",
+    "es": "Escribano palustre"
   },
   {
     "en": "Common reed warbler",
     "scientific": "Acrocephalus scirpaceus",
-    "fr": "Rousserolle effarvatte"
+    "fr": "Rousserolle effarvatte",
+    "de": "Teichrohrsänger",
+    "es": "Carricero común"
   },
   {
     "en": "Common ringed plover",
     "scientific": "Charadrius hiaticula",
-    "fr": "Pluvier grand-gravelot"
+    "fr": "Pluvier grand-gravelot",
+    "de": "Sandregenpfeifer",
+    "es": "Chorlitejo grande"
   },
   {
     "en": "Common rock thrush",
     "scientific": "Monticola saxatilis",
-    "fr": "Monticole de roche"
+    "fr": "Monticole de roche",
+    "de": "Steinrötel",
+    "es": "Roquero rojo"
   },
   {
     "en": "Common rosefinch",
     "scientific": "Carpodacus erythrinus",
-    "fr": "Roselin cramoisi"
+    "fr": "Roselin cramoisi",
+    "de": "Karmingimpel",
+    "es": "Camachuelo carminoso"
   },
   {
     "en": "Common sandpiper",
     "scientific": "Actitis hypoleucos",
-    "fr": "Chevalier guignette"
+    "fr": "Chevalier guignette",
+    "de": "Flussuferläufer",
+    "es": "Andarríos chico"
   },
   {
     "en": "Common scoter",
     "scientific": "Melanitta nigra",
-    "fr": "Macreuse noire"
+    "fr": "Macreuse noire",
+    "de": "Trauerente",
+    "es": "Negrón común"
   },
   {
     "en": "Common shelduck",
     "scientific": "Tadorna tadorna",
-    "fr": "Tadorne de Belon"
+    "fr": "Tadorne de Belon",
+    "de": "Brandgans",
+    "es": "Tarro blanco"
   },
   {
     "en": "Common snipe",
     "scientific": "Gallinago gallinago",
-    "fr": "Bécassine des marais"
+    "fr": "Bécassine des marais",
+    "de": "Bekassine",
+    "es": "Agachadiza común"
   },
   {
     "en": "Common starling",
     "scientific": "Sturnus vulgaris",
-    "fr": "Étourneau sansonnet"
+    "fr": "Étourneau sansonnet",
+    "de": "Star",
+    "es": "Estornino pinto"
   },
   {
     "en": "Common swift",
     "scientific": "Apus apus",
-    "fr": "Martinet noir"
+    "fr": "Martinet noir",
+    "de": "Mauersegler",
+    "es": "Vencejo común"
   },
   {
     "en": "Common tern",
     "scientific": "Sterna hirundo",
-    "fr": "Sterne pierregarin"
+    "fr": "Sterne pierregarin",
+    "de": "Flussseeschwalbe",
+    "es": "Charrán común"
   },
   {
     "en": "Common whitethroat",
     "scientific": "Curruca communis",
-    "fr": "Fauvette grisette"
+    "fr": "Fauvette grisette",
+    "de": "Dorngrasmücke",
+    "es": "Curruca zarcera"
   },
   {
     "en": "Common wood pigeon",
     "scientific": "Columba palumbus",
-    "fr": "Pigeon ramier"
+    "fr": "Pigeon ramier",
+    "de": "Ringeltaube",
+    "es": "Paloma torcaz"
   },
   {
     "en": "Corn bunting",
     "scientific": "Emberiza calandra",
-    "fr": "Bruant proyer"
+    "fr": "Bruant proyer",
+    "de": "Grauammer",
+    "es": "Escribano triguero"
   },
   {
     "en": "Corn crake",
     "scientific": "Crex crex",
-    "fr": "Râle des genêts"
+    "fr": "Râle des genêts",
+    "de": "Wachtelkönig",
+    "es": "Guión de codornices"
   },
   {
     "en": "Corsican finch",
     "scientific": "Carduelis corsicana",
-    "fr": "Venturon corse"
+    "fr": "Venturon corse",
+    "de": "Korsenzeisig",
+    "es": "Verderón corso"
   },
   {
     "en": "Corsican nuthatch",
     "scientific": "Sitta whiteheadi",
-    "fr": "Sittelle corse"
+    "fr": "Sittelle corse",
+    "de": "Korsenkleiber",
+    "es": "Trepador corso"
   },
   {
     "en": "Corys shearwater",
     "scientific": "Calonectris borealis",
-    "fr": "Puffin cendré"
+    "fr": "Puffin cendré",
+    "de": "Corysturmtaucher",
+    "es": "Pardela cenicienta canaria"
   },
   {
     "en": "Cream-colored courser",
     "scientific": "Cursorius cursor",
-    "fr": "Courvite isabelle"
+    "fr": "Courvite isabelle",
+    "de": "Rennvogel",
+    "es": "Corredor sahariano"
   },
   {
     "en": "Crested honey buzzard",
     "scientific": "Pernis ptilorhynchus",
-    "fr": "Bondrée orientale"
+    "fr": "Bondrée orientale",
+    "de": "Schopfwespenbussard",
+    "es": "Abejero oriental"
   },
   {
     "en": "Crested lark",
     "scientific": "Galerida cristata",
-    "fr": "Cochevis huppé"
+    "fr": "Cochevis huppé",
+    "de": "Haubenlerche",
+    "es": "Cogujada común"
   },
   {
     "en": "Crested tit",
     "scientific": "Lophophanes cristatus",
-    "fr": "Mésange huppée"
+    "fr": "Mésange huppée",
+    "de": "Haubenmeise",
+    "es": "Herrerillo capuchino"
   },
   {
     "en": "Cretzschmars bunting",
     "scientific": "Emberiza caesia",
-    "fr": "Bruant cendrillard"
+    "fr": "Bruant cendrillard",
+    "de": "Grauortolan",
+    "es": "Escribano ceniciento"
   },
   {
     "en": "Crowned sandgrouse",
     "scientific": "Pterocles coronatus",
-    "fr": "Ganga couronné"
+    "fr": "Ganga couronné",
+    "de": "Kronenflughuhn",
+    "es": "Ganga coronada"
   },
   {
     "en": "Curlew sandpiper",
     "scientific": "Calidris ferruginea",
-    "fr": "Bécasseau cocorli"
+    "fr": "Bécasseau cocorli",
+    "de": "Sichelstrandläufer",
+    "es": "Correlimos zarapitín"
   },
   {
     "en": "Cyprus scops owl",
     "scientific": "Otus cyprius",
-    "fr": "Petit-duc de Chypre"
+    "fr": "Petit-duc de Chypre",
+    "de": "Zypern-Zwergohreule",
+    "es": "Autillo chipriota"
   },
   {
     "en": "Cyprus warbler",
     "scientific": "Curruca melanothorax",
-    "fr": "Fauvette de Chypre"
+    "fr": "Fauvette de Chypre",
+    "de": "Schuppengrasmücke",
+    "es": "Curruca chipriota"
   },
   {
     "en": "Cyprus wheatear",
     "scientific": "Oenanthe cypriaca",
-    "fr": "Traquet de Chypre"
+    "fr": "Traquet de Chypre",
+    "de": "Zypernsteinschmätzer",
+    "es": "Collalba chipriota"
   },
   {
     "en": "Dalmatian pelican",
     "scientific": "Pelecanus crispus",
-    "fr": "Pélican frisé"
+    "fr": "Pélican frisé",
+    "de": "Krauskopfpelikan",
+    "es": "Pelícano ceñudo"
   },
   {
     "en": "Dark chanting goshawk",
     "scientific": "Melierax metabates",
-    "fr": "Autour sombre"
+    "fr": "Autour sombre",
+    "de": "Graubürzel-Singhabicht",
+    "es": "Azor lagartijero oscuro"
   },
   {
     "en": "Dartford warbler",
     "scientific": "Curruca undata",
-    "fr": "Fauvette pitchou"
+    "fr": "Fauvette pitchou",
+    "de": "Provencegrasmücke",
+    "es": "Curruca rabilarga"
   },
   {
     "en": "Dead Sea sparrow",
     "scientific": "Passer moabiticus",
-    "fr": "Moineau de la mer Morte"
+    "fr": "Moineau de la mer Morte",
+    "de": "Moabsperling",
+    "es": "Gorrión del Mar Muerto"
   },
   {
     "en": "Demoiselle crane",
     "scientific": "Grus virgo",
-    "fr": "Grue demoiselle"
+    "fr": "Grue demoiselle",
+    "de": "Jungfernkranich",
+    "es": "Grulla damisela"
   },
   {
     "en": "Desert finch",
     "scientific": "Rhodospiza obsoleta",
-    "fr": "Roselin de Lichtenstein"
+    "fr": "Roselin de Lichtenstein",
+    "de": "Weißflügelgimpel",
+    "es": "Camachuelo desertícola"
   },
   {
     "en": "Desert lark",
     "scientific": "Ammomanes deserti",
-    "fr": "Ammomane isabelline"
+    "fr": "Ammomane isabelline",
+    "de": "Steinlerche",
+    "es": "Terrera sahariana"
   },
   {
     "en": "Desert sparrow",
     "scientific": "Passer simplex",
-    "fr": "Moineau blanc"
+    "fr": "Moineau blanc",
+    "de": "Wüstensperling",
+    "es": "Gorrión sahariano"
   },
   {
     "en": "Desert wheatear",
     "scientific": "Oenanthe deserti",
-    "fr": "Traquet du désert"
+    "fr": "Traquet du désert",
+    "de": "Wüstensteinschmätzer",
+    "es": "Collalba desértica"
   },
   {
     "en": "Double-spurred spurfowl",
     "scientific": "Pternistis bicalcaratus",
-    "fr": "Francolin à double éperon"
+    "fr": "Francolin à double éperon",
+    "de": "Doppelspornfrankolin",
+    "es": "Francolín biespolado"
   },
   {
     "en": "Dunlin",
     "scientific": "Calidris alpina",
-    "fr": "Bécasseau variable"
+    "fr": "Bécasseau variable",
+    "de": "Alpenstrandläufer",
+    "es": "Correlimos común"
   },
   {
     "en": "Dunnock",
     "scientific": "Prunella modularis",
-    "fr": "Accenteur mouchet"
+    "fr": "Accenteur mouchet",
+    "de": "Heckenbraunelle",
+    "es": "Acentor común"
   },
   {
     "en": "Dunns lark",
     "scientific": "Eremalauda dunni",
-    "fr": "Alouette de Dunn"
+    "fr": "Alouette de Dunn",
+    "de": "Einödlerche",
+    "es": "Alondra de Dunn"
   },
   {
     "en": "Duponts lark",
     "scientific": "Chersophilus duponti",
-    "fr": "Alouette de Dupont"
+    "fr": "Alouette de Dupont",
+    "de": "Dupontlerche",
+    "es": "Alondra ricotí"
   },
   {
     "en": "Dusky thrush",
     "scientific": "Turdus eunomus",
-    "fr": "Grive à ailes rousses"
+    "fr": "Grive à ailes rousses",
+    "de": "Rostflügeldrossel",
+    "es": "Zorzal eunomo"
   },
   {
     "en": "Dusky warbler",
     "scientific": "Phylloscopus fuscatus",
-    "fr": "Pouillot brun"
+    "fr": "Pouillot brun",
+    "de": "Dunkellaubsänger",
+    "es": "Mosquitero sombrío"
   },
   {
     "en": "Eastern Bonellis warbler",
     "scientific": "Phylloscopus orientalis",
-    "fr": "Pouillot oriental"
+    "fr": "Pouillot oriental",
+    "de": "Balkanlaubsänger",
+    "es": "Mosquitero oriental"
   },
   {
     "en": "Eastern Orphean warbler",
     "scientific": "Curruca crassirostris",
-    "fr": "Fauvette orphéane"
+    "fr": "Fauvette orphéane",
+    "de": "Nachtigallengrasmücke",
+    "es": "Curruca mirlona oriental"
   },
   {
     "en": "Eastern black-eared wheatear",
     "scientific": "Oenanthe melanoleuca",
-    "fr": "Traquet noir et blanc"
+    "fr": "Traquet noir et blanc",
+    "de": "Balkansteinschmätzer",
+    "es": "Collalba rubia oriental"
   },
   {
     "en": "Eastern imperial eagle",
     "scientific": "Aquila heliaca",
-    "fr": "Aigle impérial"
+    "fr": "Aigle impérial",
+    "de": "Kaiseradler",
+    "es": "Águila imperial oriental"
   },
   {
     "en": "Eastern olivaceous warbler",
     "scientific": "Iduna pallida",
-    "fr": "Hypolaïs pâle"
+    "fr": "Hypolaïs pâle",
+    "de": "Blassspötter",
+    "es": "Zarcero pálido"
   },
   {
     "en": "Eastern rock nuthatch",
     "scientific": "Sitta tephronota",
-    "fr": "Sittelle des rochers"
+    "fr": "Sittelle des rochers",
+    "de": "Klippenkleiber",
+    "es": "Trepador rupestre oriental"
   },
   {
     "en": "Eastern subalpine warbler",
     "scientific": "Curruca cantillans",
-    "fr": "Fauvette des Balkans"
+    "fr": "Fauvette des Balkans",
+    "de": "Balkan-Bartgrasmücke",
+    "es": "Curruca carrasqueña oriental"
   },
   {
     "en": "Eastern yellow wagtail",
     "scientific": "Motacilla tschutschensis",
-    "fr": "Bergeronnette de Béringie"
+    "fr": "Bergeronnette de Béringie",
+    "de": "Tschuktschenstelze",
+    "es": "Lavandera de Chukotka"
   },
   {
     "en": "Egyptian goose",
     "scientific": "Alopochen aegyptiaca",
-    "fr": "Ouette d’Égypte"
+    "fr": "Ouette d’Égypte",
+    "de": "Nilgans",
+    "es": "Ganso del Nilo"
   },
   {
     "en": "Egyptian nightjar",
     "scientific": "Caprimulgus aegyptius",
-    "fr": "Engoulevent du désert"
+    "fr": "Engoulevent du désert",
+    "de": "Pharaonennachtschwalbe",
+    "es": "Chotacabras egipcio"
   },
   {
     "en": "Egyptian vulture",
     "scientific": "Neophron percnopterus",
-    "fr": "Percnoptère d’Égypte"
+    "fr": "Percnoptère d’Égypte",
+    "de": "Schmutzgeier",
+    "es": "Alimoche común"
   },
   {
     "en": "Eleonoras falcon",
     "scientific": "Falco eleonorae",
-    "fr": "Faucon d’Éléonore"
+    "fr": "Faucon d’Éléonore",
+    "de": "Eleonorenfalke",
+    "es": "Halcón de Eleonora"
   },
   {
     "en": "Eurasian blackcap",
     "scientific": "Sylvia atricapilla",
-    "fr": "Fauvette à tête noire"
+    "fr": "Fauvette à tête noire",
+    "de": "Mönchsgrasmücke",
+    "es": "Curruca capirotada"
   },
   {
     "en": "Eurasian blue tit",
     "scientific": "Cyanistes caeruleus",
-    "fr": "Mésange bleue"
+    "fr": "Mésange bleue",
+    "de": "Blaumeise",
+    "es": "Herrerillo común"
   },
   {
     "en": "Eurasian bullfinch",
     "scientific": "Pyrrhula pyrrhula",
-    "fr": "Bouvreuil pivoine"
+    "fr": "Bouvreuil pivoine",
+    "de": "Gimpel",
+    "es": "Camachuelo común"
   },
   {
     "en": "Eurasian collared dove",
     "scientific": "Streptopelia decaocto",
-    "fr": "Tourterelle turque"
+    "fr": "Tourterelle turque",
+    "de": "Türkentaube",
+    "es": "Tórtola turca"
   },
   {
     "en": "Eurasian coot",
     "scientific": "Fulica atra",
-    "fr": "Foulque macroule"
+    "fr": "Foulque macroule",
+    "de": "Blässhuhn",
+    "es": "Focha común"
   },
   {
     "en": "Eurasian crag martin",
     "scientific": "Ptyonoprogne rupestris",
-    "fr": "Hirondelle de rochers"
+    "fr": "Hirondelle de rochers",
+    "de": "Felsenschwalbe",
+    "es": "Avión roquero"
   },
   {
     "en": "Eurasian curlew",
     "scientific": "Numenius arquata",
-    "fr": "Courlis cendré"
+    "fr": "Courlis cendré",
+    "de": "Brachvogel",
+    "es": "Zarapito real"
   },
   {
     "en": "Eurasian dotterel",
     "scientific": "Eudromias morinellus",
-    "fr": "Pluvier guignard"
+    "fr": "Pluvier guignard",
+    "de": "Mornellregenpfeifer",
+    "es": "Chorlito carambolo"
   },
   {
     "en": "Eurasian eagle-owl",
     "scientific": "Bubo bubo",
-    "fr": "Grand-duc d’Europe"
+    "fr": "Grand-duc d’Europe",
+    "de": "Uhu",
+    "es": "Búho real"
   },
   {
     "en": "Eurasian golden oriole",
     "scientific": "Oriolus oriolus",
-    "fr": "Loriot d’Europe"
+    "fr": "Loriot d’Europe",
+    "de": "Pirol",
+    "es": "Oropéndola europea"
   },
   {
     "en": "Eurasian hobby",
     "scientific": "Falco subbuteo",
-    "fr": "Faucon hobereau"
+    "fr": "Faucon hobereau",
+    "de": "Baumfalke",
+    "es": "Alcotán europeo"
   },
   {
     "en": "Eurasian hoopoe",
     "scientific": "Upupa epops",
-    "fr": "Huppe fasciée"
+    "fr": "Huppe fasciée",
+    "de": "Wiedehopf",
+    "es": "Abubilla común"
   },
   {
     "en": "Eurasian jay",
     "scientific": "Garrulus glandarius",
-    "fr": "Geai des chênes"
+    "fr": "Geai des chênes",
+    "de": "Eichelhäher",
+    "es": "Arrendajo euroasiático"
   },
   {
     "en": "Eurasian magpie",
     "scientific": "Pica pica",
-    "fr": "Pie bavarde"
+    "fr": "Pie bavarde",
+    "de": "Elster",
+    "es": "Urraca común"
   },
   {
     "en": "Eurasian nuthatch",
     "scientific": "Sitta europaea",
-    "fr": "Sittelle torchepot"
+    "fr": "Sittelle torchepot",
+    "de": "Kleiber",
+    "es": "Trepador azul"
   },
   {
     "en": "Eurasian oystercatcher",
     "scientific": "Haematopus ostralegus",
-    "fr": "Huîtrier pie"
+    "fr": "Huîtrier pie",
+    "de": "Austernfischer",
+    "es": "Ostrero euroasiático"
   },
   {
     "en": "Eurasian penduline tit",
     "scientific": "Remiz pendulinus",
-    "fr": "Rémiz penduline"
+    "fr": "Rémiz penduline",
+    "de": "Beutelmeise",
+    "es": "Pájaro moscón europeo"
   },
   {
     "en": "Eurasian pygmy owl",
     "scientific": "Glaucidium passerinum",
-    "fr": "Chevêchette d’Europe"
+    "fr": "Chevêchette d’Europe",
+    "de": "Sperlingskauz",
+    "es": "Mochuelo alpino"
   },
   {
     "en": "Eurasian scops owl",
     "scientific": "Otus scops",
-    "fr": "Petit-duc scops"
+    "fr": "Petit-duc scops",
+    "de": "Zwergohreule",
+    "es": "Autillo europeo"
   },
   {
     "en": "Eurasian siskin",
     "scientific": "Spinus spinus",
-    "fr": "Tarin des aulnes"
+    "fr": "Tarin des aulnes",
+    "de": "Erlenzeisig",
+    "es": "Jilguero lúgano"
   },
   {
     "en": "Eurasian skylark",
     "scientific": "Alauda arvensis",
-    "fr": "Alouette des champs"
+    "fr": "Alouette des champs",
+    "de": "Feldlerche",
+    "es": "Alondra común"
   },
   {
     "en": "Eurasian sparrowhawk",
     "scientific": "Accipiter nisus",
-    "fr": "Épervier d’Europe"
+    "fr": "Épervier d’Europe",
+    "de": "Sperber",
+    "es": "Gavilán común"
   },
   {
     "en": "Eurasian spoonbill",
     "scientific": "Platalea leucorodia",
-    "fr": "Spatule blanche"
+    "fr": "Spatule blanche",
+    "de": "Löffler",
+    "es": "Espátula común"
   },
   {
     "en": "Eurasian stone-curlew",
     "scientific": "Burhinus oedicnemus",
-    "fr": "Œdicnème criard"
+    "fr": "Œdicnème criard",
+    "de": "Triel",
+    "es": "Alcaraván común"
   },
   {
     "en": "Eurasian teal",
     "scientific": "Anas crecca",
-    "fr": "Sarcelle d’hiver"
+    "fr": "Sarcelle d’hiver",
+    "de": "Krickente",
+    "es": "Cerceta común"
   },
   {
     "en": "Eurasian three-toed woodpecker",
     "scientific": "Picoides tridactylus",
-    "fr": "Pic tridactyle"
+    "fr": "Pic tridactyle",
+    "de": "Dreizehenspecht",
+    "es": "Pico tridáctilo"
   },
   {
     "en": "Eurasian tree sparrow",
     "scientific": "Passer montanus",
-    "fr": "Moineau friquet"
+    "fr": "Moineau friquet",
+    "de": "Feldsperling",
+    "es": "Gorrión molinero"
   },
   {
     "en": "Eurasian treecreeper",
     "scientific": "Certhia familiaris",
-    "fr": "Grimpereau des bois"
+    "fr": "Grimpereau des bois",
+    "de": "Waldbaumläufer",
+    "es": "Agateador euroasiático"
   },
   {
     "en": "Eurasian whimbrel",
     "scientific": "Numenius phaeopus",
-    "fr": "Courlis corlieu"
+    "fr": "Courlis corlieu",
+    "de": "Regenbrachvogel",
+    "es": "Zarapito trinador"
   },
   {
     "en": "Eurasian wigeon",
     "scientific": "Mareca penelope",
-    "fr": "Canard siffleur"
+    "fr": "Canard siffleur",
+    "de": "Pfeifente",
+    "es": "Silbón europeo"
   },
   {
     "en": "Eurasian woodcock",
     "scientific": "Scolopax rusticola",
-    "fr": "Bécasse des bois"
+    "fr": "Bécasse des bois",
+    "de": "Waldschnepfe",
+    "es": "Chocha perdiz"
   },
   {
     "en": "Eurasian wren",
     "scientific": "Troglodytes troglodytes",
-    "fr": "Troglodyte mignon"
+    "fr": "Troglodyte mignon",
+    "de": "Zaunkönig",
+    "es": "Chochín paleártico"
   },
   {
     "en": "Eurasian wryneck",
     "scientific": "Jynx torquilla",
-    "fr": "Torcol fourmilier"
+    "fr": "Torcol fourmilier",
+    "de": "Wendehals",
+    "es": "Torcecuello euroasiático"
   },
   {
     "en": "European bee-eater",
     "scientific": "Merops apiaster",
-    "fr": "Guêpier d’Europe"
+    "fr": "Guêpier d’Europe",
+    "de": "Bienenfresser",
+    "es": "Abejaruco europeo"
   },
   {
     "en": "European golden plover",
     "scientific": "Pluvialis apricaria",
-    "fr": "Pluvier doré"
+    "fr": "Pluvier doré",
+    "de": "Goldregenpfeifer",
+    "es": "Chorlito dorado europeo"
   },
   {
     "en": "European goldfinch",
     "scientific": "Carduelis carduelis",
-    "fr": "Chardonneret élégant"
+    "fr": "Chardonneret élégant",
+    "de": "Stieglitz",
+    "es": "Jilguero europeo"
   },
   {
     "en": "European green woodpecker",
     "scientific": "Picus viridis",
-    "fr": "Pic vert"
+    "fr": "Pic vert",
+    "de": "Grünspecht",
+    "es": "Pito real euroasiático"
   },
   {
     "en": "European greenfinch",
     "scientific": "Chloris chloris",
-    "fr": "Verdier d’Europe"
+    "fr": "Verdier d’Europe",
+    "de": "Grünfink",
+    "es": "Verderón común"
   },
   {
     "en": "European herring gull",
     "scientific": "Larus argentatus",
-    "fr": "Goéland argenté"
+    "fr": "Goéland argenté",
+    "de": "Silbermöwe",
+    "es": "Gaviota argéntea europea"
   },
   {
     "en": "European honey buzzard",
     "scientific": "Pernis apivorus",
-    "fr": "Bondrée apivore"
+    "fr": "Bondrée apivore",
+    "de": "Wespenbussard",
+    "es": "Abejero europeo"
   },
   {
     "en": "European nightjar",
     "scientific": "Caprimulgus europaeus",
-    "fr": "Engoulevent d’Europe"
+    "fr": "Engoulevent d’Europe",
+    "de": "Nachtschwalbe",
+    "es": "Chotacabras europeo"
   },
   {
     "en": "European pied flycatcher",
     "scientific": "Ficedula hypoleuca",
-    "fr": "Gobemouche noir"
+    "fr": "Gobemouche noir",
+    "de": "Trauerschnäpper",
+    "es": "Papamoscas cerrojillo"
   },
   {
     "en": "European robin",
     "scientific": "Erithacus rubecula",
-    "fr": "Rougegorge familier"
+    "fr": "Rougegorge familier",
+    "de": "Rotkehlchen",
+    "es": "Petirrojo europeo"
   },
   {
     "en": "European roller",
     "scientific": "Coracias garrulus",
-    "fr": "Rollier d’Europe"
+    "fr": "Rollier d’Europe",
+    "de": "Blauracke",
+    "es": "Carraca europea"
   },
   {
     "en": "European serin",
     "scientific": "Serinus serinus",
-    "fr": "Serin cini"
+    "fr": "Serin cini",
+    "de": "Girlitz",
+    "es": "Serín verdecillo"
   },
   {
     "en": "European shag",
     "scientific": "Gulosus aristotelis",
-    "fr": "Cormoran huppé"
+    "fr": "Cormoran huppé",
+    "de": "Krähenscharbe",
+    "es": "Cormorán moñudo"
   },
   {
     "en": "European stonechat",
     "scientific": "Saxicola rubicola",
-    "fr": "Tarier pâtre"
+    "fr": "Tarier pâtre",
+    "de": "Schwarzkehlchen",
+    "es": "Tarabilla europea"
   },
   {
     "en": "European storm petrel",
     "scientific": "Hydrobates pelagicus",
-    "fr": "Océanite tempête"
+    "fr": "Océanite tempête",
+    "de": "Sturmwellenläufer",
+    "es": "Paíño europeo"
   },
   {
     "en": "European turtle dove",
     "scientific": "Streptopelia turtur",
-    "fr": "Tourterelle des bois"
+    "fr": "Tourterelle des bois",
+    "de": "Turteltaube",
+    "es": "Tórtola europea"
   },
   {
     "en": "Eyebrowed thrush",
     "scientific": "Turdus obscurus",
-    "fr": "Merle obscur"
+    "fr": "Merle obscur",
+    "de": "Weißbrauendrossel",
+    "es": "Zorzal rojigrís"
   },
   {
     "en": "Fan-tailed raven",
     "scientific": "Corvus rhipidurus",
-    "fr": "Corbeau à queue courte"
+    "fr": "Corbeau à queue courte",
+    "de": "Borstenrabe",
+    "es": "Cuervo colicorto"
   },
   {
     "en": "Feas petrel",
     "scientific": "Pterodroma feae",
-    "fr": "Pétrel gongon"
+    "fr": "Pétrel gongon",
+    "de": "Kapverden-Sturmvogel",
+    "es": "Petrel gongón"
   },
   {
     "en": "Feral pigeon",
     "scientific": "Columba livia",
-    "fr": "Pigeon biset domestique"
+    "fr": "Pigeon biset domestique",
+    "de": "Stadttaube",
+    "es": "Paloma doméstica"
   },
   {
     "en": "Ferruginous duck",
     "scientific": "Aythya nyroca",
-    "fr": "Fuligule nyroca"
+    "fr": "Fuligule nyroca",
+    "de": "Moorente",
+    "es": "Porrón pardo"
   },
   {
     "en": "Fieldfare",
     "scientific": "Turdus pilaris",
-    "fr": "Grive litorne"
+    "fr": "Grive litorne",
+    "de": "Wacholderdrossel",
+    "es": "Zorzal real"
   },
   {
     "en": "Finschs wheatear",
     "scientific": "Oenanthe finschii",
-    "fr": "Traquet de Finsch"
+    "fr": "Traquet de Finsch",
+    "de": "Felsensteinschmätzer",
+    "es": "Collalba de Finsch"
   },
   {
     "en": "Forsters tern",
     "scientific": "Sterna forsteri",
-    "fr": "Sterne de Forster"
+    "fr": "Sterne de Forster",
+    "de": "Forsterseeschwalbe",
+    "es": "Charrán de Forster"
   },
   {
     "en": "Franklins gull",
     "scientific": "Leucophaeus pipixcan",
-    "fr": "Mouette de Franklin"
+    "fr": "Mouette de Franklin",
+    "de": "Präriemöwe",
+    "es": "Gaviota pipizcan"
   },
   {
     "en": "Fulvous babbler",
     "scientific": "Argya fulva",
-    "fr": "Cratérope fauve"
+    "fr": "Cratérope fauve",
+    "de": "Akaziendrosselhäherling",
+    "es": "Turdoide rojizo"
   },
   {
     "en": "Gadwall",
     "scientific": "Mareca strepera",
-    "fr": "Canard chipeau"
+    "fr": "Canard chipeau",
+    "de": "Schnatterente",
+    "es": "Ánade friso"
   },
   {
     "en": "Garden warbler",
     "scientific": "Sylvia borin",
-    "fr": "Fauvette des jardins"
+    "fr": "Fauvette des jardins",
+    "de": "Gartengrasmücke",
+    "es": "Curruca mosquitera"
   },
   {
     "en": "Garganey",
     "scientific": "Spatula querquedula",
-    "fr": "Sarcelle d’été"
+    "fr": "Sarcelle d’été",
+    "de": "Knäkente",
+    "es": "Cerceta carretona"
   },
   {
     "en": "Glaucous gull",
     "scientific": "Larus hyperboreus",
-    "fr": "Goéland bourgmestre"
+    "fr": "Goéland bourgmestre",
+    "de": "Eismöwe",
+    "es": "Gavión hiperbóreo"
   },
   {
     "en": "Glossy ibis",
     "scientific": "Plegadis falcinellus",
-    "fr": "Ibis falcinelle"
+    "fr": "Ibis falcinelle",
+    "de": "Sichler",
+    "es": "Morito común"
   },
   {
     "en": "Goldcrest",
     "scientific": "Regulus regulus",
-    "fr": "Roitelet huppé"
+    "fr": "Roitelet huppé",
+    "de": "Wintergoldhähnchen",
+    "es": "Reyezuelo sencillo"
   },
   {
     "en": "Golden eagle",
     "scientific": "Aquila chrysaetos",
-    "fr": "Aigle royal"
+    "fr": "Aigle royal",
+    "de": "Steinadler",
+    "es": "Águila real"
   },
   {
     "en": "Golden pheasant",
     "scientific": "Chrysolophus pictus",
-    "fr": "Faisan doré"
+    "fr": "Faisan doré",
+    "de": "Goldfasan",
+    "es": "Faisán dorado"
   },
   {
     "en": "Graceful prinia",
     "scientific": "Prinia gracilis",
-    "fr": "Prinia gracile"
+    "fr": "Prinia gracile",
+    "de": "Streifenprinie",
+    "es": "Prinia grácil"
   },
   {
     "en": "Gray-cheeked thrush",
     "scientific": "Catharus minimus",
-    "fr": "Grive à joues grises"
+    "fr": "Grive à joues grises",
+    "de": "Grauwangen-Musendrossel",
+    "es": "Zorzalito carigrís"
   },
   {
     "en": "Great bittern",
     "scientific": "Botaurus stellaris",
-    "fr": "Butor étoilé"
+    "fr": "Butor étoilé",
+    "de": "Rohrdommel",
+    "es": "Avetoro común"
   },
   {
     "en": "Great black-backed gull",
     "scientific": "Larus marinus",
-    "fr": "Goéland marin"
+    "fr": "Goéland marin",
+    "de": "Mantelmöwe",
+    "es": "Gavión atlántico"
   },
   {
     "en": "Great bustard",
     "scientific": "Otis tarda",
-    "fr": "Grande Outarde"
+    "fr": "Grande Outarde",
+    "de": "Großtrappe",
+    "es": "Avutarda euroasiática"
   },
   {
     "en": "Great cormorant",
     "scientific": "Phalacrocorax carbo",
-    "fr": "Grand Cormoran"
+    "fr": "Grand Cormoran",
+    "de": "Kormoran",
+    "es": "Cormorán grande"
   },
   {
     "en": "Great crested grebe",
     "scientific": "Podiceps cristatus",
-    "fr": "Grèbe huppé"
+    "fr": "Grèbe huppé",
+    "de": "Haubentaucher",
+    "es": "Somormujo lavanco"
   },
   {
     "en": "Great egret",
     "scientific": "Ardea alba",
-    "fr": "Grande Aigrette"
+    "fr": "Grande Aigrette",
+    "de": "Silberreiher",
+    "es": "Garceta grande"
   },
   {
     "en": "Great grey owl",
     "scientific": "Strix nebulosa",
-    "fr": "Chouette lapone"
+    "fr": "Chouette lapone",
+    "de": "Bartkauz",
+    "es": "Cárabo lapón"
   },
   {
     "en": "Great grey shrike",
     "scientific": "Lanius excubitor",
-    "fr": "Pie-grièche grise"
+    "fr": "Pie-grièche grise",
+    "de": "Raubwürger",
+    "es": "Alcaudón norteño"
   },
   {
     "en": "Great reed warbler",
     "scientific": "Acrocephalus arundinaceus",
-    "fr": "Rousserolle turdoïde"
+    "fr": "Rousserolle turdoïde",
+    "de": "Drosselrohrsänger",
+    "es": "Carricero tordal"
   },
   {
     "en": "Great rosefinch",
     "scientific": "Carpodacus rubicilla",
-    "fr": "Roselin tacheté"
+    "fr": "Roselin tacheté",
+    "de": "Berggimpel",
+    "es": "Camachuelo grande"
   },
   {
     "en": "Great shearwater",
     "scientific": "Ardenna gravis",
-    "fr": "Puffin majeur"
+    "fr": "Puffin majeur",
+    "de": "Kappensturmtaucher",
+    "es": "Pardela capirotada"
   },
   {
     "en": "Great skua",
     "scientific": "Stercorarius skua",
-    "fr": "Grand Labbe"
+    "fr": "Grand Labbe",
+    "de": "Skua",
+    "es": "Págalo grande"
   },
   {
     "en": "Great snipe",
     "scientific": "Gallinago media",
-    "fr": "Bécassine double"
+    "fr": "Bécassine double",
+    "de": "Doppelschnepfe",
+    "es": "Agachadiza real"
   },
   {
     "en": "Great spotted cuckoo",
     "scientific": "Clamator glandarius",
-    "fr": "Coucou geai"
+    "fr": "Coucou geai",
+    "de": "Häherkuckuck",
+    "es": "Críalo europeo"
   },
   {
     "en": "Great spotted woodpecker",
     "scientific": "Dendrocopos major",
-    "fr": "Pic épeiche"
+    "fr": "Pic épeiche",
+    "de": "Buntspecht",
+    "es": "Pico picapinos"
   },
   {
     "en": "Great tit",
     "scientific": "Parus major",
-    "fr": "Mésange charbonnière"
+    "fr": "Mésange charbonnière",
+    "de": "Kohlmeise",
+    "es": "Carbonero común"
   },
   {
     "en": "Great white pelican",
     "scientific": "Pelecanus onocrotalus",
-    "fr": "Pélican blanc"
+    "fr": "Pélican blanc",
+    "de": "Rosapelikan",
+    "es": "Pelícano común"
   },
   {
     "en": "Greater flamingo",
     "scientific": "Phoenicopterus roseus",
-    "fr": "Flamant rose"
+    "fr": "Flamant rose",
+    "de": "Rosaflamingo",
+    "es": "Flamenco común"
   },
   {
     "en": "Greater hoopoe-lark",
     "scientific": "Alaemon alaudipes",
-    "fr": "Sirli du désert"
+    "fr": "Sirli du désert",
+    "de": "Wüstenläuferlerche",
+    "es": "Alondra ibis"
   },
   {
     "en": "Greater painted-snipe",
     "scientific": "Rostratula benghalensis",
-    "fr": "Rhynchée peinte"
+    "fr": "Rhynchée peinte",
+    "de": "Goldschnepfe",
+    "es": "Aguatero bengalí"
   },
   {
     "en": "Greater sand plover",
     "scientific": "Anarhynchus leschenaultii",
-    "fr": "Pluvier de Leschenault"
+    "fr": "Pluvier de Leschenault",
+    "de": "Wüstenregenpfeifer",
+    "es": "Chorlitejo mongol grande"
   },
   {
     "en": "Greater scaup",
     "scientific": "Aythya marila",
-    "fr": "Fuligule milouinan"
+    "fr": "Fuligule milouinan",
+    "de": "Bergente",
+    "es": "Porrón bastardo"
   },
   {
     "en": "Greater short-toed lark",
     "scientific": "Calandrella brachydactyla",
-    "fr": "Alouette calandrelle"
+    "fr": "Alouette calandrelle",
+    "de": "Kurzzehenlerche",
+    "es": "Terrera común"
   },
   {
     "en": "Greater spotted eagle",
     "scientific": "Clanga clanga",
-    "fr": "Aigle criard"
+    "fr": "Aigle criard",
+    "de": "Schelladler",
+    "es": "Águila moteada"
   },
   {
     "en": "Greater white-fronted goose",
     "scientific": "Anser albifrons",
-    "fr": "Oie rieuse"
+    "fr": "Oie rieuse",
+    "de": "Blässgans",
+    "es": "Ánsar careto"
   },
   {
     "en": "Greater yellowlegs",
     "scientific": "Tringa melanoleuca",
-    "fr": "Grand Chevalier"
+    "fr": "Grand Chevalier",
+    "de": "Tüpfelgelbschenkel",
+    "es": "Archibebe patigualdo grande"
   },
   {
     "en": "Green sandpiper",
     "scientific": "Tringa ochropus",
-    "fr": "Chevalier cul-blanc"
+    "fr": "Chevalier cul-blanc",
+    "de": "Waldwasserläufer",
+    "es": "Andarríos grande"
   },
   {
     "en": "Green warbler",
     "scientific": "Phylloscopus nitidus",
-    "fr": "Pouillot du Caucase"
+    "fr": "Pouillot du Caucase",
+    "de": "Wacholderlaubsänger",
+    "es": "Mosquitero del Cáucaso"
   },
   {
     "en": "Greenish warbler",
     "scientific": "Phylloscopus trochiloides",
-    "fr": "Pouillot verdâtre"
+    "fr": "Pouillot verdâtre",
+    "de": "Grünlaubsänger",
+    "es": "Mosquitero verdoso"
   },
   {
     "en": "Grey heron",
     "scientific": "Ardea cinerea",
-    "fr": "Héron cendré"
+    "fr": "Héron cendré",
+    "de": "Graureiher",
+    "es": "Garza real"
   },
   {
     "en": "Grey hypocolius",
     "scientific": "Hypocolius ampelinus",
-    "fr": "Hypocolius gris"
+    "fr": "Hypocolius gris",
+    "de": "Seidenwürger",
+    "es": "Hipocolio"
   },
   {
     "en": "Grey partridge",
     "scientific": "Perdix perdix",
-    "fr": "Perdrix grise"
+    "fr": "Perdrix grise",
+    "de": "Rebhuhn",
+    "es": "Perdiz pardilla"
   },
   {
     "en": "Grey plover",
     "scientific": "Pluvialis squatarola",
-    "fr": "Pluvier argenté"
+    "fr": "Pluvier argenté",
+    "de": "Kiebitzregenpfeifer",
+    "es": "Chorlito gris"
   },
   {
     "en": "Grey wagtail",
     "scientific": "Motacilla cinerea",
-    "fr": "Bergeronnette des ruisseaux"
+    "fr": "Bergeronnette des ruisseaux",
+    "de": "Gebirgsstelze",
+    "es": "Lavandera cascadeña"
   },
   {
     "en": "Grey-headed woodpecker",
     "scientific": "Picus canus",
-    "fr": "Pic cendré"
+    "fr": "Pic cendré",
+    "de": "Grauspecht",
+    "es": "Pito cano"
   },
   {
     "en": "Grey-necked bunting",
     "scientific": "Emberiza buchanani",
-    "fr": "Bruant à cou gris"
+    "fr": "Bruant à cou gris",
+    "de": "Steinortolan",
+    "es": "Escribano cabecigrís"
   },
   {
     "en": "Greylag goose",
     "scientific": "Anser anser",
-    "fr": "Oie cendrée"
+    "fr": "Oie cendrée",
+    "de": "Graugans",
+    "es": "Ánsar común"
   },
   {
     "en": "Griffon vulture",
     "scientific": "Gyps fulvus",
-    "fr": "Vautour fauve"
+    "fr": "Vautour fauve",
+    "de": "Gänsegeier",
+    "es": "Buitre leonado"
   },
   {
     "en": "Gull-billed tern",
     "scientific": "Gelochelidon nilotica",
-    "fr": "Sterne hansel"
+    "fr": "Sterne hansel",
+    "de": "Lachseeschwalbe",
+    "es": "Pagaza piconegra"
   },
   {
     "en": "Gyrfalcon",
     "scientific": "Falco rusticolus",
-    "fr": "Faucon gerfaut"
+    "fr": "Faucon gerfaut",
+    "de": "Gerfalke",
+    "es": "Halcón gerifalte"
   },
   {
     "en": "Harlequin duck",
     "scientific": "Histrionicus histrionicus",
-    "fr": "Arlequin plongeur"
+    "fr": "Arlequin plongeur",
+    "de": "Kragenente",
+    "es": "Pato arlequín"
   },
   {
     "en": "Hawfinch",
     "scientific": "Coccothraustes coccothraustes",
-    "fr": "Gros-bec casse-noyaux"
+    "fr": "Gros-bec casse-noyaux",
+    "de": "Kernbeißer",
+    "es": "Picogordo común"
   },
   {
     "en": "Hazel grouse",
     "scientific": "Tetrastes bonasia",
-    "fr": "Gélinotte des bois"
+    "fr": "Gélinotte des bois",
+    "de": "Haselhuhn",
+    "es": "Grévol común"
   },
   {
     "en": "Helmeted guineafowl",
     "scientific": "Numida meleagris",
-    "fr": "Pintade de Numidie"
+    "fr": "Pintade de Numidie",
+    "de": "Helmperlhuhn",
+    "es": "Pintada común"
   },
   {
     "en": "Hen harrier",
     "scientific": "Circus cyaneus",
-    "fr": "Busard Saint-Martin"
+    "fr": "Busard Saint-Martin",
+    "de": "Kornweihe",
+    "es": "Aguilucho pálido"
   },
   {
     "en": "Hermit thrush",
     "scientific": "Catharus guttatus",
-    "fr": "Grive solitaire"
+    "fr": "Grive solitaire",
+    "de": "Einsiedler-Musendrossel",
+    "es": "Zorzalito colirrufo"
   },
   {
     "en": "Hooded crow",
     "scientific": "Corvus cornix",
-    "fr": "Corneille mantelée"
+    "fr": "Corneille mantelée",
+    "de": "Nebelkrähe",
+    "es": "Corneja Cenicienta"
   },
   {
     "en": "Hooded merganser",
     "scientific": "Lophodytes cucullatus",
-    "fr": "Harle couronné"
+    "fr": "Harle couronné",
+    "de": "Kappensäger",
+    "es": "Serreta capuchona"
   },
   {
     "en": "Hooded wheatear",
     "scientific": "Oenanthe monacha",
-    "fr": "Traquet à capuchon"
+    "fr": "Traquet à capuchon",
+    "de": "Kappensteinschmätzer",
+    "es": "Collalba monje"
   },
   {
     "en": "Horned grebe",
     "scientific": "Podiceps auritus",
-    "fr": "Grèbe esclavon"
+    "fr": "Grèbe esclavon",
+    "de": "Ohrentaucher",
+    "es": "Zampullín cuellirrojo"
   },
   {
     "en": "Horned lark",
     "scientific": "Eremophila alpestris",
-    "fr": "Alouette hausse-col"
+    "fr": "Alouette hausse-col",
+    "de": "Ohrenlerche",
+    "es": "Alondra cornuda"
   },
   {
     "en": "Houbara bustard",
     "scientific": "Chlamydotis undulata",
-    "fr": "Outarde houbara"
+    "fr": "Outarde houbara",
+    "de": "Saharakragentrappe",
+    "es": "Avutarda hubara africana"
   },
   {
     "en": "House bunting",
     "scientific": "Emberiza sahari",
-    "fr": "Bruant du Sahara"
+    "fr": "Bruant du Sahara",
+    "de": "Hausammer",
+    "es": "Escribano sahariano"
   },
   {
     "en": "House crow",
     "scientific": "Corvus splendens",
-    "fr": "Corbeau familier"
+    "fr": "Corbeau familier",
+    "de": "Glanzkrähe",
+    "es": "Cuervo indio"
   },
   {
     "en": "House sparrow",
     "scientific": "Passer domesticus",
-    "fr": "Moineau domestique"
+    "fr": "Moineau domestique",
+    "de": "Haussperling",
+    "es": "Gorrión común"
   },
   {
     "en": "Humes leaf warbler",
     "scientific": "Phylloscopus humei",
-    "fr": "Pouillot de Hume"
+    "fr": "Pouillot de Hume",
+    "de": "Tienschan-Laubsänger",
+    "es": "Mosquitero de Hume"
   },
   {
     "en": "Iberian chiffchaff",
     "scientific": "Phylloscopus ibericus",
-    "fr": "Pouillot ibérique"
+    "fr": "Pouillot ibérique",
+    "de": "Iberienzilpzalp",
+    "es": "Mosquitero ibérico"
   },
   {
     "en": "Iberian grey shrike",
     "scientific": "Lanius meridionalis",
-    "fr": "Pie-grièche méridionale"
+    "fr": "Pie-grièche méridionale",
+    "de": "Iberienraubwürger",
+    "es": "Alcaudón real"
   },
   {
     "en": "Iceland gull",
     "scientific": "Larus glaucoides",
-    "fr": "Goéland arctique"
+    "fr": "Goéland arctique",
+    "de": "Polarmöwe",
+    "es": "Gaviota groenlandesa"
   },
   {
     "en": "Icterine warbler",
     "scientific": "Hippolais icterina",
-    "fr": "Hypolaïs ictérine"
+    "fr": "Hypolaïs ictérine",
+    "de": "Gelbspötter",
+    "es": "Zarcero icterino"
   },
   {
     "en": "Iraq babbler",
     "scientific": "Argya altirostris",
-    "fr": "Cratérope d’Irak"
+    "fr": "Cratérope d’Irak",
+    "de": "Rieddrosselhäherling",
+    "es": "Turdoide iraquí"
   },
   {
     "en": "Isabelline shrike",
     "scientific": "Lanius isabellinus",
-    "fr": "Pie-grièche isabelle"
+    "fr": "Pie-grièche isabelle",
+    "de": "Isabellwürger",
+    "es": "Alcaudón isabel"
   },
   {
     "en": "Isabelline wheatear",
     "scientific": "Oenanthe isabellina",
-    "fr": "Traquet isabelle"
+    "fr": "Traquet isabelle",
+    "de": "Isabellsteinschmätzer",
+    "es": "Collalba isabel"
   },
   {
     "en": "Italian sparrow",
     "scientific": "Passer italiae",
-    "fr": "Moineau cisalpin"
+    "fr": "Moineau cisalpin",
+    "de": "Italiensperling",
+    "es": "Gorrión italiano"
   },
   {
     "en": "Ivory gull",
     "scientific": "Pagophila eburnea",
-    "fr": "Mouette blanche"
+    "fr": "Mouette blanche",
+    "de": "Elfenbeinmöwe",
+    "es": "Gaviota marfileña"
   },
   {
     "en": "Jack snipe",
     "scientific": "Lymnocryptes minimus",
-    "fr": "Bécassine sourde"
+    "fr": "Bécassine sourde",
+    "de": "Zwergschnepfe",
+    "es": "Agachadiza chica"
   },
   {
     "en": "Kentish plover",
     "scientific": "Anarhynchus alexandrinus",
-    "fr": "Pluvier à collier interrompu"
+    "fr": "Pluvier à collier interrompu",
+    "de": "Seeregenpfeifer",
+    "es": "Chorlitejo patinegro"
   },
   {
     "en": "Killdeer",
     "scientific": "Charadrius vociferus",
-    "fr": "Pluvier kildir"
+    "fr": "Pluvier kildir",
+    "de": "Keilschwanz-Regenpfeifer",
+    "es": "Chorlitejo culirrojo"
   },
   {
     "en": "King eider",
     "scientific": "Somateria spectabilis",
-    "fr": "Eider à tête grise"
+    "fr": "Eider à tête grise",
+    "de": "Prachteiderente",
+    "es": "Éider real"
   },
   {
     "en": "Kittlitzs plover",
     "scientific": "Anarhynchus pecuarius",
-    "fr": "Pluvier pâtre"
+    "fr": "Pluvier pâtre",
+    "de": "Hirtenregenpfeifer",
+    "es": "Chorlitejo pecuario"
   },
   {
     "en": "Krupers nuthatch",
     "scientific": "Sitta krueperi",
-    "fr": "Sittelle de Krüper"
+    "fr": "Sittelle de Krüper",
+    "de": "Türkenkleiber",
+    "es": "Trepador de Krüper"
   },
   {
     "en": "Kurdish wheatear",
     "scientific": "Oenanthe xanthoprymna",
-    "fr": "Traquet kurde"
+    "fr": "Traquet kurde",
+    "de": "Rostbürzel-Steinschmätzer",
+    "es": "Collalba persa"
   },
   {
     "en": "Lady Amhersts pheasant",
     "scientific": "Chrysolophus amherstiae",
-    "fr": "Faisan de Lady Amherst"
+    "fr": "Faisan de Lady Amherst",
+    "de": "Diamantfasan",
+    "es": "Faisán de Lady Amherst"
   },
   {
     "en": "Lanceolated warbler",
     "scientific": "Locustella lanceolata",
-    "fr": "Locustelle lancéolée"
+    "fr": "Locustelle lancéolée",
+    "de": "Strichelschwirl",
+    "es": "Buscarla lanceolada"
   },
   {
     "en": "Lanner falcon",
     "scientific": "Falco biarmicus",
-    "fr": "Faucon lanier"
+    "fr": "Faucon lanier",
+    "de": "Lannerfalke",
+    "es": "Halcón borní"
   },
   {
     "en": "Lapland longspur",
     "scientific": "Calcarius lapponicus",
-    "fr": "Plectrophane lapon"
+    "fr": "Plectrophane lapon",
+    "de": "Spornammer",
+    "es": "Escribano lapón"
   },
   {
     "en": "Lappet-faced vulture",
     "scientific": "Torgos tracheliotos",
-    "fr": "Vautour oricou"
+    "fr": "Vautour oricou",
+    "de": "Ohrengeier",
+    "es": "Buitre orejudo"
   },
   {
     "en": "Laughing dove",
     "scientific": "Spilopelia senegalensis",
-    "fr": "Tourterelle maillée"
+    "fr": "Tourterelle maillée",
+    "de": "Palmtaube",
+    "es": "Tórtola senegalesa"
   },
   {
     "en": "Laughing gull",
     "scientific": "Leucophaeus atricilla",
-    "fr": "Mouette atricille"
+    "fr": "Mouette atricille",
+    "de": "Aztekenmöwe",
+    "es": "Gaviota guanaguanare"
   },
   {
     "en": "Laurel pigeon",
     "scientific": "Columba junoniae",
-    "fr": "Pigeon des lauriers"
+    "fr": "Pigeon des lauriers",
+    "de": "Lorbeertaube",
+    "es": "Paloma rabiche"
   },
   {
     "en": "Leachs storm petrel",
     "scientific": "Hydrobates leucorhous",
-    "fr": "Océanite cul-blanc"
+    "fr": "Océanite cul-blanc",
+    "de": "Wellenläufer",
+    "es": "Paíño boreal"
   },
   {
     "en": "Least sandpiper",
     "scientific": "Calidris minutilla",
-    "fr": "Bécasseau minuscule"
+    "fr": "Bécasseau minuscule",
+    "de": "Wiesenstrandläufer",
+    "es": "Correlimos menudillo"
   },
   {
     "en": "Lesser black-backed gull",
     "scientific": "Larus fuscus",
-    "fr": "Goéland brun"
+    "fr": "Goéland brun",
+    "de": "Heringsmöwe",
+    "es": "Gaviota sombría"
   },
   {
     "en": "Lesser crested tern",
     "scientific": "Thalasseus bengalensis",
-    "fr": "Sterne voyageuse"
+    "fr": "Sterne voyageuse",
+    "de": "Rüppellseeschwalbe",
+    "es": "Charrán bengalí"
   },
   {
     "en": "Lesser grey shrike",
     "scientific": "Lanius minor",
-    "fr": "Pie-grièche à poitrine rose"
+    "fr": "Pie-grièche à poitrine rose",
+    "de": "Schwarzstirnwürger",
+    "es": "Alcaudón chico"
   },
   {
     "en": "Lesser kestrel",
     "scientific": "Falco naumanni",
-    "fr": "Faucon crécerellette"
+    "fr": "Faucon crécerellette",
+    "de": "Rötelfalke",
+    "es": "Cernícalo primilla"
   },
   {
     "en": "Lesser scaup",
     "scientific": "Aythya affinis",
-    "fr": "Petit Fuligule"
+    "fr": "Petit Fuligule",
+    "de": "Kanadabergente",
+    "es": "Porrón bola"
   },
   {
     "en": "Lesser spotted eagle",
     "scientific": "Clanga pomarina",
-    "fr": "Aigle pomarin"
+    "fr": "Aigle pomarin",
+    "de": "Schreiadler",
+    "es": "Águila pomerana"
   },
   {
     "en": "Lesser spotted woodpecker",
     "scientific": "Dryobates minor",
-    "fr": "Pic épeichette"
+    "fr": "Pic épeichette",
+    "de": "Kleinspecht",
+    "es": "Pico menor"
   },
   {
     "en": "Lesser white-fronted goose",
     "scientific": "Anser erythropus",
-    "fr": "Oie naine"
+    "fr": "Oie naine",
+    "de": "Zwerggans",
+    "es": "Ánsar chico"
   },
   {
     "en": "Lesser whitethroat",
     "scientific": "Curruca curruca",
-    "fr": "Fauvette babillarde"
+    "fr": "Fauvette babillarde",
+    "de": "Klappergrasmücke",
+    "es": "Curruca zarcerilla"
   },
   {
     "en": "Lesser yellowlegs",
     "scientific": "Tringa flavipes",
-    "fr": "Petit Chevalier"
+    "fr": "Petit Chevalier",
+    "de": "Gelbschenkel",
+    "es": "Archibebe patigualdo chico"
   },
   {
     "en": "Levaillants woodpecker",
     "scientific": "Picus vaillantii",
-    "fr": "Pic de Levaillant"
+    "fr": "Pic de Levaillant",
+    "de": "Atlasgrünspecht",
+    "es": "Pito real bereber"
   },
   {
     "en": "Levant sparrowhawk",
     "scientific": "Tachyspiza brevipes",
-    "fr": "Épervier à pieds courts"
+    "fr": "Épervier à pieds courts",
+    "de": "Kurzfangsperber",
+    "es": "Gavilán griego"
   },
   {
     "en": "Lichtensteins sandgrouse",
     "scientific": "Pterocles lichtensteinii",
-    "fr": "Ganga de Lichtenstein"
+    "fr": "Ganga de Lichtenstein",
+    "de": "Wellenflughuhn",
+    "es": "Ganga de Lichtenstein"
   },
   {
     "en": "Little auk",
     "scientific": "Alle alle",
-    "fr": "Mergule nain"
+    "fr": "Mergule nain",
+    "de": "Krabbentaucher",
+    "es": "Mérgulo atlántico"
   },
   {
     "en": "Little bittern",
     "scientific": "Botaurus minutus",
-    "fr": "Blongios nain"
+    "fr": "Blongios nain",
+    "de": "Zwergdommel",
+    "es": "Avetorillo común"
   },
   {
     "en": "Little bunting",
     "scientific": "Emberiza pusilla",
-    "fr": "Bruant nain"
+    "fr": "Bruant nain",
+    "de": "Zwergammer",
+    "es": "Escribano pigmeo"
   },
   {
     "en": "Little bustard",
     "scientific": "Tetrax tetrax",
-    "fr": "Outarde canepetière"
+    "fr": "Outarde canepetière",
+    "de": "Zwergtrappe",
+    "es": "Sisón común"
   },
   {
     "en": "Little crake",
     "scientific": "Zapornia parva",
-    "fr": "Marouette poussin"
+    "fr": "Marouette poussin",
+    "de": "Kleinsumpfhuhn",
+    "es": "Polluela bastarda"
   },
   {
     "en": "Little curlew",
     "scientific": "Numenius minutus",
-    "fr": "Courlis nain"
+    "fr": "Courlis nain",
+    "de": "Zwergbrachvogel",
+    "es": "Zarapito chico"
   },
   {
     "en": "Little egret",
     "scientific": "Egretta garzetta",
-    "fr": "Aigrette garzette"
+    "fr": "Aigrette garzette",
+    "de": "Seidenreiher",
+    "es": "Garceta común"
   },
   {
     "en": "Little grebe",
     "scientific": "Tachybaptus ruficollis",
-    "fr": "Grèbe castagneux"
+    "fr": "Grèbe castagneux",
+    "de": "Zwergtaucher",
+    "es": "Zampullín común"
   },
   {
     "en": "Little gull",
     "scientific": "Hydrocoloeus minutus",
-    "fr": "Mouette pygmée"
+    "fr": "Mouette pygmée",
+    "de": "Zwergmöwe",
+    "es": "Gaviota enana"
   },
   {
     "en": "Little owl",
     "scientific": "Athene noctua",
-    "fr": "Chevêche d’Athéna"
+    "fr": "Chevêche d’Athéna",
+    "de": "Steinkauz",
+    "es": "Mochuelo europeo"
   },
   {
     "en": "Little ringed plover",
     "scientific": "Thinornis dubius",
-    "fr": "Pluvier petit-gravelot"
+    "fr": "Pluvier petit-gravelot",
+    "de": "Flussregenpfeifer",
+    "es": "Chorlitejo chico"
   },
   {
     "en": "Little stint",
     "scientific": "Calidris minuta",
-    "fr": "Bécasseau minute"
+    "fr": "Bécasseau minute",
+    "de": "Zwergstrandläufer",
+    "es": "Correlimos menudo"
   },
   {
     "en": "Little swift",
     "scientific": "Apus affinis",
-    "fr": "Martinet des maisons"
+    "fr": "Martinet des maisons",
+    "de": "Haussegler",
+    "es": "Vencejo moro"
   },
   {
     "en": "Little tern",
     "scientific": "Sternula albifrons",
-    "fr": "Sterne naine"
+    "fr": "Sterne naine",
+    "de": "Zwergseeschwalbe",
+    "es": "Charrancito común"
   },
   {
     "en": "Long-billed dowitcher",
     "scientific": "Limnodromus scolopaceus",
-    "fr": "Bécassin à long bec"
+    "fr": "Bécassin à long bec",
+    "de": "Tundraschlammläufer",
+    "es": "Agujeta escolopácea"
   },
   {
     "en": "Long-billed pipit",
     "scientific": "Anthus similis",
-    "fr": "Pipit à long bec"
+    "fr": "Pipit à long bec",
+    "de": "Langschnabelpieper",
+    "es": "Bisbita piquilargo"
   },
   {
     "en": "Long-eared owl",
     "scientific": "Asio otus",
-    "fr": "Hibou moyen-duc"
+    "fr": "Hibou moyen-duc",
+    "de": "Waldohreule",
+    "es": "Búho chico"
   },
   {
     "en": "Long-legged buzzard",
     "scientific": "Buteo rufinus",
-    "fr": "Buse féroce"
+    "fr": "Buse féroce",
+    "de": "Adlerbussard",
+    "es": "Busardo moro"
   },
   {
     "en": "Long-tailed duck",
     "scientific": "Clangula hyemalis",
-    "fr": "Harelde kakawi"
+    "fr": "Harelde kakawi",
+    "de": "Eisente",
+    "es": "Pato havelda"
   },
   {
     "en": "Long-tailed jaeger",
     "scientific": "Stercorarius longicaudus",
-    "fr": "Labbe à longue queue"
+    "fr": "Labbe à longue queue",
+    "de": "Falkenraubmöwe",
+    "es": "Págalo rabero"
   },
   {
     "en": "Long-tailed tit",
     "scientific": "Aegithalos caudatus",
-    "fr": "Orite à longue queue"
+    "fr": "Orite à longue queue",
+    "de": "Schwanzmeise",
+    "es": "Mito común"
   },
   {
     "en": "Long-toed stint",
     "scientific": "Calidris subminuta",
-    "fr": "Bécasseau à longs doigts"
+    "fr": "Bécasseau à longs doigts",
+    "de": "Langzehen-Strandläufer",
+    "es": "Correlimos dedilargo"
   },
   {
     "en": "MacQueens bustard",
     "scientific": "Chlamydotis macqueenii",
-    "fr": "Outarde de Macqueen"
+    "fr": "Outarde de Macqueen",
+    "de": "Steppenkragentrappe",
+    "es": "Avutarda hubara asiática"
   },
   {
     "en": "Madeira firecrest",
     "scientific": "Regulus madeirensis",
-    "fr": "Roitelet de Madère"
+    "fr": "Roitelet de Madère",
+    "de": "Madeiragoldhähnchen",
+    "es": "Reyezuelo de Madeira"
   },
   {
     "en": "Mallard",
     "scientific": "Anas platyrhynchos",
-    "fr": "Canard colvert"
+    "fr": "Canard colvert",
+    "de": "Stockente",
+    "es": "Ánade azulón"
   },
   {
     "en": "Manx shearwater",
     "scientific": "Puffinus puffinus",
-    "fr": "Puffin des Anglais"
+    "fr": "Puffin des Anglais",
+    "de": "Atlantiksturmtaucher",
+    "es": "Pardela pichoneta"
   },
   {
     "en": "Marbled duck",
     "scientific": "Marmaronetta angustirostris",
-    "fr": "Marmaronette marbrée"
+    "fr": "Marmaronette marbrée",
+    "de": "Marmelente",
+    "es": "Cerceta pardilla"
   },
   {
     "en": "Marmoras warbler",
     "scientific": "Curruca sarda",
-    "fr": "Fauvette sarde"
+    "fr": "Fauvette sarde",
+    "de": "Sardengrasmücke",
+    "es": "Curruca sarda"
   },
   {
     "en": "Marsh owl",
     "scientific": "Asio capensis",
-    "fr": "Hibou du Cap"
+    "fr": "Hibou du Cap",
+    "de": "Kapohreule",
+    "es": "Búho moro"
   },
   {
     "en": "Marsh sandpiper",
     "scientific": "Tringa stagnatilis",
-    "fr": "Chevalier stagnatile"
+    "fr": "Chevalier stagnatile",
+    "de": "Teichwasserläufer",
+    "es": "Archibebe fino"
   },
   {
     "en": "Marsh tit",
     "scientific": "Poecile palustris",
-    "fr": "Mésange nonnette"
+    "fr": "Mésange nonnette",
+    "de": "Sumpfmeise",
+    "es": "Carbonero palustre"
   },
   {
     "en": "Marsh warbler",
     "scientific": "Acrocephalus palustris",
-    "fr": "Rousserolle verderolle"
+    "fr": "Rousserolle verderolle",
+    "de": "Sumpfrohrsänger",
+    "es": "Carricero políglota"
   },
   {
     "en": "Masked shrike",
     "scientific": "Lanius nubicus",
-    "fr": "Pie-grièche masquée"
+    "fr": "Pie-grièche masquée",
+    "de": "Maskenwürger",
+    "es": "Alcaudón núbico"
   },
   {
     "en": "Meadow pipit",
     "scientific": "Anthus pratensis",
-    "fr": "Pipit farlouse"
+    "fr": "Pipit farlouse",
+    "de": "Wiesenpieper",
+    "es": "Bisbita pratense"
   },
   {
     "en": "Mediterranean gull",
     "scientific": "Ichthyaetus melanocephalus",
-    "fr": "Mouette mélanocéphale"
+    "fr": "Mouette mélanocéphale",
+    "de": "Schwarzkopfmöwe",
+    "es": "Gaviota cabecinegra"
   },
   {
     "en": "Mediterranean short-toed lark",
     "scientific": "Alaudala rufescens",
-    "fr": "Alouette pispolette"
+    "fr": "Alouette pispolette",
+    "de": "Stummellerche",
+    "es": "Terrera marismeña"
   },
   {
     "en": "Melodious warbler",
     "scientific": "Hippolais polyglotta",
-    "fr": "Hypolaïs polyglotte"
+    "fr": "Hypolaïs polyglotte",
+    "de": "Orpheusspötter",
+    "es": "Zarcero políglota"
   },
   {
     "en": "Menetriess warbler",
     "scientific": "Curruca mystacea",
-    "fr": "Fauvette de Ménétries"
+    "fr": "Fauvette de Ménétries",
+    "de": "Tamariskengrasmücke",
+    "es": "Curruca de Ménétries"
   },
   {
     "en": "Merlin",
     "scientific": "Falco columbarius",
-    "fr": "Faucon émerillon"
+    "fr": "Faucon émerillon",
+    "de": "Merlin",
+    "es": "Esmerejón"
   },
   {
     "en": "Middle spotted woodpecker",
     "scientific": "Dendrocoptes medius",
-    "fr": "Pic mar"
+    "fr": "Pic mar",
+    "de": "Mittelspecht",
+    "es": "Pico mediano"
   },
   {
     "en": "Mistle thrush",
     "scientific": "Turdus viscivorus",
-    "fr": "Grive draine"
+    "fr": "Grive draine",
+    "de": "Misteldrossel",
+    "es": "Zorzal charlo"
   },
   {
     "en": "Mongolian finch",
     "scientific": "Bucanetes mongolicus",
-    "fr": "Roselin de Mongolie"
+    "fr": "Roselin de Mongolie",
+    "de": "Mongolengimpel",
+    "es": "Camachuelo mongol"
   },
   {
     "en": "Montagus harrier",
     "scientific": "Circus pygargus",
-    "fr": "Busard cendré"
+    "fr": "Busard cendré",
+    "de": "Wiesenweihe",
+    "es": "Aguilucho cenizo"
   },
   {
     "en": "Mountain chiffchaff",
     "scientific": "Phylloscopus sindianus",
-    "fr": "Pouillot montagnard"
+    "fr": "Pouillot montagnard",
+    "de": "Bergzilpzalp",
+    "es": "Mosquitero montano"
   },
   {
     "en": "Mourning wheatear",
     "scientific": "Oenanthe lugens",
-    "fr": "Traquet deuil"
+    "fr": "Traquet deuil",
+    "de": "Schwarzrücken-Steinschmätzer",
+    "es": "Collalba núbica"
   },
   {
     "en": "Moussiers redstart",
     "scientific": "Phoenicurus moussieri",
-    "fr": "Rougequeue de Moussier"
+    "fr": "Rougequeue de Moussier",
+    "de": "Diademrotschwanz",
+    "es": "Colirrojo diademado"
   },
   {
     "en": "Moustached warbler",
     "scientific": "Acrocephalus melanopogon",
-    "fr": "Lusciniole à moustaches"
+    "fr": "Lusciniole à moustaches",
+    "de": "Mariskenrohrsänger",
+    "es": "Carricerín real"
   },
   {
     "en": "Mute swan",
     "scientific": "Cygnus olor",
-    "fr": "Cygne tuberculé"
+    "fr": "Cygne tuberculé",
+    "de": "Höckerschwan",
+    "es": "Cisne vulgar"
   },
   {
     "en": "Namaqua dove",
     "scientific": "Oena capensis",
-    "fr": "Tourtelette masquée"
+    "fr": "Tourtelette masquée",
+    "de": "Kaptäubchen",
+    "es": "Tortolita rabilarga"
   },
   {
     "en": "Naumanns thrush",
     "scientific": "Turdus naumanni",
-    "fr": "Grive de Naumann"
+    "fr": "Grive de Naumann",
+    "de": "Rostschwanzdrossel",
+    "es": "Zorzal de Naumann"
   },
   {
     "en": "Nile Valley sunbird",
     "scientific": "Hedydipna metallica",
-    "fr": "Souimanga du Nil"
+    "fr": "Souimanga du Nil",
+    "de": "Erznektarvogel",
+    "es": "Suimanga del Nilo"
   },
   {
     "en": "Northern bald ibis",
     "scientific": "Geronticus eremita",
-    "fr": "Ibis chauve"
+    "fr": "Ibis chauve",
+    "de": "Waldrapp",
+    "es": "Ibis eremita"
   },
   {
     "en": "Northern fulmar",
     "scientific": "Fulmarus glacialis",
-    "fr": "Fulmar boréal"
+    "fr": "Fulmar boréal",
+    "de": "Eissturmvogel",
+    "es": "Fulmar boreal"
   },
   {
     "en": "Northern gannet",
     "scientific": "Morus bassanus",
-    "fr": "Fou de Bassan"
+    "fr": "Fou de Bassan",
+    "de": "Basstölpel",
+    "es": "Alcatraz atlántico"
   },
   {
     "en": "Northern goshawk",
     "scientific": "Astur gentilis",
-    "fr": "Autour des palombes"
+    "fr": "Autour des palombes",
+    "de": "Habicht",
+    "es": "Azor común"
   },
   {
     "en": "Northern harrier",
     "scientific": "Circus hudsonius",
-    "fr": "Busard des marais"
+    "fr": "Busard des marais",
+    "de": "Hudsonweihe",
+    "es": "Aguilucho de Hudson"
   },
   {
     "en": "Northern hawk-owl",
     "scientific": "Surnia ulula",
-    "fr": "Chouette épervière"
+    "fr": "Chouette épervière",
+    "de": "Sperbereule",
+    "es": "Cárabo gavilán"
   },
   {
     "en": "Northern lapwing",
     "scientific": "Vanellus vanellus",
-    "fr": "Vanneau huppé"
+    "fr": "Vanneau huppé",
+    "de": "Kiebitz",
+    "es": "Avefría europea"
   },
   {
     "en": "Northern pintail",
     "scientific": "Anas acuta",
-    "fr": "Canard pilet"
+    "fr": "Canard pilet",
+    "de": "Spießente",
+    "es": "Ánade rabudo norteño"
   },
   {
     "en": "Northern shoveler",
     "scientific": "Spatula clypeata",
-    "fr": "Canard souchet"
+    "fr": "Canard souchet",
+    "de": "Löffelente",
+    "es": "Cuchara común"
   },
   {
     "en": "Northern wheatear",
     "scientific": "Oenanthe oenanthe",
-    "fr": "Traquet motteux"
+    "fr": "Traquet motteux",
+    "de": "Steinschmätzer",
+    "es": "Collalba gris"
   },
   {
     "en": "Nubian nightjar",
     "scientific": "Caprimulgus nubicus",
-    "fr": "Engoulevent de Nubie"
+    "fr": "Engoulevent de Nubie",
+    "de": "Nubiennachtschwalbe",
+    "es": "Chotacabras nubio"
   },
   {
     "en": "Olive-backed pipit",
     "scientific": "Anthus hodgsoni",
-    "fr": "Pipit à dos olive"
+    "fr": "Pipit à dos olive",
+    "de": "Waldpieper",
+    "es": "Bisbita de Hodgson"
   },
   {
     "en": "Olive-tree warbler",
     "scientific": "Hippolais olivetorum",
-    "fr": "Hypolaïs des oliviers"
+    "fr": "Hypolaïs des oliviers",
+    "de": "Olivenspötter",
+    "es": "Zarcero grande"
   },
   {
     "en": "Oriental cuckoo",
     "scientific": "Cuculus optatus",
-    "fr": "Coucou oriental"
+    "fr": "Coucou oriental",
+    "de": "Hopfkuckuck",
+    "es": "Cuco de Horsfield"
   },
   {
     "en": "Oriental skylark",
     "scientific": "Alauda gulgula",
-    "fr": "Alouette gulgule"
+    "fr": "Alouette gulgule",
+    "de": "Orientfeldlerche",
+    "es": "Alondra oriental"
   },
   {
     "en": "Oriental turtle dove",
     "scientific": "Streptopelia orientalis",
-    "fr": "Tourterelle orientale"
+    "fr": "Tourterelle orientale",
+    "de": "Orientturteltaube",
+    "es": "Tórtola oriental"
   },
   {
     "en": "Ortolan bunting",
     "scientific": "Emberiza hortulana",
-    "fr": "Bruant ortolan"
+    "fr": "Bruant ortolan",
+    "de": "Ortolan",
+    "es": "Escribano hortelano"
   },
   {
     "en": "Osprey",
     "scientific": "Pandion haliaetus",
-    "fr": "Balbuzard pêcheur"
+    "fr": "Balbuzard pêcheur",
+    "de": "Fischadler",
+    "es": "Águila pescadora"
   },
   {
     "en": "Pacific golden plover",
     "scientific": "Pluvialis fulva",
-    "fr": "Pluvier fauve"
+    "fr": "Pluvier fauve",
+    "de": "Tundra-Goldregenpfeifer",
+    "es": "Chorlito dorado siberiano"
   },
   {
     "en": "Paddyfield warbler",
     "scientific": "Acrocephalus agricola",
-    "fr": "Rousserolle isabelle"
+    "fr": "Rousserolle isabelle",
+    "de": "Feldrohrsänger",
+    "es": "Carricero agrícola"
   },
   {
     "en": "Pale rockfinch",
     "scientific": "Carpospiza brachydactyla",
-    "fr": "Moineau pâle"
+    "fr": "Moineau pâle",
+    "de": "Fahlsperling",
+    "es": "Gorrión pálido"
   },
   {
     "en": "Palestine sunbird",
     "scientific": "Cinnyris osea",
-    "fr": "Souimanga de Palestine"
+    "fr": "Souimanga de Palestine",
+    "de": "Jerichonektarvogel",
+    "es": "Suimanga palestino"
   },
   {
     "en": "Pallass grasshopper warbler",
     "scientific": "Helopsaltes certhiola",
-    "fr": "Locustelle de Pallas"
+    "fr": "Locustelle de Pallas",
+    "de": "Streifenschwirl",
+    "es": "Buscarla de Pallas"
   },
   {
     "en": "Pallass gull",
     "scientific": "Ichthyaetus ichthyaetus",
-    "fr": "Goéland ichthyaète"
+    "fr": "Goéland ichthyaète",
+    "de": "Fischmöwe",
+    "es": "Gavión cabecinegro"
   },
   {
     "en": "Pallass leaf warbler",
     "scientific": "Phylloscopus proregulus",
-    "fr": "Pouillot de Pallas"
+    "fr": "Pouillot de Pallas",
+    "de": "Goldhähnchen-Laubsänger",
+    "es": "Mosquitero de Pallas"
   },
   {
     "en": "Pallass reed bunting",
     "scientific": "Emberiza pallasi",
-    "fr": "Bruant de Pallas"
+    "fr": "Bruant de Pallas",
+    "de": "Pallasammer",
+    "es": "Escribano de Pallas"
   },
   {
     "en": "Pallid harrier",
     "scientific": "Circus macrourus",
-    "fr": "Busard pâle"
+    "fr": "Busard pâle",
+    "de": "Steppenweihe",
+    "es": "Aguilucho papialbo"
   },
   {
     "en": "Pallid scops owl",
     "scientific": "Otus brucei",
-    "fr": "Petit-duc de Bruce"
+    "fr": "Petit-duc de Bruce",
+    "de": "Streifen-Zwergohreule",
+    "es": "Autillo persa"
   },
   {
     "en": "Pallid swift",
     "scientific": "Apus pallidus",
-    "fr": "Martinet pâle"
+    "fr": "Martinet pâle",
+    "de": "Fahlsegler",
+    "es": "Vencejo pálido"
   },
   {
     "en": "Parasitic jaeger",
     "scientific": "Stercorarius parasiticus",
-    "fr": "Labbe parasite"
+    "fr": "Labbe parasite",
+    "de": "Schmarotzerraubmöwe",
+    "es": "Págalo parásito"
   },
   {
     "en": "Parrot crossbill",
     "scientific": "Loxia pytyopsittacus",
-    "fr": "Bec-croisé perroquet"
+    "fr": "Bec-croisé perroquet",
+    "de": "Kiefernkreuzschnabel",
+    "es": "Piquituerto lorito"
   },
   {
     "en": "Pechora pipit",
     "scientific": "Anthus gustavi",
-    "fr": "Pipit de la Petchora"
+    "fr": "Pipit de la Petchora",
+    "de": "Petschorapieper",
+    "es": "Bisbita del Pechora"
   },
   {
     "en": "Pectoral sandpiper",
     "scientific": "Calidris melanotos",
-    "fr": "Bécasseau à poitrine cendrée"
+    "fr": "Bécasseau à poitrine cendrée",
+    "de": "Graubrust-Strandläufer",
+    "es": "Correlimos pectoral"
   },
   {
     "en": "Peregrine falcon",
     "scientific": "Falco peregrinus",
-    "fr": "Faucon pèlerin"
+    "fr": "Faucon pèlerin",
+    "de": "Wanderfalke",
+    "es": "Halcón peregrino"
   },
   {
     "en": "Pharaoh eagle-owl",
     "scientific": "Bubo ascalaphus",
-    "fr": "Grand-duc ascalaphe"
+    "fr": "Grand-duc ascalaphe",
+    "de": "Wüstenuhu",
+    "es": "Búho desértico"
   },
   {
     "en": "Pied avocet",
     "scientific": "Recurvirostra avosetta",
-    "fr": "Avocette élégante"
+    "fr": "Avocette élégante",
+    "de": "Säbelschnäbler",
+    "es": "Avoceta común"
   },
   {
     "en": "Pied kingfisher",
     "scientific": "Ceryle rudis",
-    "fr": "Martin-pêcheur pie"
+    "fr": "Martin-pêcheur pie",
+    "de": "Graufischer",
+    "es": "Martín pescador pío"
   },
   {
     "en": "Pied wheatear",
     "scientific": "Oenanthe pleschanka",
-    "fr": "Traquet pie"
+    "fr": "Traquet pie",
+    "de": "Nonnensteinschmätzer",
+    "es": "Collalba pía"
   },
   {
     "en": "Pied-billed grebe",
     "scientific": "Podilymbus podiceps",
-    "fr": "Grèbe à bec bigarré"
+    "fr": "Grèbe à bec bigarré",
+    "de": "Bindentaucher",
+    "es": "Zampullín picogrueso"
   },
   {
     "en": "Pin-tailed sandgrouse",
     "scientific": "Pterocles alchata",
-    "fr": "Ganga cata"
+    "fr": "Ganga cata",
+    "de": "Spießflughuhn",
+    "es": "Ganga ibérica"
   },
   {
     "en": "Pin-tailed snipe",
     "scientific": "Gallinago stenura",
-    "fr": "Bécassine à queue pointue"
+    "fr": "Bécassine à queue pointue",
+    "de": "Spießbekassine",
+    "es": "Agachadiza colirrara"
   },
   {
     "en": "Pine bunting",
     "scientific": "Emberiza leucocephalos",
-    "fr": "Bruant à calotte blanche"
+    "fr": "Bruant à calotte blanche",
+    "de": "Fichtenammer",
+    "es": "Escribano cabeciblanco"
   },
   {
     "en": "Pine grosbeak",
     "scientific": "Pinicola enucleator",
-    "fr": "Durbec des sapins"
+    "fr": "Durbec des sapins",
+    "de": "Hakengimpel",
+    "es": "Camachuelo picogrueso"
   },
   {
     "en": "Pink-footed goose",
     "scientific": "Anser brachyrhynchus",
-    "fr": "Oie à bec court"
+    "fr": "Oie à bec court",
+    "de": "Kurzschnabelgans",
+    "es": "Ánsar piquicorto"
   },
   {
     "en": "Plain swift",
     "scientific": "Apus unicolor",
-    "fr": "Martinet unicolore"
+    "fr": "Martinet unicolore",
+    "de": "Einfarbsegler",
+    "es": "Vencejo unicolor"
   },
   {
     "en": "Pomarine jaeger",
     "scientific": "Stercorarius pomarinus",
-    "fr": "Labbe pomarin"
+    "fr": "Labbe pomarin",
+    "de": "Spatelraubmöwe",
+    "es": "Págalo pomarino"
   },
   {
     "en": "Purple heron",
     "scientific": "Ardea purpurea",
-    "fr": "Héron pourpré"
+    "fr": "Héron pourpré",
+    "de": "Purpurreiher",
+    "es": "Garza imperial"
   },
   {
     "en": "Purple sandpiper",
     "scientific": "Calidris maritima",
-    "fr": "Bécasseau violet"
+    "fr": "Bécasseau violet",
+    "de": "Meerstrandläufer",
+    "es": "Correlimos oscuro"
   },
   {
     "en": "Pygmy cormorant",
     "scientific": "Microcarbo pygmaeus",
-    "fr": "Cormoran pygmée"
+    "fr": "Cormoran pygmée",
+    "de": "Zwergscharbe",
+    "es": "Cormorán pigmeo"
   },
   {
     "en": "Raddes accentor",
     "scientific": "Prunella ocularis",
-    "fr": "Accenteur de Radde"
+    "fr": "Accenteur de Radde",
+    "de": "Steinbraunelle",
+    "es": "Acentor de Radde"
   },
   {
     "en": "Raddes warbler",
     "scientific": "Phylloscopus schwarzi",
-    "fr": "Pouillot de Schwarz"
+    "fr": "Pouillot de Schwarz",
+    "de": "Bartlaubsänger",
+    "es": "Mosquitero de Schwarz"
   },
   {
     "en": "Razorbill",
     "scientific": "Alca torda",
-    "fr": "Petit Pingouin"
+    "fr": "Petit Pingouin",
+    "de": "Tordalk",
+    "es": "Alca común"
   },
   {
     "en": "Red crossbill",
     "scientific": "Loxia curvirostra",
-    "fr": "Bec-croisé des sapins"
+    "fr": "Bec-croisé des sapins",
+    "de": "Fichtenkreuzschnabel",
+    "es": "Piquituerto común"
   },
   {
     "en": "Red kite",
     "scientific": "Milvus milvus",
-    "fr": "Milan royal"
+    "fr": "Milan royal",
+    "de": "Rotmilan",
+    "es": "Milano real"
   },
   {
     "en": "Red knot",
     "scientific": "Calidris canutus",
-    "fr": "Bécasseau maubèche"
+    "fr": "Bécasseau maubèche",
+    "de": "Knutt",
+    "es": "Correlimos gordo"
   },
   {
     "en": "Red phalarope",
     "scientific": "Phalaropus fulicarius",
-    "fr": "Phalarope à bec large"
+    "fr": "Phalarope à bec large",
+    "de": "Thorshühnchen",
+    "es": "Falaropo picogrueso"
   },
   {
     "en": "Red-backed shrike",
     "scientific": "Lanius collurio",
-    "fr": "Pie-grièche écorcheur"
+    "fr": "Pie-grièche écorcheur",
+    "de": "Neuntöter",
+    "es": "Alcaudón dorsirrojo"
   },
   {
     "en": "Red-billed chough",
     "scientific": "Pyrrhocorax pyrrhocorax",
-    "fr": "Crave à bec rouge"
+    "fr": "Crave à bec rouge",
+    "de": "Alpenkrähe",
+    "es": "Chova piquirroja"
   },
   {
     "en": "Red-breasted flycatcher",
     "scientific": "Ficedula parva",
-    "fr": "Gobemouche nain"
+    "fr": "Gobemouche nain",
+    "de": "Zwergschnäpper",
+    "es": "Papamoscas papirrojo"
   },
   {
     "en": "Red-breasted goose",
     "scientific": "Branta ruficollis",
-    "fr": "Bernache à cou roux"
+    "fr": "Bernache à cou roux",
+    "de": "Rothalsgans",
+    "es": "Barnacla cuelliroja"
   },
   {
     "en": "Red-breasted merganser",
     "scientific": "Mergus serrator",
-    "fr": "Harle huppé"
+    "fr": "Harle huppé",
+    "de": "Mittelsäger",
+    "es": "Serreta mediana"
   },
   {
     "en": "Red-crested pochard",
     "scientific": "Netta rufina",
-    "fr": "Nette rousse"
+    "fr": "Nette rousse",
+    "de": "Kolbenente",
+    "es": "Pato colorado"
   },
   {
     "en": "Red-flanked bluetail",
     "scientific": "Tarsiger cyanurus",
-    "fr": "Robin à flancs roux"
+    "fr": "Robin à flancs roux",
+    "de": "Blauschwanz",
+    "es": "Ruiseñor coliazul"
   },
   {
     "en": "Red-footed falcon",
     "scientific": "Falco vespertinus",
-    "fr": "Faucon kobez"
+    "fr": "Faucon kobez",
+    "de": "Rotfußfalke",
+    "es": "Cernícalo patirrojo"
   },
   {
     "en": "Red-fronted serin",
     "scientific": "Serinus pusillus",
-    "fr": "Serin à front d’or"
+    "fr": "Serin à front d’or",
+    "de": "Rotstirngirlitz",
+    "es": "Serín frentirrojo"
   },
   {
     "en": "Red-headed bunting",
     "scientific": "Emberiza bruniceps",
-    "fr": "Bruant à tête rousse"
+    "fr": "Bruant à tête rousse",
+    "de": "Braunkopfammer",
+    "es": "Escribano carirrojo"
   },
   {
     "en": "Red-knobbed coot",
     "scientific": "Fulica cristata",
-    "fr": "Foulque à crête"
+    "fr": "Foulque à crête",
+    "de": "Kammblässhuhn",
+    "es": "Focha moruna"
   },
   {
     "en": "Red-legged partridge",
     "scientific": "Alectoris rufa",
-    "fr": "Perdrix rouge"
+    "fr": "Perdrix rouge",
+    "de": "Rothuhn",
+    "es": "Perdiz roja"
   },
   {
     "en": "Red-necked grebe",
     "scientific": "Podiceps grisegena",
-    "fr": "Grèbe jougris"
+    "fr": "Grèbe jougris",
+    "de": "Rothalstaucher",
+    "es": "Somormujo cuellirrojo"
   },
   {
     "en": "Red-necked nightjar",
     "scientific": "Caprimulgus ruficollis",
-    "fr": "Engoulevent à collier roux"
+    "fr": "Engoulevent à collier roux",
+    "de": "Rothals-Nachtschwalbe",
+    "es": "Chotacabras cuellirrojo"
   },
   {
     "en": "Red-necked phalarope",
     "scientific": "Phalaropus lobatus",
-    "fr": "Phalarope à bec étroit"
+    "fr": "Phalarope à bec étroit",
+    "de": "Odinshühnchen",
+    "es": "Falaropo picofino"
   },
   {
     "en": "Red-necked stint",
     "scientific": "Calidris ruficollis",
-    "fr": "Bécasseau à col roux"
+    "fr": "Bécasseau à col roux",
+    "de": "Rotkehl-Strandläufer",
+    "es": "Correlimos cuellirrojo"
   },
   {
     "en": "Red-rumped swallow",
     "scientific": "Cecropis rufula",
-    "fr": "Hirondelle rousseline"
+    "fr": "Hirondelle rousseline",
+    "de": "Rötelschwalbe",
+    "es": "Golondrina dáurica"
   },
   {
     "en": "Red-rumped wheatear",
     "scientific": "Oenanthe moesta",
-    "fr": "Traquet à tête grise"
+    "fr": "Traquet à tête grise",
+    "de": "Fahlbürzel-Steinschmätzer",
+    "es": "Collalba culirroja"
   },
   {
     "en": "Red-tailed shrike",
     "scientific": "Lanius phoenicuroides",
-    "fr": "Pie-grièche du Turkestan"
+    "fr": "Pie-grièche du Turkestan",
+    "de": "Rotschwanzwürger",
+    "es": "Alcaudón colirrojo"
   },
   {
     "en": "Red-tailed wheatear",
     "scientific": "Oenanthe chrysopygia",
-    "fr": "Traquet à queue rousse"
+    "fr": "Traquet à queue rousse",
+    "de": "Kaukasussteinschmätzer",
+    "es": "Collalba afgana"
   },
   {
     "en": "Red-throated loon",
     "scientific": "Gavia stellata",
-    "fr": "Plongeon catmarin"
+    "fr": "Plongeon catmarin",
+    "de": "Sterntaucher",
+    "es": "Colimbo chico"
   },
   {
     "en": "Red-throated pipit",
     "scientific": "Anthus cervinus",
-    "fr": "Pipit à gorge rousse"
+    "fr": "Pipit à gorge rousse",
+    "de": "Rotkehlpieper",
+    "es": "Bisbita gorjirrojo"
   },
   {
     "en": "Red-throated thrush",
     "scientific": "Turdus ruficollis",
-    "fr": "Grive à gorge rousse"
+    "fr": "Grive à gorge rousse",
+    "de": "Rotkehldrossel",
+    "es": "Zorzal papirrojo"
   },
   {
     "en": "Red-wattled lapwing",
     "scientific": "Vanellus indicus",
-    "fr": "Vanneau indien"
+    "fr": "Vanneau indien",
+    "de": "Rotlappenkiebitz",
+    "es": "Avefría india"
   },
   {
     "en": "Redhead",
     "scientific": "Aythya americana",
-    "fr": "Fuligule à tête rouge"
+    "fr": "Fuligule à tête rouge",
+    "de": "Rotkopfente",
+    "es": "Porrón americano"
   },
   {
     "en": "Redwing",
     "scientific": "Turdus iliacus",
-    "fr": "Grive mauvis"
+    "fr": "Grive mauvis",
+    "de": "Rotdrossel",
+    "es": "Zorzal alirrojo"
   },
   {
     "en": "Richards pipit",
     "scientific": "Anthus richardi",
-    "fr": "Pipit de Richard"
+    "fr": "Pipit de Richard",
+    "de": "Spornpieper",
+    "es": "Bisbita de Richard"
   },
   {
     "en": "Ring ouzel",
     "scientific": "Turdus torquatus",
-    "fr": "Merle à plastron"
+    "fr": "Merle à plastron",
+    "de": "Ringdrossel",
+    "es": "Mirlo capiblanco"
   },
   {
     "en": "Ring-billed gull",
     "scientific": "Larus delawarensis",
-    "fr": "Goéland à bec cerclé"
+    "fr": "Goéland à bec cerclé",
+    "de": "Ringschnabelmöwe",
+    "es": "Gaviota de Delaware"
   },
   {
     "en": "Ring-necked duck",
     "scientific": "Aythya collaris",
-    "fr": "Fuligule à collier"
+    "fr": "Fuligule à collier",
+    "de": "Ringschnabelente",
+    "es": "Porrón acollarado"
   },
   {
     "en": "River warbler",
     "scientific": "Locustella fluviatilis",
-    "fr": "Locustelle fluviatile"
+    "fr": "Locustelle fluviatile",
+    "de": "Schlagschwirl",
+    "es": "Buscarla fluvial"
   },
   {
     "en": "Rock bunting",
     "scientific": "Emberiza cia",
-    "fr": "Bruant fou"
+    "fr": "Bruant fou",
+    "de": "Zippammer",
+    "es": "Escribano montesino"
   },
   {
     "en": "Rock martin",
     "scientific": "Ptyonoprogne obsoleta",
-    "fr": "Hirondelle du désert"
+    "fr": "Hirondelle du désert",
+    "de": "Wüstenschwalbe",
+    "es": "Avión isabel norteño"
   },
   {
     "en": "Rock partridge",
     "scientific": "Alectoris graeca",
-    "fr": "Perdrix bartavelle"
+    "fr": "Perdrix bartavelle",
+    "de": "Steinhuhn",
+    "es": "Perdiz griega"
   },
   {
     "en": "Rock pigeon",
     "scientific": "Columba livia",
-    "fr": "Pigeon biset"
+    "fr": "Pigeon biset",
+    "de": "Felsentaube",
+    "es": "Paloma bravía"
   },
   {
     "en": "Rock pipit",
     "scientific": "Anthus petrosus",
-    "fr": "Pipit maritime"
+    "fr": "Pipit maritime",
+    "de": "Strandpieper",
+    "es": "Bisbita costero"
   },
   {
     "en": "Rock ptarmigan",
     "scientific": "Lagopus muta",
-    "fr": "Lagopède alpin"
+    "fr": "Lagopède alpin",
+    "de": "Alpenschneehuhn",
+    "es": "Lagópodo alpino"
   },
   {
     "en": "Rock sparrow",
     "scientific": "Petronia petronia",
-    "fr": "Moineau soulcie"
+    "fr": "Moineau soulcie",
+    "de": "Steinsperling",
+    "es": "Gorrión chillón"
   },
   {
     "en": "Rook",
     "scientific": "Corvus frugilegus",
-    "fr": "Corbeau freux"
+    "fr": "Corbeau freux",
+    "de": "Saatkrähe",
+    "es": "Graja"
   },
   {
     "en": "Roseate tern",
     "scientific": "Sterna dougallii",
-    "fr": "Sterne de Dougall"
+    "fr": "Sterne de Dougall",
+    "de": "Rosenseeschwalbe",
+    "es": "Charrán rosado"
   },
   {
     "en": "Rosss gull",
     "scientific": "Rhodostethia rosea",
-    "fr": "Mouette rosée"
+    "fr": "Mouette rosée",
+    "de": "Rosenmöwe",
+    "es": "Gaviota rosada"
   },
   {
     "en": "Rosy starling",
     "scientific": "Pastor roseus",
-    "fr": "Étourneau roselin"
+    "fr": "Étourneau roselin",
+    "de": "Rosenstar",
+    "es": "Estornino rosado"
   },
   {
     "en": "Rough-legged buzzard",
     "scientific": "Buteo lagopus",
-    "fr": "Buse pattue"
+    "fr": "Buse pattue",
+    "de": "Raufußbussard",
+    "es": "Busardo calzado"
   },
   {
     "en": "Royal tern",
     "scientific": "Thalasseus maximus",
-    "fr": "Sterne royale"
+    "fr": "Sterne royale",
+    "de": "Königsseeschwalbe",
+    "es": "Charrán real americano"
   },
   {
     "en": "Ruddy duck",
     "scientific": "Oxyura jamaicensis",
-    "fr": "Érismature rousse"
+    "fr": "Érismature rousse",
+    "de": "Schwarzkopf-Ruderente",
+    "es": "Malvasía canela"
   },
   {
     "en": "Ruddy shelduck",
     "scientific": "Tadorna ferruginea",
-    "fr": "Tadorne casarca"
+    "fr": "Tadorne casarca",
+    "de": "Rostgans",
+    "es": "Tarro canelo"
   },
   {
     "en": "Ruddy turnstone",
     "scientific": "Arenaria interpres",
-    "fr": "Tournepierre à collier"
+    "fr": "Tournepierre à collier",
+    "de": "Steinwälzer",
+    "es": "Vuelvepiedras común"
   },
   {
     "en": "Ruff",
     "scientific": "Calidris pugnax",
-    "fr": "Combattant varié"
+    "fr": "Combattant varié",
+    "de": "Kampfläufer",
+    "es": "Combatiente"
   },
   {
     "en": "Rufous-tailed scrub robin",
     "scientific": "Cercotrichas galactotes",
-    "fr": "Agrobate roux"
+    "fr": "Agrobate roux",
+    "de": "Heckensänger",
+    "es": "Alzacola rojizo"
   },
   {
     "en": "Ruppells vulture",
     "scientific": "Gyps rueppelli",
-    "fr": "Vautour de Rüppell"
+    "fr": "Vautour de Rüppell",
+    "de": "Sperbergeier",
+    "es": "Buitre moteado"
   },
   {
     "en": "Ruppells warbler",
     "scientific": "Curruca ruppeli",
-    "fr": "Fauvette de Rüppell"
+    "fr": "Fauvette de Rüppell",
+    "de": "Maskengrasmücke",
+    "es": "Curruca de Rüppell"
   },
   {
     "en": "Rustic bunting",
     "scientific": "Emberiza rustica",
-    "fr": "Bruant rustique"
+    "fr": "Bruant rustique",
+    "de": "Waldammer",
+    "es": "Escribano rústico"
   },
   {
     "en": "Sabines gull",
     "scientific": "Xema sabini",
-    "fr": "Mouette de Sabine"
+    "fr": "Mouette de Sabine",
+    "de": "Schwalbenmöwe",
+    "es": "Gaviota de Sabine"
   },
   {
     "en": "Saker falcon",
     "scientific": "Falco cherrug",
-    "fr": "Faucon sacre"
+    "fr": "Faucon sacre",
+    "de": "Würgfalke",
+    "es": "Halcón sacre"
   },
   {
     "en": "Sand martin",
     "scientific": "Riparia riparia",
-    "fr": "Hirondelle de rivage"
+    "fr": "Hirondelle de rivage",
+    "de": "Uferschwalbe",
+    "es": "Avión zapador"
   },
   {
     "en": "Sand partridge",
     "scientific": "Ammoperdix heyi",
-    "fr": "Perdrix de Hey"
+    "fr": "Perdrix de Hey",
+    "de": "Arabienwüstenhuhn",
+    "es": "Perdiz desértica"
   },
   {
     "en": "Sanderling",
     "scientific": "Calidris alba",
-    "fr": "Bécasseau sanderling"
+    "fr": "Bécasseau sanderling",
+    "de": "Sanderling",
+    "es": "Correlimos tridáctilo"
   },
   {
     "en": "Sandwich tern",
     "scientific": "Thalasseus sandvicensis",
-    "fr": "Sterne caugek"
+    "fr": "Sterne caugek",
+    "de": "Brandseeschwalbe",
+    "es": "Charrán patinegro"
   },
   {
     "en": "Sardinian warbler",
     "scientific": "Curruca melanocephala",
-    "fr": "Fauvette mélanocéphale"
+    "fr": "Fauvette mélanocéphale",
+    "de": "Samtkopf-Grasmücke",
+    "es": "Curruca cabecinegra"
   },
   {
     "en": "Savis warbler",
     "scientific": "Locustella luscinioides",
-    "fr": "Locustelle luscinioïde"
+    "fr": "Locustelle luscinioïde",
+    "de": "Rohrschwirl",
+    "es": "Buscarla unicolor"
   },
   {
     "en": "Sedge warbler",
     "scientific": "Acrocephalus schoenobaenus",
-    "fr": "Phragmite des joncs"
+    "fr": "Phragmite des joncs",
+    "de": "Schilfrohrsänger",
+    "es": "Carricerín común"
   },
   {
     "en": "See-see partridge",
     "scientific": "Ammoperdix griseogularis",
-    "fr": "Perdrix si-si"
+    "fr": "Perdrix si-si",
+    "de": "Persienwüstenhuhn",
+    "es": "Perdiz gorjigrís"
   },
   {
     "en": "Semicollared flycatcher",
     "scientific": "Ficedula semitorquata",
-    "fr": "Gobemouche à demi-collier"
+    "fr": "Gobemouche à demi-collier",
+    "de": "Halbringschnäpper",
+    "es": "Papamoscas semiacollarado"
   },
   {
     "en": "Semipalmated plover",
     "scientific": "Charadrius semipalmatus",
-    "fr": "Pluvier semipalmé"
+    "fr": "Pluvier semipalmé",
+    "de": "Eskimoregenpfeifer",
+    "es": "Chorlitejo semipalmeado"
   },
   {
     "en": "Semipalmated sandpiper",
     "scientific": "Calidris pusilla",
-    "fr": "Bécasseau semipalmé"
+    "fr": "Bécasseau semipalmé",
+    "de": "Sandstrandläufer",
+    "es": "Correlimos semipalmeado"
   },
   {
     "en": "Senegal coucal",
     "scientific": "Centropus senegalensis",
-    "fr": "Coucal du Sénégal"
+    "fr": "Coucal du Sénégal",
+    "de": "Spornkuckuck",
+    "es": "Cucal senegalés"
   },
   {
     "en": "Senegal thick-knee",
     "scientific": "Burhinus senegalensis",
-    "fr": "Œdicnème du Sénégal"
+    "fr": "Œdicnème du Sénégal",
+    "de": "Senegaltriel",
+    "es": "Alcaraván senegalés"
   },
   {
     "en": "Sharp-tailed sandpiper",
     "scientific": "Calidris acuminata",
-    "fr": "Bécasseau à queue pointue"
+    "fr": "Bécasseau à queue pointue",
+    "de": "Spitzschwanz-Strandläufer",
+    "es": "Correlimos acuminado"
   },
   {
     "en": "Short-billed dowitcher",
     "scientific": "Limnodromus griseus",
-    "fr": "Bécassin roux"
+    "fr": "Bécassin roux",
+    "de": "Moorschlammläufer",
+    "es": "Agujeta gris"
   },
   {
     "en": "Short-eared owl",
     "scientific": "Asio flammeus",
-    "fr": "Hibou des marais"
+    "fr": "Hibou des marais",
+    "de": "Sumpfohreule",
+    "es": "Búho campestre"
   },
   {
     "en": "Short-toed snake eagle",
     "scientific": "Circaetus gallicus",
-    "fr": "Circaète Jean-le-Blanc"
+    "fr": "Circaète Jean-le-Blanc",
+    "de": "Schlangenadler",
+    "es": "Culebrera europea"
   },
   {
     "en": "Short-toed treecreeper",
     "scientific": "Certhia brachydactyla",
-    "fr": "Grimpereau des jardins"
+    "fr": "Grimpereau des jardins",
+    "de": "Gartenbaumläufer",
+    "es": "Agateador europeo"
   },
   {
     "en": "Siberian accentor",
     "scientific": "Prunella montanella",
-    "fr": "Accenteur montanelle"
+    "fr": "Accenteur montanelle",
+    "de": "Bergbraunelle",
+    "es": "Acentor siberiano"
   },
   {
     "en": "Siberian crane",
     "scientific": "Leucogeranus leucogeranus",
-    "fr": "Grue de Sibérie"
+    "fr": "Grue de Sibérie",
+    "de": "Schneekranich",
+    "es": "Grulla siberiana"
   },
   {
     "en": "Siberian jay",
     "scientific": "Perisoreus infaustus",
-    "fr": "Mésangeai imitateur"
+    "fr": "Mésangeai imitateur",
+    "de": "Unglückshäher",
+    "es": "Arrendajo siberiano"
   },
   {
     "en": "Siberian rubythroat",
     "scientific": "Calliope calliope",
-    "fr": "Rossignol calliope"
+    "fr": "Rossignol calliope",
+    "de": "Rubinkehlchen",
+    "es": "Ruiseñor calíope"
   },
   {
     "en": "Siberian sand plover",
     "scientific": "Anarhynchus mongolus",
-    "fr": "Pluvier de Mongolie"
+    "fr": "Pluvier de Mongolie",
+    "de": "Mongolenregenpfeifer",
+    "es": "Chorlitejo mongol chico"
   },
   {
     "en": "Siberian stonechat",
     "scientific": "Saxicola maurus",
-    "fr": "Tarier de Sibérie"
+    "fr": "Tarier de Sibérie",
+    "de": "Pallasschwarzkehlchen",
+    "es": "Tarabilla Siberiana"
   },
   {
     "en": "Siberian thrush",
     "scientific": "Geokichla sibirica",
-    "fr": "Grive de Sibérie"
+    "fr": "Grive de Sibérie",
+    "de": "Schieferdrossel",
+    "es": "Zorzal siberiano"
   },
   {
     "en": "Sichuan tit",
     "scientific": "Poecile weigoldicus",
-    "fr": "Mésange de Weigold"
+    "fr": "Mésange de Weigold",
+    "de": "Sichuanmeise",
+    "es": "Carbonero de Sichuán"
   },
   {
     "en": "Sinai rosefinch",
     "scientific": "Carpodacus synoicus",
-    "fr": "Roselin du Sinaï"
+    "fr": "Roselin du Sinaï",
+    "de": "Einödgimpel",
+    "es": "Camachuelo del Sinaí"
   },
   {
     "en": "Slender-billed gull",
     "scientific": "Chroicocephalus genei",
-    "fr": "Goéland railleur"
+    "fr": "Goéland railleur",
+    "de": "Dünnschnabelmöwe",
+    "es": "Gaviota picofina"
   },
   {
     "en": "Smew",
     "scientific": "Mergellus albellus",
-    "fr": "Harle piette"
+    "fr": "Harle piette",
+    "de": "Zwergsäger",
+    "es": "Serreta chica"
   },
   {
     "en": "Snow bunting",
     "scientific": "Plectrophenax nivalis",
-    "fr": "Plectrophane des neiges"
+    "fr": "Plectrophane des neiges",
+    "de": "Schneeammer",
+    "es": "Escribano nival"
   },
   {
     "en": "Snow goose",
     "scientific": "Anser caerulescens",
-    "fr": "Oie des neiges"
+    "fr": "Oie des neiges",
+    "de": "Schneegans",
+    "es": "Ánsar nival"
   },
   {
     "en": "Snowy owl",
     "scientific": "Bubo scandiacus",
-    "fr": "Harfang des neiges"
+    "fr": "Harfang des neiges",
+    "de": "Schneeeule",
+    "es": "Búho nival"
   },
   {
     "en": "Sociable lapwing",
     "scientific": "Vanellus gregarius",
-    "fr": "Vanneau sociable"
+    "fr": "Vanneau sociable",
+    "de": "Steppenkiebitz",
+    "es": "Avefría sociable"
   },
   {
     "en": "Solitary sandpiper",
     "scientific": "Tringa solitaria",
-    "fr": "Chevalier solitaire"
+    "fr": "Chevalier solitaire",
+    "de": "Einsiedelwasserläufer",
+    "es": "Andarríos solitario"
   },
   {
     "en": "Sombre tit",
     "scientific": "Poecile lugubris",
-    "fr": "Mésange lugubre"
+    "fr": "Mésange lugubre",
+    "de": "Balkanmeise",
+    "es": "Carbonero lúgubre"
   },
   {
     "en": "Song thrush",
     "scientific": "Turdus philomelos",
-    "fr": "Grive musicienne"
+    "fr": "Grive musicienne",
+    "de": "Singdrossel",
+    "es": "Zorzal común"
   },
   {
     "en": "Sooty falcon",
     "scientific": "Falco concolor",
-    "fr": "Faucon concolore"
+    "fr": "Faucon concolore",
+    "de": "Schieferfalke",
+    "es": "Halcón pizarroso"
   },
   {
     "en": "Sooty gull",
     "scientific": "Ichthyaetus hemprichii",
-    "fr": "Goéland de Hemprich"
+    "fr": "Goéland de Hemprich",
+    "de": "Hemprichmöwe",
+    "es": "Gaviota cejiblanca"
   },
   {
     "en": "Sooty shearwater",
     "scientific": "Ardenna grisea",
-    "fr": "Puffin fuligineux"
+    "fr": "Puffin fuligineux",
+    "de": "Dunkelsturmtaucher",
+    "es": "Pardela sombría"
   },
   {
     "en": "Sooty tern",
     "scientific": "Onychoprion fuscatus",
-    "fr": "Sterne fuligineuse"
+    "fr": "Sterne fuligineuse",
+    "de": "Rußseeschwalbe",
+    "es": "Charrán sombrío"
   },
   {
     "en": "Sora",
     "scientific": "Porzana carolina",
-    "fr": "Marouette de Caroline"
+    "fr": "Marouette de Caroline",
+    "de": "Carolinasumpfhuhn",
+    "es": "Polluela sora"
   },
   {
     "en": "Spanish imperial eagle",
     "scientific": "Aquila adalberti",
-    "fr": "Aigle ibérique"
+    "fr": "Aigle ibérique",
+    "de": "Iberienadler",
+    "es": "Águila imperial ibérica"
   },
   {
     "en": "Spanish sparrow",
     "scientific": "Passer hispaniolensis",
-    "fr": "Moineau espagnol"
+    "fr": "Moineau espagnol",
+    "de": "Weidensperling",
+    "es": "Gorrión moruno"
   },
   {
     "en": "Spectacled warbler",
     "scientific": "Curruca conspicillata",
-    "fr": "Fauvette à lunettes"
+    "fr": "Fauvette à lunettes",
+    "de": "Brillengrasmücke",
+    "es": "Curruca tomillera"
   },
   {
     "en": "Spotless starling",
     "scientific": "Sturnus unicolor",
-    "fr": "Étourneau unicolore"
+    "fr": "Étourneau unicolore",
+    "de": "Einfarbstar",
+    "es": "Estornino negro"
   },
   {
     "en": "Spotted crake",
     "scientific": "Porzana porzana",
-    "fr": "Marouette ponctuée"
+    "fr": "Marouette ponctuée",
+    "de": "Tüpfelsumpfhuhn",
+    "es": "Polluela pintoja"
   },
   {
     "en": "Spotted flycatcher",
     "scientific": "Muscicapa striata",
-    "fr": "Gobemouche gris"
+    "fr": "Gobemouche gris",
+    "de": "Grauschnäpper",
+    "es": "Papamoscas gris"
   },
   {
     "en": "Spotted nutcracker",
     "scientific": "Nucifraga caryocatactes",
-    "fr": "Cassenoix moucheté"
+    "fr": "Cassenoix moucheté",
+    "de": "Tannenhäher",
+    "es": "Cascanueces norteño"
   },
   {
     "en": "Spotted redshank",
     "scientific": "Tringa erythropus",
-    "fr": "Chevalier arlequin"
+    "fr": "Chevalier arlequin",
+    "de": "Dunkelwasserläufer",
+    "es": "Archibebe oscuro"
   },
   {
     "en": "Spotted sandgrouse",
     "scientific": "Pterocles senegallus",
-    "fr": "Ganga tacheté"
+    "fr": "Ganga tacheté",
+    "de": "Tropfenflughuhn",
+    "es": "Ganga moteada"
   },
   {
     "en": "Spotted sandpiper",
     "scientific": "Actitis macularius",
-    "fr": "Chevalier grivelé"
+    "fr": "Chevalier grivelé",
+    "de": "Drosseluferläufer",
+    "es": "Andarríos maculado"
   },
   {
     "en": "Spur-winged lapwing",
     "scientific": "Vanellus spinosus",
-    "fr": "Vanneau à éperons"
+    "fr": "Vanneau à éperons",
+    "de": "Spornkiebitz",
+    "es": "Avefría espinosa"
   },
   {
     "en": "Squacco heron",
     "scientific": "Ardeola ralloides",
-    "fr": "Crabier chevelu"
+    "fr": "Crabier chevelu",
+    "de": "Rallenreiher",
+    "es": "Garcilla cangrejera"
   },
   {
     "en": "Stellers eider",
     "scientific": "Polysticta stelleri",
-    "fr": "Eider de Steller"
+    "fr": "Eider de Steller",
+    "de": "Scheckente",
+    "es": "Éider menor"
   },
   {
     "en": "Steppe eagle",
     "scientific": "Aquila nipalensis",
-    "fr": "Aigle des steppes"
+    "fr": "Aigle des steppes",
+    "de": "Steppenadler",
+    "es": "Águila esteparia"
   },
   {
     "en": "Stilt sandpiper",
     "scientific": "Calidris himantopus",
-    "fr": "Bécasseau à échasses"
+    "fr": "Bécasseau à échasses",
+    "de": "Bindenstrandläufer",
+    "es": "Correlimos zancolín"
   },
   {
     "en": "Stock dove",
     "scientific": "Columba oenas",
-    "fr": "Pigeon colombin"
+    "fr": "Pigeon colombin",
+    "de": "Hohltaube",
+    "es": "Paloma zurita"
   },
   {
     "en": "Streaked scrub warbler",
     "scientific": "Scotocerca inquieta",
-    "fr": "Dromoïque vif-argent"
+    "fr": "Dromoïque vif-argent",
+    "de": "Wüstendickichtsänger",
+    "es": "Prinia desértica"
   },
   {
     "en": "Striated heron",
     "scientific": "Butorides striata",
-    "fr": "Héron strié"
+    "fr": "Héron strié",
+    "de": "Mangrovereiher",
+    "es": "Garcita verdosa"
   },
   {
     "en": "Striolated bunting",
     "scientific": "Emberiza striolata",
-    "fr": "Bruant striolé"
+    "fr": "Bruant striolé",
+    "de": "Wüstenammer",
+    "es": "Escribano estriado"
   },
   {
     "en": "Surf scoter",
     "scientific": "Melanitta perspicillata",
-    "fr": "Macreuse à front blanc"
+    "fr": "Macreuse à front blanc",
+    "de": "Brillenente",
+    "es": "Negrón careto"
   },
   {
     "en": "Swainsons thrush",
     "scientific": "Catharus ustulatus",
-    "fr": "Grive à dos olive"
+    "fr": "Grive à dos olive",
+    "de": "Zwergmusendrossel",
+    "es": "Zorzalito quemado"
   },
   {
     "en": "Swinhoes storm petrel",
     "scientific": "Hydrobates monorhis",
-    "fr": "Océanite de Swinhoe"
+    "fr": "Océanite de Swinhoe",
+    "de": "Swinhoewellenläufer",
+    "es": "Paíño de Swinhoe"
   },
   {
     "en": "Sykess warbler",
     "scientific": "Iduna rama",
-    "fr": "Hypolaïs rama"
+    "fr": "Hypolaïs rama",
+    "de": "Steppenspötter",
+    "es": "Zarcero de Sykes"
   },
   {
     "en": "Syrian serin",
     "scientific": "Serinus syriacus",
-    "fr": "Serin syriaque"
+    "fr": "Serin syriaque",
+    "de": "Zederngirlitz",
+    "es": "Serín sirio"
   },
   {
     "en": "Syrian woodpecker",
     "scientific": "Dendrocopos syriacus",
-    "fr": "Pic syriaque"
+    "fr": "Pic syriaque",
+    "de": "Blutspecht",
+    "es": "Pico sirio"
   },
   {
     "en": "Taiga bean goose",
     "scientific": "Anser fabalis",
-    "fr": "Oie des moissons"
+    "fr": "Oie des moissons",
+    "de": "Waldsaatgans",
+    "es": "Ánsar campestre"
   },
   {
     "en": "Taiga flycatcher",
     "scientific": "Ficedula albicilla",
-    "fr": "Gobemouche de la taïga"
+    "fr": "Gobemouche de la taïga",
+    "de": "Taigaschnäpper",
+    "es": "Papamoscas de la taiga"
   },
   {
     "en": "Tawny eagle",
     "scientific": "Aquila rapax",
-    "fr": "Aigle ravisseur"
+    "fr": "Aigle ravisseur",
+    "de": "Savannenadler",
+    "es": "Águila rapaz"
   },
   {
     "en": "Tawny owl",
     "scientific": "Strix aluco",
-    "fr": "Chouette hulotte"
+    "fr": "Chouette hulotte",
+    "de": "Waldkauz",
+    "es": "Cárabo común"
   },
   {
     "en": "Tawny pipit",
     "scientific": "Anthus campestris",
-    "fr": "Pipit rousseline"
+    "fr": "Pipit rousseline",
+    "de": "Brachpieper",
+    "es": "Bisbita campestre"
   },
   {
     "en": "Temmincks lark",
     "scientific": "Eremophila bilopha",
-    "fr": "Alouette bilophe"
+    "fr": "Alouette bilophe",
+    "de": "Saharaohrenlerche",
+    "es": "Alondra sahariana"
   },
   {
     "en": "Temmincks stint",
     "scientific": "Calidris temminckii",
-    "fr": "Bécasseau de Temminck"
+    "fr": "Bécasseau de Temminck",
+    "de": "Temminckstrandläufer",
+    "es": "Correlimos de Temminck"
   },
   {
     "en": "Tenerife blue chaffinch",
     "scientific": "Fringilla teydea",
-    "fr": "Pinson bleu"
+    "fr": "Pinson bleu",
+    "de": "Teidefink",
+    "es": "Pinzón azul de Tenerife"
   },
   {
     "en": "Terek sandpiper",
     "scientific": "Xenus cinereus",
-    "fr": "Chevalier bargette"
+    "fr": "Chevalier bargette",
+    "de": "Terekwasserläufer",
+    "es": "Andarríos del Terek"
   },
   {
     "en": "Theklas lark",
     "scientific": "Galerida theklae",
-    "fr": "Cochevis de Thékla"
+    "fr": "Cochevis de Thékla",
+    "de": "Theklalerche",
+    "es": "Cogujada montesina"
   },
   {
     "en": "Thick-billed lark",
     "scientific": "Ramphocoris clotbey",
-    "fr": "Alouette de Clot-Bey"
+    "fr": "Alouette de Clot-Bey",
+    "de": "Knackerlerche",
+    "es": "Calandria picogorda"
   },
   {
     "en": "Thick-billed murre",
     "scientific": "Uria lomvia",
-    "fr": "Guillemot de Brünnich"
+    "fr": "Guillemot de Brünnich",
+    "de": "Dickschnabellumme",
+    "es": "Arao de Brünnich"
   },
   {
     "en": "Thick-billed warbler",
     "scientific": "Arundinax aedon",
-    "fr": "Rousserolle à gros bec"
+    "fr": "Rousserolle à gros bec",
+    "de": "Dickschnabelspötter",
+    "es": "Carricero picogordo"
   },
   {
     "en": "Thrush nightingale",
     "scientific": "Luscinia luscinia",
-    "fr": "Rossignol progné"
+    "fr": "Rossignol progné",
+    "de": "Sprosser",
+    "es": "Ruiseñor ruso"
   },
   {
     "en": "Tibetan sand plover",
     "scientific": "Anarhynchus atrifrons",
-    "fr": "Pluvier du Tibet"
+    "fr": "Pluvier du Tibet",
+    "de": "Tibetregenpfeifer",
+    "es": "Chorlitejo tibetano"
   },
   {
     "en": "Tree pipit",
     "scientific": "Anthus trivialis",
-    "fr": "Pipit des arbres"
+    "fr": "Pipit des arbres",
+    "de": "Baumpieper",
+    "es": "Bisbita arbóreo"
   },
   {
     "en": "Tristrams starling",
     "scientific": "Onychognathus tristramii",
-    "fr": "Rufipenne de Tristram"
+    "fr": "Rufipenne de Tristram",
+    "de": "Tristramstar",
+    "es": "Estornino de Tristram"
   },
   {
     "en": "Tristrams warbler",
     "scientific": "Curruca deserticola",
-    "fr": "Fauvette de l’Atlas"
+    "fr": "Fauvette de l’Atlas",
+    "de": "Atlasgrasmücke",
+    "es": "Curruca del Atlas"
   },
   {
     "en": "Trocaz pigeon",
     "scientific": "Columba trocaz",
-    "fr": "Pigeon trocaz"
+    "fr": "Pigeon trocaz",
+    "de": "Silberhalstaube",
+    "es": "Paloma de Madeira"
   },
   {
     "en": "Trumpeter finch",
     "scientific": "Bucanetes githagineus",
-    "fr": "Roselin githagine"
+    "fr": "Roselin githagine",
+    "de": "Wüstengimpel",
+    "es": "Camachuelo trompetero"
   },
   {
     "en": "Tufted duck",
     "scientific": "Aythya fuligula",
-    "fr": "Fuligule morillon"
+    "fr": "Fuligule morillon",
+    "de": "Reiherente",
+    "es": "Porrón moñudo"
   },
   {
     "en": "Tundra bean goose",
     "scientific": "Anser serrirostris",
-    "fr": "Oie de la toundra"
+    "fr": "Oie de la toundra",
+    "de": "Tundrasaatgans",
+    "es": "Ánsar campestre de la tundra"
   },
   {
     "en": "Tundra swan",
     "scientific": "Cygnus columbianus",
-    "fr": "Cygne siffleur"
+    "fr": "Cygne siffleur",
+    "de": "Zwergschwan",
+    "es": "Cisne chico"
   },
   {
     "en": "Turkestan short-toed lark",
     "scientific": "Alaudala heinei",
-    "fr": "Alouette de Heine"
+    "fr": "Alouette de Heine",
+    "de": "Turkestanlerche",
+    "es": "Terrera pálida"
   },
   {
     "en": "Twite",
     "scientific": "Linaria flavirostris",
-    "fr": "Linotte à bec jaune"
+    "fr": "Linotte à bec jaune",
+    "de": "Berghänfling",
+    "es": "Pardillo piquigualdo"
   },
   {
     "en": "Two-barred crossbill",
     "scientific": "Loxia leucoptera",
-    "fr": "Bec-croisé bifascié"
+    "fr": "Bec-croisé bifascié",
+    "de": "Bindenkreuzschnabel",
+    "es": "Piquituerto aliblanco"
   },
   {
     "en": "Two-barred warbler",
     "scientific": "Phylloscopus plumbeitarsus",
-    "fr": "Pouillot à deux barres"
+    "fr": "Pouillot à deux barres",
+    "de": "Middendorff-Laubsänger",
+    "es": "Mosquitero patigrís"
   },
   {
     "en": "Unknown",
     "scientific": null,
-    "fr": null
+    "fr": null,
+    "de": null,
+    "es": null
   },
   {
     "en": "Upchers warbler",
     "scientific": "Hippolais languida",
-    "fr": "Hypolaïs d’Upcher"
+    "fr": "Hypolaïs d’Upcher",
+    "de": "Dornspötter",
+    "es": "Zarcero lánguido"
   },
   {
     "en": "Upland sandpiper",
     "scientific": "Bartramia longicauda",
-    "fr": "Maubèche des champs"
+    "fr": "Maubèche des champs",
+    "de": "Prärieläufer",
+    "es": "Correlimos batitú"
   },
   {
     "en": "Ural owl",
     "scientific": "Strix uralensis",
-    "fr": "Chouette de l’Oural"
+    "fr": "Chouette de l’Oural",
+    "de": "Habichtskauz",
+    "es": "Cárabo uralense"
   },
   {
     "en": "Veery",
     "scientific": "Catharus fuscescens",
-    "fr": "Grive fauve"
+    "fr": "Grive fauve",
+    "de": "Weidenmusendrossel",
+    "es": "Zorzalito rojizo"
   },
   {
     "en": "Velvet scoter",
     "scientific": "Melanitta fusca",
-    "fr": "Macreuse brune"
+    "fr": "Macreuse brune",
+    "de": "Samtente",
+    "es": "Negrón especulado"
   },
   {
     "en": "Verreauxs eagle",
     "scientific": "Aquila verreauxii",
-    "fr": "Aigle de Verreaux"
+    "fr": "Aigle de Verreaux",
+    "de": "Klippenadler",
+    "es": "Águila cafre"
   },
   {
     "en": "Wallcreeper",
     "scientific": "Tichodroma muraria",
-    "fr": "Tichodrome échelette"
+    "fr": "Tichodrome échelette",
+    "de": "Mauerläufer",
+    "es": "Treparriscos"
   },
   {
     "en": "Water pipit",
     "scientific": "Anthus spinoletta",
-    "fr": "Pipit spioncelle"
+    "fr": "Pipit spioncelle",
+    "de": "Bergpieper",
+    "es": "Bisbita alpino"
   },
   {
     "en": "Water rail",
     "scientific": "Rallus aquaticus",
-    "fr": "Râle d’eau"
+    "fr": "Râle d’eau",
+    "de": "Wasserralle",
+    "es": "Rascón europeo"
   },
   {
     "en": "Western Bonellis warbler",
     "scientific": "Phylloscopus bonelli",
-    "fr": "Pouillot de Bonelli"
+    "fr": "Pouillot de Bonelli",
+    "de": "Berglaubsänger",
+    "es": "Mosquitero papialbo"
   },
   {
     "en": "Western Orphean warbler",
     "scientific": "Curruca hortensis",
-    "fr": "Fauvette orphée"
+    "fr": "Fauvette orphée",
+    "de": "Orpheusgrasmücke",
+    "es": "Curruca mirlona occidental"
   },
   {
     "en": "Western black-eared wheatear",
     "scientific": "Oenanthe hispanica",
-    "fr": "Traquet oreillard"
+    "fr": "Traquet oreillard",
+    "de": "Maurensteinschmätzer",
+    "es": "Collalba rubia occidental"
   },
   {
     "en": "Western capercaillie",
     "scientific": "Tetrao urogallus",
-    "fr": "Grand Tétras"
+    "fr": "Grand Tétras",
+    "de": "Auerhuhn",
+    "es": "Urogallo común"
   },
   {
     "en": "Western jackdaw",
     "scientific": "Coloeus monedula",
-    "fr": "Choucas des tours"
+    "fr": "Choucas des tours",
+    "de": "Dohle",
+    "es": "Grajilla occidental"
   },
   {
     "en": "Western marsh harrier",
     "scientific": "Circus aeruginosus",
-    "fr": "Busard des roseaux"
+    "fr": "Busard des roseaux",
+    "de": "Rohrweihe",
+    "es": "Aguilucho lagunero occidental"
   },
   {
     "en": "Western olivaceous warbler",
     "scientific": "Iduna opaca",
-    "fr": "Hypolaïs obscure"
+    "fr": "Hypolaïs obscure",
+    "de": "Isabellspötter",
+    "es": "Zarcero bereber"
   },
   {
     "en": "Western reef heron",
     "scientific": "Egretta gularis",
-    "fr": "Aigrette à gorge blanche"
+    "fr": "Aigrette à gorge blanche",
+    "de": "Küstenreiher",
+    "es": "Garceta dimorfa"
   },
   {
     "en": "Western rock nuthatch",
     "scientific": "Sitta neumayer",
-    "fr": "Sittelle de Neumayer"
+    "fr": "Sittelle de Neumayer",
+    "de": "Felsenkleiber",
+    "es": "Trepador rupestre occidental"
   },
   {
     "en": "Western sandpiper",
     "scientific": "Calidris mauri",
-    "fr": "Bécasseau d’Alaska"
+    "fr": "Bécasseau d’Alaska",
+    "de": "Bergstrandläufer",
+    "es": "Correlimos de Alaska"
   },
   {
     "en": "Western subalpine warbler",
     "scientific": "Curruca iberiae",
-    "fr": "Fauvette passerinette"
+    "fr": "Fauvette passerinette",
+    "de": "Iberien-Bartgrasmücke",
+    "es": "Curruca carrasqueña occidental"
   },
   {
     "en": "Western swamphen",
     "scientific": "Porphyrio porphyrio",
-    "fr": "Talève sultane"
+    "fr": "Talève sultane",
+    "de": "Purpurhuhn",
+    "es": "Calamón común"
   },
   {
     "en": "Western yellow wagtail",
     "scientific": "Motacilla flava",
-    "fr": "Bergeronnette printanière"
+    "fr": "Bergeronnette printanière",
+    "de": "Schafstelze",
+    "es": "Lavandera boyera"
   },
   {
     "en": "Whinchat",
     "scientific": "Saxicola rubetra",
-    "fr": "Tarier des prés"
+    "fr": "Tarier des prés",
+    "de": "Braunkehlchen",
+    "es": "Tarabilla norteña"
   },
   {
     "en": "Whiskered tern",
     "scientific": "Chlidonias hybrida",
-    "fr": "Guifette moustac"
+    "fr": "Guifette moustac",
+    "de": "Weißbart-Seeschwalbe",
+    "es": "Fumarel cariblanco"
   },
   {
     "en": "White stork",
     "scientific": "Ciconia ciconia",
-    "fr": "Cigogne blanche"
+    "fr": "Cigogne blanche",
+    "de": "Weißstorch",
+    "es": "Cigüeña blanca"
   },
   {
     "en": "White wagtail",
     "scientific": "Motacilla alba",
-    "fr": "Bergeronnette grise"
+    "fr": "Bergeronnette grise",
+    "de": "Bachstelze",
+    "es": "Lavandera blanca"
   },
   {
     "en": "White-backed woodpecker",
     "scientific": "Dendrocopos leucotos",
-    "fr": "Pic à dos blanc"
+    "fr": "Pic à dos blanc",
+    "de": "Weißrückenspecht",
+    "es": "Pico dorsiblanco"
   },
   {
     "en": "White-cheeked tern",
     "scientific": "Sterna repressa",
-    "fr": "Sterne à joues blanches"
+    "fr": "Sterne à joues blanches",
+    "de": "Weißwangen-Seeschwalbe",
+    "es": "Charrán arábigo"
   },
   {
     "en": "White-crowned wheatear",
     "scientific": "Oenanthe leucopyga",
-    "fr": "Traquet à tête blanche"
+    "fr": "Traquet à tête blanche",
+    "de": "Saharasteinschmätzer",
+    "es": "Collalba yebélica"
   },
   {
     "en": "White-eared bulbul",
     "scientific": "Pycnonotus leucotis",
-    "fr": "Bulbul à oreillons blancs"
+    "fr": "Bulbul à oreillons blancs",
+    "de": "Weißohrbülbül",
+    "es": "Bulbul orejiblanco"
   },
   {
     "en": "White-eyed gull",
     "scientific": "Ichthyaetus leucophthalmus",
-    "fr": "Goéland à iris blanc"
+    "fr": "Goéland à iris blanc",
+    "de": "Weißaugenmöwe",
+    "es": "Gaviota ojiblanca"
   },
   {
     "en": "White-faced storm petrel",
     "scientific": "Pelagodroma marina",
-    "fr": "Océanite frégate"
+    "fr": "Océanite frégate",
+    "de": "Weißgesicht-Sturmschwalbe",
+    "es": "Paíño pechialbo"
   },
   {
     "en": "White-headed duck",
     "scientific": "Oxyura leucocephala",
-    "fr": "Érismature à tête blanche"
+    "fr": "Érismature à tête blanche",
+    "de": "Weißkopf-Ruderente",
+    "es": "Malvasía cabeciblanca"
   },
   {
     "en": "White-rumped sandpiper",
     "scientific": "Calidris fuscicollis",
-    "fr": "Bécasseau à croupion blanc"
+    "fr": "Bécasseau à croupion blanc",
+    "de": "Weißbürzel-Strandläufer",
+    "es": "Correlimos culiblanco"
   },
   {
     "en": "White-rumped swift",
     "scientific": "Apus caffer",
-    "fr": "Martinet cafre"
+    "fr": "Martinet cafre",
+    "de": "Weißbürzelsegler",
+    "es": "Vencejo cafre"
   },
   {
     "en": "White-spectacled bulbul",
     "scientific": "Pycnonotus xanthopygos",
-    "fr": "Bulbul d’Arabie"
+    "fr": "Bulbul d’Arabie",
+    "de": "Gelbsteißbülbül",
+    "es": "Bulbul árabe"
   },
   {
     "en": "White-tailed eagle",
     "scientific": "Haliaeetus albicilla",
-    "fr": "Pygargue à queue blanche"
+    "fr": "Pygargue à queue blanche",
+    "de": "Seeadler",
+    "es": "Pigargo europeo"
   },
   {
     "en": "White-tailed lapwing",
     "scientific": "Vanellus leucurus",
-    "fr": "Vanneau à queue blanche"
+    "fr": "Vanneau à queue blanche",
+    "de": "Weißschwanzkiebitz",
+    "es": "Avefría coliblanca"
   },
   {
     "en": "White-throated dipper",
     "scientific": "Cinclus cinclus",
-    "fr": "Cincle plongeur"
+    "fr": "Cincle plongeur",
+    "de": "Wasseramsel",
+    "es": "Mirlo acuático europeo"
   },
   {
     "en": "White-throated kingfisher",
     "scientific": "Halcyon smyrnensis",
-    "fr": "Martin-chasseur de Smyrne"
+    "fr": "Martin-chasseur de Smyrne",
+    "de": "Braunliest",
+    "es": "Alción de Esmirna"
   },
   {
     "en": "White-throated robin",
     "scientific": "Irania gutturalis",
-    "fr": "Iranie à gorge blanche"
+    "fr": "Iranie à gorge blanche",
+    "de": "Weißkehlsänger",
+    "es": "Petirrojo de Irán"
   },
   {
     "en": "White-winged lark",
     "scientific": "Alauda leucoptera",
-    "fr": "Alouette leucoptère"
+    "fr": "Alouette leucoptère",
+    "de": "Weißflügellerche",
+    "es": "Calandria aliblanca"
   },
   {
     "en": "White-winged redstart",
     "scientific": "Phoenicurus erythrogastrus",
-    "fr": "Rougequeue de Güldenstädt"
+    "fr": "Rougequeue de Güldenstädt",
+    "de": "Riesenrotschwanz",
+    "es": "Colirrojo de Güldenstädt"
   },
   {
     "en": "White-winged scoter",
     "scientific": "Melanitta deglandi",
-    "fr": "Macreuse à ailes blanches"
+    "fr": "Macreuse à ailes blanches",
+    "de": "Höckersamtente",
+    "es": "Negrón aliblanco"
   },
   {
     "en": "White-winged snowfinch",
     "scientific": "Montifringilla nivalis",
-    "fr": "Niverolle alpine"
+    "fr": "Niverolle alpine",
+    "de": "Schneesperling",
+    "es": "Gorrión alpino"
   },
   {
     "en": "White-winged tern",
     "scientific": "Chlidonias leucopterus",
-    "fr": "Guifette leucoptère"
+    "fr": "Guifette leucoptère",
+    "de": "Weißflügel-Seeschwalbe",
+    "es": "Fumarel aliblanco"
   },
   {
     "en": "Whites thrush",
     "scientific": "Zoothera aurea",
-    "fr": "Grive dorée"
+    "fr": "Grive dorée",
+    "de": "Erddrossel",
+    "es": "Zorzal dorado de Siberia"
   },
   {
     "en": "Whooper swan",
     "scientific": "Cygnus cygnus",
-    "fr": "Cygne chanteur"
+    "fr": "Cygne chanteur",
+    "de": "Singschwan",
+    "es": "Cisne cantor"
   },
   {
     "en": "Willow ptarmigan",
     "scientific": "Lagopus lagopus",
-    "fr": "Lagopède des saules"
+    "fr": "Lagopède des saules",
+    "de": "Moorschneehuhn",
+    "es": "Lagópodo común"
   },
   {
     "en": "Willow tit",
     "scientific": "Poecile montanus",
-    "fr": "Mésange boréale"
+    "fr": "Mésange boréale",
+    "de": "Weidenmeise",
+    "es": "Carbonero montano"
   },
   {
     "en": "Willow warbler",
     "scientific": "Phylloscopus trochilus",
-    "fr": "Pouillot fitis"
+    "fr": "Pouillot fitis",
+    "de": "Fitis",
+    "es": "Mosquitero musical"
   },
   {
     "en": "Wilsons phalarope",
     "scientific": "Phalaropus tricolor",
-    "fr": "Phalarope de Wilson"
+    "fr": "Phalarope de Wilson",
+    "de": "Wilsonwassertreter",
+    "es": "Falaropo tricolor"
   },
   {
     "en": "Wilsons storm petrel",
     "scientific": "Oceanites oceanicus",
-    "fr": "Océanite de Wilson"
+    "fr": "Océanite de Wilson",
+    "de": "Buntfuß-Sturmschwalbe",
+    "es": "Paíño de Wilson"
   },
   {
     "en": "Wood sandpiper",
     "scientific": "Tringa glareola",
-    "fr": "Chevalier sylvain"
+    "fr": "Chevalier sylvain",
+    "de": "Bruchwasserläufer",
+    "es": "Andarríos bastardo"
   },
   {
     "en": "Wood warbler",
     "scientific": "Phylloscopus sibilatrix",
-    "fr": "Pouillot siffleur"
+    "fr": "Pouillot siffleur",
+    "de": "Waldlaubsänger",
+    "es": "Mosquitero silbador"
   },
   {
     "en": "Woodchat shrike",
     "scientific": "Lanius senator",
-    "fr": "Pie-grièche à tête rousse"
+    "fr": "Pie-grièche à tête rousse",
+    "de": "Rotkopfwürger",
+    "es": "Alcaudón común"
   },
   {
     "en": "Woodlark",
     "scientific": "Lullula arborea",
-    "fr": "Alouette lulu"
+    "fr": "Alouette lulu",
+    "de": "Heidelerche",
+    "es": "Alondra totovía"
   },
   {
     "en": "Yelkouan shearwater",
     "scientific": "Puffinus yelkouan",
-    "fr": "Puffin yelkouan"
+    "fr": "Puffin yelkouan",
+    "de": "Mittelmeer-Sturmtaucher",
+    "es": "Pardela mediterránea"
   },
   {
     "en": "Yellow-billed cuckoo",
     "scientific": "Coccyzus americanus",
-    "fr": "Coulicou à bec jaune"
+    "fr": "Coulicou à bec jaune",
+    "de": "Gelbschnabelkuckuck",
+    "es": "Cuclillo piquigualdo"
   },
   {
     "en": "Yellow-billed loon",
     "scientific": "Gavia adamsii",
-    "fr": "Plongeon à bec blanc"
+    "fr": "Plongeon à bec blanc",
+    "de": "Gelbschnabeltaucher",
+    "es": "Colimbo de Adams"
   },
   {
     "en": "Yellow-breasted bunting",
     "scientific": "Emberiza aureola",
-    "fr": "Bruant auréole"
+    "fr": "Bruant auréole",
+    "de": "Weidenammer",
+    "es": "Escribano aureolado"
   },
   {
     "en": "Yellow-browed bunting",
     "scientific": "Emberiza chrysophrys",
-    "fr": "Bruant à sourcils jaunes"
+    "fr": "Bruant à sourcils jaunes",
+    "de": "Gelbbrauenammer",
+    "es": "Escribano cejigualdo"
   },
   {
     "en": "Yellow-browed warbler",
     "scientific": "Phylloscopus inornatus",
-    "fr": "Pouillot à grands sourcils"
+    "fr": "Pouillot à grands sourcils",
+    "de": "Gelbbrauen-Laubsänger",
+    "es": "Mosquitero bilistado"
   },
   {
     "en": "Yellow-legged gull",
     "scientific": "Larus michahellis",
-    "fr": "Goéland leucophée"
+    "fr": "Goéland leucophée",
+    "de": "Mittelmeermöwe",
+    "es": "Gaviota patiamarilla"
   },
   {
     "en": "Yellow-throated sparrow",
     "scientific": "Gymnoris xanthocollis",
-    "fr": "Moineau à gorge jaune"
+    "fr": "Moineau à gorge jaune",
+    "de": "Gelbkehlsperling",
+    "es": "Gorrión cuelligualdo"
   },
   {
     "en": "Yellowhammer",
     "scientific": "Emberiza citrinella",
-    "fr": "Bruant jaune"
+    "fr": "Bruant jaune",
+    "de": "Goldammer",
+    "es": "Escribano cerillo"
   },
   {
     "en": "Zinos petrel",
     "scientific": "Pterodroma madeira",
-    "fr": "Pétrel de Madère"
+    "fr": "Pétrel de Madère",
+    "de": "Madeirasturmvogel",
+    "es": "Petrel freira"
   },
   {
     "en": "Zitting cisticola",
     "scientific": "Cisticola juncidis",
-    "fr": "Cisticole des joncs"
+    "fr": "Cisticole des joncs",
+    "de": "Zistensänger",
+    "es": "Cistícola buitrón"
   }
 ]

@@ -16,7 +16,7 @@ export const userTable = snakeCase.table('user', {
   banned: integer({ mode: 'boolean' }),
   banReason: text(),
   banExpires: integer({ mode: 'timestamp_ms' }),
-  // Language of the interface and of the notifications (`en`, `fr`), declared as an additional field of better-auth.
+  // Language of the interface and of the notifications (`en`, `fr`, `de`, `es`), declared as an additional field of better-auth.
   // Empty until the account picks one or signs in from a browser that tells it.
   locale: text(),
   createdAt: integer({ mode: 'timestamp_ms' }).notNull(),
@@ -85,6 +85,9 @@ export const speciesTable = snakeCase.table('species', {
   frenchName: text().notNull(),
   // Image picked by hand to illustrate the species, instead of the best recognized one.
   coverDetectionId: text(),
+  // IOC names in the other languages (empty until the next startup seeds them).
+  germanName: text().notNull().default(''),
+  spanishName: text().notNull().default(''),
 });
 
 // What Wikidata and Wikipedia say about a species, kept for a month. The article (link, extract, image) depends on the
@@ -95,7 +98,7 @@ export const speciesInfoTable = snakeCase.table(
     speciesId: integer()
       .notNull()
       .references(() => speciesTable.id, { onDelete: 'cascade' }),
-    // Language of the Wikipedia article (`en`, `fr`).
+    // Language of the Wikipedia article (`en`, `fr`, `de`, `es`).
     locale: text().notNull(),
     wikidataId: text(),
     // IUCN Red List category: LC, NT, VU, EN, CR, EW, EX, DD.

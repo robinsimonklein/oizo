@@ -18,6 +18,7 @@ import {
   formatShortDay,
   formatTemperature,
   formatWind,
+  lowercase,
   normalizeSearch,
   weekdayNames,
 } from '../../shared/utils/format';
@@ -127,5 +128,32 @@ describe('heures, listes et noms', () => {
   it('cherche un nom sans tenir compte des accents ni de la casse', () => {
     expect(normalizeSearch('Mésange Charbonnière')).toBe('mesange charbonniere');
     expect(normalizeSearch('mesange')).toBe(normalizeSearch('MÉSANGE'));
+  });
+});
+
+describe('allemand et espagnol', () => {
+  const saturday = new Date('2026-12-05T09:00:00');
+
+  it('suit les usages de chaque langue', () => {
+    expect([formatNumber('de', 12.4, 1), formatNumber('es', 12.4, 1)]).toEqual(['12,4', '12,4']);
+    expect(formatDayInSentence('de', translator('de'), saturday, NOW)).toBe('am Samstag, 5. Dezember');
+    expect(formatDayInSentence('es', translator('es'), saturday, NOW)).toBe('el sábado, 5 de diciembre');
+    expect([
+      formatDayInSentence('de', translator('de'), NOW, NOW),
+      formatDayInSentence('es', translator('es'), NOW, NOW),
+    ]).toEqual(['heute', 'hoy']);
+    expect([formatHour(translator('de'), 6), formatHour(translator('es'), 6)]).toEqual(['6 Uhr', '6:00']);
+    expect([formatList('de', ['Meise', 'Fink', 'Amsel']), formatList('es', ['Herrerillo', 'Pinzón', 'Mirlo'])]).toEqual(
+      ['Meise, Fink und Amsel', 'Herrerillo, Pinzón y Mirlo'],
+    );
+  });
+
+  it('garde les majuscules de l’allemand dans une phrase', () => {
+    expect([lowercase('en', 'Fog'), lowercase('fr', 'Brouillard'), lowercase('es', 'Niebla')]).toEqual([
+      'fog',
+      'brouillard',
+      'niebla',
+    ]);
+    expect(lowercase('de', 'Nebel')).toBe('Nebel');
   });
 });
