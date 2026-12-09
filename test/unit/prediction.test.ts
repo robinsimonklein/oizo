@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import species from '../../server/database/species.json';
 import { ALL_CLASSES, bestClass } from '../../server/utils/prediction';
-import { classOf } from '../helpers';
 
 describe('classes du modèle', () => {
   it('liste toutes les classes, “Unknown” comprise', () => {
