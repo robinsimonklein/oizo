@@ -38,7 +38,14 @@
         <template #body>
           <UForm :schema="newAccountSchema" :state="created" class="space-y-4" @submit="create">
             <UFormField :label="t('auth.username')" name="username">
-              <UInput v-model="created.username" autocomplete="off" class="w-full" />
+              <UInput
+                v-model="created.username"
+                autocomplete="off"
+                autocapitalize="none"
+                autocorrect="off"
+                :spellcheck="false"
+                class="w-full"
+              />
             </UFormField>
             <UFormField :label="t('auth.password')" name="password">
               <UInput v-model="created.password" type="password" autocomplete="new-password" class="w-full" />

@@ -31,7 +31,16 @@ useHead({ title: () => `${t('setup.pageTitle')} · Oizo` });
 const schema = computed(() => accountSchemas(t).newAccountSchema);
 
 const fields = computed<AuthFormField[]>(() => [
-  { name: 'username', type: 'text', label: t('auth.username'), autocomplete: 'username', required: true },
+  {
+    name: 'username',
+    type: 'text',
+    label: t('auth.username'),
+    autocomplete: 'username',
+    autocapitalize: 'none',
+    autocorrect: 'off',
+    spellcheck: false,
+    required: true,
+  },
   { name: 'password', type: 'password', label: t('auth.password'), autocomplete: 'new-password', required: true },
   {
     name: 'passwordConfirm',
