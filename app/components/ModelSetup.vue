@@ -40,6 +40,15 @@
               variant="outline"
               @click="start(item.tier)"
             />
+            <UButton
+              v-if="item.removable && state.download.status !== 'downloading'"
+              :label="t('model.uninstall')"
+              icon="i-lucide-trash-2"
+              size="xs"
+              color="error"
+              variant="ghost"
+              @click="removing = item"
+            />
           </div>
           <div v-if="state.download.status === 'downloading' && state.download.tier === item.tier" class="space-y-1">
             <UProgress :model-value="progress" :max="100" />
@@ -56,6 +65,20 @@
       </template>
       <template #label="{ item }">{{ t(`model.tier.${item.tier}.name`) }}</template>
     </URadioGroup>
+
+    <UModal
+      :open="!!removing"
+      :title="t('model.uninstallTitle')"
+      :description="t('model.uninstallBody', { name: removing?.name ?? '' })"
+      @update:open="removing = undefined"
+    >
+      <template #footer>
+        <div class="flex w-full justify-end gap-2">
+          <UButton :label="t('common.cancel')" color="neutral" variant="outline" @click="removing = undefined" />
+          <UButton :label="t('model.uninstall')" color="error" loading-auto @click="uninstall" />
+        </div>
+      </template>
+    </UModal>
 
     <UAlert
       v-if="state?.download.status === 'failed'"
@@ -165,6 +188,22 @@ watch(
 const start = async (tier: ModelTier) => {
   await $fetch('/api/model/download', { method: 'POST', query: { tier } });
   await refresh();
+};
+
+const removing = ref<ModelOption>();
+const uninstall = async () => {
+  const model = removing.value;
+  if (!model) return;
+  try {
+    await $fetch('/api/model', { method: 'DELETE', query: { tier: model.tier } });
+    toast.add({ title: t('model.uninstalled'), color: 'success' });
+  } catch (failure) {
+    const message = (failure as { data?: { message?: string } }).data?.message;
+    toast.add({ title: message ?? t('model.uninstallFailed'), color: 'error' });
+  } finally {
+    removing.value = undefined;
+    await refresh();
+  }
 };
 
 const file = ref<File | null>(null);

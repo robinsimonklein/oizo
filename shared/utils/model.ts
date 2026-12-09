@@ -22,6 +22,8 @@ export type ModelOption = {
   /** Installed version, `MODEL_IMPORTED` for a file dropped by hand, null when this model is not installed. */
   installed: string | null;
   upToDate: boolean;
+  /** Whether it can be uninstalled: not the chosen model, not the only installed one, and not shipped elsewhere. */
+  removable: boolean;
 };
 
 export type ModelState = {
