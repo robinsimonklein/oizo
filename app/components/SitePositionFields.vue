@@ -28,7 +28,9 @@ const longitude = defineModel<string>('longitude', { required: true });
 
 const t = useTranslate();
 const toast = useToast();
-const canLocate = import.meta.client && 'geolocation' in navigator && window.isSecureContext;
+// Decided after mounting: the server cannot know, and a different first render would break hydration.
+const canLocate = ref(false);
+onMounted(() => (canLocate.value = 'geolocation' in navigator && window.isSecureContext));
 const locating = ref(false);
 const locate = () => {
   locating.value = true;
