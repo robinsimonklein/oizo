@@ -1,0 +1,177 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { detectionTable, speciesTable, visitTable } from '../../server/database/schema';
+import { useDrizzle } from '../../server/utils/drizzle';
+import { ingestDetection } from '../../server/utils/ingest';
+import { findSeenSpecies, listSeenSpecies, speciesHabits } from '../../server/utils/seen-species';
+import { fetchWikidata, speciesInfo, speciesTraits } from '../../server/utils/species-info';
+import { DIETS, HABITATS } from '../../shared/utils/species';
+import traits from '../../server/database/traits.json';
+import { seedSpecies } from '../../server/utils/species';
+import { at, detection, emptyDatabase } from '../helpers';
+import { eq } from 'drizzle-orm';
+
+const idOf = (englishName: string) =>
+  useDrizzle().select().from(speciesTable).where(eq(speciesTable.englishName, englishName)).get()!.id;
+
+// An identified detection, with its visit of the same species.
+const seen = (id: string, from: number, englishName: string, score: number) => {
+  const db = useDrizzle();
+  ingestDetection(detection(id, from, from + 10));
+  const speciesId = idOf(englishName);
+  const row = db.select().from(detectionTable).where(eq(detectionTable.id, id)).get()!;
+  db.update(detectionTable).set({ speciesId, speciesScore: score }).where(eq(detectionTable.id, id)).run();
+  db.update(visitTable).set({ speciesId, speciesScore: score }).where(eq(visitTable.id, row.visitId!)).run();
+};
+
+beforeEach(() => {
+  emptyDatabase();
+  seedSpecies();
+  seen('a', 0, 'Eurasian magpie', 0.8);
+  seen('b', 500, 'Eurasian magpie', 0.95);
+  seen('c', 1000, 'European robin', 0.5);
+  ingestDetection(detection('d', 2000, 2010));
+});
+
+describe('carnet', () => {
+  it('liste les espèces vues, les plus fréquentes d’abord', () => {
+    expect(listSeenSpecies(undefined, undefined, 'fr')).toMatchObject([
+      {
+        name: 'Pie bavarde',
+        visits: 2,
+        sure: true,
+        coverId: 'b',
+        firstSeen: at(0).toISOString(),
+        lastSeen: at(500).toISOString(),
+      },
+      { name: 'Rougegorge familier', visits: 1, sure: false, coverId: 'c' },
+    ]);
+    expect(listSeenSpecies().map(species => species.name)).toEqual(['Eurasian magpie', 'European robin']);
+  });
+
+  it('détaille une espèce avec ses visites et ses images', () => {
+    const species = findSeenSpecies(idOf('Eurasian magpie'));
+
+    expect(species?.history).toHaveLength(2);
+    expect(species?.gallery.map(image => image.detectionId)).toEqual(['b', 'a']);
+  });
+
+  it('ignore une espèce jamais venue', () => {
+    expect(findSeenSpecies(idOf('Great tit'))).toBeUndefined();
+  });
+});
+
+describe('image épinglée', () => {
+  it('remplace la mieux reconnue, dans la liste comme dans la fiche', () => {
+    const id = idOf('Eurasian magpie');
+    useDrizzle().update(speciesTable).set({ coverDetectionId: 'a' }).where(eq(speciesTable.id, id)).run();
+
+    expect(listSeenSpecies()[0]?.coverId).toBe('a');
+    expect(findSeenSpecies(id)?.pinnedId).toBe('a');
+  });
+
+  it('est oubliée si l’image a disparu', () => {
+    const id = idOf('Eurasian magpie');
+    useDrizzle().update(speciesTable).set({ coverDetectionId: 'disparue' }).where(eq(speciesTable.id, id)).run();
+
+    expect(listSeenSpecies()[0]?.coverId).toBe('b');
+    expect(findSeenSpecies(id)?.pinnedId).toBeNull();
+  });
+});
+
+describe('habitudes', () => {
+  it('compte les oiseaux et situe la saison', async () => {
+    const habits = await speciesHabits(idOf('Eurasian magpie'), undefined, at(1000));
+
+    expect(habits).toMatchObject({ maxBirds: 1, averageBirds: 1, seasonFirst: at(0).toISOString() });
+    expect(habits.seasonLast).toBe(at(500).toISOString());
+    // No placed site, no weather.
+    expect(habits.afterSunrise).toBeNull();
+    expect(habits.temperature).toBeNull();
+  });
+});
+
+describe('repères', () => {
+  it('a des traits pour les espèces courantes, tous traduits', () => {
+    expect(speciesTraits('Eurasian blue tit')).toMatchObject({ trophicNiche: 'Invertivore', migration: 1 });
+    for (const trait of Object.values(traits)) {
+      if (trait.trophicNiche) expect(DIETS[trait.trophicNiche], trait.trophicNiche).toBeDefined();
+      if (trait.habitat) expect(HABITATS[trait.habitat], trait.habitat).toBeDefined();
+    }
+  });
+});
+
+describe('sources ouvertes', () => {
+  const binding = (values: Record<string, string>) =>
+    Object.fromEntries(Object.entries(values).map(([key, value]) => [key, { value }]));
+  const wikidata = {
+    results: {
+      bindings: [
+        binding({
+          item: 'http://www.wikidata.org/entity/Q25404',
+          status: 'http://www.wikidata.org/entity/Q211005',
+          wingspan: '0.18',
+          length: '0.12',
+          article: 'https://fr.wikipedia.org/wiki/M%C3%A9sange_bleue',
+        }),
+        binding({ item: 'http://www.wikidata.org/entity/Q25404', wingspan: '0.2' }),
+      ],
+    },
+  };
+  const wikipedia = {
+    query: {
+      pages: { 1: { extract: 'La Mésange bleue…', thumbnail: { source: 'https://upload.example/mesange.jpg' } } },
+    },
+  };
+
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('lit le statut UICN et les mesures de Wikidata', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => Response.json(wikidata)),
+    );
+
+    expect(await fetchWikidata('Cyanistes caeruleus')).toEqual({
+      wikidataId: 'Q25404',
+      iucnStatus: 'LC',
+      lengthCm: 12,
+      wingspanCm: 20,
+      wikipediaUrl: 'https://fr.wikipedia.org/wiki/M%C3%A9sange_bleue',
+    });
+  });
+
+  it('lit Wikipédia dans la langue demandée, avec une fiche par langue', async () => {
+    const fetch = vi.fn(async (url: URL) => Response.json(url.hostname.includes('wikidata') ? wikidata : wikipedia));
+    vi.stubGlobal('fetch', fetch);
+    const id = idOf('Eurasian magpie');
+
+    await speciesInfo(id, 'fr', at(0));
+    await speciesInfo(id, 'en', at(0));
+    // One sheet per language: two readings each.
+    expect(fetch).toHaveBeenCalledTimes(4);
+    expect(decodeURIComponent(String(fetch.mock.calls[0]![0]))).toContain('<https://fr.wikipedia.org/>');
+    expect(decodeURIComponent(String(fetch.mock.calls[2]![0]))).toContain('<https://en.wikipedia.org/>');
+
+    await speciesInfo(id, 'en', at(3600));
+    expect(fetch).toHaveBeenCalledTimes(4);
+  });
+
+  it('garde la fiche un mois, et la dernière version connue en cas de panne', async () => {
+    const fetch = vi.fn(async (url: URL) => Response.json(url.hostname.includes('wikidata') ? wikidata : wikipedia));
+    vi.stubGlobal('fetch', fetch);
+    const id = idOf('Eurasian magpie');
+
+    expect(await speciesInfo(id, 'fr', at(0))).toMatchObject({ iucnStatus: 'LC', extract: 'La Mésange bleue…' });
+    await speciesInfo(id, 'fr', at(3600));
+    expect(fetch).toHaveBeenCalledTimes(2);
+
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => new Response('', { status: 503 })),
+    );
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    expect(await speciesInfo(id, 'fr', new Date(at(0).getTime() + 40 * 24 * 3600 * 1000))).toMatchObject({
+      iucnStatus: 'LC',
+    });
+  });
+});

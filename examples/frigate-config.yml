@@ -1,0 +1,51 @@
+# Example Frigate (0.18) configuration for a feeder camera, to adapt.
+# Oizo needs: MQTT enabled, snapshots (`snapshots`) to identify the species, and recording
+# (`record`) if you want the videos of visits.
+
+mqtt:
+  enabled: true
+  host: mosquitto          # address of your broker
+  port: 1883
+  user: "{FRIGATE_MQTT_USER}"
+  password: "{FRIGATE_MQTT_PASSWORD}"
+
+detectors:
+  cpu:
+    type: cpu
+    num_threads: 3
+
+cameras:
+  feeder:
+    enabled: true
+    ffmpeg:
+      inputs:
+        - path: rtsp://camera.local:8554/feeder   # the camera's RTSP stream
+          roles:
+            - detect
+            - record
+    detect:
+      enabled: true
+      width: 640
+      height: 360
+      fps: 4               # enough for birds
+    objects:
+      track:
+        - bird
+      filters:
+        bird:
+          min_score: 0.45  # big birds seen up close often score below the default (0.5)
+          threshold: 0.6
+
+snapshots:
+  enabled: true
+  bounding_box: false
+  retain:
+    default: 30
+
+record:
+  enabled: true
+  detections:
+    retain:
+      days: 30
+
+version: 0.18-0

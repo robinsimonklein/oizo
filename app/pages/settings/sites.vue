@@ -1,0 +1,226 @@
+<template>
+  <UDashboardPanel id="settings-sites">
+    <template #header>
+      <AppNavbar :title="t('settings.sites.title')" back="/settings">
+        <UButton :label="t('common.add')" icon="i-lucide-plus" @click="edit()" />
+      </AppNavbar>
+    </template>
+
+    <template #body>
+      <div class="w-full max-w-2xl space-y-6">
+        <UAlert v-if="error" color="error" variant="subtle" :title="t('settings.sites.loadFailed')" />
+
+        <ul v-else class="divide-default border-default divide-y rounded-lg border">
+          <li v-for="site in sites" :key="site.id" class="flex items-center gap-3 px-4 py-3">
+            <UIcon :name="site.type === 'nestbox' ? 'i-lucide-house' : 'i-lucide-bird'" class="text-muted size-5" />
+            <div class="min-w-0 grow">
+              <p class="text-highlighted">{{ site.name }}</p>
+              <p class="text-muted text-sm">
+                {{ t(`sites.types.${site.type}`) }} · {{ t('summary.visits', { count: site.visits }) }} ·
+                {{
+                  t(site.speciesFetchedAt ? 'sites.localSpecies' : 'sites.franceSpecies', {
+                    count: site.allowedSpecies,
+                  })
+                }}
+              </p>
+            </div>
+            <UButton
+              icon="i-lucide-feather"
+              color="neutral"
+              variant="ghost"
+              :aria-label="t('settings.sites.speciesOf', { name: site.name })"
+              @click="speciesSiteId = site.id"
+            />
+            <UButton
+              icon="i-lucide-pencil"
+              color="neutral"
+              variant="ghost"
+              :aria-label="t('settings.sites.edit', { name: site.name })"
+              @click="edit(site)"
+            />
+            <UButton
+              v-if="!site.cameras.length && !site.visits"
+              icon="i-lucide-trash-2"
+              color="error"
+              variant="ghost"
+              :aria-label="t('settings.sites.delete', { name: site.name })"
+              loading-auto
+              @click="remove(site)"
+            />
+          </li>
+        </ul>
+
+        <section class="space-y-2">
+          <h2 class="text-highlighted text-sm font-medium">{{ t('settings.sites.cameras') }}</h2>
+          <p class="text-muted text-sm">{{ t('settings.sites.camerasHint') }}</p>
+          <UAlert v-if="frigate && !frigate.ok" color="warning" variant="subtle" :title="frigate.error" />
+          <ul class="divide-default border-default divide-y rounded-lg border">
+            <li v-for="camera in cameras" :key="camera.frigateName" class="flex items-center gap-3 px-4 py-3">
+              <UIcon name="i-lucide-cctv" class="text-muted size-5" />
+              <span class="grow font-mono text-sm">{{ camera.frigateName }}</span>
+              <UBadge
+                v-if="!camera.inFrigate"
+                :label="t('settings.sites.missingInFrigate')"
+                color="warning"
+                variant="subtle"
+              />
+              <USelect
+                :model-value="camera.siteId"
+                :items="siteItems"
+                :placeholder="t('settings.sites.ignored')"
+                class="w-44"
+                @update:model-value="assign(camera.frigateName, $event as number)"
+              />
+            </li>
+            <li v-if="!cameras.length" class="text-muted px-4 py-3 text-sm">{{ t('settings.sites.noCamera') }}</li>
+          </ul>
+        </section>
+      </div>
+
+      <UModal v-model:open="editOpen" :title="t(editing.id ? 'settings.sites.editTitle' : 'settings.sites.newTitle')">
+        <template #body>
+          <UForm
+            :schema="formSchema"
+            :state="editing"
+            :validate="validatePosition"
+            class="space-y-4"
+            @submit="saveSite"
+          >
+            <UFormField :label="t('settings.sites.fieldName')" name="name">
+              <UInput v-model="editing.name" class="w-full" />
+            </UFormField>
+            <UFormField :label="t('settings.sites.fieldType')" name="type">
+              <USelect v-model="editing.type" :items="typeItems" class="w-full" />
+            </UFormField>
+            <fieldset class="space-y-2">
+              <legend class="text-default text-sm font-medium">{{ t('settings.sites.position') }}</legend>
+              <p class="text-muted text-sm">{{ t('settings.sites.positionHint') }}</p>
+              <SitePositionFields v-model:latitude="editing.latitude" v-model:longitude="editing.longitude" />
+            </fieldset>
+            <UButton type="submit" :label="t('common.save')" block loading-auto />
+          </UForm>
+        </template>
+      </UModal>
+
+      <SiteSpeciesModal
+        v-if="speciesSite"
+        :site="speciesSite"
+        :open="!!speciesSite"
+        @update:open="value => !value && (speciesSiteId = undefined)"
+        @changed="refresh()"
+      />
+    </template>
+  </UDashboardPanel>
+</template>
+
+<script setup lang="ts">
+import { z } from 'zod';
+
+definePageMeta({ auth: 'admin' });
+const t = useTranslate();
+useHead({ title: () => `${t('settings.sites.title')} · Oizo` });
+
+const toast = useToast();
+const { data: sites, error, refresh } = useFetch<Site[]>('/api/sites', { key: 'sites', default: () => [] });
+const { data: status } = useFetch<AppStatus>('/api/status', { key: 'status', server: false });
+const frigate = computed(() => status.value?.frigate);
+
+const siteItems = computed(() => sites.value.map(site => ({ label: site.name, value: site.id })));
+// On the form side, coordinates are text, empty or numeric.
+const coordinateSchema = (limit: number) =>
+  z
+    .union([z.number(), z.string()])
+    .refine(
+      value => !String(value).trim() || Math.abs(Number(value)) <= limit,
+      t('validation.between', { min: -limit, max: limit }),
+    );
+const formSchema = computed(() =>
+  siteSchema(t).extend({ latitude: coordinateSchema(90), longitude: coordinateSchema(180) }),
+);
+const typeItems = computed(() => SITE_TYPES.map(value => ({ label: t(`sites.types.${value}`), value })));
+
+// The cameras known to Oizo, and those Frigate declares before any detection has arrived.
+const cameras = computed(() => {
+  const inFrigate = frigate.value?.ok ? frigate.value.cameras : [];
+  const known = sites.value.flatMap(site => site.cameras.map(camera => ({ ...camera, siteId: site.id })));
+  const names = [...new Set([...known.map(camera => camera.frigateName), ...inFrigate])].sort();
+  return names.map(frigateName => ({
+    frigateName,
+    siteId: known.find(camera => camera.frigateName === frigateName)?.siteId,
+    inFrigate: !frigate.value?.ok || inFrigate.includes(frigateName),
+  }));
+});
+
+const fail = (failure: unknown) => {
+  const data = (failure as { data?: { message?: string } }).data;
+  toast.add({ title: data?.message ?? t('common.error'), color: 'error' });
+};
+
+const editOpen = ref(false);
+// Coordinates kept as text while typing, empty if the site has no position.
+const editing = reactive<{ id?: number; name: string; type: SiteType; latitude: string; longitude: string }>({
+  name: '',
+  type: 'feeder',
+  latitude: '',
+  longitude: '',
+});
+const speciesSiteId = ref<number>();
+const speciesSite = computed(() => sites.value.find(site => site.id === speciesSiteId.value));
+
+const edit = (site?: Site) => {
+  Object.assign(
+    editing,
+    site
+      ? {
+          id: site.id,
+          name: site.name,
+          type: site.type,
+          latitude: site.latitude?.toString() ?? '',
+          longitude: site.longitude?.toString() ?? '',
+        }
+      : { id: undefined, name: '', type: 'feeder', latitude: '', longitude: '' },
+  );
+  editOpen.value = true;
+};
+
+const coordinate = (value: string | number) => (String(value).trim() ? Number(value) : null);
+// Both coordinates, or none.
+const validatePosition = () => {
+  const [latitude, longitude] = [coordinate(editing.latitude), coordinate(editing.longitude)];
+  if ((latitude === null) === (longitude === null)) return [];
+  return [{ name: latitude === null ? 'latitude' : 'longitude', message: t('validation.positionTogether') }];
+};
+
+const saveSite = async () => {
+  const { id, name, type } = editing;
+  try {
+    const saved = await $fetch<{ speciesError: string | null }>(id ? `/api/sites/${id}` : '/api/sites', {
+      method: id ? 'PUT' : 'POST',
+      body: { name, type, latitude: coordinate(editing.latitude), longitude: coordinate(editing.longitude) },
+    });
+    if (saved.speciesError) toast.add({ title: saved.speciesError, color: 'warning' });
+    editOpen.value = false;
+    await refresh();
+  } catch (failure) {
+    fail(failure);
+  }
+};
+
+const remove = async (site: Site) => {
+  try {
+    await $fetch(`/api/sites/${site.id}`, { method: 'DELETE' });
+    await refresh();
+  } catch (failure) {
+    fail(failure);
+  }
+};
+
+const assign = async (frigateName: string, siteId: number) => {
+  try {
+    await $fetch('/api/cameras', { method: 'PUT', body: { frigateName, siteId } });
+    await refresh();
+  } catch (failure) {
+    fail(failure);
+  }
+};
+</script>

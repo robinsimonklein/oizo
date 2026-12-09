@@ -1,0 +1,103 @@
+<template>
+  <div
+    ref="frame"
+    class="text-dimmed flex items-center justify-center overflow-hidden"
+    :class="[
+      'relative',
+      fullscreen
+        ? 'bg-black [&_img]:object-contain [&_video]:object-contain'
+        : 'border-default bg-muted aspect-video rounded-lg border',
+    ]"
+  >
+    <LiveVideo
+      v-if="camera && live"
+      ref="player"
+      :camera-id="camera.id"
+      :label="t('camera.liveLabel', { site: camera.site })"
+      @error="liveFailed"
+    />
+    <img
+      v-else-if="camera"
+      :key="camera.id"
+      :src="`/api/cameras/${camera.id}/latest.jpg?t=${tick}`"
+      :alt="t('camera.imageAlt', { site: camera.site })"
+      class="size-full object-cover"
+      :class="{ invisible: failed }"
+      @load="failed = false"
+      @error="failed = true"
+    />
+    <div v-if="!camera || failed" class="absolute flex items-center gap-2">
+      <UIcon name="i-lucide-video-off" class="size-6" />
+      <span class="text-sm">{{ t('camera.unavailable') }}</span>
+    </div>
+
+    <UButton
+      v-if="camera"
+      :label="live ? t('camera.live') : t('camera.watchLive')"
+      :icon="live ? 'i-lucide-radio' : 'i-lucide-play'"
+      :color="live ? 'error' : 'neutral'"
+      variant="solid"
+      size="xs"
+      class="absolute top-2 left-2"
+      :aria-pressed="live"
+      @click="live = !live"
+    />
+    <UButton
+      v-if="camera && (canFullscreen || live)"
+      :icon="fullscreen ? 'i-lucide-minimize' : 'i-lucide-maximize'"
+      :aria-label="t(fullscreen ? 'camera.exitFullscreen' : 'camera.fullscreen')"
+      color="neutral"
+      variant="solid"
+      size="xs"
+      class="absolute top-2 right-2"
+      @click="toggleFullscreen"
+    />
+  </div>
+</template>
+
+<script setup lang="ts">
+const t = useTranslate();
+const { data: cameras } = useFetch('/api/cameras', { server: false, default: () => [] });
+const site = useSite();
+// The camera of the selected site, otherwise the most recently active one (the API sorts them that way).
+const camera = computed(() => cameras.value.find(item => item.siteId === site.value) ?? cameras.value[0]);
+
+const failed = ref(false);
+
+// Outside live view, one image every 10 s.
+const tick = ref(0);
+useRefresh(() => !live.value && tick.value++, 10_000);
+
+// Live view costs bandwidth (about 1.5 Mbit/s): it stops by itself after 5 min, and when the page is
+// hidden.
+const LIVE_LIMIT = 5 * 60_000;
+const live = ref(false);
+const { start: armLimit, stop: disarmLimit } = useTimeoutFn(() => (live.value = false), LIVE_LIMIT, {
+  immediate: false,
+});
+const toast = useToast();
+const liveFailed = () => {
+  live.value = false;
+  toast.add({
+    title: t('camera.liveFailed'),
+    description: t('camera.liveFailedHint'),
+    color: 'warning',
+  });
+};
+
+watch(live, value => {
+  disarmLimit();
+  failed.value = false;
+  if (value) armLimit();
+});
+
+const visibility = useDocumentVisibility();
+watch(visibility, value => value === 'hidden' && (live.value = false));
+
+// Fullscreen for the whole frame (image or live view, with our buttons) when the browser allows it. On iPhone, only a
+// video can go fullscreen: the button only appears in live view and opens the native player.
+const frame = useTemplateRef('frame');
+const player = useTemplateRef('player');
+const { isSupported: canFullscreen, isFullscreen: fullscreen, toggle } = useFullscreen(frame);
+const toggleFullscreen = () => (canFullscreen.value ? toggle().catch(() => {}) : player.value?.enterNativeFullscreen());
+</script>

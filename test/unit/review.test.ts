@@ -1,0 +1,160 @@
+import { eq } from 'drizzle-orm';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { detectionTable, speciesTable } from '../../server/database/schema';
+import { useDrizzle } from '../../server/utils/drizzle';
+import { ingestDetection } from '../../server/utils/ingest';
+import { reviewVisit, suggestSpecies } from '../../server/utils/review';
+import { listSeenSpecies } from '../../server/utils/seen-species';
+import { findVisits } from '../../server/utils/visit';
+import { seedSpecies } from '../../server/utils/species';
+import { at, detection, emptyDatabase, visits } from '../helpers';
+
+const subLabels: unknown[] = [];
+const idOf = (frenchName: string) =>
+  useDrizzle().select().from(speciesTable).where(eq(speciesTable.frenchName, frenchName)).get()!.id;
+
+// What identification leaves behind: the model's species on the detection, then a grouping.
+const identify = (id: string, frenchName: string, score: number) => {
+  useDrizzle()
+    .update(detectionTable)
+    .set({ speciesId: idOf(frenchName), speciesScore: score })
+    .where(eq(detectionTable.id, id))
+    .run();
+};
+
+beforeEach(() => {
+  emptyDatabase();
+  seedSpecies();
+  subLabels.length = 0;
+  vi.stubGlobal('fetch', async (_: URL, init: RequestInit) => {
+    subLabels.push(JSON.parse(String(init.body)));
+    return new Response('{}');
+  });
+  ingestDetection(detection('a', 0, 10));
+  identify('a', 'Pie bavarde', 0.55);
+  ingestDetection(detection('a', 0, 10));
+  // The correction happens 15 s after the start: what starts later is not part of it.
+  vi.useFakeTimers({ toFake: ['Date'] });
+  vi.setSystemTime(at(15));
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+  vi.unstubAllGlobals();
+});
+
+describe('correction d’une visite', () => {
+  it('remplace l’espèce, l’écrit dans Frigate et garde l’avis du modèle', async () => {
+    const [visit] = await visits();
+
+    expect(await reviewVisit(visit!.id, idOf('Geai des chênes'))).toBe(true);
+
+    expect(await visits()).toMatchObject([{ id: visit!.id, species: 'Geai des chênes', score: null }]);
+    expect(useDrizzle().select().from(detectionTable).get()!.speciesId).toBe(idOf('Pie bavarde'));
+    // Frigate's sub-label is in a stable language, whoever reviews.
+    expect(subLabels).toEqual([{ subLabel: 'Eurasian jay', subLabelScore: 1 }]);
+  });
+
+  it('résiste aux détections et identifications suivantes', async () => {
+    const [visit] = await visits();
+    await reviewVisit(visit!.id, idOf('Geai des chênes'));
+
+    ingestDetection(detection('b', 20, 30));
+    identify('b', 'Pie bavarde', 0.6);
+    ingestDetection(detection('b', 20, 30));
+
+    // The hesitant identification of another species stays apart, to review.
+    expect(await visits()).toMatchObject([
+      { id: visit!.id, species: 'Geai des chênes', detections: ['a'] },
+      { species: 'Pie bavarde', detections: ['b'] },
+    ]);
+  });
+
+  it('vaut pour les détections déjà là, même identifiées après', async () => {
+    ingestDetection(detection('b', 12, 14));
+    const [visit] = await visits();
+    await reviewVisit(visit!.id, idOf('Geai des chênes'));
+
+    identify('b', 'Pie bavarde', 0.95);
+    ingestDetection(detection('b', 12, 14));
+
+    expect(await visits()).toMatchObject([{ species: 'Geai des chênes', detections: ['a', 'b'] }]);
+  });
+
+  it('laisse une autre espèce sûre ouvrir sa propre visite', async () => {
+    const [visit] = await visits();
+    await reviewVisit(visit!.id, idOf('Geai des chênes'));
+
+    ingestDetection(detection('b', 20, 30));
+    identify('b', 'Pie bavarde', 0.95);
+    ingestDetection(detection('b', 20, 30));
+
+    expect(await visits()).toMatchObject([{ species: 'Geai des chênes' }, { species: 'Pie bavarde' }]);
+  });
+
+  it('compte l’espèce confirmée comme sûre dans le carnet', async () => {
+    expect(listSeenSpecies(undefined, undefined, 'fr')).toMatchObject([{ sure: false }]);
+
+    const [visit] = await visits();
+    await reviewVisit(visit!.id, idOf('Pie bavarde'));
+
+    expect(listSeenSpecies(undefined, undefined, 'fr')).toMatchObject([
+      { name: 'Pie bavarde', sure: true, coverId: 'a' },
+    ]);
+    expect(listSeenSpecies(undefined, undefined, 'en')).toMatchObject([{ name: 'Eurasian magpie' }]);
+    expect(await visits()).toMatchObject([{ score: 0.55 }]);
+  });
+
+  it('refuse une visite ou une espèce inconnue', async () => {
+    expect(await reviewVisit(999, idOf('Pie bavarde'))).toBe(false);
+    expect(await reviewVisit((await visits())[0]!.id, 999_999)).toBe(false);
+  });
+});
+
+describe('file « à vérifier »', () => {
+  it('propose les visites incertaines, plus celles une fois revues', async () => {
+    expect((await findVisits({ toReview: true }, 'fr')).map(visit => visit.species)).toEqual(['Pie bavarde']);
+
+    const [visit] = await visits();
+    await reviewVisit(visit!.id, idOf('Pie bavarde'));
+    expect(await findVisits({ toReview: true }, 'fr')).toEqual([]);
+  });
+
+  it('laisse de côté les visites sûres ou sans espèce', async () => {
+    ingestDetection(detection('b', 300, 310));
+    identify('b', 'Geai des chênes', 0.9);
+    ingestDetection(detection('b', 300, 310));
+    ingestDetection(detection('c', 600, 610));
+
+    const toReview = await findVisits({ toReview: true }, 'fr');
+    expect(toReview.map(visit => visit.species)).toEqual(['Pie bavarde']);
+    expect(toReview[0]!.toReview).toBe(true);
+    expect(await findVisits(undefined, 'fr')).toHaveLength(3);
+  });
+
+  it('ajoute les visites restées sans espèce une fois l’identification passée', async () => {
+    ingestDetection(detection('c', 600, 610));
+    useDrizzle().update(detectionTable).set({ identifiedAt: new Date() }).where(eq(detectionTable.id, 'c')).run();
+    ingestDetection(detection('c', 600, 610));
+
+    expect((await findVisits({ toReview: true }, 'fr')).map(visit => visit.species)).toEqual([null, 'Pie bavarde']);
+  });
+});
+
+describe('espèces proposées pour corriger', () => {
+  it('reprend celles des détections, puis les habituées du site, sans l’espèce actuelle', async () => {
+    ingestDetection(detection('b', 12, 20));
+    identify('b', 'Geai des chênes', 0.3);
+    ingestDetection(detection('b', 12, 20));
+    ingestDetection(detection('c', 300, 310));
+    identify('c', 'Mésange charbonnière', 0.9);
+    ingestDetection(detection('c', 300, 310));
+
+    const [visit] = await visits();
+    expect((await suggestSpecies(visit!.id, 4, 'fr'))?.map(item => item.name)).toEqual([
+      'Geai des chênes',
+      'Mésange charbonnière',
+    ]);
+    expect(await suggestSpecies(999)).toBeUndefined();
+  });
+});

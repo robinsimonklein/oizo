@@ -1,0 +1,44 @@
+# oizo
+
+Garden bird feeder tracking application, plugged into Frigate. Chat with the maintainer in French; everything in the
+repository is in English (see Language below).
+
+The maintainer's own infrastructure (cameras, Frigate, MQTT broker, server) lives in a separate repository: nothing here
+depends on it, and nothing specific to it belongs here.
+
+## App
+
+Nuxt 4 in v5 compatibility mode with Nitro 3 (release candidate), Nuxt UI, Drizzle + SQLite in WAL mode (`node:sqlite`),
+better-auth. pnpm, Node 24. Commands are in `README.md`; before handing back: `pnpm lint`, `pnpm typecheck`,
+`pnpm test`, `pnpm build`.
+
+- Server: Nitro helpers are imported explicitly (`nitro`, `nitro/h3`, `nitro/runtime-config`); `server/utils/` stays
+  auto-imported.
+- Accounts: username and password, no email. The first account (`/setup`) is the administrator, no open sign-up.
+- Do not put `allowedHosts: ['*']` in better-auth's `baseURL`: every origin would be accepted.
+- Route names (pages, URL parameters, API) in English; interface texts in English and French (`i18n/locales/`,
+  default English).
+- Code conventions: see `eslint.config.mjs` and `.prettierrc.json`.
+
+## Language
+
+- Commit messages: English, Conventional Commits (`feat:`, `fix:`, `chore:`, `docs:`, `refactor:`, `test:`…).
+- Code comments: English.
+- Markdown files (README, docs, CONTRIBUTING, NOTICE, release notes, release titles): English.
+- The application's user interface is in English (default) and French: every text goes through `t()` with a key in
+  both `i18n/locales/en.json` and `fr.json`; server texts use `server/utils/i18n.ts`. Species names are stored locally
+  in both languages.
+
+## Database
+
+- Claude may edit `schema.ts` and the database. One exception: better-auth tables are written by hand (structure:
+  <https://better-auth.com/docs/concepts/database>), without better-auth's migration tool.
+- Table names in the singular.
+- Locally, `pnpm db:push`. Migrations (`pnpm db:generate`) are only generated at commit time.
+
+## Git and secrets
+
+- No commit without asking the maintainer.
+- No secret in version control: `.env.example` files contain none, and nothing specific to one installation (IP,
+  domain, accounts).
+- Do not publish anything (releases, packages, tags) without the maintainer's approval.

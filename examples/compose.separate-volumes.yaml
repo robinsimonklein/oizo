@@ -1,0 +1,27 @@
+# Example: compose.yaml with the database, the media and the cache on three volumes. Frigate and its MQTT broker run
+# elsewhere. Everything else is set in the application.
+services:
+  oizo:
+    image: ghcr.io/robinsimonklein/oizo:0.1.0
+    restart: unless-stopped
+    ports:
+      - '3000:3000'
+    volumes:
+      # The database and the session secret: small and precious, back it up.
+      - oizo-data:/data
+      # Images and videos copied from Frigate: large, can live on another disk and be backed up less often.
+      - oizo-media:/media
+      # Identification model and cache: downloaded or computed again, no need to back it up.
+      - oizo-cache:/cache
+    environment:
+      # Without these two variables, `media/` and `cache/` are in the data volume, with the database.
+      NUXT_MEDIA_DIR: /media
+      NUXT_CACHE_DIR: /cache
+      # Optional: the public address, for a `Secure` session cookie behind an https proxy.
+      # NUXT_AUTH_URL: https://oizo.example.org
+      TZ: Europe/Paris
+
+volumes:
+  oizo-data:
+  oizo-media:
+  oizo-cache:

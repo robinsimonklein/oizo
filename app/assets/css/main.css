@@ -1,0 +1,60 @@
+@import 'tailwindcss';
+@import '@nuxt/ui';
+
+@theme static {
+  --font-sans: 'Geist', sans-serif;
+  /* From 1100 px, the detail view is shown next to the list. */
+  --breakpoint-detail: 68.75rem;
+}
+
+:root {
+  --ui-primary: var(--color-black);
+  /* Species colors in stacked charts, then the gray used for the others. */
+  --species-1: oklch(69.6% 0.17 162.48);
+  --species-2: oklch(62.3% 0.214 259.815);
+  --species-3: oklch(76.9% 0.188 70.08);
+  --species-4: oklch(64.5% 0.246 16.439);
+  --species-5: oklch(60.6% 0.25 292.717);
+  --species-6: oklch(71.5% 0.143 215.221);
+  --species-other: oklch(70.8% 0 0);
+  --ui-radius: 0.375rem;
+}
+
+.dark {
+  --ui-primary: var(--color-white);
+  --ui-bg: var(--color-neutral-950);
+  --ui-bg-muted: var(--color-neutral-900);
+  --ui-bg-elevated: var(--color-neutral-900);
+  --ui-bg-accented: var(--color-neutral-800);
+  --ui-border: var(--color-neutral-800);
+  --ui-border-muted: var(--color-neutral-800);
+  --ui-border-accented: var(--color-neutral-700);
+}
+
+/* Text of a task in progress (identification…): a shimmer runs across it. */
+@utility shimmer {
+  background: linear-gradient(
+      100deg,
+      var(--ui-text-muted) 40%,
+      var(--ui-text-highlighted) 50%,
+      var(--ui-text-muted) 60%
+    )
+    0 0 / 300% 100%;
+  background-clip: text;
+  color: transparent;
+  animation: shimmer 2s linear infinite;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+    color: var(--ui-text-muted);
+  }
+}
+
+@keyframes shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: 0 0;
+  }
+}

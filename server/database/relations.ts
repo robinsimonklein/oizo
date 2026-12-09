@@ -1,0 +1,18 @@
+import * as schema from './schema';
+import { defineRelations } from 'drizzle-orm';
+
+export const relations = defineRelations(schema, r => ({
+  cameraTable: {
+    site: r.one.siteTable({ from: r.cameraTable.siteId, to: r.siteTable.id, optional: false }),
+  },
+  visitTable: {
+    site: r.one.siteTable({ from: r.visitTable.siteId, to: r.siteTable.id, optional: false }),
+    detections: r.many.detectionTable(),
+    species: r.one.speciesTable({ from: r.visitTable.speciesId, to: r.speciesTable.id }),
+  },
+  detectionTable: {
+    visit: r.one.visitTable({ from: r.detectionTable.visitId, to: r.visitTable.id }),
+    species: r.one.speciesTable({ from: r.detectionTable.speciesId, to: r.speciesTable.id }),
+    camera: r.one.cameraTable({ from: r.detectionTable.cameraId, to: r.cameraTable.id, optional: false }),
+  },
+}));

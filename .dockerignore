@@ -1,0 +1,15 @@
+# Only sources and the model go into the image.
+node_modules
+.output
+.nuxt
+.nitro
+.cache
+.data
+.env
+.env.*
+!.env.example
+test
+scripts/*
+!scripts/reset-password.mjs
+*.log
+.DS_Store

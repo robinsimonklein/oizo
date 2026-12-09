@@ -1,0 +1,36 @@
+# Identification model
+
+Produces `birds.onnx` and `species.json` (one entry per class of the model, with IOC names). Only needs to be redone to
+change the model or the list of names. The weights are not versioned.
+
+In an empty folder, with `dl/`, `ioc/` and `out/`:
+
+- `dl/convnext_v2_tiny_eu-common256px.pt`: <https://huggingface.co/birder-project/convnext_v2_tiny_eu-common> (114 MB)
+- `ioc/ioc-multilingue-15.2.xlsx`: "Multiling IOC 15.2" at <https://worldbirdnames.org/ioc-lists/master-list-2/>
+
+```bash
+docker build -t oizo-convert /path/to/scripts/model
+```
+
+```bash
+docker run --rm --network none -v ./dl:/dl:ro -v ./ioc:/ioc:ro -v ./out:/out -v /path/to/scripts/model:/s:ro oizo-convert python /s/convert.py
+```
+
+Then copy `out/birds.onnx` into `.data/models/` and `out/species.json` into `server/database/`. The conversion runs
+without a network: the `.pt` is a serialized Python file, only opened in this container.
+
+## Producing the published model
+
+The model downloaded by the application is produced by the **Model** GitHub workflow (`.github/workflows/model.yml`),
+run by hand with the release tag name (e.g. `models-birds-v1`). It fetches the Birder weights at a pinned Hugging Face
+revision (checksum verified), exports them to ONNX in the `scripts/model/` image (pinned versions) with `export.py`,
+checks that the classes are those of `server/database/species.json` and that the outputs match PyTorch's (difference
+around 1e-5), then publishes `birds.onnx`, its SHA-256, a report and `NOTICE.md` (Apache 2.0) in the release. The export
+is reproducible: two runs give the same file, byte for byte.
+
+To publish a new model: run the workflow, then copy the address, checksum, size and version into
+`server/database/model.json`; the administration then offers the update. To test locally, see the header of
+`export.py` (`docker run` with `/dl`, `/out` and `/species.json`).
+
+Releases of a private repository cannot be downloaded without authentication: the repository must be public for other
+installations to fetch the model.

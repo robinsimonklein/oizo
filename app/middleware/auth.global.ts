@@ -1,0 +1,25 @@
+declare module '#app' {
+  interface PageMeta {
+    /**
+     * - `true` (default): page reserved for signed-in accounts.
+     * - `'guest'`: sign-in, reserved for visitors.
+     * - `'setup'`: first launch, as long as no account exists.
+     * - `'admin'`: reserved for administrators.
+     */
+    auth?: true | 'guest' | 'setup' | 'admin';
+  }
+}
+
+export default defineNuxtRouteMiddleware(async to => {
+  const { loggedIn, isAdmin } = useUserSession();
+  const auth = to.meta.auth ?? true;
+
+  if (loggedIn.value) {
+    if (auth === 'guest' || auth === 'setup' || (auth === 'admin' && !isAdmin.value)) return navigateTo('/');
+    return;
+  }
+
+  const { needed } = await $fetch<{ needed: boolean }>('/api/setup');
+  if (needed) return auth === 'setup' ? undefined : navigateTo('/setup');
+  if (auth !== 'guest') return navigateTo('/login');
+});

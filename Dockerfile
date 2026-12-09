@@ -1,0 +1,33 @@
+# Ready-to-use image: data (database, settings, secret) in the /data volume, everything else is set in the
+# application. The identification model is bundled if present in `models/` at build time.
+
+FROM node:24-bookworm-slim AS build
+WORKDIR /app
+RUN corepack enable
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml .npmrc* ./
+RUN pnpm install --frozen-lockfile
+COPY . .
+RUN pnpm build
+
+FROM node:24-bookworm-slim
+WORKDIR /app
+ENV NODE_ENV=production \
+    HOST=0.0.0.0 \
+    PORT=3000 \
+    NUXT_DB_FILE_NAME=/data/db.sqlite
+COPY --from=build /app/.output ./.output
+# Applied at startup (`server/plugins/01.migrate.ts`), path relative to the working directory.
+COPY --from=build /app/server/database/migrations ./server/database/migrations
+COPY --from=build /app/models ./models
+# Lost password: `docker compose exec oizo node scripts/reset-password.mjs` (no dependency).
+COPY --from=build /app/scripts/reset-password.mjs ./scripts/reset-password.mjs
+# The volume inherits the folder's owner: the application does not run as root.
+RUN mkdir /data && chown node:node /data
+USER node
+# Only /data is a declared volume: /media and /cache (`NUXT_MEDIA_DIR`, `NUXT_CACHE_DIR`) can be mounted to separate
+# them; otherwise `media/` and `cache/` live in /data.
+VOLUME /data
+EXPOSE 3000
+HEALTHCHECK --interval=30s --timeout=5s --start-period=20s \
+  CMD node -e "fetch('http://127.0.0.1:3000/api/setup').then(r => process.exit(r.ok ? 0 : 1), () => process.exit(1))"
+CMD ["node", ".output/server/index.mjs"]

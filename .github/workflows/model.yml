@@ -1,0 +1,52 @@
+# Builds the identification model (Birder weights → ONNX), checks it and publishes it in a release.
+# Manual run: Actions > Model > Run workflow, with the tag name (e.g. models-birds-v1).
+name: Model
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Tag of the release to create
+        required: true
+        default: models-birds-v1
+
+permissions:
+  contents: write
+
+env:
+  # Pinned Birder weights: Hugging Face revision and SHA-256 of the file.
+  WEIGHTS_REVISION: fbb4911adde1da69322737da74c04f77d4181c14
+  WEIGHTS_SHA256: 056ffe5d4e761c2b9ca59fe7b4063dc749e9bf24d74fe1c5e0f2376898af53c0
+
+jobs:
+  model:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - name: Birder weights
+        run: |
+          mkdir -p dl out
+          curl -fL -o dl/convnext_v2_tiny_eu-common256px.pt \
+            "https://huggingface.co/birder-project/convnext_v2_tiny_eu-common/resolve/${WEIGHTS_REVISION}/convnext_v2_tiny_eu-common256px.pt"
+          echo "${WEIGHTS_SHA256}  dl/convnext_v2_tiny_eu-common256px.pt" | sha256sum -c -
+      - name: Conversion image
+        run: docker build -t oizo-convert scripts/model
+      - name: Export and verification
+        run: |
+          docker run --rm --network none \
+            -v "$PWD/dl:/dl:ro" -v "$PWD/out:/out" \
+            -v "$PWD/scripts/model/export.py:/export.py:ro" \
+            -v "$PWD/server/database/species.json:/species.json:ro" \
+            oizo-convert python /export.py
+          cp scripts/model/NOTICE.md out/NOTICE.md
+          cd out && sha256sum birds.onnx | tee birds.onnx.sha256
+      - name: Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          SHA=$(cut -d' ' -f1 out/birds.onnx.sha256)
+          gh release create "$TAG" out/birds.onnx out/birds.onnx.sha256 out/report.json out/NOTICE.md \
+            --title "Identification model ($TAG)" \
+            --notes "Birder convnext_v2_tiny_eu-common (256 px, 707 species of Europe) exported to ONNX. Apache 2.0 license, see NOTICE.md. SHA-256: \`$SHA\`. Built by the Model workflow from the weights pinned at revision \`$WEIGHTS_REVISION\`."

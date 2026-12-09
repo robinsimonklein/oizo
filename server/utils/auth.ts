@@ -1,0 +1,71 @@
+import { randomBytes } from 'node:crypto';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { betterAuth } from 'better-auth';
+import { drizzleAdapter } from 'better-auth/adapters/drizzle';
+import { admin, username } from 'better-auth/plugins';
+import { useRuntimeConfig } from 'nitro/runtime-config';
+import { z } from 'zod';
+import { ADMIN_ROLE, PASSWORD_MIN_LENGTH } from '../../shared/utils/account';
+import { LOCALES } from '../../shared/utils/locale';
+import * as schema from '../database/schema';
+
+// Without `NUXT_AUTH_SECRET`, a secret is generated on first start and kept next to the database (so in the volume).
+const readSecret = () => {
+  const { authSecret, dbFileName } = useRuntimeConfig();
+  if (authSecret) return String(authSecret);
+
+  const file = join(dirname(String(dbFileName)), 'auth-secret');
+  if (!existsSync(file)) {
+    mkdirSync(dirname(file), { recursive: true });
+    writeFileSync(file, randomBytes(32).toString('base64'), { mode: 0o600 });
+  }
+  return readFileSync(file, 'utf8').trim();
+};
+
+let auth: ReturnType<typeof createAuth> | undefined;
+
+const createAuth = () => {
+  const { authUrl } = useRuntimeConfig();
+
+  return betterAuth({
+    appName: 'Oizo',
+    // Without `NUXT_AUTH_URL`, the URL (and the only accepted origin) is that of each request: the app is
+    // self-hosted, its address (local IP, Tailscale, domain behind a proxy) is not known in advance.
+    // Do not replace it with `allowedHosts: ['*']`, which would accept every origin (CSRF).
+    baseURL: authUrl ? String(authUrl) : undefined,
+    secret: readSecret(),
+    database: drizzleAdapter(useDrizzle(), {
+      provider: 'sqlite',
+      // The adapter looks tables up by better-auth model name, not by export name.
+      schema: {
+        user: schema.userTable,
+        session: schema.sessionTable,
+        account: schema.accountTable,
+        verification: schema.verificationTable,
+      },
+    }),
+    // No open sign-up: the first account comes from `/api/setup`, the following ones from the administrator.
+    emailAndPassword: { enabled: true, disableSignUp: true, minPasswordLength: PASSWORD_MIN_LENGTH },
+    // Sign-in is by username only.
+    disabledPaths: ['/sign-in/email', '/is-username-available'],
+    session: { expiresIn: 60 * 60 * 24 * 90, updateAge: 60 * 60 * 24 },
+    user: {
+      additionalFields: {
+        // The account's language, which an account sets for itself (`authClient.updateUser`).
+        locale: { type: 'string', required: false, input: true, validator: { input: z.enum(LOCALES) } },
+      },
+    },
+    plugins: [username(), admin({ defaultRole: 'user', adminRoles: [ADMIN_ROLE] })],
+    // Sign-in attempt limit, outside dev.
+    rateLimit: { enabled: !import.meta.dev },
+    advanced: {
+      cookiePrefix: 'oizo',
+      trustedProxyHeaders: true,
+      // A `Secure` cookie would prevent signing in over http on the local network: only with an https URL.
+      useSecureCookies: String(authUrl).startsWith('https://'),
+    },
+  });
+};
+
+export const useAuth = () => (auth ??= createAuth());

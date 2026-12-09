@@ -1,0 +1,6 @@
+allowBuilds:
+  esbuild: true
+  unrs-resolver: true
+  vue-demi: true
+  # Its script only downloads GPU libraries: the CPU binaries are in the package.
+  onnxruntime-node: false

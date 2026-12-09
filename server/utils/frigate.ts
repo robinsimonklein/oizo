@@ -1,0 +1,161 @@
+import { z } from 'zod';
+import type { Translate } from '../../shared/utils/locale';
+import type { FrigateCheck } from '../../shared/utils/status';
+import { translator } from './i18n';
+
+// `frigate/events` messages (https://docs.frigate.video/integrations/mqtt), reduced to the useful fields.
+// Frigate only detects: the species identification is done in the application.
+const eventMessageSchema = z.object({
+  type: z.enum(['new', 'update', 'end']),
+  after: z.object({
+    id: z.string(),
+    camera: z.string(),
+    label: z.string(),
+    top_score: z.number().nullish(),
+    false_positive: z.boolean().nullish(),
+    // Seconds since the Unix epoch.
+    start_time: z.number(),
+    end_time: z.number().nullish(),
+    has_snapshot: z.boolean(),
+    has_clip: z.boolean(),
+  }),
+});
+
+/** A bird tracked by Frigate, from one frame to the next. Several messages describe the same detection. */
+export type Detection = {
+  frigateId: string;
+  camera: string;
+  startedAt: Date;
+  /** Absent while the bird is being tracked. */
+  endedAt: Date | null;
+  score: number | null;
+  hasSnapshot: boolean;
+  hasClip: boolean;
+};
+
+const toDate = (seconds: number) => new Date(Math.round(seconds * 1000));
+
+/** `null` for what is not a bird, or for an unreadable message. */
+export const parseDetection = (payload: string): Detection | null => {
+  let json: unknown;
+  try {
+    json = JSON.parse(payload);
+  } catch {
+    return null;
+  }
+
+  const message = eventMessageSchema.safeParse(json);
+  if (!message.success) return null;
+
+  const event = message.data.after;
+  if (event.label !== 'bird' || event.false_positive) return null;
+
+  return {
+    frigateId: event.id,
+    camera: event.camera,
+    startedAt: toDate(event.start_time),
+    endedAt: event.end_time ? toDate(event.end_time) : null,
+    score: event.top_score ?? null,
+    hasSnapshot: event.has_snapshot,
+    hasClip: event.has_clip,
+  };
+};
+
+// An API event (`GET /api/events`). Its `sub_label` is ignored, as on MQTT.
+const apiEventSchema = z.object({
+  id: z.string(),
+  camera: z.string(),
+  label: z.string(),
+  start_time: z.number(),
+  end_time: z.number().nullish(),
+  has_snapshot: z.boolean(),
+  has_clip: z.boolean(),
+  data: z.object({ top_score: z.number().nullish() }).nullish(),
+});
+
+const PAGE_SIZE = 100;
+
+/** Address of a Frigate resource, whether its URL ends with "/" or not. */
+export const frigateEndpoint = (frigateUrl: string, path: string) =>
+  new URL(path, frigateUrl.endsWith('/') ? frigateUrl : `${frigateUrl}/`);
+
+/** The birds detected since `after`, from oldest to most recent. */
+export const fetchDetections = async (frigateUrl: string, after?: Date): Promise<Detection[]> => {
+  const detections: Detection[] = [];
+  let before: number | undefined;
+
+  // The API answers from most recent to oldest: we go back page by page with `before`.
+  do {
+    const url = frigateEndpoint(frigateUrl, 'api/events');
+    url.searchParams.set('labels', 'bird');
+    url.searchParams.set('include_thumbnails', '0');
+    url.searchParams.set('limit', String(PAGE_SIZE));
+    if (after) url.searchParams.set('after', String(after.getTime() / 1000));
+    if (before) url.searchParams.set('before', String(before));
+
+    const response = await fetch(url, { signal: AbortSignal.timeout(30_000) });
+    if (!response.ok) throw new Error(`Frigate answered ${response.status}`);
+    const events = z.array(apiEventSchema).parse(await response.json());
+
+    detections.push(
+      ...events.map(event => ({
+        frigateId: event.id,
+        camera: event.camera,
+        startedAt: toDate(event.start_time),
+        endedAt: event.end_time ? toDate(event.end_time) : null,
+        score: event.data?.top_score ?? null,
+        hasSnapshot: event.has_snapshot,
+        hasClip: event.has_clip,
+      })),
+    );
+
+    before = events.length === PAGE_SIZE ? events.at(-1)!.start_time : undefined;
+  } while (before);
+
+  return detections.reverse();
+};
+
+const recordingSchema = z.object({ start_time: z.number(), end_time: z.number() });
+
+/** A camera's recordings between two moments, from oldest to most recent. */
+export const fetchRecordings = async (frigateUrl: string, camera: string, after: Date, before: Date) => {
+  const url = frigateEndpoint(frigateUrl, `api/${encodeURIComponent(camera)}/recordings`);
+  url.searchParams.set('after', String(after.getTime() / 1000));
+  url.searchParams.set('before', String(before.getTime() / 1000));
+
+  const response = await fetch(url, { signal: AbortSignal.timeout(10_000) });
+  if (!response.ok) throw new Error(`Frigate answered ${response.status}`);
+
+  return z
+    .array(recordingSchema)
+    .parse(await response.json())
+    .map(recording => ({ start: recording.start_time * 1000, end: recording.end_time * 1000 }))
+    .sort((a, b) => a.start - b.start);
+};
+
+const frigateConfigSchema = z.object({
+  cameras: z.record(z.string(), z.object({ enabled: z.boolean().nullish() }).loose()),
+});
+
+/** Checks that an address leads to Frigate: its version and cameras. */
+export const checkFrigate = async (frigateUrl: string, t: Translate = translator()): Promise<FrigateCheck> => {
+  try {
+    const response = await fetch(frigateEndpoint(frigateUrl, 'api/config'), { signal: AbortSignal.timeout(10_000) });
+    if (!response.ok) return { ok: false, error: t('errors.frigateStatus', { status: response.status }) };
+
+    const config = frigateConfigSchema.safeParse(await response.json().catch(() => null));
+    if (!config.success) return { ok: false, error: t('errors.notFrigate') };
+
+    const version = await fetch(frigateEndpoint(frigateUrl, 'api/version'), { signal: AbortSignal.timeout(10_000) })
+      .then(answer => (answer.ok ? answer.text() : null))
+      .catch(() => null);
+
+    const cameras = Object.entries(config.data.cameras)
+      .filter(([, camera]) => camera.enabled !== false)
+      .map(([name]) => name);
+    return { ok: true, version: version?.trim() || null, cameras };
+  } catch (error) {
+    const timeout = error instanceof Error && error.name === 'TimeoutError';
+    return { ok: false, error: t(timeout ? 'errors.frigateTimeout' : 'errors.unreachable') };
+  }
+};

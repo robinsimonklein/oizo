@@ -1,0 +1,299 @@
+import { index, integer, primaryKey, real, snakeCase, text, unique } from 'drizzle-orm/sqlite-core';
+
+// better-auth tables (https://better-auth.com/docs/concepts/database), with the fields of the
+// `username` and `admin` plugins, and the `locale` additional field.
+
+export const userTable = snakeCase.table('user', {
+  id: text().primaryKey(),
+  name: text().notNull(),
+  // Dummy, see `placeholderEmail()`.
+  email: text().notNull().unique(),
+  emailVerified: integer({ mode: 'boolean' }).notNull(),
+  image: text(),
+  username: text().unique(),
+  displayUsername: text(),
+  role: text(),
+  banned: integer({ mode: 'boolean' }),
+  banReason: text(),
+  banExpires: integer({ mode: 'timestamp_ms' }),
+  // Language of the interface and of the notifications (`en`, `fr`), declared as an additional field of better-auth.
+  // Empty until the account picks one or signs in from a browser that tells it.
+  locale: text(),
+  createdAt: integer({ mode: 'timestamp_ms' }).notNull(),
+  updatedAt: integer({ mode: 'timestamp_ms' }).notNull(),
+});
+
+export const sessionTable = snakeCase.table(
+  'session',
+  {
+    id: text().primaryKey(),
+    userId: text()
+      .notNull()
+      .references(() => userTable.id, { onDelete: 'cascade' }),
+    token: text().notNull().unique(),
+    expiresAt: integer({ mode: 'timestamp_ms' }).notNull(),
+    ipAddress: text(),
+    userAgent: text(),
+    impersonatedBy: text(),
+    createdAt: integer({ mode: 'timestamp_ms' }).notNull(),
+    updatedAt: integer({ mode: 'timestamp_ms' }).notNull(),
+  },
+  t => [index('session_user_id_idx').on(t.userId)],
+);
+
+export const accountTable = snakeCase.table(
+  'account',
+  {
+    id: text().primaryKey(),
+    userId: text()
+      .notNull()
+      .references(() => userTable.id, { onDelete: 'cascade' }),
+    accountId: text().notNull(),
+    providerId: text().notNull(),
+    accessToken: text(),
+    refreshToken: text(),
+    accessTokenExpiresAt: integer({ mode: 'timestamp_ms' }),
+    refreshTokenExpiresAt: integer({ mode: 'timestamp_ms' }),
+    scope: text(),
+    idToken: text(),
+    password: text(),
+    createdAt: integer({ mode: 'timestamp_ms' }).notNull(),
+    updatedAt: integer({ mode: 'timestamp_ms' }).notNull(),
+  },
+  t => [index('account_user_id_idx').on(t.userId)],
+);
+
+export const verificationTable = snakeCase.table(
+  'verification',
+  {
+    id: text().primaryKey(),
+    identifier: text().notNull(),
+    value: text().notNull(),
+    expiresAt: integer({ mode: 'timestamp_ms' }).notNull(),
+    createdAt: integer({ mode: 'timestamp_ms' }).notNull(),
+    updatedAt: integer({ mode: 'timestamp_ms' }).notNull(),
+  },
+  t => [index('verification_identifier_idx').on(t.identifier)],
+);
+
+// The species the model can recognize, filled at startup from `species.json`.
+export const speciesTable = snakeCase.table('species', {
+  id: integer().primaryKey({ autoIncrement: true }),
+  // Name of the class in the model.
+  englishName: text().notNull().unique(),
+  scientificName: text(),
+  frenchName: text().notNull(),
+  // Image picked by hand to illustrate the species, instead of the best recognized one.
+  coverDetectionId: text(),
+});
+
+// What Wikidata and Wikipedia say about a species, kept for a month. The article (link, extract, image) depends on the
+// language, the rest does not: one row per species and language.
+export const speciesInfoTable = snakeCase.table(
+  'species_info',
+  {
+    speciesId: integer()
+      .notNull()
+      .references(() => speciesTable.id, { onDelete: 'cascade' }),
+    // Language of the Wikipedia article (`en`, `fr`).
+    locale: text().notNull(),
+    wikidataId: text(),
+    // IUCN Red List category: LC, NT, VU, EN, CR, EW, EX, DD.
+    iucnStatus: text(),
+    // Centimeters.
+    lengthCm: real(),
+    wingspanCm: real(),
+    wikipediaUrl: text(),
+    extract: text(),
+    imageUrl: text(),
+    fetchedAt: integer({ mode: 'timestamp_ms' }).notNull(),
+  },
+  t => [primaryKey({ columns: [t.speciesId, t.locale] })],
+);
+
+// An observed place: feeder, nest box.
+export const siteTable = snakeCase.table('site', {
+  id: integer().primaryKey({ autoIncrement: true }),
+  name: text().notNull(),
+  type: text({ enum: ['feeder', 'nestbox'] }).notNull(),
+  // Position, to know the species observed nearby (GBIF).
+  latitude: real(),
+  longitude: real(),
+  // Last local species list obtained from GBIF. Empty: the France list is used instead.
+  speciesFetchedAt: integer({ mode: 'timestamp_ms' }),
+  createdAt: integer({ mode: 'timestamp_ms' }).notNull(),
+});
+
+// The species that can be seen on a site: observed nearby according to GBIF, or chosen by hand.
+export const siteSpeciesTable = snakeCase.table(
+  'site_species',
+  {
+    siteId: integer()
+      .notNull()
+      .references(() => siteTable.id, { onDelete: 'cascade' }),
+    speciesId: integer()
+      .notNull()
+      .references(() => speciesTable.id, { onDelete: 'cascade' }),
+    // Observations in GBIF around the site, 0 if none.
+    occurrences: integer().notNull().default(0),
+    // Choice made by hand, which takes precedence over GBIF.
+    choice: text({ enum: ['include', 'exclude'] }),
+  },
+  t => [primaryKey({ columns: [t.siteId, t.speciesId] })],
+);
+
+// A site's weather every 15 minutes, or every hour where Open-Meteo has no finer data (forecast models), to match it
+// with visits.
+export const weatherTable = snakeCase.table(
+  'weather',
+  {
+    siteId: integer()
+      .notNull()
+      .references(() => siteTable.id, { onDelete: 'cascade' }),
+    // Start of the quarter hour (or of the hour).
+    time: integer({ mode: 'timestamp_ms' }).notNull(),
+    // °C, mm and cm over the period, km/h, % cloud cover.
+    temperature: real(),
+    precipitation: real(),
+    snowfall: real(),
+    windSpeed: real(),
+    cloudCover: real(),
+    // WMO code of the weather.
+    weatherCode: integer(),
+  },
+  t => [primaryKey({ columns: [t.siteId, t.time] })],
+);
+
+export const cameraTable = snakeCase.table(
+  'camera',
+  {
+    id: integer().primaryKey({ autoIncrement: true }),
+    siteId: integer()
+      .notNull()
+      .references(() => siteTable.id, { onDelete: 'cascade' }),
+    // Name of the camera in Frigate's configuration.
+    frigateName: text().notNull().unique(),
+    createdAt: integer({ mode: 'timestamp_ms' }).notNull(),
+  },
+  t => [index('camera_site_id_idx').on(t.siteId)],
+);
+
+// A presence on a site: detections close together in time.
+export const visitTable = snakeCase.table(
+  'visit',
+  {
+    id: integer().primaryKey({ autoIncrement: true }),
+    siteId: integer()
+      .notNull()
+      .references(() => siteTable.id, { onDelete: 'cascade' }),
+    startedAt: integer({ mode: 'timestamp_ms' }).notNull(),
+    // Empty while a bird is being tracked.
+    endedAt: integer({ mode: 'timestamp_ms' }),
+    // Majority species of the detections, and the best confidence it got there.
+    speciesId: integer().references(() => speciesTable.id),
+    speciesScore: real(),
+    // Species confirmed or corrected by hand: grouping no longer touches it. Detections keep the model's opinion.
+    reviewedAt: integer({ mode: 'timestamp_ms' }),
+    // Marked as favorite, for the whole household.
+    favoriteAt: integer({ mode: 'timestamp_ms' }),
+    // Merged or split by hand: its detections are no longer grouped automatically.
+    lockedAt: integer({ mode: 'timestamp_ms' }),
+    // Video copied into the application's storage, with the interval it covers: a merged or split visit changes
+    // interval and its video is copied again.
+    clipSavedAt: integer({ mode: 'timestamp_ms' }),
+    clipStartedAt: integer({ mode: 'timestamp_ms' }),
+    clipEndedAt: integer({ mode: 'timestamp_ms' }),
+    clipAttempts: integer().notNull().default(0),
+  },
+  t => [index('visit_site_id_started_at_idx').on(t.siteId, t.startedAt)],
+);
+
+// A bird tracked by Frigate. The application then identifies its species.
+export const detectionTable = snakeCase.table(
+  'detection',
+  {
+    // Event identifier in Frigate.
+    id: text().primaryKey(),
+    cameraId: integer()
+      .notNull()
+      .references(() => cameraTable.id, { onDelete: 'cascade' }),
+    visitId: integer().references(() => visitTable.id, { onDelete: 'set null' }),
+    startedAt: integer({ mode: 'timestamp_ms' }).notNull(),
+    endedAt: integer({ mode: 'timestamp_ms' }),
+    // Frigate's confidence that it is a bird.
+    score: real(),
+    speciesId: integer().references(() => speciesTable.id),
+    speciesScore: real(),
+    // Identification queue: to process as long as `identifiedAt` is empty.
+    identifiedAt: integer({ mode: 'timestamp_ms' }),
+    identificationAttempts: integer().notNull().default(0),
+    hasSnapshot: integer({ mode: 'boolean' }).notNull(),
+    hasClip: integer({ mode: 'boolean' }).notNull(),
+    // Flagged "not a bird": kept so Frigate does not bring it back, but outside any visit.
+    dismissedAt: integer({ mode: 'timestamp_ms' }),
+    // Images (full frame, crop, thumbnail) copied into the application's storage: Frigate purges them.
+    mediaSavedAt: integer({ mode: 'timestamp_ms' }),
+    mediaAttempts: integer().notNull().default(0),
+  },
+  t => [index('detection_visit_id_idx').on(t.visitId)],
+);
+
+// Application settings, changed in the administration: one row per setting, value as JSON.
+export const settingTable = snakeCase.table('setting', {
+  key: text().primaryKey(),
+  value: text({ mode: 'json' }).notNull(),
+  updatedAt: integer({ mode: 'timestamp_ms' }).notNull(),
+});
+
+// What each account wants to receive. A row only exists once settings are saved: without it, the defaults of
+// `shared/utils/notification.ts` apply.
+export const notificationPreferenceTable = snakeCase.table('notification_preference', {
+  userId: text()
+    .primaryKey()
+    .references(() => userTable.id, { onDelete: 'cascade' }),
+  // Notification types received (JSON list).
+  types: text({ mode: 'json' }).$type<string[]>().notNull(),
+  // Quiet hours, in minutes since midnight in the account's time zone. Start equal to end: no quiet hours.
+  quietStart: integer().notNull(),
+  quietEnd: integer().notNull(),
+  timezone: text().notNull(),
+});
+
+// A device subscribed to Web Push.
+export const pushSubscriptionTable = snakeCase.table(
+  'push_subscription',
+  {
+    id: integer().primaryKey({ autoIncrement: true }),
+    userId: text()
+      .notNull()
+      .references(() => userTable.id, { onDelete: 'cascade' }),
+    endpoint: text().notNull().unique(),
+    p256dh: text().notNull(),
+    auth: text().notNull(),
+    createdAt: integer({ mode: 'timestamp_ms' }).notNull(),
+  },
+  t => [index('push_subscription_user_id_idx').on(t.userId)],
+);
+
+// A notification for an account: log, send queue and deduplication all at once.
+export const notificationTable = snakeCase.table(
+  'notification',
+  {
+    id: integer().primaryKey({ autoIncrement: true }),
+    userId: text()
+      .notNull()
+      .references(() => userTable.id, { onDelete: 'cascade' }),
+    type: text().notNull(),
+    // What the notification announces ("new species, this site, this species"): the same event is only created once.
+    key: text().notNull(),
+    title: text().notNull(),
+    body: text().notNull(),
+    // Page opened on tap, relative to the application.
+    url: text().notNull(),
+    createdAt: integer({ mode: 'timestamp_ms' }).notNull(),
+    // Empty while the notification waits (quiet hours, cap reached, no subscribed device).
+    sentAt: integer({ mode: 'timestamp_ms' }),
+    readAt: integer({ mode: 'timestamp_ms' }),
+  },
+  t => [index('notification_user_id_created_at_idx').on(t.userId, t.createdAt), unique().on(t.userId, t.key)],
+);

@@ -1,0 +1,102 @@
+import { useRuntimeConfig } from 'nitro/runtime-config';
+import {
+  MIN_SPECIES_SCORE,
+  type PublicSettings,
+  type Settings,
+  settingsSchemas,
+  type SettingsUpdate,
+  SURE_SPECIES_SCORE,
+  VISIT_GAP_SECONDS,
+} from '../../shared/utils/settings';
+import { settingTable } from '../database/schema';
+import { useDrizzle } from './drizzle';
+import { translator } from './i18n';
+
+/** Values as long as nothing is saved: environment variables, otherwise defaults. */
+const defaults = (): Settings => {
+  const config = useRuntimeConfig();
+  const text = (value: unknown, fallback = '') => (value ? String(value) : fallback);
+
+  return {
+    frigateUrl: text(config.frigateUrl),
+    mqttUrl: text(config.mqttUrl),
+    mqttUsername: text(config.mqttUsername),
+    mqttPassword: text(config.mqttPassword),
+    mqttTopicPrefix: text(config.mqttTopicPrefix, 'frigate'),
+    minSpeciesScore: MIN_SPECIES_SCORE,
+    sureSpeciesScore: SURE_SPECIES_SCORE,
+    visitGapSeconds: VISIT_GAP_SECONDS,
+    retentionDays: 0,
+    saveClips: true,
+    clipRetentionDays: 30,
+    pushContact: text(config.pushContact, 'mailto:admin@example.org'),
+  };
+};
+
+// Stored values are validated here, in English: nobody reads these messages.
+const { settingsSchema } = settingsSchemas(translator());
+const shape = settingsSchema.shape;
+// An unreadable setting (value from a previous version, edited by hand) is ignored, not the others.
+const isValid = (key: string, value: unknown) => !!shape[key as keyof typeof shape]?.safeParse(value).success;
+
+const writeStored = (changes: Record<string, unknown>) => {
+  const updatedAt = new Date();
+  useDrizzle().transaction(tx => {
+    for (const [key, value] of Object.entries(changes)) {
+      tx.insert(settingTable)
+        .values({ key, value, updatedAt })
+        .onConflictDoUpdate({ target: settingTable.key, set: { value, updatedAt } })
+        .run();
+    }
+  });
+};
+
+// Saved settings, without the defaults: a modified environment variable applies as long as the
+// setting has never been saved.
+const readStored = (): Partial<Settings> => {
+  return Object.fromEntries(
+    useDrizzle()
+      .select()
+      .from(settingTable)
+      .all()
+      .filter(({ key, value }) => isValid(key, value))
+      .map(({ key, value }) => [key, value]),
+  );
+};
+
+let cache: Settings | undefined;
+
+export const getSettings = (): Settings => (cache ??= { ...defaults(), ...readStored() });
+
+/** What can be shown to the administration: everything but the broker password. */
+export const publicSettings = (): PublicSettings => {
+  const { mqttPassword, ...rest } = getSettings();
+  return { ...rest, mqttPasswordSet: mqttPassword !== '' };
+};
+
+type Listener = (_settings: Settings, _previous: Settings) => void;
+const listeners = new Set<Listener>();
+
+/** Signals a settings change (for example to reconnect to the broker). */
+export const onSettingsChange = (listener: Listener) => {
+  listeners.add(listener);
+  return () => listeners.delete(listener);
+};
+
+/** Saves already validated settings. An absent password stays unchanged. */
+export const saveSettings = (update: Partial<SettingsUpdate>) => {
+  const previous = getSettings();
+  const changes = Object.fromEntries(Object.entries(update).filter(([, value]) => value !== undefined));
+  const next = settingsSchema.parse({ ...previous, ...changes });
+
+  writeStored(changes);
+
+  cache = next;
+  for (const listener of listeners) listener(next, previous);
+  return next;
+};
+
+/** For tests: rereads the database on the next call. */
+export const resetSettingsCache = () => {
+  cache = undefined;
+};

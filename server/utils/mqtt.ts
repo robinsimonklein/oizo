@@ -1,0 +1,119 @@
+import { consola } from 'consola';
+import mqtt, { type MqttClient } from 'mqtt';
+import { backfillDetections } from './backfill';
+import { parseDetection } from './frigate';
+import { ingestDetection } from './ingest';
+import type { Settings } from '../../shared/utils/settings';
+import type { Translate } from '../../shared/utils/locale';
+import type { BrokerStatus } from '../../shared/utils/status';
+import { translator } from './i18n';
+import { getSettings } from './settings';
+
+const logger = consola.withTag('mqtt');
+
+let client: MqttClient | undefined;
+const status: BrokerStatus = { state: 'off', error: null, lastMessageAt: null };
+
+export const brokerStatus = (): BrokerStatus => ({ ...status });
+
+const message = (error: unknown) => (error instanceof Error ? error.message : String(error));
+
+/** The settings the connection depends on: any other change does not restart it. */
+export const brokerKey = ({ mqttUrl, mqttUsername, mqttPassword, mqttTopicPrefix, frigateUrl }: Settings) =>
+  JSON.stringify([mqttUrl, mqttUsername, mqttPassword, mqttTopicPrefix, frigateUrl]);
+
+/** Stops the current listener. */
+export const stopIngestion = async () => {
+  const current = client;
+  client = undefined;
+  Object.assign(status, { state: 'off', error: null });
+  await current?.endAsync(true);
+};
+
+/** Listens to Frigate's detections with the current settings. Without a broker address, nothing is listened to. */
+export const startIngestion = async () => {
+  await stopIngestion();
+
+  const { mqttUrl, mqttUsername, mqttPassword, mqttTopicPrefix, frigateUrl } = getSettings();
+  if (!mqttUrl) return;
+
+  const topic = `${mqttTopicPrefix}/events`;
+  const current = mqtt.connect(mqttUrl, {
+    username: mqttUsername || undefined,
+    password: mqttPassword || undefined,
+    reconnectPeriod: 5000,
+  });
+  client = current;
+  Object.assign(status, { state: 'connecting', error: null });
+
+  // Events from a client replaced in the meantime are ignored.
+  const isCurrent = () => client === current;
+
+  // What happened while the application was not listening is caught up on every connection.
+  let backfilling = false;
+  const backfill = async () => {
+    if (!frigateUrl || backfilling) return;
+    backfilling = true;
+    try {
+      const count = await backfillDetections(frigateUrl);
+      logger.info(`Frigate history replayed (${count} detections)`);
+    } catch (error) {
+      logger.warn(`Could not read Frigate history: ${message(error)}`);
+    } finally {
+      backfilling = false;
+    }
+  };
+
+  current.on('connect', () => {
+    if (!isCurrent()) return;
+    Object.assign(status, { state: 'connected', error: null });
+    backfill();
+    current.subscribe(topic, error => {
+      if (error) logger.error(`Subscription to ${topic} refused: ${error.message}`);
+      else logger.success(`Subscribed to ${topic}`);
+    });
+  });
+
+  // An outage is only reported once, not on every new attempt.
+  current.on('error', error => {
+    if (!isCurrent()) return;
+    if (status.state !== 'error') logger.error(`Connection failed: ${error.message}`);
+    Object.assign(status, { state: 'error', error: error.message });
+  });
+
+  current.on('offline', () => {
+    if (!isCurrent()) return;
+    if (status.state === 'connected') logger.warn('Connection lost, retrying every 5 s');
+    if (status.state !== 'error') Object.assign(status, { state: 'connecting' });
+  });
+
+  current.on('message', (_topic, payload) => {
+    const detection = parseDetection(payload.toString());
+    if (!detection) return;
+
+    status.lastMessageAt = new Date().toISOString();
+    try {
+      ingestDetection(detection);
+    } catch (error) {
+      logger.error(error);
+    }
+  });
+};
+
+/** Tries a broker without saving anything: `null` if the connection succeeds, otherwise the error message. */
+export const testBroker = (url: string, username: string, password: string, t: Translate = translator()) =>
+  new Promise<string | null>(resolve => {
+    const probe = mqtt.connect(url, {
+      username: username || undefined,
+      password: password || undefined,
+      reconnectPeriod: 0,
+      connectTimeout: 5000,
+    });
+    const done = (result: string | null) => {
+      probe.end(true);
+      resolve(result);
+    };
+    probe.on('connect', () => done(null));
+    probe.on('error', error => done(error.message));
+    probe.on('close', () => done(t('errors.brokerTimeout')));
+  });

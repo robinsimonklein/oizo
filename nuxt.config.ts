@@ -1,0 +1,89 @@
+import pkg from './package.json' with { type: 'json' };
+
+// https://nuxt.com/docs/api/configuration/nuxt-config
+export default defineNuxtConfig({
+  compatibilityDate: '2025-07-15',
+  devtools: { enabled: true },
+  // Nuxt 5 behaviors enabled early, with Nitro 3 (enabled by the `nitro` dependency).
+  future: { compatibilityVersion: 5 },
+
+  modules: ['@nuxt/eslint', '@nuxt/ui', '@nuxt/image', '@nuxtjs/i18n', '@vueuse/nuxt'],
+  // Interface in English and French, no route prefix (private application): the language comes from the
+  // `oizo-locale` cookie, first guessed from the browser, then aligned with the account's setting (`user.locale`).
+  // Messages: `i18n/locales/`, also read by the server (`server/utils/i18n.ts`). Add a language: see README.
+  i18n: {
+    locales: [
+      { code: 'en', language: 'en-GB', name: 'English', file: 'en.json' },
+      { code: 'fr', language: 'fr-FR', name: 'Français', file: 'fr.json' },
+    ],
+    defaultLocale: 'en',
+    strategy: 'no_prefix',
+    detectBrowserLanguage: { useCookie: true, cookieKey: 'oizo-locale', fallbackLocale: 'en' },
+  },
+  // Images are resized by `/api/detections/…` (behind the session), not by a public `/_ipx`.
+  image: {
+    provider: 'oizo',
+    providers: { oizo: { name: 'oizo', provider: '~/providers/oizo' } },
+    screens: { sm: 640, md: 960, lg: 1280 },
+  },
+  css: ['~/assets/css/main.css'],
+
+  app: {
+    head: {
+      title: 'Oizo',
+      // `viewport-fit=cover`: the tab bar accounts for the iPhone's bottom area.
+      meta: [
+        { name: 'viewport', content: 'width=device-width, initial-scale=1, viewport-fit=cover' },
+        // Added to the home screen, the application opens without the browser bar.
+        { name: 'apple-mobile-web-app-capable', content: 'yes' },
+        { name: 'apple-mobile-web-app-status-bar-style', content: 'black' },
+        { name: 'theme-color', content: '#000000' },
+      ],
+      link: [
+        { rel: 'manifest', href: '/manifest.webmanifest' },
+        { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' },
+        { rel: 'icon', href: '/favicon.ico', sizes: '32x32' },
+        { rel: 'apple-touch-icon', href: '/apple-touch-icon.png' },
+      ],
+    },
+  },
+
+  nitro: {
+    experimental: { tasks: true },
+    // Camera live view (`server/api/cameras/[id]/live.ts`).
+    features: { websocket: true },
+    // Identification queue, emptied every minute.
+    scheduledTasks: {
+      '* * * * *': ['identify', 'notify', 'media'],
+      '*/15 * * * *': ['weather'],
+      '15 4 * * *': ['purge'],
+    },
+  },
+
+  runtimeConfig: {
+    public: {
+      // Application version (`package.json`), changed with `npm version`.
+      version: pkg.version,
+    },
+    // Overridden by `NUXT_DB_FILE_NAME` (in the Docker image: `/data/db.sqlite`).
+    dbFileName: './.data/db.sqlite',
+    // Media copied from Frigate (`NUXT_MEDIA_DIR`): next to the database by default, or on another volume.
+    mediaDir: '',
+    // Cache (model, Nitro cache): `NUXT_CACHE_DIR`, `cache/` next to the database by default.
+    cacheDir: '',
+    // Optional (`NUXT_AUTH_SECRET`, `NUXT_AUTH_URL`), see `server/utils/auth.ts`.
+    authSecret: '',
+    authUrl: '',
+    // Frigate MQTT broker (`NUXT_MQTT_URL`, `NUXT_MQTT_USERNAME`, `NUXT_MQTT_PASSWORD`).
+    mqttUrl: '',
+    mqttUsername: '',
+    mqttPassword: '',
+    mqttTopicPrefix: 'frigate',
+    // Push notification contact (`NUXT_PUSH_CONTACT`), prefills the setting of the same name.
+    pushContact: '',
+    // Frigate API (`NUXT_FRIGATE_URL`): history, images and videos.
+    frigateUrl: '',
+    // Identification model (`NUXT_MODEL_PATH`), `models/birds.onnx` next to the database by default.
+    modelPath: '',
+  },
+});

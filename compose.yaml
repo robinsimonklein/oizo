@@ -1,0 +1,47 @@
+# Oizo, ready to run: `docker compose up -d`, then open http://localhost:3000.
+#
+# Everything lives in a single volume, /data (database, media, model, cache). To separate media and cache, see
+# examples/compose.separate-volumes.yaml. Frigate and its MQTT broker run elsewhere: their addresses are entered in
+# the application on first launch.
+#
+# To update, change the tag below (see the releases) and run `docker compose up -d` again: database migrations run
+# at startup. Back up the volume first.
+
+services:
+  oizo:
+    image: ghcr.io/robinsimonklein/oizo:0.1.0
+    restart: unless-stopped
+    ports:
+      - '3000:3000'
+    volumes:
+      - oizo_data:/data
+    environment:
+      # Time zone of the nightly purge.
+      TZ: ${TZ:-UTC}
+      # Optional: the public address, when Oizo is served over https behind a reverse proxy. The session cookie then
+      # becomes `Secure` and only this origin is accepted. Without it, the address of each request is used.
+      # NUXT_AUTH_URL: https://oizo.example.org
+      # Optional: initial values for the Frigate and MQTT settings, editable later in Settings.
+      # NUXT_FRIGATE_URL: http://frigate:5000
+      # NUXT_MQTT_URL: mqtt://mosquitto:1883
+      # NUXT_MQTT_USERNAME: oizo
+      # NUXT_MQTT_PASSWORD: change-me
+    logging:
+      driver: json-file
+      options:
+        max-size: '10m'
+        max-file: '3'
+    healthcheck:
+      test:
+        [
+          'CMD',
+          'node',
+          '-e',
+          "fetch('http://localhost:3000/api/setup').then(r => process.exit(r.ok ? 0 : 1), () => process.exit(1))",
+        ]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+volumes:
+  oizo_data:
