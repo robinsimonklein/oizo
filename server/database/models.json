@@ -5,7 +5,7 @@
       "version": "regnet_y_1_6g_eu-common",
       "name": "regnet_y_1_6g_eu-common",
       "url": "https://github.com/robinsimonklein/oizo/releases/download/models-birds-v1/birds-light.onnx",
-      "sha256": "412c65c95e273fa0fc011554b8e9bd0603f293d2b2a9120cd9302d0f3f070bee",
+      "sha256": "3838273ab8712270f96722b7bab6de2a3b10891a408ae7bb41838be69c0f21d6",
       "size": 43767271,
       "input": 256,
       "mean": [
@@ -43,7 +43,7 @@
       "version": "rope_vit_reg4_b14_capi-intermediate-eu-common",
       "name": "rope_vit_reg4_b14_capi-intermediate-eu-common",
       "url": "https://github.com/robinsimonklein/oizo/releases/download/models-birds-v1/birds-accurate.onnx",
-      "sha256": "46f95046f18f50405c8599d24d1c63ccc5a2efc621fa465f9f907d7faa405254",
+      "sha256": "2579ea01c608cf5f456ce9a1039f834c8029f7b4d79050c74107cdc833e3539d",
       "size": 353359001,
       "input": 336,
       "mean": [
