@@ -1,10 +1,15 @@
 import { consola } from 'consola';
 import { frigateEndpoint } from './frigate';
+import { isFrigateReadOnly } from './settings';
 
 const logger = consola.withTag('sub-label');
 
-/** Writes the species as a sub-label, visible in Frigate's interface. A failure has no consequence for the app. */
+/**
+ * Writes the species as a sub-label, visible in Frigate's interface. A failure has no consequence for the app.
+ * Nothing is written when Frigate is read-only.
+ */
 export const writeSubLabel = async (frigateUrl: string, detectionId: string, name: string, score: number) => {
+  if (isFrigateReadOnly()) return;
   try {
     const response = await fetch(
       frigateEndpoint(frigateUrl, `api/events/${encodeURIComponent(detectionId)}/sub_label`),

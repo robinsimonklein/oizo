@@ -12,6 +12,10 @@ import { settingTable } from '../database/schema';
 import { useDrizzle } from './drizzle';
 import { translator } from './i18n';
 
+/** True when `NUXT_FRIGATE_READ_ONLY` forces the read-only mode on, whatever the saved setting. */
+export const isReadOnlyLocked = () =>
+  ['1', 'true', 'yes', 'on'].includes(String(useRuntimeConfig().frigateReadOnly).toLowerCase());
+
 /** Values as long as nothing is saved: environment variables, otherwise defaults. */
 const defaults = (): Settings => {
   const config = useRuntimeConfig();
@@ -24,6 +28,7 @@ const defaults = (): Settings => {
     mqttPassword: text(config.mqttPassword),
     mqttTopicPrefix: text(config.mqttTopicPrefix, 'frigate'),
     identificationModel: 'default',
+    frigateReadOnly: isReadOnlyLocked(),
     minSpeciesScore: MIN_SPECIES_SCORE,
     sureSpeciesScore: SURE_SPECIES_SCORE,
     visitGapSeconds: VISIT_GAP_SECONDS,
@@ -67,12 +72,17 @@ const readStored = (): Partial<Settings> => {
 
 let cache: Settings | undefined;
 
-export const getSettings = (): Settings => (cache ??= { ...defaults(), ...readStored() });
+const stored = () => (cache ??= { ...defaults(), ...readStored() });
+
+export const getSettings = (): Settings => (isReadOnlyLocked() ? { ...stored(), frigateReadOnly: true } : stored());
+
+/** Whether the application must leave Frigate untouched: no sub-label written, no push notification sent. */
+export const isFrigateReadOnly = () => getSettings().frigateReadOnly;
 
 /** What can be shown to the administration: everything but the broker password. */
 export const publicSettings = (): PublicSettings => {
   const { mqttPassword, ...rest } = getSettings();
-  return { ...rest, mqttPasswordSet: mqttPassword !== '' };
+  return { ...rest, mqttPasswordSet: mqttPassword !== '', frigateReadOnlyLocked: isReadOnlyLocked() };
 };
 
 type Listener = (_settings: Settings, _previous: Settings) => void;
@@ -86,13 +96,16 @@ export const onSettingsChange = (listener: Listener) => {
 
 /** Saves already validated settings. An absent password stays unchanged. */
 export const saveSettings = (update: Partial<SettingsUpdate>) => {
+  const kept = stored().frigateReadOnly;
   const previous = getSettings();
   const changes = Object.fromEntries(Object.entries(update).filter(([, value]) => value !== undefined));
+  // Forced by the environment: the saved choice is left as it is, for when the variable is removed.
+  if (isReadOnlyLocked()) delete changes.frigateReadOnly;
   const next = settingsSchema.parse({ ...previous, ...changes });
 
   writeStored(changes);
 
-  cache = next;
+  cache = isReadOnlyLocked() ? { ...next, frigateReadOnly: kept } : next;
   for (const listener of listeners) listener(next, previous);
   return next;
 };

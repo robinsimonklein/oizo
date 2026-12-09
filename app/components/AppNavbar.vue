@@ -15,6 +15,9 @@
 
     <template #right>
       <slot />
+      <UTooltip v-if="instance?.frigateReadOnly" :text="t('frigate.readOnlyBadgeHint')">
+        <UBadge :label="t('frigate.readOnlyBadge')" icon="i-lucide-eye" color="warning" variant="subtle" />
+      </UTooltip>
       <!-- On large screens, the site picker is in the side column. -->
       <SiteSelector v-if="site" class="md:hidden" />
     </template>
@@ -23,6 +26,7 @@
 
 <script setup lang="ts">
 const t = useTranslate();
+const { instance } = useInstance();
 
 defineProps<{
   title: string;

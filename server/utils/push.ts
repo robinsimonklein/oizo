@@ -2,7 +2,7 @@ import * as webpush from 'web-push';
 import { eq } from 'drizzle-orm';
 import { pushSubscriptionTable, settingTable } from '../database/schema';
 import { useDrizzle } from './drizzle';
-import { getSettings } from './settings';
+import { getSettings, isFrigateReadOnly } from './settings';
 
 type Vapid = { publicKey: string; privateKey: string };
 
@@ -26,6 +26,8 @@ export type PushMessage = { title: string; body: string; url: string; tag?: stri
 
 /** Sends a message to all of an account's devices. True if at least one received it. A vanished device is forgotten. */
 export const sendPush = async (userId: string, message: PushMessage) => {
+  // A read-only instance may share its Frigate with the real one: it must not notify anybody.
+  if (isFrigateReadOnly()) return false;
   const db = useDrizzle();
   const subscriptions = db.select().from(pushSubscriptionTable).where(eq(pushSubscriptionTable.userId, userId)).all();
   if (!subscriptions.length) return false;

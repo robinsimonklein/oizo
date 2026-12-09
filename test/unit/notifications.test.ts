@@ -12,6 +12,7 @@ import {
 } from '../../server/database/schema';
 import { useDrizzle } from '../../server/utils/drizzle';
 import { dispatchPending, enqueue } from '../../server/utils/notifications';
+import { resetSettingsCache, saveSettings } from '../../server/utils/settings';
 import { reviewDraft, visitDrafts } from '../../server/utils/notification-rules';
 import { seedSpecies } from '../../server/utils/species';
 import { isQuiet, seasonOf, seasonStart } from '../../shared/utils/notification';
@@ -224,6 +225,22 @@ describe('envoi', () => {
     expect(await dispatchPending(new Date('2026-12-09T12:00:00Z'))).toBe(1);
     expect(JSON.parse(sent[0]!.payload)).toMatchObject({ title: 'Titre a', url: '/visits/1' });
     expect(await dispatchPending(new Date('2026-12-09T12:01:00Z'))).toBe(0);
+  });
+
+  it('n’envoie rien quand Frigate est en lecture seule', async () => {
+    user('alice');
+    subscribe('alice');
+    enqueue([draft('a')], NOW);
+    saveSettings({ frigateReadOnly: true });
+    try {
+      expect(await dispatchPending(NOW)).toBe(0);
+      expect(sent).toEqual([]);
+    } finally {
+      saveSettings({ frigateReadOnly: false });
+      resetSettingsCache();
+    }
+    // Nothing was marked as sent: it goes out once the mode is turned off.
+    expect(await dispatchPending(NOW)).toBe(1);
   });
 
   it('écrit à chacun dans sa langue', async () => {
