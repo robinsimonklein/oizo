@@ -467,6 +467,7 @@
     },
     "about": {
       "title": "About and diagnostics",
+      "positive": "Positive!",
       "pageTitle": "About",
       "loadFailed": "Could not read the application’s state.",
       "credits": "Oizo identifies the birds detected by Frigate with the Birder model (Apache 2.0). Species names: {ioc} 15.2 (CC BY 3.0). Weather: {openMeteo} (CC BY 4.0).",
