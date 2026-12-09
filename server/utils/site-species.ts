@@ -6,13 +6,13 @@ import gbif from '../database/gbif.json';
 import { siteSpeciesTable, siteTable, speciesTable } from '../database/schema';
 import species from '../database/species.json';
 import { useDrizzle } from './drizzle';
-import { ALLOWED_CLASSES } from './prediction';
+import { ALL_CLASSES } from './prediction';
 import { speciesName } from './species';
 import { translator } from './i18n';
 
 // The species that can be seen on a site come from GBIF (https://www.gbif.org): those observed since 2015 within
 // 25 km, at least 20 times to rule out typos and strays. The model then only chooses
-// among them. Without coordinates, or until GBIF has answered, the France list is used instead. Choices
+// among them. Without coordinates, or until GBIF has answered, no region is assumed: every species of the model is allowed. Choices
 // made by hand always take precedence.
 
 export const RADIUS_KM = 25;
@@ -22,7 +22,6 @@ const SINCE_YEAR = 2015;
 const gbifKeys = gbif as Record<string, number>;
 const classIndex = new Map(species.map(({ en }, index) => [en, index]));
 const UNKNOWN = classIndex.get('Unknown')!;
-const inFrance = new Set(ALLOWED_CLASSES);
 
 /** Number of observations of each bird species (GBIF key) around a point. */
 export const fetchOccurrences = async (latitude: number, longitude: number) => {
@@ -46,7 +45,7 @@ export const fetchOccurrences = async (latitude: number, longitude: number) => {
 let cache = new Map<number, number[]>();
 
 /**
- * Fetches from GBIF the species observed around the site. Without coordinates, falls back to the France list. Choices
+ * Fetches from GBIF the species observed around the site. Without coordinates, every species of the model is allowed. Choices
  * made by hand are kept.
  */
 export const refreshSiteSpecies = async (siteId: number) => {
@@ -112,7 +111,7 @@ export const listSiteSpecies = (siteId: number, locale: Locale = DEFAULT_LOCALE)
     .map(({ id, englishName, scientificName, ...names }) => {
       const row = rows.get(id);
       const occurrences = row?.occurrences ?? 0;
-      const expected = local ? occurrences >= MIN_OCCURRENCES : inFrance.has(classIndex.get(englishName) ?? -1);
+      const expected = local ? occurrences >= MIN_OCCURRENCES : true;
       return {
         id,
         name: speciesName({ englishName, ...names }, locale),
@@ -126,7 +125,7 @@ export const listSiteSpecies = (siteId: number, locale: Locale = DEFAULT_LOCALE)
     .sort((a, b) => Number(b.allowed) - Number(a.allowed) || compare(a.name, b.name));
 };
 
-/** Adds or removes a species on a site. Going back to GBIF's choice (or the France list) erases the choice. */
+/** Adds or removes a species on a site. Going back to GBIF's choice (or the full list) erases the choice. */
 export const setSiteSpecies = (siteId: number, speciesId: number, allowed: boolean) => {
   const current = listSiteSpecies(siteId).find(item => item.id === speciesId);
   if (!current) return false;
@@ -159,8 +158,8 @@ export const allowedClasses = (siteId: number) => {
     ),
     UNKNOWN,
   ];
-  // A site without any species would be left with only "Unknown": the France list takes over again.
-  const result = allowed.length > 1 ? allowed : ALLOWED_CLASSES;
+  // A site without any species would be left with only "Unknown": the full model list takes over again.
+  const result = allowed.length > 1 ? allowed : ALL_CLASSES;
   cache.set(siteId, result);
   return result;
 };
@@ -179,11 +178,11 @@ export const updateSpeciesIfMoved = async (
     await refreshSiteSpecies(site.id);
     return null;
   } catch (error) {
-    // The old position's list is no longer valid: back to the France list.
+    // The old position's list is no longer valid: back to the full model list.
     const db = useDrizzle();
     db.update(siteSpeciesTable).set({ occurrences: 0 }).where(eq(siteSpeciesTable.siteId, site.id)).run();
     db.update(siteTable).set({ speciesFetchedAt: null }).where(eq(siteTable.id, site.id)).run();
     cache = new Map();
-    return t('errors.gbifUnavailableKeepingFranceList', { message: (error as Error).message });
+    return t('errors.gbifUnavailableKeepingFullList', { message: (error as Error).message });
   }
 };

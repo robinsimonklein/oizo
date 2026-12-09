@@ -5,7 +5,7 @@ import { siteTable } from '../../server/database/schema';
 import species from '../../server/database/species.json';
 import { translator } from '../../server/utils/i18n';
 import { useDrizzle } from '../../server/utils/drizzle';
-import { ALLOWED_CLASSES } from '../../server/utils/prediction';
+import { ALL_CLASSES } from '../../server/utils/prediction';
 import {
   allowedClasses,
   listSiteSpecies,
@@ -50,10 +50,10 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllGlobals());
 
 describe('espèces d’un site', () => {
-  it('suit la liste de France tant que le site n’a pas de position', () => {
+  it('autorise toutes les espèces du modèle tant que le site n’a pas de position', () => {
     const site = newSite({ latitude: null, longitude: null } as never);
 
-    expect([...allowedClasses(site)].sort()).toEqual([...ALLOWED_CLASSES].sort());
+    expect([...allowedClasses(site)].sort()).toEqual([...ALL_CLASSES].sort());
     expect(allowedNames(site)).toContain('Moineau cisalpin');
   });
 
@@ -94,7 +94,7 @@ describe('espèces d’un site', () => {
     expect(listSiteSpecies(site, 'fr').find(item => item.id === pie)).toMatchObject({ choice: null, allowed: true });
   });
 
-  it('revient à la liste de France si GBIF ne répond pas après un déplacement', async () => {
+  it('revient à toutes les espèces du modèle si GBIF ne répond pas après un déplacement', async () => {
     answerGbif({ 'Pie bavarde': 300 });
     const site = newSite();
     await refreshSiteSpecies(site);
@@ -109,6 +109,6 @@ describe('espèces d’un site', () => {
     expect(await updateSpeciesIfMoved({ latitude: 53.29, longitude: 7.75 }, moved, translator('fr'))).toContain(
       'GBIF ne répond pas',
     );
-    expect([...allowedClasses(site)].sort()).toEqual([...ALLOWED_CLASSES].sort());
+    expect([...allowedClasses(site)].sort()).toEqual([...ALL_CLASSES].sort());
   });
 });

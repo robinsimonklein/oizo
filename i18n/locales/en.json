@@ -63,7 +63,6 @@
     "choiceInvalid": "Invalid choice.",
     "siteOrSpeciesNotFound": "Site or species not found.",
     "gbifUnavailable": "GBIF is not responding: {message}",
-    "gbifUnavailableKeepingFranceList": "GBIF is not responding ({message}): the France list stays in place.",
     "periodInvalid": "Invalid period.",
     "readOnly": "Frigate is read-only: no notification is sent.",
     "pushNotDelivered": "No device received the test.",
@@ -72,7 +71,8 @@
     "frigateStatus": "Frigate answered {status}.",
     "notFrigate": "This address does not look like Frigate’s.",
     "unreachable": "Address unreachable.",
-    "brokerTimeout": "The broker is not responding."
+    "brokerTimeout": "The broker is not responding.",
+    "gbifUnavailableKeepingFullList": "GBIF is not responding ({message}): every species of the model stays allowed."
   },
   "validation": {
     "required": "Required",
@@ -206,7 +206,8 @@
       },
       "seasonFirst": {
         "title": "Back: {species}",
-        "body": "First visit {season} at {site}."
+        "body": "First visit {season} at {site}.",
+        "bodyNoSeason": "First visit this season at {site}."
       },
       "toReview": {
         "title": "{count} visit to review | {count} visits to review",
@@ -383,7 +384,7 @@
     "frigateIntro": "Oizo receives Frigate’s detections over MQTT, then reads its images and videos. Frigate only detects birds: the species is identified by Oizo.",
     "continue": "Continue",
     "later": "Set up later",
-    "sitesIntro": "Each camera watches a site: a feeder or a nest box. Two cameras can watch the same site. The position is optional: it is used to only suggest the species observed in the region.",
+    "sitesIntro": "Each camera watches a site: a feeder or a nest box. Two cameras can watch the same site. The position is optional: without it, weather and sunrise and sunset are unavailable and every species of the model is suggested.",
     "noCamera": "No camera found in Frigate.",
     "noCameraHint": "You can sort them later in Settings, Sites and cameras.",
     "sitesFailed": "The sites could not be saved.",
@@ -413,10 +414,15 @@
       "manual": "Manual choice",
       "none": "No species.",
       "fromGbif": "Observed within 25 km according to GBIF, at least 20 times since 2015. Updated on {date}.",
-      "franceList": "France list, as the site has no position. Add one to keep only the species of the region."
+      "noPositionList": "No position for this site: every species of the model is allowed. Add one to keep only the species of the region."
     },
     "localSpecies": "{count} local species | {count} local species",
-    "franceSpecies": "{count} species from France | {count} species from France"
+    "allSpecies": "{count} species (no position) | {count} species (no position)",
+    "noPosition": {
+      "title": "Site position missing",
+      "description": "Without it, the weather and sunrise and sunset are unavailable for {sites}, and the species are not narrowed to the region.",
+      "action": "Set the position"
+    }
   },
   "frigate": {
     "address": "Frigate address",
@@ -528,7 +534,7 @@
       "fieldName": "Name",
       "fieldType": "Type",
       "position": "Position",
-      "positionHint": "Optional. It is used to only suggest the species observed in the region."
+      "positionHint": "Optional. Without it, weather and sunrise and sunset are unavailable and every species of the model is suggested."
     },
     "notifications": {
       "title": "Notifications",

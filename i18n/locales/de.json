@@ -63,7 +63,6 @@
     "choiceInvalid": "Ungültige Auswahl.",
     "siteOrSpeciesNotFound": "Stelle oder Art nicht gefunden.",
     "gbifUnavailable": "GBIF antwortet nicht: {message}",
-    "gbifUnavailableKeepingFranceList": "GBIF antwortet nicht ({message}): Die Liste für Frankreich bleibt bestehen.",
     "periodInvalid": "Ungültiger Zeitraum.",
     "readOnly": "Frigate ist schreibgeschützt: Es werden keine Benachrichtigungen gesendet.",
     "pushNotDelivered": "Kein Gerät hat den Test erhalten.",
@@ -72,7 +71,8 @@
     "frigateStatus": "Frigate hat mit {status} geantwortet.",
     "notFrigate": "Diese Adresse scheint nicht zu Frigate zu gehören.",
     "unreachable": "Adresse nicht erreichbar.",
-    "brokerTimeout": "Der Broker antwortet nicht."
+    "brokerTimeout": "Der Broker antwortet nicht.",
+    "gbifUnavailableKeepingFullList": "GBIF antwortet nicht ({message}): Alle Arten des Modells bleiben erlaubt."
   },
   "validation": {
     "required": "Erforderlich",
@@ -206,7 +206,8 @@
       },
       "seasonFirst": {
         "title": "Zurück: {species}",
-        "body": "Erster Besuch {season} bei {site}."
+        "body": "Erster Besuch {season} bei {site}.",
+        "bodyNoSeason": "Erster Besuch dieser Saison bei {site}."
       },
       "toReview": {
         "title": "{count} Besuch zu prüfen | {count} Besuche zu prüfen",
@@ -383,7 +384,7 @@
     "frigateIntro": "Oizo empfängt die Erkennungen von Frigate über MQTT und liest dann dessen Bilder und Videos. Frigate dient nur dazu, Vögel zu erkennen: Die Art wird von Oizo bestimmt.",
     "continue": "Weiter",
     "later": "Später einrichten",
-    "sitesIntro": "Jede Kamera beobachtet eine Stelle: eine Futterstelle oder einen Nistkasten. Zwei Kameras können dieselbe Stelle beobachten. Der Standort ist optional: Er dient dazu, nur die in der Region beobachteten Arten vorzuschlagen.",
+    "sitesIntro": "Jede Kamera beobachtet eine Stelle: eine Futterstelle oder einen Nistkasten. Zwei Kameras können dieselbe Stelle beobachten. Der Standort ist optional: Ohne ihn sind Wetter sowie Sonnenauf- und -untergang nicht verfügbar, und alle Arten des Modells werden vorgeschlagen.",
     "noCamera": "In Frigate wurde keine Kamera gefunden.",
     "noCameraHint": "Du kannst sie später in den Einstellungen unter „Stellen und Kameras“ zuordnen.",
     "sitesFailed": "Die Stellen konnten nicht gespeichert werden.",
@@ -413,10 +414,15 @@
       "manual": "Manuelle Auswahl",
       "none": "Keine Arten.",
       "fromGbif": "Laut GBIF im Umkreis von 25 km seit 2015 mindestens 20-mal beobachtet. Aktualisiert am {date}.",
-      "franceList": "Liste für Frankreich, da die Stelle keinen Standort hat. Füge einen hinzu, um nur die Arten der Region zu behalten."
+      "noPositionList": "Diese Stelle hat keinen Standort: Alle Arten des Modells sind erlaubt. Füge einen hinzu, um nur die Arten der Region zu behalten."
     },
     "localSpecies": "{count} lokale Art | {count} lokale Arten",
-    "franceSpecies": "{count} Art aus Frankreich | {count} Arten aus Frankreich"
+    "allSpecies": "{count} Art (ohne Standort) | {count} Arten (ohne Standort)",
+    "noPosition": {
+      "title": "Standort der Stelle fehlt",
+      "description": "Ohne ihn sind Wetter sowie Sonnenauf- und -untergang für {sites} nicht verfügbar, und die Arten werden nicht auf die Region eingeschränkt.",
+      "action": "Standort festlegen"
+    }
   },
   "frigate": {
     "address": "Frigate-Adresse",
@@ -528,7 +534,7 @@
       "fieldName": "Name",
       "fieldType": "Typ",
       "position": "Standort",
-      "positionHint": "Optional. Er dient dazu, nur die in der Region beobachteten Arten vorzuschlagen."
+      "positionHint": "Optional. Ohne ihn sind Wetter sowie Sonnenauf- und -untergang nicht verfügbar, und alle Arten des Modells werden vorgeschlagen."
     },
     "notifications": {
       "title": "Benachrichtigungen",

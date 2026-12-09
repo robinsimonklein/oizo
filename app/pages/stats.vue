@@ -6,6 +6,7 @@
 
     <template #body>
       <UTabs v-model="period" :items="periods" :content="false" size="sm" class="shrink-0 sm:w-80" />
+      <SitePositionBanner />
       <UAlert v-if="error" color="error" variant="subtle" :title="t('stats.loadFailed')" />
       <UEmpty
         v-else-if="data && !data.visits.length"

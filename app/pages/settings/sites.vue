@@ -18,7 +18,7 @@
               <p class="text-muted text-sm">
                 {{ t(`sites.types.${site.type}`) }} · {{ t('summary.visits', { count: site.visits }) }} ·
                 {{
-                  t(site.speciesFetchedAt ? 'sites.localSpecies' : 'sites.franceSpecies', {
+                  t(site.speciesFetchedAt ? 'sites.localSpecies' : 'sites.allSpecies', {
                     count: site.allowedSpecies,
                   })
                 }}

@@ -131,10 +131,12 @@ export const visitDrafts = (now: Date): NotificationDraft[] => {
             const t = translator(locale);
             return {
               title: t('notifications.messages.seasonFirst.title', { species: name(locale) }),
-              body: t('notifications.messages.seasonFirst.body', {
-                season: t(`notifications.seasons.${season}`),
-                site: where,
-              }),
+              body: season
+                ? t('notifications.messages.seasonFirst.body', {
+                    season: t(`notifications.seasons.${season}`),
+                    site: where,
+                  })
+                : t('notifications.messages.seasonFirst.bodyNoSeason', { site: where }),
             };
           },
         };

@@ -79,6 +79,8 @@ describe('saisons', () => {
     expect(seasonOf(new Date('2026-04-10T00:00:00Z'), 48)).toBe('spring');
     expect(seasonOf(new Date('2026-04-10T00:00:00Z'), -33)).toBe('autumn');
     expect(seasonOf(new Date('2026-12-09T00:00:00Z'), 48)).toBe('winter');
+    // Unknown hemisphere: no season is guessed.
+    expect(seasonOf(new Date('2026-04-10T00:00:00Z'), null)).toBeNull();
   });
 
   it('commence l’hiver le 1er décembre, y compris en janvier', () => {

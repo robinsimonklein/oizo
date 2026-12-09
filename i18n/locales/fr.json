@@ -63,7 +63,6 @@
     "choiceInvalid": "Choix invalide.",
     "siteOrSpeciesNotFound": "Site ou espèce introuvable.",
     "gbifUnavailable": "GBIF ne répond pas : {message}",
-    "gbifUnavailableKeepingFranceList": "GBIF ne répond pas ({message}) : la liste de France reste en place.",
     "periodInvalid": "Période invalide.",
     "readOnly": "Frigate est en lecture seule : aucune notification n’est envoyée.",
     "pushNotDelivered": "Aucun appareil n’a reçu l’essai.",
@@ -72,7 +71,8 @@
     "frigateStatus": "Frigate a répondu {status}.",
     "notFrigate": "Cette adresse ne semble pas être celle de Frigate.",
     "unreachable": "Adresse injoignable.",
-    "brokerTimeout": "Le broker ne répond pas."
+    "brokerTimeout": "Le broker ne répond pas.",
+    "gbifUnavailableKeepingFullList": "GBIF ne répond pas ({message}) : toutes les espèces du modèle restent autorisées."
   },
   "validation": {
     "required": "Requis",
@@ -206,7 +206,8 @@
       },
       "seasonFirst": {
         "title": "Retour : {species}",
-        "body": "Première visite {season} sur {site}."
+        "body": "Première visite {season} sur {site}.",
+        "bodyNoSeason": "Première visite de la saison sur {site}."
       },
       "toReview": {
         "title": "{count} visite à vérifier | {count} visites à vérifier",
@@ -383,7 +384,7 @@
     "frigateIntro": "Oizo reçoit les détections de Frigate par MQTT, puis lit ses images et ses vidéos. Frigate ne sert qu’à détecter les oiseaux : l’espèce est identifiée par Oizo.",
     "continue": "Continuer",
     "later": "Configurer plus tard",
-    "sitesIntro": "Chaque caméra observe un site : une mangeoire ou un nichoir. Deux caméras peuvent observer le même site. La position est facultative : elle sert à ne proposer que les espèces observées dans la région.",
+    "sitesIntro": "Chaque caméra observe un site : une mangeoire ou un nichoir. Deux caméras peuvent observer le même site. La position est facultative : sans elle, la météo et les heures de lever et de coucher du soleil sont indisponibles, et toutes les espèces du modèle sont proposées.",
     "noCamera": "Aucune caméra trouvée dans Frigate.",
     "noCameraHint": "Vous pourrez les ranger plus tard dans Réglages, Sites et caméras.",
     "sitesFailed": "Les sites n’ont pas pu être enregistrés.",
@@ -413,10 +414,15 @@
       "manual": "Choix manuel",
       "none": "Aucune espèce.",
       "fromGbif": "Observées à moins de 25 km selon GBIF, au moins 20 fois depuis 2015. Mise à jour le {date}.",
-      "franceList": "Liste de France, faute de position du site. Ajoutez-la pour ne garder que les espèces de la région."
+      "noPositionList": "Pas de position pour ce site : toutes les espèces du modèle sont autorisées. Ajoutez-en une pour ne garder que les espèces de la région."
     },
     "localSpecies": "{count} espèce locale | {count} espèces locales",
-    "franceSpecies": "{count} espèce de France | {count} espèces de France"
+    "allSpecies": "{count} espèce (sans position) | {count} espèces (sans position)",
+    "noPosition": {
+      "title": "Position du site manquante",
+      "description": "Sans elle, la météo et les heures de lever et de coucher du soleil sont indisponibles pour {sites}, et les espèces ne sont pas limitées à la région.",
+      "action": "Renseigner la position"
+    }
   },
   "frigate": {
     "address": "Adresse de Frigate",
@@ -528,7 +534,7 @@
       "fieldName": "Nom",
       "fieldType": "Type",
       "position": "Position",
-      "positionHint": "Facultative. Elle sert à ne proposer que les espèces observées dans la région."
+      "positionHint": "Facultative. Sans elle, la météo et les heures de lever et de coucher du soleil sont indisponibles, et toutes les espèces du modèle sont proposées."
     },
     "notifications": {
       "title": "Notifications",
