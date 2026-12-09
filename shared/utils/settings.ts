@@ -26,6 +26,8 @@ export const settingsSchemas = (t: Translate) => {
     mqttTopicPrefix: z.string().trim().min(1, t('validation.topicPrefix')).max(100),
     /** The identification model (see `MODEL_TIERS`). */
     identificationModel: z.enum(MODEL_TIERS),
+    /** Read-only Frigate: nothing is written back to it (sub-labels) and no push notification is sent. */
+    frigateReadOnly: z.boolean(),
     minSpeciesScore: score,
     sureSpeciesScore: score,
     visitGapSeconds: z.number().int().min(10).max(3600),
@@ -61,6 +63,10 @@ export type Settings = z.infer<SettingsSchemas['settingsSchema']>;
  * What the administration sees: the password does not come out. When sending, an absent password stays unchanged, an
  * empty string erases it.
  */
-export type PublicSettings = Omit<Settings, 'mqttPassword'> & { mqttPasswordSet: boolean };
+export type PublicSettings = Omit<Settings, 'mqttPassword'> & {
+  mqttPasswordSet: boolean;
+  /** Read-only mode forced by the environment (`NUXT_FRIGATE_READ_ONLY`): it cannot be turned off here. */
+  frigateReadOnlyLocked: boolean;
+};
 
 export type SettingsUpdate = z.infer<SettingsSchemas['settingsUpdateSchema']>;

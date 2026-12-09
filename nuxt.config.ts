@@ -79,6 +79,8 @@ export default defineNuxtConfig({
     mqttUsername: '',
     mqttPassword: '',
     mqttTopicPrefix: 'frigate',
+    // Read-only Frigate (`NUXT_FRIGATE_READ_ONLY=true`): forces the mode on, whatever the saved setting.
+    frigateReadOnly: '',
     // Push notification contact (`NUXT_PUSH_CONTACT`), prefills the setting of the same name.
     pushContact: '',
     // Frigate API (`NUXT_FRIGATE_URL`): history, images and videos.

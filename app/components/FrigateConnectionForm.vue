@@ -15,6 +15,12 @@
           />
         </div>
       </UFormField>
+      <UFormField
+        name="frigateReadOnly"
+        :description="locked ? t('frigate.readOnlyLocked') : t('frigate.readOnlyHint')"
+      >
+        <USwitch v-model="state.frigateReadOnly" :label="t('frigate.readOnly')" :disabled="locked" />
+      </UFormField>
       <UAlert
         v-if="frigateCheck"
         :color="frigateCheck.ok ? 'success' : 'error'"
@@ -76,6 +82,7 @@ const emit = defineEmits<{ saved: [] }>();
 
 const t = useTranslate();
 const { save } = useAppSettings();
+const { refresh: refreshInstance } = useInstance();
 
 const schema = computed(() =>
   settingsSchemas(t).fields.pick({ frigateUrl: true, mqttUrl: true, mqttTopicPrefix: true }),
@@ -87,7 +94,9 @@ const state = reactive({
   mqttUsername: props.settings.mqttUsername,
   mqttPassword: '',
   mqttTopicPrefix: props.settings.mqttTopicPrefix,
+  frigateReadOnly: props.settings.frigateReadOnly,
 });
+const locked = computed(() => props.settings.frigateReadOnlyLocked);
 const passwordSet = computed(() => props.settings.mqttPasswordSet);
 
 const frigateCheck = ref<FrigateCheck>();
@@ -117,6 +126,7 @@ const submit = async () => {
   const saved = await save({ ...state, mqttPassword: password() });
   if (saved) {
     state.mqttPassword = '';
+    await refreshInstance();
     emit('saved');
   }
 };

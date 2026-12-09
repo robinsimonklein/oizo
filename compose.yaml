@@ -26,6 +26,8 @@ services:
       # NUXT_MQTT_URL: mqtt://mosquitto:1883
       # NUXT_MQTT_USERNAME: oizo
       # NUXT_MQTT_PASSWORD: change-me
+      # Optional: never write to Frigate and never send notifications (test instance on a real Frigate).
+      # NUXT_FRIGATE_READ_ONLY: 'true'
     logging:
       driver: json-file
       options:

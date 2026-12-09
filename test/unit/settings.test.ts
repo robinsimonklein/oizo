@@ -1,4 +1,5 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { useRuntimeConfig } from 'nitro/runtime-config';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   getSettings,
   onSettingsChange,
@@ -21,6 +22,34 @@ const storedKeys = () =>
 beforeEach(() => {
   useDrizzle().delete(settingTable).run();
   resetSettingsCache();
+});
+
+afterEach(() => {
+  delete (useRuntimeConfig() as Record<string, unknown>).frigateReadOnly;
+});
+
+describe('Frigate en lecture seule', () => {
+  it('est désactivé par défaut et se règle en administration', () => {
+    expect(getSettings().frigateReadOnly).toBe(false);
+    expect(publicSettings().frigateReadOnlyLocked).toBe(false);
+
+    saveSettings({ frigateReadOnly: true });
+    expect(getSettings().frigateReadOnly).toBe(true);
+  });
+
+  it('est imposé par la variable d’environnement, sans écraser le choix enregistré', () => {
+    saveSettings({ frigateReadOnly: false });
+    (useRuntimeConfig() as Record<string, unknown>).frigateReadOnly = 'true';
+
+    expect(getSettings().frigateReadOnly).toBe(true);
+    expect(publicSettings().frigateReadOnlyLocked).toBe(true);
+
+    saveSettings({ frigateReadOnly: false, visitGapSeconds: 90 });
+    expect(getSettings()).toMatchObject({ frigateReadOnly: true, visitGapSeconds: 90 });
+
+    delete (useRuntimeConfig() as Record<string, unknown>).frigateReadOnly;
+    expect(getSettings().frigateReadOnly).toBe(false);
+  });
 });
 
 describe('réglages', () => {

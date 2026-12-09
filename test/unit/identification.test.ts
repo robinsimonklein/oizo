@@ -5,6 +5,7 @@ import { classifyBird } from '../../server/utils/classifier';
 import { useDrizzle } from '../../server/utils/drizzle';
 import { identifyPending } from '../../server/utils/identification';
 import { ingestDetection } from '../../server/utils/ingest';
+import { resetSettingsCache, saveSettings } from '../../server/utils/settings';
 import { classOf, detection, emptyDatabase, visits } from '../helpers';
 
 vi.mock('../../server/utils/classifier', () => ({ classifyBird: vi.fn() }));
@@ -51,6 +52,23 @@ describe('identification', () => {
     expect(subLabels).toEqual([
       { url: '/api/events/a/sub_label', body: { subLabel: 'Eurasian magpie', subLabelScore: 0.91 } },
     ]);
+  });
+
+  it('n’écrit rien dans Frigate quand il est en lecture seule', async () => {
+    saveSettings({ frigateReadOnly: true });
+    try {
+      ingestDetection(detection('a', 0, 10));
+      predict('a', 'Pie bavarde', 0.9);
+
+      expect(await identifyPending()).toBe(1);
+
+      // Identified in the application, but Frigate only received the read of the image.
+      expect(await visits()).toMatchObject([{ species: 'Pie bavarde' }]);
+      expect(subLabels).toEqual([]);
+    } finally {
+      saveSettings({ frigateReadOnly: false });
+      resetSettingsCache();
+    }
   });
 
   it('demande à Frigate l’image recadrée sur l’oiseau', async () => {

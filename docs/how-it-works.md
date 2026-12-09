@@ -10,6 +10,12 @@ not been saved, it takes the matching environment variable if there is one (`NUX
 `NUXT_MQTT_USERNAME`, `NUXT_MQTT_PASSWORD`, `NUXT_MQTT_TOPIC_PREFIX`): these variables only prefill. The broker
 password is never sent back to the browser.
 
+**Read-only Frigate** (Settings > Frigate and MQTT): nothing is written back to Frigate (species sub-labels) and no push
+notification is sent, while detections are still received, identified and shown. It lets a test or staging instance
+share the real Frigate and broker without polluting them. `NUXT_FRIGATE_READ_ONLY=true` forces it on whatever the saved
+setting, and the switch is then locked. A "Read-only" badge appears at the top of every page while it is active. Keep
+the broker account of such an instance read-only as well (`frigate/#`), since Oizo never publishes to it.
+
 Plan a dedicated Mosquitto account for the application (read access to `frigate/#`).
 
 Sites and cameras: each Frigate camera is put on a site. The site selector filters Today, Visits, Species and Stats; it

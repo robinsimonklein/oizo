@@ -15,6 +15,7 @@ import { useDrizzle } from './drizzle';
 import { translator } from './i18n';
 import { reviewDraft, visitDrafts, type NotificationDraft } from './notification-rules';
 import { sendPush } from './push';
+import { isFrigateReadOnly } from './settings';
 import { checkHealth } from './notification-health';
 
 const DAY = 24 * 3600 * 1000;
@@ -79,6 +80,8 @@ export const enqueue = (drafts: NotificationDraft[], now: Date) => {
 
 /** Sends what is waiting, account by account: during quiet hours only health goes through, beyond three messages only one goes out. */
 export const dispatchPending = async (now: Date) => {
+  // Read-only Frigate: nothing is sent.
+  if (isFrigateReadOnly()) return 0;
   const db = useDrizzle();
   const pending = db
     .select()
@@ -136,6 +139,8 @@ export const dispatchPending = async (now: Date) => {
 
 /** One run: detects events, queues them, sends, then forgets the very old ones. */
 export const runNotifications = async (now = new Date()) => {
+  // Read-only Frigate: no notification is prepared either, so none is sent in bulk once the mode is turned off.
+  if (isFrigateReadOnly()) return 0;
   const drafts = [
     ...visitDrafts(now),
     ...[await reviewDraft(now)].filter(draft => draft !== null),
