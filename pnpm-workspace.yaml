@@ -4,3 +4,10 @@ allowBuilds:
   vue-demi: true
   # Its script only downloads GPU libraries: the CPU binaries are in the package.
   onnxruntime-node: false
+
+# Patched versions of transitive dependencies whose parents still pin a vulnerable range, so Dependabot cannot update
+# them: glob and minimatch (js-beautify, via @vue/test-utils), tar (@mapbox/node-pre-gyp, via @vercel/nft).
+overrides:
+  glob: ^14.0.6
+  minimatch: ^11.0.8
+  tar: ^8.0.2
