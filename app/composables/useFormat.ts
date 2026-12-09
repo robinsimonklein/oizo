@@ -25,6 +25,7 @@ export const useFormat = () => {
     formatMass: (grams: number) => formatMass(locale.value, grams),
     formatRainfall: (millimeters: number) => formatRainfall(locale.value, millimeters),
     formatHour: (hour: number) => formatHour(t, hour),
+    lowercase: (text: string) => lowercase(locale.value, text),
     formatList: (items: string[]) => formatList(locale.value, items),
     compareNames: (a: string, b: string) => compareNames(locale.value)(a, b),
     temperatureBandLabel: (index: number) => temperatureBandLabel(locale.value, index),

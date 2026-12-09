@@ -2,8 +2,8 @@
 
 - Commit messages: English, [Conventional Commits](https://www.conventionalcommits.org) (`feat:`, `fix:`, `chore:`,
   `docs:`, `refactor:`, `test:`…).
-- Code comments and Markdown files (README, docs, release notes): English. The application's user interface is in English and
-  French (`i18n/locales/`): no hardcoded text in components, add the key to both files.
+- Code comments and Markdown files (README, docs, release notes): English. The application's user interface is in English,
+  French, German and Spanish (`i18n/locales/`): no hardcoded text in components, add the key to every file.
 - Before opening a pull request: `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build`.
 - Database changes: edit `server/database/schema.ts`, use `pnpm db:push` locally, and generate the migration
   (`pnpm db:generate`) only when committing.

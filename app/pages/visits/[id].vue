@@ -55,7 +55,7 @@
             <template v-if="visit.endedAt">
               → <TimeOfDay :at="visit.endedAt" /> · {{ formatDuration(visit.startedAt, visit.endedAt) }}
             </template>
-            <template v-else> · {{ t('visits.inProgress').toLowerCase() }}</template>
+            <template v-else> · {{ lowercase(t('visits.inProgress')) }}</template>
             · {{ visit.site }}
           </p>
           <p v-if="visit.weather || visit.sun" class="text-muted flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
@@ -64,7 +64,7 @@
               <span v-if="visit.weather.temperature !== null" class="tabular-nums">
                 {{ formatTemperature(visit.weather.temperature) }}
               </span>
-              <span v-if="sky">{{ t(`weather.sky.${sky.kind}`).toLowerCase() }}</span>
+              <span v-if="sky">{{ lowercase(t(`weather.sky.${sky.kind}`)) }}</span>
               <span v-if="(visit.weather.windSpeed ?? 0) >= 30"
                 >, {{ t('visit.wind', { speed: formatWind(visit.weather.windSpeed!) }) }}</span
               >
@@ -137,7 +137,7 @@ import type { DropdownMenuItem } from '@nuxt/ui';
 const img = useImage();
 
 const t = useTranslate();
-const { formatDuration, formatPercent, formatTemperature, formatWind, sunMomentLabel } = useFormat();
+const { formatDuration, formatPercent, formatTemperature, formatWind, lowercase, sunMomentLabel } = useFormat();
 const route = useRoute();
 
 useHead({ title: () => `${t('visit.title')} · Oizo` });

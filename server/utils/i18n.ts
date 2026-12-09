@@ -10,6 +10,8 @@ import {
 import { getCookie, getHeader, HTTPError, type H3Event } from 'nitro/h3';
 import en from '../../i18n/locales/en.json';
 import fr from '../../i18n/locales/fr.json';
+import de from '../../i18n/locales/de.json';
+import es from '../../i18n/locales/es.json';
 import {
   DEFAULT_LOCALE,
   isLocale,
@@ -25,7 +27,7 @@ import {
 registerMessageCompiler(compile);
 registerMessageResolver(resolveValue);
 
-const messages = { en, fr };
+const messages: Record<Locale, typeof en> = { en, fr, de, es };
 const contexts = new Map<Locale, CoreContext>();
 
 const createContext = (locale: Locale) =>

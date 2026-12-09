@@ -8,13 +8,15 @@ export default defineNuxtConfig({
   future: { compatibilityVersion: 5 },
 
   modules: ['@nuxt/eslint', '@nuxt/ui', '@nuxt/image', '@nuxtjs/i18n', '@vueuse/nuxt'],
-  // Interface in English and French, no route prefix (private application): the language comes from the
+  // Interface in English, French, German and Spanish, no route prefix (private application): the language comes from the
   // `oizo-locale` cookie, first guessed from the browser, then aligned with the account's setting (`user.locale`).
   // Messages: `i18n/locales/`, also read by the server (`server/utils/i18n.ts`). Add a language: see README.
   i18n: {
     locales: [
       { code: 'en', language: 'en-GB', name: 'English', file: 'en.json' },
       { code: 'fr', language: 'fr-FR', name: 'Français', file: 'fr.json' },
+      { code: 'de', language: 'de-DE', name: 'Deutsch', file: 'de.json' },
+      { code: 'es', language: 'es-ES', name: 'Español', file: 'es.json' },
     ],
     defaultLocale: 'en',
     strategy: 'no_prefix',

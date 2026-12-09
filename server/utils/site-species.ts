@@ -109,13 +109,13 @@ export const listSiteSpecies = (siteId: number, locale: Locale = DEFAULT_LOCALE)
     .select()
     .from(speciesTable)
     .all()
-    .map(({ id, englishName, frenchName, scientificName }) => {
+    .map(({ id, englishName, scientificName, ...names }) => {
       const row = rows.get(id);
       const occurrences = row?.occurrences ?? 0;
       const expected = local ? occurrences >= MIN_OCCURRENCES : inFrance.has(classIndex.get(englishName) ?? -1);
       return {
         id,
-        name: speciesName({ englishName, frenchName }, locale),
+        name: speciesName({ englishName, ...names }, locale),
         scientificName,
         occurrences,
         expected,

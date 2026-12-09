@@ -147,7 +147,8 @@
 
 <script setup lang="ts">
 const t = useTranslate();
-const { formatHour, formatNumber, formatPresence, formatShortDay, sunriseGapLabel, temperatureBandLabel } = useFormat();
+const { formatHour, formatNumber, formatPresence, formatShortDay, lowercase, sunriseGapLabel, temperatureBandLabel } =
+  useFormat();
 useHead({ title: () => `${t('nav.stats')} · Oizo` });
 
 const period = ref<Period>('week');
@@ -175,7 +176,7 @@ const sunSummary = computed(() => {
   if (!site) return null;
   const day = sunDay(new Date(), site.latitude, site.longitude);
   const first = firstBirdAfterSunrise(data.value!);
-  const firstBird = first === null ? null : t('stats.firstBird', { when: sunriseGapLabel(first).toLowerCase() });
+  const firstBird = first === null ? null : t('stats.firstBird', { when: lowercase(sunriseGapLabel(first)) });
   return day || firstBird ? { sun: day, firstBird } : null;
 });
 

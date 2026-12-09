@@ -146,8 +146,16 @@
 
 <script setup lang="ts">
 const t = useTranslate();
-const { formatPresence, formatNumber, formatLength, formatMass, formatPercent, formatTemperature, sunriseGapLabel } =
-  useFormat();
+const {
+  formatPresence,
+  formatNumber,
+  formatLength,
+  formatMass,
+  formatPercent,
+  formatTemperature,
+  lowercase,
+  sunriseGapLabel,
+} = useFormat();
 const route = useRoute();
 const id = computed(() => ('id' in route.params ? route.params.id : ''));
 
@@ -197,7 +205,7 @@ const habits = computed(() => {
   if (!value) return [];
   const lines: { icon: string; text?: string; season?: { first: string; last: string; single: boolean } }[] = [];
   if (value.afterSunrise !== null) {
-    const when = sunriseGapLabel(value.afterSunrise).toLowerCase();
+    const when = lowercase(sunriseGapLabel(value.afterSunrise));
     lines.push({ icon: 'i-lucide-sunrise', text: t('species.habits.firstOfDay', { when }) });
   }
   if (value.maxBirds > 1) {

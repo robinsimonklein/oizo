@@ -1,4 +1,4 @@
-# Converts the Birder model to ONNX and matches its 707 classes with the Latin and French names of the IOC list.
+# Converts the Birder model to ONNX and matches its 707 classes with the IOC list (Latin, French, German, Spanish names).
 # Inputs: /dl (.pt model) and /ioc (multilingual list). Outputs: /out. See README.md.
 import json, re, unicodedata
 import numpy as np, openpyxl, torch, onnxruntime
@@ -19,6 +19,7 @@ key = lambda s: re.sub(r'[^a-z]', '', unicodedata.normalize('NFKD', s).lower().r
 rows = openpyxl.load_workbook('/ioc/ioc-multilingue-15.2.xlsx', read_only=True)['List'].iter_rows(values_only=True)
 head = next(rows)
 sci, en, fr = head.index('IOC_15.2'), head.index('English'), head.index('French')
+de, es = head.index('German'), head.index('Spanish')
 data = [r for r in rows if r[en]]
 ioc = {key(r[en]): r for r in data}
 by_sci = {r[sci]: r for r in data}
@@ -35,18 +36,27 @@ ALIASES = {
     'Rock martin': ['Ptyonoprogne obsoleta', 'Ptyonoprogne fuligula'], 'Rock pipit': ['Anthus petrosus'],
     'Spotted nutcracker': ['Nucifraga caryocatactes'], 'White-winged redstart': ['Phoenicurus erythrogastrus'],
 }
-MANUAL = {'Arctic redpoll': ('Acanthis hornemanni', 'Sizerin blanchâtre'), 'Unknown': (None, None)}
+MANUAL = {
+    'Arctic redpoll': ('Acanthis hornemanni', 'Sizerin blanchâtre', 'Polarbirkenzeisig', 'Pardillo ártico'),
+    'Unknown': (None, None, None, None),
+}
+# The list has no German or Spanish name for these.
+GAPS = {
+    'Red-rumped swallow': ('Rötelschwalbe', 'Golondrina dáurica'),
+    'Tibetan sand plover': ('Tibetregenpfeifer', 'Chorlitejo tibetano'),
+}
 
 species, missing = [], []
 for name, index in sorted(info.class_to_idx.items(), key=lambda i: i[1]):
     row = ioc.get(key(name)) or next((by_sci[a] for a in ALIASES.get(name, []) if a in by_sci), None)
-    latin, french = (row[sci], row[fr]) if row else MANUAL.get(name, (None, None))
+    latin, french, german, spanish = (row[sci], row[fr], row[de], row[es]) if row else MANUAL.get(name, (None,) * 4)
+    german, spanish = GAPS.get(name, (german, spanish))
     # The model tells the feral pigeon apart from the wild rock dove, which the list names the same.
     if name == 'Feral pigeon':
-        french = 'Pigeon biset domestique'
+        french, german, spanish = 'Pigeon biset domestique', 'Stadttaube', 'Paloma doméstica'
     if not french:
         missing.append(name)
-    species.append({'en': name, 'scientific': latin, 'fr': french})
+    species.append({'en': name, 'scientific': latin, 'fr': french, 'de': german, 'es': spanish})
 json.dump(species, open('/out/species.json', 'w'), ensure_ascii=False, indent=1)
 print('normalisation', info.rgb_stats)
 print(len(species), 'espèces,', len(missing), 'sans correspondance IOC')

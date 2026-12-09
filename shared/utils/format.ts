@@ -167,6 +167,12 @@ export const formatHour = (t: Translate, hour: number) => t('format.hour', { hou
 export const formatList = (locale: Locale, items: string[]) =>
   new Intl.ListFormat(INTL_LOCALES[locale], { style: 'long', type: 'conjunction' }).format(items);
 
+/**
+ * Lowercase, to fit in the middle of a sentence. German keeps its capitals: every noun has one, and the texts are
+ * written to read well that way.
+ */
+export const lowercase = (locale: Locale, text: string) => (locale === 'de' ? text : text.toLowerCase());
+
 /** Orders names the way the language does ("Étourneau" next to "Epervier"). */
 export const compareNames = (locale: Locale) => collator(locale).compare;
 

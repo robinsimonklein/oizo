@@ -1,19 +1,24 @@
 import type { PluralizationRule } from '@intlify/core-base';
 
 /** Languages of the interface. Adding one: a file in `i18n/locales/`, an entry here and in `nuxt.config.ts`. */
-export const LOCALES = ['en', 'fr'] as const;
+export const LOCALES = ['en', 'fr', 'de', 'es'] as const;
 export type Locale = (typeof LOCALES)[number];
 
 export const DEFAULT_LOCALE: Locale = 'en';
 
 /** Name of each language in itself, for the language pickers. */
-export const LOCALE_NAMES: Record<Locale, string> = { en: 'English', fr: 'Français' };
+export const LOCALE_NAMES: Record<Locale, string> = {
+  en: 'English',
+  fr: 'Français',
+  de: 'Deutsch',
+  es: 'Español',
+};
 
 /**
  * Tag handed to `Intl` for dates, numbers and units. English follows British conventions (24-hour clock, day before
  * month, metric), as the application is used in Europe.
  */
-export const INTL_LOCALES: Record<Locale, string> = { en: 'en-GB', fr: 'fr-FR' };
+export const INTL_LOCALES: Record<Locale, string> = { en: 'en-GB', fr: 'fr-FR', de: 'de-DE', es: 'es-ES' };
 
 /** Cookie remembering the language between visits (also read by the server, for its messages). */
 export const LOCALE_COOKIE = 'oizo-locale';
