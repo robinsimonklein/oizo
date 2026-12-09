@@ -17,12 +17,12 @@ const { isAdmin } = useUserSession();
 const { data: sites } = useSites();
 const selected = useSite();
 
-const unplaced = computed(() =>
-  sites.value.filter(
-    site =>
-      (selected.value === null || site.id === selected.value) && (site.latitude === null || site.longitude === null),
-  ),
-);
+// A remembered site that no longer exists (deleted) counts as "all sites".
+const inView = computed(() => {
+  const chosen = sites.value.filter(site => site.id === selected.value);
+  return chosen.length ? chosen : sites.value;
+});
+const unplaced = computed(() => inView.value.filter(site => site.latitude === null || site.longitude === null));
 const actions = computed(() =>
   isAdmin.value
     ? [
