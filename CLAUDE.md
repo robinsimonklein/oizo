@@ -38,7 +38,8 @@ better-auth. pnpm, Node 24. Commands are in `README.md`; before handing back: `p
 
 ## Git and secrets
 
-- No commit without asking the maintainer.
+- Commits, pushes to feature branches and opening or updating pull requests are allowed without asking.
+- Never push to `main`: it is protected (pull request, green CI and the maintainer's approval).
 - No secret in version control: `.env.example` files contain none, and nothing specific to one installation (IP,
   domain, accounts).
-- Do not publish anything (releases, packages, tags) without the maintainer's approval.
+- Publishing releases, packages or tags, and any force-push, need the maintainer's approval.
