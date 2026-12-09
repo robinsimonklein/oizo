@@ -466,6 +466,7 @@
     },
     "about": {
       "title": "À propos et diagnostics",
+      "positive": "Positif !",
       "pageTitle": "À propos",
       "loadFailed": "Impossible de lire l’état de l’application.",
       "credits": "Oizo identifie les oiseaux détectés par Frigate avec le modèle Birder (Apache 2.0). Noms d’espèces : {ioc} 15.2 (CC BY 3.0). Météo : {openMeteo} (CC BY 4.0).",

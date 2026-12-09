@@ -41,7 +41,7 @@
           </li>
         </ul>
 
-        <p class="text-highlighted text-sm font-medium">Oizo {{ version }}</p>
+        <p class="text-highlighted text-sm font-medium select-none" @click="versionClick">Oizo {{ version }}</p>
 
         <i18n-t keypath="settings.about.credits" tag="p" class="text-muted text-sm">
           <template #ioc>
@@ -62,6 +62,19 @@ const t = useTranslate();
 const { formatBytes } = useFormat();
 const { version } = useRuntimeConfig().public;
 useHead({ title: () => `${t('settings.about.pageTitle')} · Oizo` });
+
+// Easter egg: five quick clicks on the version.
+let clicks = 0;
+let resetTimer: ReturnType<typeof setTimeout> | undefined;
+function versionClick() {
+  clearTimeout(resetTimer);
+  resetTimer = setTimeout(() => (clicks = 0), 1500);
+  if (++clicks < 5) return;
+  clicks = 0;
+  useToast().add({ title: t('settings.about.positive'), icon: 'i-lucide-smile' });
+  window.open('https://www.youtube.com/watch?v=p2OFUmv1X94', '_blank', 'noopener');
+}
+onBeforeUnmount(() => clearTimeout(resetTimer));
 
 const { data: status, error, refresh } = useFetch<AppStatus>('/api/status', { key: 'status', server: false });
 

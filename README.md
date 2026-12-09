@@ -134,3 +134,7 @@ too (see [`CONTRIBUTING.md`](CONTRIBUTING.md)). Migrations (`pnpm db:generate`) 
 ## License
 
 [MIT](LICENSE).
+
+---
+
+<sub>Not to be confused with [Mr. Oizo](https://www.youtube.com/watch?v=p2OFUmv1X94), though we share a positive attitude.</sub>
