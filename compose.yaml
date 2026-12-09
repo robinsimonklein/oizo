@@ -4,12 +4,13 @@
 # examples/compose.separate-volumes.yaml. Frigate and its MQTT broker run elsewhere: their addresses are entered in
 # the application on first launch.
 #
-# To update, change the tag below (see the releases) and run `docker compose up -d` again: database migrations run
-# at startup. Back up the volume first.
+# The image follows the latest release. To pin a version, set OIZO_VERSION in a `.env` file next to this one (for
+# example `OIZO_VERSION=0.2.0`, see the releases). To update, run `docker compose pull && docker compose up -d`:
+# database migrations run at startup. Back up the volume first.
 
 services:
   oizo:
-    image: ghcr.io/robinsimonklein/oizo:0.1.0
+    image: ghcr.io/robinsimonklein/oizo:${OIZO_VERSION:-latest}
     restart: unless-stopped
     ports:
       - '3000:3000'

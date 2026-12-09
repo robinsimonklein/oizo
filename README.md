@@ -117,8 +117,14 @@ writable by the `node` user (uid 1000). Changing a location on an existing insta
 Lost the administrator's password? `docker compose exec oizo node scripts/reset-password.mjs [username]` sets a random
 one (oldest administrator by default), prints it once and signs the account out everywhere.
 
-Everything can then be changed in Settings. To update, change the image tag in `compose.yaml` and run
-`docker compose up -d`; database migrations run at startup.
+Everything can then be changed in Settings.
+
+### Updating
+
+`compose.yaml` follows the latest release. To update, back up the volume, then run
+`docker compose pull && docker compose up -d`; database migrations run at startup. To stay on a given version, put
+`OIZO_VERSION=0.2.0` (see the [releases](https://github.com/robinsimonklein/oizo/releases)) in a `.env` file next to
+`compose.yaml`.
 
 ## Identification models
 

@@ -2,7 +2,7 @@
 # elsewhere. Everything else is set in the application.
 services:
   oizo:
-    image: ghcr.io/robinsimonklein/oizo:0.1.0
+    image: ghcr.io/robinsimonklein/oizo:${OIZO_VERSION:-latest}
     restart: unless-stopped
     ports:
       - '3000:3000'
