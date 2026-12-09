@@ -28,6 +28,8 @@ better-auth. pnpm, Node 24. Commands are in `README.md`; before handing back: `p
 - The application's user interface is in English (default), French, German and Spanish: every text goes through `t()` with a key in
   every file of `i18n/locales/`; server texts use `server/utils/i18n.ts`. Species names are stored locally
   in all languages.
+- Keep the four languages (`en`, `fr`, `de`, `es`) up to date together: any new or changed text, and any new species
+  name, goes into every `i18n/locales/` file (and `species.json`) in the same change, never in English and French only.
 
 ## Database
 
