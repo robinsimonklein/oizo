@@ -41,7 +41,9 @@ better-auth. pnpm, Node 24. Commands are in `README.md`; before handing back: `p
 ## Git and secrets
 
 - Commits, pushes to feature branches and opening or updating pull requests are allowed without asking.
-- Never push to `main`: it is protected (pull request, green CI and the maintainer's approval).
+- `main` is protected for everyone but the repository admin, who can bypass it. Claude may push directly to `main` with plain
+  fast-forward pushes (small changes, release commits and tags via `npm version`); never force-push `main`. Feature work can
+  still go through pull requests.
 - No secret in version control: `.env.example` files contain none, and nothing specific to one installation (IP,
   domain, accounts).
-- Publishing releases, packages or tags, and any force-push, need the maintainer's approval.
+- Publishing releases and packages, and any force-push, need the maintainer's approval.
