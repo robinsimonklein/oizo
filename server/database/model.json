@@ -1,6 +1,0 @@
-{
-  "version": "convnext_v2_tiny_eu-common256px",
-  "url": "https://github.com/robinsimonklein/oizo/releases/download/models-birds-v1/birds.onnx",
-  "sha256": "4f7eaa55190eb462246aeca68befa0644c4a09b13616181e248d6136d80649c1",
-  "size": 113749629
-}

@@ -4,67 +4,76 @@ import { dirname } from 'node:path';
 import { Readable, Transform } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import type { ReadableStream } from 'node:stream/web';
-import source from '../database/model.json';
 import species from '../database/species.json';
-import { MODEL_IMPORTED, type ModelState } from '../../shared/utils/model';
+import { MODEL_IMPORTED, type ModelDownload, type ModelState, type ModelTier } from '../../shared/utils/model';
 import type { Translate } from '../../shared/utils/locale';
 import { checkModel, modelPath, resetModel, uploadedModelPath } from './classifier';
 import { errorMessage, TranslatedError, translator } from './i18n';
+import { MODEL_CATALOG, modelSpec, selectedTier } from './model-catalog';
 
 /**
- * The identification model is downloaded from the administration: it is too heavy for the Docker image built
- * from the repository. `model.json` says where to find it and its checksum; each time a new model is published, this
- * file changes and the administration offers the update.
+ * The identification models are downloaded from the administration: they are too heavy for the Docker image built
+ * from the repository. `models.json` says where to find each one and its checksum; each time a new model is published,
+ * this file changes and the administration offers the update.
  */
-export const MODEL_SOURCE = source;
-
-export type ModelDownload = ModelState['download'];
 
 // The failure is kept as an error, to be written in the language of whoever asks.
 type Progress =
   | { status: 'idle' }
-  | { status: 'downloading'; received: number; total: number }
-  | { status: 'failed'; error: unknown };
+  | { status: 'downloading'; tier: ModelTier; received: number; total: number }
+  | { status: 'failed'; tier: ModelTier; error: unknown };
 
 let download: Progress = { status: 'idle' };
 export const modelDownload = (t: Translate = translator()): ModelDownload =>
-  download.status === 'failed' ? { status: 'failed', error: errorMessage(download.error, t) } : download;
+  download.status === 'failed' ? { ...download, error: errorMessage(download.error, t) } : download;
 
 // Next to the model, its version, to know whether it is up to date.
-const versionPath = () => uploadedModelPath().replace(/\.onnx$/, '.json');
+const versionPath = (tier: ModelTier) => uploadedModelPath(tier).replace(/\.onnx$/, '.json');
 
 /** The installed version: the downloaded one, `MODEL_IMPORTED` for a file dropped by hand, null without a model. */
-export const installedModelVersion = () => {
-  if (!existsSync(modelPath())) return null;
+export const installedModelVersion = (tier: ModelTier = selectedTier()) => {
+  if (!existsSync(modelPath(tier))) return null;
   try {
-    return (JSON.parse(readFileSync(versionPath(), 'utf8')) as { version: string }).version;
+    return (JSON.parse(readFileSync(versionPath(tier), 'utf8')) as { version: string }).version;
   } catch {
     return MODEL_IMPORTED;
   }
 };
 
-export const recordModelVersion = (version: string | null) => {
-  if (version) writeFileSync(versionPath(), JSON.stringify({ version }));
-  else rmSync(versionPath(), { force: true });
+export const recordModelVersion = (tier: ModelTier, version: string | null) => {
+  if (version) writeFileSync(versionPath(tier), JSON.stringify({ version }));
+  else rmSync(versionPath(tier), { force: true });
 };
 
-/** Starts the download in the background; the administration follows its progress. */
-export const startModelDownload = () => {
-  if (download.status === 'downloading') return;
-  download = { status: 'downloading', received: 0, total: source.size };
-  downloadModel().then(
+/** The state of every published model, for the administration. */
+export const modelState = (t: Translate = translator()): ModelState => ({
+  selected: selectedTier(),
+  models: MODEL_CATALOG.map(({ tier, name, size, version }) => {
+    const installed = installedModelVersion(tier);
+    return { tier, name, size, installed, upToDate: installed === version };
+  }),
+  download: modelDownload(t),
+});
+
+/** Starts the download in the background; the administration follows its progress. One at a time. */
+export const startModelDownload = (tier: ModelTier = selectedTier()) => {
+  const spec = modelSpec(tier);
+  if (!spec || download.status === 'downloading') return;
+  download = { status: 'downloading', tier, received: 0, total: spec.size };
+  downloadModel(tier).then(
     () => (download = { status: 'idle' }),
-    (error: unknown) => (download = { status: 'failed', error }),
+    (error: unknown) => (download = { status: 'failed', tier, error }),
   );
 };
 
-const downloadModel = async () => {
-  const target = uploadedModelPath();
+const downloadModel = async (tier: ModelTier) => {
+  const spec = modelSpec(tier)!;
+  const target = uploadedModelPath(tier);
   const temporary = `${target}.download`;
   mkdirSync(dirname(target), { recursive: true });
 
   try {
-    const response = await fetch(source.url, { redirect: 'follow', signal: AbortSignal.timeout(30 * 60_000) });
+    const response = await fetch(spec.url, { redirect: 'follow', signal: AbortSignal.timeout(30 * 60_000) });
     if (!response.ok || !response.body) throw new TranslatedError('errors.modelServer', { status: response.status });
 
     const hash = createHash('sha256');
@@ -77,14 +86,14 @@ const downloadModel = async () => {
     });
     await pipeline(Readable.fromWeb(response.body as ReadableStream), progress, createWriteStream(temporary));
 
-    if (hash.digest('hex') !== source.sha256) throw new TranslatedError('errors.modelChecksum');
-    await checkModel(temporary, species.length);
+    if (hash.digest('hex') !== spec.sha256) throw new TranslatedError('errors.modelChecksum');
+    await checkModel(temporary, species.length, spec.input);
   } catch (error) {
     rmSync(temporary, { force: true });
     throw error;
   }
 
   renameSync(temporary, target);
-  recordModelVersion(source.version);
+  recordModelVersion(tier, spec.version);
   resetModel();
 };

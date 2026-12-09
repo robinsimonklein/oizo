@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { MODEL_TIERS } from './model';
 import type { Translate } from './locale';
 
 /** Below this, the species suggested by the model is not kept. */
@@ -23,6 +24,8 @@ export const settingsSchemas = (t: Translate) => {
     mqttUsername: z.string().max(200),
     mqttPassword: z.string().max(200),
     mqttTopicPrefix: z.string().trim().min(1, t('validation.topicPrefix')).max(100),
+    /** The identification model (see `MODEL_TIERS`). */
+    identificationModel: z.enum(MODEL_TIERS),
     minSpeciesScore: score,
     sureSpeciesScore: score,
     visitGapSeconds: z.number().int().min(10).max(3600),

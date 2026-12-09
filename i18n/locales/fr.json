@@ -41,6 +41,7 @@
     "adminOnly": "Réservé aux administrateurs.",
     "fileMissing": "Fichier manquant.",
     "modelRejected": "Modèle refusé : {message}",
+    "modelUnknown": "Modèle inconnu",
     "modelClasses": "le modèle donne {count} classes, {expected} attendues",
     "modelServer": "le serveur répond {status}",
     "modelChecksum": "le fichier reçu est abîmé (empreinte différente)",
@@ -544,7 +545,21 @@
     }
   },
   "model": {
-    "description": "Le modèle Birder reconnaît les oiseaux d’Europe à partir des images de Frigate. Il se télécharge une fois (environ {size}) et reste dans le volume des données.",
+    "description": "Choisissez le modèle qui identifie les oiseaux d’Europe à partir des images de Frigate.",
+    "tier": {
+      "light": {
+        "name": "Léger",
+        "description": "Identifie les oiseaux le plus vite. Conçu pour les serveurs peu puissants."
+      },
+      "default": {
+        "name": "Équilibré",
+        "description": "Idéal pour la plupart des jardins."
+      },
+      "accurate": {
+        "name": "Précis",
+        "description": "Le meilleur pour distinguer des espèces proches. Plus lent et plus lourd."
+      }
+    },
     "upToDate": "Installé, à jour",
     "notInstalled": "Pas encore installé",
     "imported": "Importé à la main",

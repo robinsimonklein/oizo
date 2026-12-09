@@ -6,6 +6,7 @@ import type { ReadableStream } from 'node:stream/web';
 import { defineHandler } from 'nitro/h3';
 import species from '../database/species.json';
 import { checkModel, resetModel, uploadedModelPath } from '../utils/classifier';
+import { selectedTier, modelSpec } from '../utils/model-catalog';
 import { recordModelVersion } from '../utils/model-download';
 
 /**
@@ -18,20 +19,22 @@ export default defineHandler(async event => {
   const body = event.req.body;
   if (!body) throw httpError(event, 400, 'errors.fileMissing');
 
-  const target = uploadedModelPath();
+  // A file imported by hand replaces the chosen model: it must have the input size of this model.
+  const tier = selectedTier();
+  const target = uploadedModelPath(tier);
   const temporary = `${target}.import`;
   mkdirSync(dirname(target), { recursive: true });
 
   try {
     await pipeline(Readable.fromWeb(body as ReadableStream), createWriteStream(temporary));
-    await checkModel(temporary, species.length);
+    await checkModel(temporary, species.length, modelSpec(tier)?.input);
   } catch (error) {
     rmSync(temporary, { force: true });
     throw httpError(event, 400, 'errors.modelRejected', { message: errorMessage(error, translatorFor(event)) });
   }
 
   renameSync(temporary, target);
-  recordModelVersion(null);
+  recordModelVersion(tier, null);
   resetModel();
   return { ok: true };
 });
