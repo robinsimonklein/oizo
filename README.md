@@ -120,6 +120,19 @@ Before proposing a change: `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm bui
 too (see [`CONTRIBUTING.md`](CONTRIBUTING.md)). Migrations (`pnpm db:generate`) are only generated at commit time.
 `.env.example` lists the optional variables.
 
+End-to-end tests ([Playwright](https://playwright.dev) with `@nuxt/test-utils`, in `test/e2e/`) build the application
+and run it in Chromium and WebKit against a fake Frigate and an in-memory MQTT broker, with a stub identification model:
+setup and the wizard, sign-in, languages, a bird's visit from Frigate to its correction, read-only Frigate, models and
+site positions. They run in CI on every pull request; locally:
+
+```bash
+pnpm exec playwright install chromium webkit   # once
+pnpm test:e2e                                  # or: pnpm exec playwright test --project=chromium
+```
+
+`playwright test` alone reuses the last `pnpm build`. The two visit tests wait for the identification task, which runs
+every minute. `E2E_SERVER_LOGS=1` shows the application's logs.
+
 ## Credits
 
 - Identification: [Birder](https://github.com/birder-project/birder), model `convnext_v2_tiny_eu-common` (Apache 2.0),

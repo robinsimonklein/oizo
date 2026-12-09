@@ -17,10 +17,19 @@ export default withNuxt(eslintPluginPrettierRecommended, {
     'no-var': ['error'],
     'no-console': ['warn', { allow: ['warn', 'error'] }],
   },
-}).append({
-  // On the server, intended logs go through `consola`: a `console.*` there is a forgotten debug trace.
-  files: ['server/**/*.ts'],
-  rules: {
-    'no-console': ['error'],
+}).append(
+  {
+    // On the server, intended logs go through `consola`: a `console.*` there is a forgotten debug trace.
+    files: ['server/**/*.ts'],
+    rules: {
+      'no-console': ['error'],
+    },
   },
-});
+  {
+    // Playwright fixtures that need no other fixture take an empty object pattern.
+    files: ['test/e2e/**/*.ts'],
+    rules: {
+      'no-empty-pattern': ['off'],
+    },
+  },
+);

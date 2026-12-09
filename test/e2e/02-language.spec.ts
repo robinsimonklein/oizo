@@ -1,0 +1,51 @@
+import { ADMIN } from './support/env';
+import { expect, type Locale, test, text } from './support/fixtures';
+
+const NAMES: Record<Locale, string> = { en: 'English', fr: 'Français', de: 'Deutsch', es: 'Español' };
+
+test.describe('signed out', () => {
+  test.use({ storageState: { cookies: [], origins: [] } });
+
+  test('switches the sign-in page between every language', async ({ page, goto }) => {
+    await goto('/login', { waitUntil: 'hydration' });
+    await expect(page.getByText(text('auth.signInDescription'))).toBeVisible();
+
+    for (const locale of ['fr', 'de', 'es', 'en'] as Locale[]) {
+      await page.getByRole('combobox').click();
+      await page.getByRole('option', { name: NAMES[locale] }).click();
+      await expect(page.getByText(text('auth.signInDescription', {}, locale))).toBeVisible();
+      await expect(page.getByRole('button', { name: text('auth.signIn', {}, locale) })).toBeVisible();
+      await expect(page.locator('html')).toHaveAttribute('lang', new RegExp(`^${locale}`));
+    }
+  });
+
+  test('follows the browser language on a first visit', async ({ browser, baseURL }) => {
+    const context = await browser.newContext({ baseURL, locale: 'de-DE', storageState: { cookies: [], origins: [] } });
+    const page = await context.newPage();
+    await page.goto('/login');
+    await expect(page.getByText(text('auth.signInDescription', {}, 'de'))).toBeVisible();
+    await context.close();
+  });
+});
+
+test('saves the language chosen in the settings on the account', async ({ page, goto }) => {
+  await goto('/settings/about', { waitUntil: 'hydration' });
+  const switcher = page.getByRole('combobox', { name: text('language.label') });
+  await switcher.click();
+  await page.getByRole('option', { name: NAMES.fr }).click();
+  await expect(page.getByRole('link', { name: text('nav.today', {}, 'fr') }).first()).toBeVisible();
+
+  // Signed in again from a browser in English, the account keeps French.
+  await page.context().clearCookies();
+  await goto('/login', { waitUntil: 'hydration' });
+  await page.getByLabel(text('auth.username')).fill(ADMIN.username);
+  await page.getByLabel(text('auth.password'), { exact: true }).fill(ADMIN.password);
+  await page.getByRole('button', { name: text('auth.signIn') }).click();
+  await expect(page.getByRole('heading', { name: text('today.latest', {}, 'fr') })).toBeVisible();
+
+  // Back to English for the next files.
+  await goto('/settings/about', { waitUntil: 'hydration' });
+  await page.getByRole('combobox', { name: text('language.label', {}, 'fr') }).click();
+  await page.getByRole('option', { name: NAMES.en }).click();
+  await expect(page.getByRole('link', { name: text('nav.today') }).first()).toBeVisible();
+});
