@@ -60,8 +60,10 @@ export const isQuiet = (date: Date, { quietStart, quietEnd, timezone }: Omit<Not
 
 export type Season = 'spring' | 'summer' | 'autumn' | 'winter';
 
-/** Meteorological season of the site's hemisphere: spring from March to May in the north, from September to November in the south. */
-export const seasonOf = (date: Date, latitude: number | null): Season => {
+/** Meteorological season of the site's hemisphere (null without a position): spring from March to May in the north, from September to November in the south. */
+export const seasonOf = (date: Date, latitude: number | null): Season | null => {
+  // Without a position the hemisphere is unknown: no season is guessed.
+  if (latitude === null) return null;
   const month = date.getUTCMonth();
   const north: Season =
     month >= 2 && month <= 4
@@ -71,7 +73,7 @@ export const seasonOf = (date: Date, latitude: number | null): Season => {
         : month <= 10 && month >= 8
           ? 'autumn'
           : 'winter';
-  if (latitude === null || latitude >= 0) return north;
+  if (latitude >= 0) return north;
   const opposite: Record<Season, Season> = { spring: 'autumn', summer: 'winter', autumn: 'spring', winter: 'summer' };
   return opposite[north];
 };

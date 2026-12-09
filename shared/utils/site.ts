@@ -25,7 +25,7 @@ export type Site = SiteFields & {
   id: number;
   cameras: { id: number; frigateName: string }[];
   visits: number;
-  /** Local species list obtained from GBIF, otherwise the France list. */
+  /** Local species list obtained from GBIF, otherwise every species of the model. */
   speciesFetchedAt: string | null;
   /** Species the model can suggest on this site. */
   allowedSpecies: number;
@@ -38,7 +38,7 @@ export type SiteSpecies = {
   scientificName: string | null;
   /** Observations around the site, according to GBIF. */
   occurrences: number;
-  /** Kept based on GBIF (or the France list), without a manual choice. */
+  /** Kept based on GBIF (or the full list), without a manual choice. */
   expected: boolean;
   choice: 'include' | 'exclude' | null;
   allowed: boolean;

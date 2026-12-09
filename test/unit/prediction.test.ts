@@ -1,24 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import france from '../../server/database/france.json';
 import species from '../../server/database/species.json';
-import { ALLOWED_CLASSES, bestClass } from '../../server/utils/prediction';
+import { ALL_CLASSES, bestClass } from '../../server/utils/prediction';
 import { classOf } from '../helpers';
 
-describe('espèces de France', () => {
-  it('ne liste que des espèces connues du modèle, sans doublon', () => {
-    const known = new Set(species.map(label => label.en));
-
-    expect(france.filter(name => !known.has(name))).toEqual([]);
-    expect(new Set(france).size).toBe(france.length);
-    expect(ALLOWED_CLASSES).toHaveLength(france.length + 1);
-  });
-
-  it.each(['Pie bavarde', 'Mésange charbonnière', 'Rougegorge familier', 'Moineau domestique'])('garde %s', name => {
-    expect(ALLOWED_CLASSES).toContain(classOf(name));
-  });
-
-  it.each(['Corbeau familier', 'Mésange nord-africaine', 'Merle d’Amérique'])('écarte %s', name => {
-    expect(ALLOWED_CLASSES).not.toContain(classOf(name));
+describe('classes du modèle', () => {
+  it('liste toutes les classes, “Unknown” comprise', () => {
+    expect(ALL_CLASSES).toHaveLength(species.length);
+    expect(ALL_CLASSES).toContain(species.findIndex(label => label.en === 'Unknown'));
   });
 });
 

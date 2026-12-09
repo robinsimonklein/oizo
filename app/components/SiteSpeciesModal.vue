@@ -4,7 +4,7 @@
       <i18n-t v-if="site.speciesFetchedAt" keypath="sites.speciesModal.fromGbif" scope="global" tag="span">
         <template #date><ShortDay :at="site.speciesFetchedAt" /></template>
       </i18n-t>
-      <template v-else>{{ t('sites.speciesModal.franceList') }}</template>
+      <template v-else>{{ t('sites.speciesModal.noPositionList') }}</template>
     </template>
     <template #body>
       <div class="space-y-3">

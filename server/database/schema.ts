@@ -122,7 +122,7 @@ export const siteTable = snakeCase.table('site', {
   // Position, to know the species observed nearby (GBIF).
   latitude: real(),
   longitude: real(),
-  // Last local species list obtained from GBIF. Empty: the France list is used instead.
+  // Last local species list obtained from GBIF. Empty: no region is assumed and every species of the model is allowed.
   speciesFetchedAt: integer({ mode: 'timestamp_ms' }),
   createdAt: integer({ mode: 'timestamp_ms' }).notNull(),
 });

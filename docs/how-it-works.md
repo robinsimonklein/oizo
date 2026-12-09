@@ -53,8 +53,8 @@ Without a model, visits are recorded without a species and will be identified on
 
 **The suggested species** depend on the site. With its position, the application asks [GBIF](https://www.gbif.org) for
 the bird species observed since 2015 within 25 km, at least 20 times, and the model only chooses among them. Without a
-position, or if GBIF does not answer, the list of species regularly seen in metropolitan France is used
-(`server/database/france.json`, maintained by hand). Each species can be ticked or unticked by hand, per site. The
+position, or if GBIF does not answer, no region is assumed and every species of the model is allowed (a position is
+never guessed). Each species can be ticked or unticked by hand, per site. The
 mapping between the model and GBIF is in `server/database/gbif.json` (`node scripts/gbif/match.mjs` redoes it).
 
 Species names: [IOC World Bird List](https://worldbirdnames.org) 15.2, CC BY 3.0 license.
@@ -94,11 +94,11 @@ usual time of the first bird relative to sunrise.
 
 Three locations, by kind of data:
 
-| Location                       | Variable            | Content                                                                                    | Backup    |
-| ------------------------------ | ------------------- | ------------------------------------------------------------------------------------------ | --------- |
-| `/data` (`.data/` in dev)      | `NUXT_DB_FILE_NAME` | `db.sqlite` (visits, settings, sites, accounts, species, weather) and `auth-secret`        | Always    |
-| `media/` (default: in `/data`) | `NUXT_MEDIA_DIR`    | Images and videos copied from Frigate (see "Media")                                        | As needed |
-| `cache/` (default: in `/data`) | `NUXT_CACHE_DIR`    | Identification model (`models/`), Nitro's disk cache (`nitro/`: resized images)            | Not needed |
+| Location                       | Variable            | Content                                                                             | Backup     |
+| ------------------------------ | ------------------- | ----------------------------------------------------------------------------------- | ---------- |
+| `/data` (`.data/` in dev)      | `NUXT_DB_FILE_NAME` | `db.sqlite` (visits, settings, sites, accounts, species, weather) and `auth-secret` | Always     |
+| `media/` (default: in `/data`) | `NUXT_MEDIA_DIR`    | Images and videos copied from Frigate (see "Media")                                 | As needed  |
+| `cache/` (default: in `/data`) | `NUXT_CACHE_DIR`    | Identification model (`models/`), Nitro's disk cache (`nitro/`: resized images)     | Not needed |
 
 `NUXT_DB_FILE_NAME` moves the database (the rest follows). `NUXT_AUTH_SECRET` replaces the generated secret; do not
 change it afterwards, or everyone is signed out. By default everything is in `/data`, a single volume;

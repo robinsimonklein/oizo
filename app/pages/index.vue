@@ -15,6 +15,7 @@
             :title="t('today.unconfigured')"
             :actions="[{ label: t('today.configure'), to: '/welcome', color: 'warning', variant: 'solid' }]"
           />
+          <SitePositionBanner />
           <CameraSnapshot />
 
           <DaySummary v-for="item in summarized" :key="item.id" :site="item" />
