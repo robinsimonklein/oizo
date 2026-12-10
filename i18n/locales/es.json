@@ -81,7 +81,9 @@
     "netatmoNotConnected": "Netatmo no está conectado.",
     "stationUnavailable": "Esta estación meteorológica no está disponible.",
     "stationNotConnected": "El servicio de esta estación meteorológica no está conectado.",
-    "detectionOrSpeciesNotFound": "Detección o especie no encontrada."
+    "detectionOrSpeciesNotFound": "Detección o especie no encontrada.",
+    "daysInvalid": "Elige un número de días entre 1 y 30.",
+    "reidentifyRunning": "Ya hay una nueva identificación en curso."
   },
   "validation": {
     "required": "Obligatorio",
@@ -491,7 +493,14 @@
       "sureScoreHint": "Por debajo, la especie se propone «por revisar». Por encima, puede abrir su propia visita.",
       "gap": "Intervalo entre dos visitas",
       "gapHint": "Pasada esta ausencia, un ave que regresa abre una nueva visita.",
-      "note": "Estos ajustes se aplican a las próximas detecciones y a las visitas que afectan: las visitas pasadas no se recalculan."
+      "note": "Estos ajustes se aplican a las próximas detecciones y a las visitas que afectan: las visitas pasadas no se recalculan.",
+      "reidentify": "Identificar de nuevo",
+      "reidentifyHint": "Las detecciones identificadas antes de que cada pájaro se recortara en su propio recuadro se identificaron en una imagen más amplia, donde podían verse varios pájaros. Las de los últimos días se identifican de nuevo, mientras Frigate conserve sus imágenes; las especies elegidas a mano no cambian.",
+      "reidentifyDays": "En los últimos",
+      "reidentifyCount": "Ninguna detección que identificar de nuevo | 1 detección que identificar de nuevo | {count} detecciones que identificar de nuevo",
+      "reidentifyButton": "Identificar de nuevo",
+      "reidentifyStarted": "Nueva identificación iniciada: las visitas se actualizarán en los próximos minutos.",
+      "reidentifyRunning": "Nueva identificación en curso…"
     },
     "storage": {
       "title": "Retención y almacenamiento",

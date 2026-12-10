@@ -2,10 +2,10 @@ import { and, asc, eq, isNotNull, isNull, lt, ne, or, sql } from 'drizzle-orm';
 import { consola } from 'consola';
 import { VIDEO_PADDING } from '../../shared/utils/visit';
 import { cameraTable, detectionTable, visitTable } from '../database/schema';
-import { detectionBox, fetchBirdImage } from './crop';
+import { detectionFrame, fetchBirdImage, type Frame } from './crop';
 import { useDrizzle } from './drizzle';
 import { frigateEndpoint } from './frigate';
-import { clipPath, DETECTION_IMAGES, detectionImagePath, saveResponse } from './media-store';
+import { clipPath, DETECTION_IMAGES, detectionImagePath, fileExists, saveResponse } from './media-store';
 import { getSettings } from './settings';
 
 const logger = consola.withTag('media');
@@ -49,9 +49,9 @@ export const copyDetectionImages = async (frigateUrl: string) => {
   for (const detection of pending) {
     const id = encodeURIComponent(detection.id);
     let outcome: 'saved' | 'gone' | 'failed' | 'offline' = 'saved';
-    const box = await detectionBox(frigateUrl, detection);
+    const frame = await detectionFrame(frigateUrl, detection);
     // Frigate unreachable: we will resume on the next run, without counting an attempt.
-    if (box === undefined) break;
+    if (frame === undefined) break;
 
     for (const image of DETECTION_IMAGES) {
       const path = detectionImagePath(detection.id, image);
@@ -61,7 +61,7 @@ export const copyDetectionImages = async (frigateUrl: string) => {
       }
       const response =
         image === 'crop.jpg'
-          ? await fetchBirdImage(frigateUrl, detection.id, box, { height: CROP_HEIGHT }).catch((error: unknown) =>
+          ? await fetchBirdImage(frigateUrl, detection, frame, { height: CROP_HEIGHT }).catch((error: unknown) =>
               Response.json({ error: String(error) }, { status: 500 }),
             )
           : await fetchFrigate(frigateUrl, `api/events/${id}/${FRIGATE_IMAGES[image]}`, 30_000);
@@ -98,6 +98,22 @@ export const copyDetectionImages = async (frigateUrl: string) => {
     if (outcome === 'saved') done++;
   }
   return done;
+};
+
+/**
+ * Makes a detection's copied crop (`crop.jpg`) again, from its frame: after a re-identification, an older copy may be
+ * Frigate's wider crop. Nothing when the images were not copied: the copy will make it.
+ */
+export const recopyCrop = async (
+  frigateUrl: string,
+  detection: { id: string; cameraId: number },
+  frame: Frame | null,
+) => {
+  const path = detectionImagePath(detection.id, 'crop.jpg');
+  if (!frame || !fileExists(path)) return;
+
+  const response = await fetchBirdImage(frigateUrl, detection, frame, { height: CROP_HEIGHT });
+  if (response?.ok) await saveResponse(response, path!);
 };
 
 /** Copies the video of finished visits, copied again if the visit's interval changed. */

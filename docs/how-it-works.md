@@ -43,10 +43,18 @@ need to reach Frigate. They disappear with Frigate's retention.
 Every minute, finished detections are identified, each on a crop of its own bird, with the Birder
 `convnext_v2_tiny_eu-common` model (707 species of Europe, Apache 2.0). Below 40 %, the detection stays "Unknown
 species" ("Identification in progress…" while it waits its turn); below 70 % it is "to review" (adjustable
-thresholds). The crop is made by the application from Frigate's clean snapshot and the bird's box (`data.box` of the
-event, kept in `detection.box`): Frigate's own crop is at least 300 pixels wide, half of a 640×360 detection frame, so
-birds side by side would all be identified on the same picture. Without a box, Frigate's crop is used. The English (IOC) name and the score are written as a sub-label in Frigate, whatever the language of the
+thresholds). The crop is made by the application from a full frame and the bird's box (`data.box` of the event, the box
+at the snapshot's frame, kept in `detection.box`): Frigate's own crop is at least 300 pixels wide, half of a 640×360
+detection frame, so birds side by side would all be identified on the same picture. The frame is, in that order: the
+recording at the snapshot's time (`data.snapshot_frame_time`, Frigate 0.17 and later, kept in `detection.snapshot_at`;
+`/api/{camera}/recordings/{time}/snapshot.jpg`, at the record stream's resolution, with a wider margin), the clean
+snapshot (`snapshot-clean.webp` since Frigate 0.17, `snapshot-clean.png` before), then the snapshot without overlays.
+Without a box, Frigate's crop is used. The English (IOC) name and the score are written as a sub-label in Frigate, whatever the language of the
 interface.
+
+**Identify again** (Settings > Identification and visits, administrators) goes back over the detections of the last
+days (7 by default, 30 at most) that were identified on Frigate's wider crop, as long as Frigate still has their images:
+species set by hand are not touched, visits are regrouped and the copied crop is made again.
 
 **The model** is downloaded from the wizard or Settings > Identification and visits (114 MB), into `models/birds.onnx`
 of the cache folder (next to the database by default, see "Storage"). Its source, SHA-256 and version are in
@@ -85,7 +93,8 @@ visit is no longer grouped automatically (`visit.locked_at`). Removed detections
 
 Over 7 days, 30 days or the season: visits per day and arrival hours, stacked by species (one color for each of the top
 six, the others in gray), species per day, each species' hours, first sightings of the season, ranking with peak
-headcount and the best image of each species.
+headcount and the best image of each species. The overall peak adds up the visits of a site that overlap in time:
+3 blue tits and 2 great tits at the feeder together make 5.
 
 ## Weather and sun
 
