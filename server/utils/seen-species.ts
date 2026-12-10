@@ -14,7 +14,7 @@ import { nameColumn } from './species';
 const GALLERY_SIZE = 12;
 
 // A species' images, from best recognized to least.
-const images = (speciesId: number, limit: number, siteId?: number) =>
+export const speciesImages = (speciesId: number, limit: number, siteId?: number) =>
   useDrizzle()
     .select({ detectionId: detectionTable.id, visitId: detectionTable.visitId })
     .from(detectionTable)
@@ -48,7 +48,7 @@ export const coverOf = (speciesId: number, siteId?: number) => {
     .innerJoin(detectionTable, eq(detectionTable.id, speciesTable.coverDetectionId))
     .where(eq(speciesTable.id, speciesId))
     .get();
-  return pinned?.id ?? images(speciesId, 1, siteId)[0]?.detectionId ?? null;
+  return pinned?.id ?? speciesImages(speciesId, 1, siteId)[0]?.detectionId ?? null;
 };
 
 /** The species that have at least one visit in their name, on a site or on all. */
@@ -108,7 +108,7 @@ export const findSeenSpecies = (
       .from(speciesTable)
       .where(eq(speciesTable.id, speciesId))
       .get()?.id ?? null;
-  const gallery = images(speciesId, GALLERY_SIZE, siteId);
+  const gallery = speciesImages(speciesId, GALLERY_SIZE, siteId);
   // The pinned image stays in the gallery, even if it is no longer among the best recognized.
   const pinned = pinnedId && !gallery.some(image => image.detectionId === pinnedId) ? pinnedImage(pinnedId) : null;
   return {

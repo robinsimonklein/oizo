@@ -32,6 +32,13 @@
               </p>
             </div>
             <UButton
+              icon="i-lucide-share-2"
+              color="neutral"
+              variant="ghost"
+              :aria-label="t('share.siteTitle', { name: site.name })"
+              @click="sharingSiteId = site.id"
+            />
+            <UButton
               icon="i-lucide-feather"
               color="neutral"
               variant="ghost"
@@ -132,6 +139,13 @@
           </UForm>
         </template>
       </UModal>
+
+      <ShareModal
+        v-if="sharingSite"
+        :open="!!sharingSite"
+        :target="{ siteId: sharingSite.id, name: sharingSite.name }"
+        @update:open="value => !value && (sharingSiteId = undefined)"
+      />
 
       <SiteSpeciesModal
         v-if="speciesSite"
@@ -239,6 +253,8 @@ const stationFields = computed(() => {
   return (choice?.fields ?? []).map(field => t(`weather.fields.${field}`));
 });
 const speciesSiteId = ref<number>();
+const sharingSiteId = ref<number>();
+const sharingSite = computed(() => sites.value.find(site => site.id === sharingSiteId.value));
 const speciesSite = computed(() => sites.value.find(site => site.id === speciesSiteId.value));
 
 const edit = (site?: Site) => {

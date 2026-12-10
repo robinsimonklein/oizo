@@ -83,7 +83,8 @@
     "stationNotConnected": "Le service de cette station météo n’est pas connecté.",
     "detectionOrSpeciesNotFound": "Détection ou espèce introuvable.",
     "daysInvalid": "Choisissez un nombre de jours entre 1 et 30.",
-    "reidentifyRunning": "Une nouvelle identification est déjà en cours."
+    "reidentifyRunning": "Une nouvelle identification est déjà en cours.",
+    "shareNotFound": "Ce lien n’existe pas ou n’est plus valide."
   },
   "validation": {
     "required": "Requis",
@@ -604,6 +605,11 @@
       "title": "Intégrations",
       "intro": "Les services et appareils connectés à Oizo.",
       "loadFailed": "Impossible de charger les intégrations."
+    },
+    "shares": {
+      "title": "Liens partagés",
+      "hint": "Des liens en lecture seule vers une visite ou un site, qu’on ouvre sans compte. Révoquer un lien le coupe aussitôt.",
+      "empty": "Aucun lien partagé pour l’instant. Partagez une visite depuis sa page, ou un site depuis Sites et caméras."
     }
   },
   "model": {
@@ -773,5 +779,56 @@
       "setup": "Configuration",
       "openDeveloper": "Ouvrir dev.netatmo.com"
     }
+  },
+  "share": {
+    "action": "Partager",
+    "visitTitle": "Partager cette visite",
+    "siteTitle": "Partager {name}",
+    "description": "Un lien en lecture seule, qu’on ouvre sans compte. La position exacte n’est jamais montrée.",
+    "placeLabel": "Lieu affiché",
+    "placeLabelHint": "Une commune, une région… facultatif.",
+    "placeLabelPlaceholder": "Ex. : Lyon",
+    "showTimes": "Montrer les heures",
+    "showTimesHint": "Sinon, seul le jour apparaît.",
+    "showLive": "Montrer l’image en direct de la caméra",
+    "expiry": "Validité",
+    "expiries": {
+      "never": "Sans limite",
+      "day": "1 jour",
+      "week": "1 semaine",
+      "month": "1 mois"
+    },
+    "create": "Créer le lien",
+    "created": "Lien créé et copié",
+    "createdNotCopied": "Lien créé",
+    "copy": "Copier le lien",
+    "copied": "Lien copié",
+    "open": "Ouvrir le lien",
+    "send": "Envoyer le lien",
+    "revoke": "Révoquer le lien",
+    "revoked": "Lien révoqué",
+    "links": "Liens",
+    "none": "Aucun lien pour l’instant.",
+    "views": "Aucune vue | {count} vue | {count} vues",
+    "expires": "jusqu’au {date}",
+    "expired": "Expiré",
+    "timesHidden": "Sans les heures",
+    "live": "Image en direct",
+    "loadFailed": "Impossible de charger les liens."
+  },
+  "public": {
+    "sharedWith": "Partagé avec Oizo",
+    "notFoundTitle": "Lien indisponible",
+    "visits": "Visites",
+    "species": "Espèces",
+    "since": "Depuis",
+    "seenSpecies": "Espèces observées",
+    "latestVisits": "Dernières visites",
+    "live": "En direct",
+    "liveUnavailable": "Image indisponible",
+    "alsoPresent": "Aussi présents : {species}",
+    "visitDescription": "{species} à {site}",
+    "siteDescription": "Les oiseaux observés à {site}",
+    "allVisits": "Retour à {site}"
   }
 }

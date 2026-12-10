@@ -45,6 +45,7 @@ const sections = computed<NavigationMenuItem[]>(() => [
   { label: t('settings.sites.title'), icon: 'i-lucide-map-pin', to: '/settings/sites' },
   { label: t('settings.frigate.title'), icon: 'i-lucide-plug', to: '/settings/frigate' },
   { label: t('settings.integrations.title'), icon: 'i-lucide-blocks', to: '/settings/integrations' },
+  { label: t('settings.shares.title'), icon: 'i-lucide-share-2', to: '/settings/shares' },
   { label: t('settings.identification.title'), icon: 'i-lucide-scan-search', to: '/settings/identification' },
   { label: t('settings.users.title'), icon: 'i-lucide-users', to: '/settings/users' },
   { label: t('settings.storage.title'), icon: 'i-lucide-hard-drive', to: '/settings/storage' },

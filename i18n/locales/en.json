@@ -83,7 +83,8 @@
     "stationNotConnected": "The service of this weather station is not connected.",
     "detectionOrSpeciesNotFound": "Detection or species not found.",
     "daysInvalid": "Choose a number of days between 1 and 30.",
-    "reidentifyRunning": "A re-identification is already running."
+    "reidentifyRunning": "A re-identification is already running.",
+    "shareNotFound": "This link does not exist or is no longer valid."
   },
   "validation": {
     "required": "Required",
@@ -604,6 +605,11 @@
       "title": "Integrations",
       "intro": "Services and devices connected to Oizo.",
       "loadFailed": "Could not load the integrations."
+    },
+    "shares": {
+      "title": "Shared links",
+      "hint": "Read-only links to a visit or a site, opened without an account. Revoking a link stops it at once.",
+      "empty": "No shared link yet. Share a visit from its page, or a site from Sites and cameras."
     }
   },
   "model": {
@@ -773,5 +779,56 @@
       "setup": "Setup",
       "openDeveloper": "Open dev.netatmo.com"
     }
+  },
+  "share": {
+    "action": "Share",
+    "visitTitle": "Share this visit",
+    "siteTitle": "Share {name}",
+    "description": "A read-only link, opened without an account. The exact position is never shown.",
+    "placeLabel": "Place shown",
+    "placeLabelHint": "A town, a region… optional.",
+    "placeLabelPlaceholder": "e.g. Lyon",
+    "showTimes": "Show times of day",
+    "showTimesHint": "Otherwise only the day is shown.",
+    "showLive": "Show the camera’s live image",
+    "expiry": "Valid for",
+    "expiries": {
+      "never": "No limit",
+      "day": "1 day",
+      "week": "1 week",
+      "month": "1 month"
+    },
+    "create": "Create the link",
+    "created": "Link created and copied",
+    "createdNotCopied": "Link created",
+    "copy": "Copy the link",
+    "copied": "Link copied",
+    "open": "Open the link",
+    "send": "Send the link",
+    "revoke": "Revoke the link",
+    "revoked": "Link revoked",
+    "links": "Links",
+    "none": "No link yet.",
+    "views": "No views | {count} view | {count} views",
+    "expires": "until {date}",
+    "expired": "Expired",
+    "timesHidden": "No times",
+    "live": "Live image",
+    "loadFailed": "Could not load the links."
+  },
+  "public": {
+    "sharedWith": "Shared with Oizo",
+    "notFoundTitle": "Link unavailable",
+    "visits": "Visits",
+    "species": "Species",
+    "since": "Since",
+    "seenSpecies": "Species seen",
+    "latestVisits": "Latest visits",
+    "live": "Live",
+    "liveUnavailable": "Image unavailable",
+    "alsoPresent": "Also present: {species}",
+    "visitDescription": "{species} at {site}",
+    "siteDescription": "The birds seen at {site}",
+    "allVisits": "Back to {site}"
   }
 }

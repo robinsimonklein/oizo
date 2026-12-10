@@ -12,6 +12,15 @@
             :aria-pressed="visit.favorite"
             @click="toggleFavorite"
           />
+          <UTooltip :text="t('share.action')">
+            <UButton
+              icon="i-lucide-share-2"
+              color="neutral"
+              variant="ghost"
+              :aria-label="t('share.visitTitle')"
+              @click="shareOpen = true"
+            />
+          </UTooltip>
           <UDropdownMenu :items="menu" :content="{ align: 'end' }">
             <UButton icon="i-lucide-ellipsis" color="neutral" variant="ghost" :aria-label="t('visit.moreActions')" />
           </UDropdownMenu>
@@ -148,6 +157,8 @@
         </section>
       </div>
 
+      <ShareModal v-if="visit" v-model:open="shareOpen" :target="{ visitId: visit.id }" />
+
       <SpeciesPicker v-if="visit" v-model:open="picking" :site-id="visit.siteId" @select="correct" />
 
       <UModal v-model:open="dismissOpen" :title="t('visit.notABirdTitle')" :description="t('visit.notABirdHint')">
@@ -252,6 +263,8 @@ const correct = async (speciesId: number) => {
     correcting.value = undefined;
   }
 };
+
+const shareOpen = ref(false);
 
 const dismissOpen = ref(false);
 const dismiss = async () => {

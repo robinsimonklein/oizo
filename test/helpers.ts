@@ -15,6 +15,7 @@ import {
   siteTable,
   speciesTable,
   visitTable,
+  shareTable,
 } from '../server/database/schema';
 import { useDrizzle } from '../server/utils/drizzle';
 import type { Detection } from '../server/utils/frigate';
@@ -51,6 +52,7 @@ export const classOf = (frenchName: string) => {
 export const emptyDatabase = () => {
   const db = useDrizzle();
   for (const table of [
+    shareTable,
     notificationTable,
     notificationPreferenceTable,
     pushSubscriptionTable,

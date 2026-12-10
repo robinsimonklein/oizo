@@ -5,14 +5,16 @@ declare module '#app' {
      * - `'guest'`: sign-in, reserved for visitors.
      * - `'setup'`: first launch, as long as no account exists.
      * - `'admin'`: reserved for administrators.
+     * - `false`: public, open to anyone, signed in or not (shared links).
      */
-    auth?: true | 'guest' | 'setup' | 'admin';
+    auth?: boolean | 'guest' | 'setup' | 'admin';
   }
 }
 
 export default defineNuxtRouteMiddleware(async to => {
   const { loggedIn, isAdmin } = useUserSession();
   const auth = to.meta.auth ?? true;
+  if (auth === false) return;
 
   if (loggedIn.value) {
     if (auth === 'guest' || auth === 'setup' || (auth === 'admin' && !isAdmin.value)) return navigateTo('/');

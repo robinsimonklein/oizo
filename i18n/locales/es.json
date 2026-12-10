@@ -83,7 +83,8 @@
     "stationNotConnected": "El servicio de esta estación meteorológica no está conectado.",
     "detectionOrSpeciesNotFound": "Detección o especie no encontrada.",
     "daysInvalid": "Elige un número de días entre 1 y 30.",
-    "reidentifyRunning": "Ya hay una nueva identificación en curso."
+    "reidentifyRunning": "Ya hay una nueva identificación en curso.",
+    "shareNotFound": "Este enlace no existe o ya no es válido."
   },
   "validation": {
     "required": "Obligatorio",
@@ -604,6 +605,11 @@
       "title": "Integraciones",
       "intro": "Servicios y dispositivos conectados a Oizo.",
       "loadFailed": "No se pudieron cargar las integraciones."
+    },
+    "shares": {
+      "title": "Enlaces compartidos",
+      "hint": "Enlaces de solo lectura a una visita o a un sitio, que se abren sin cuenta. Revocar un enlace lo corta al instante.",
+      "empty": "Aún no hay enlaces compartidos. Comparte una visita desde su página, o un sitio desde Sitios y cámaras."
     }
   },
   "model": {
@@ -773,5 +779,56 @@
       "setup": "Configuración",
       "openDeveloper": "Abrir dev.netatmo.com"
     }
+  },
+  "share": {
+    "action": "Compartir",
+    "visitTitle": "Compartir esta visita",
+    "siteTitle": "Compartir {name}",
+    "description": "Un enlace de solo lectura, que se abre sin cuenta. La posición exacta nunca se muestra.",
+    "placeLabel": "Lugar mostrado",
+    "placeLabelHint": "Un municipio, una región… opcional.",
+    "placeLabelPlaceholder": "p. ej. Sevilla",
+    "showTimes": "Mostrar las horas",
+    "showTimesHint": "Si no, solo aparece el día.",
+    "showLive": "Mostrar la imagen en directo de la cámara",
+    "expiry": "Validez",
+    "expiries": {
+      "never": "Sin límite",
+      "day": "1 día",
+      "week": "1 semana",
+      "month": "1 mes"
+    },
+    "create": "Crear el enlace",
+    "created": "Enlace creado y copiado",
+    "createdNotCopied": "Enlace creado",
+    "copy": "Copiar el enlace",
+    "copied": "Enlace copiado",
+    "open": "Abrir el enlace",
+    "send": "Enviar el enlace",
+    "revoke": "Revocar el enlace",
+    "revoked": "Enlace revocado",
+    "links": "Enlaces",
+    "none": "Aún no hay enlaces.",
+    "views": "Sin vistas | {count} vista | {count} vistas",
+    "expires": "hasta el {date}",
+    "expired": "Caducado",
+    "timesHidden": "Sin horas",
+    "live": "Imagen en directo",
+    "loadFailed": "No se pudieron cargar los enlaces."
+  },
+  "public": {
+    "sharedWith": "Compartido con Oizo",
+    "notFoundTitle": "Enlace no disponible",
+    "visits": "Visitas",
+    "species": "Especies",
+    "since": "Desde",
+    "seenSpecies": "Especies observadas",
+    "latestVisits": "Últimas visitas",
+    "live": "En directo",
+    "liveUnavailable": "Imagen no disponible",
+    "alsoPresent": "También presentes: {species}",
+    "visitDescription": "{species} en {site}",
+    "siteDescription": "Las aves observadas en {site}",
+    "allVisits": "Volver a {site}"
   }
 }
