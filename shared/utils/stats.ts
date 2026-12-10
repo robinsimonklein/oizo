@@ -180,13 +180,36 @@ export const arrivals = ({ species, visits }: StatsData) => {
     .sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
 };
 
-/** The largest number of birds seen together: over the period, and per species. */
+/**
+ * The most birds present at once on a site: the headcounts of its visits that overlap in time add up, since several
+ * species at the feeder at the same time each have their own visit (3 blue tits and 2 great tits: 5). Each visit
+ * brings its own largest headcount, so this may slightly overestimate a crowd whose peaks did not coincide.
+ */
+export const maxTogether = (visits: StatsVisit[]) => {
+  const bySite = new Map<number, StatsVisit[]>();
+  for (const visit of visits) bySite.set(visit.siteId, [...(bySite.get(visit.siteId) ?? []), visit]);
+  let max = 0;
+  for (const list of bySite.values()) {
+    // At the same instant, a visit that ends leaves before the next one arrives.
+    const changes = list
+      .flatMap(({ startedAt, endedAt, birds }) => [
+        { at: Date.parse(startedAt), delta: birds },
+        { at: endedAt ? Date.parse(endedAt) : Infinity, delta: -birds },
+      ])
+      .sort((a, b) => a.at - b.at || a.delta - b.delta);
+    let present = 0;
+    for (const { delta } of changes) max = Math.max(max, (present += delta));
+  }
+  return max;
+};
+
+/** The largest number of birds seen together: over the period (all species together), and per species. */
 export const maxBirds = (visits: StatsVisit[]) => {
   const bySpecies = new Map<number, number>();
   for (const { speciesId, birds } of visits) {
     if (speciesId !== null) bySpecies.set(speciesId, Math.max(bySpecies.get(speciesId) ?? 0, birds));
   }
-  return { overall: visits.reduce((max, visit) => Math.max(max, visit.birds), 0), bySpecies };
+  return { overall: maxTogether(visits), bySpecies };
 };
 
 const HOUR = 60 * 60 * 1000;

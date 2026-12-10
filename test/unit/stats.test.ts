@@ -3,6 +3,7 @@ import { formatPresence } from '../../shared/utils/format';
 import {
   arrivals,
   maxBirds,
+  maxTogether,
   periodStart,
   presence,
   speciesPerDay,
@@ -158,5 +159,18 @@ describe('espèces', () => {
     expect(overall).toBe(7);
     expect(bySpecies.get(1)).toBe(5);
     expect(bySpecies.get(2)).toBe(1);
+  });
+
+  it('additionne les espèces présentes en même temps sur un site', () => {
+    const together = [
+      { ...visit('2026-12-07T08:00:00', 120, 1, 3), siteId: 1 },
+      { ...visit('2026-12-07T08:01:00', 120, 2, 2), siteId: 1 },
+      // Right after: no longer together.
+      { ...visit('2026-12-07T08:03:00', 60, 3, 1), siteId: 1 },
+      // Another site does not add up.
+      { ...visit('2026-12-07T08:01:00', 60, 3, 4), siteId: 2 },
+    ];
+    expect(maxBirds(together).overall).toBe(5);
+    expect(maxTogether([{ ...visit('2026-12-07T08:00:00', null, 1, 2), siteId: 1 }])).toBe(2);
   });
 });
