@@ -72,7 +72,15 @@
     "notFrigate": "This address does not look like Frigate’s.",
     "unreachable": "Address unreachable.",
     "brokerTimeout": "The broker is not responding.",
-    "gbifUnavailableKeepingFullList": "GBIF is not responding ({message}): every species of the model stays allowed."
+    "gbifUnavailableKeepingFullList": "GBIF is not responding ({message}): every species of the model stays allowed.",
+    "netatmoCredentials": "Enter the client ID and client secret of your Netatmo app first.",
+    "netatmoReconnect": "Netatmo no longer accepts the connection: connect again in Integrations.",
+    "netatmoApi": "Netatmo answered with an error ({status}) {message}",
+    "netatmoState": "This Netatmo authorization expired or did not start here. Try again.",
+    "netatmoDenied": "Access was not granted on Netatmo.",
+    "netatmoNotConnected": "Netatmo is not connected.",
+    "stationUnavailable": "This weather station is not available.",
+    "stationNotConnected": "The service of this weather station is not connected."
   },
   "validation": {
     "required": "Required",
@@ -141,7 +149,15 @@
       "dry": "Dry",
       "rain": "Rain",
       "snow": "Snow"
-    }
+    },
+    "fields": {
+      "temperature": "temperature",
+      "humidity": "humidity",
+      "precipitation": "rain",
+      "windSpeed": "wind"
+    },
+    "via": "via {source}",
+    "sourceDetail": "{fields} from {source}, the rest from Open-Meteo"
   },
   "visit": {
     "identifying": "Identification in progress…",
@@ -163,7 +179,8 @@
     "splitDone": "Visit split in two",
     "mergePrevious": "Merge with the previous one",
     "mergeNext": "Merge with the next one",
-    "notABird": "Not a bird"
+    "notABird": "Not a bird",
+    "humidity": "{value} humidity"
   },
   "notifications": {
     "types": {
@@ -534,7 +551,13 @@
       "fieldName": "Name",
       "fieldType": "Type",
       "position": "Position",
-      "positionHint": "Optional. Without it, weather and sunrise and sunset are unavailable and every species of the model is suggested."
+      "positionHint": "Optional. Without it, weather and sunrise and sunset are unavailable and every species of the model is suggested.",
+      "weatherStation": "Weather station",
+      "weatherStationHint": "Optional. Open-Meteo gives the weather of every placed site; a local station replaces its values for what it measures.",
+      "openMeteoOnly": "Open-Meteo only",
+      "noStation": "Connect a weather station in Integrations to choose it here.",
+      "stationMeasures": "Measures: {fields}.",
+      "stationError": "Last error: {message}"
     },
     "notifications": {
       "title": "Notifications",
@@ -560,6 +583,11 @@
       "activated": "Notifications enabled",
       "activationFailed": "Could not enable them",
       "testFailed": "Test failed"
+    },
+    "integrations": {
+      "title": "Integrations",
+      "intro": "Services and devices connected to Oizo.",
+      "loadFailed": "Could not load the integrations."
     }
   },
   "model": {
@@ -707,5 +735,27 @@
   },
   "app": {
     "description": "The birds of the feeder"
+  },
+  "integrations": {
+    "connected": "Connected",
+    "notConnected": "Not connected",
+    "netatmo": {
+      "description": "Temperature, humidity, rain and wind from your own station.",
+      "steps": "Create an app on dev.netatmo.com with this redirect URI, then paste its credentials.",
+      "clientId": "Client ID",
+      "clientSecret": "Client secret",
+      "unchanged": "Unchanged",
+      "redirectUri": "Redirect URI",
+      "copy": "Copy",
+      "copied": "Copied",
+      "connect": "Connect to Netatmo",
+      "reconnect": "Connect again",
+      "disconnect": "Disconnect",
+      "connectedSince": "Connected since {date} · pick each site’s station in Sites and cameras",
+      "done": "Netatmo is connected.",
+      "failed": "Netatmo could not be connected",
+      "setup": "Setup",
+      "openDeveloper": "Open dev.netatmo.com"
+    }
   }
 }

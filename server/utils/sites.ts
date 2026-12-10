@@ -1,12 +1,16 @@
 import { count, eq } from 'drizzle-orm';
+import type { Translate } from '../../shared/utils/locale';
 import type { Site } from '../../shared/utils/site';
 import { cameraTable, siteTable, visitTable } from '../database/schema';
 import { useDrizzle } from './drizzle';
+import { translator } from './i18n';
 import { listSiteSpecies } from './site-species';
+import { siteStations } from './weather-stations';
 
-/** The sites, with their cameras and their number of visits. */
-export const listSites = async (): Promise<Site[]> => {
+/** The sites, with their cameras, their number of visits and their weather station. */
+export const listSites = async (t: Translate = translator()): Promise<Site[]> => {
   const db = useDrizzle();
+  const stations = siteStations(t);
   const sites = await db.query.siteTable.findMany({ orderBy: { id: 'asc' } });
   const cameras = await db.query.cameraTable.findMany({ orderBy: { id: 'asc' } });
   const visits = new Map(
@@ -28,6 +32,7 @@ export const listSites = async (): Promise<Site[]> => {
     allowedSpecies: listSiteSpecies(id).filter(item => item.allowed).length,
     cameras: cameras.filter(camera => camera.siteId === id).map(({ id, frigateName }) => ({ id, frigateName })),
     visits: visits.get(id) ?? 0,
+    weatherStation: stations.get(id) ?? null,
   }));
 };
 

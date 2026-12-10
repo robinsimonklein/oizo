@@ -87,6 +87,25 @@ weather every 15 minutes (`minutely_15`, falling back to hourly data where the a
 (92 days at most); a moved site starts over from zero. Each visit shows the weather of the quarter hour it started in (or of its hour for older data), and the stats compare
 activity per hour of daylight depending on rain and temperature (quarter hours are merged into hours there).
 
+### Local weather stations
+
+Open-Meteo stays the base for every placed site. A local station linked to a site (Settings › Sites and cameras)
+replaces Open-Meteo's values, field by field, for what it measures: temperature, humidity, rain and wind. Everything
+else (snow, cloud cover, the sky) keeps coming from Open-Meteo, and so does any field the station has no reading for.
+The merge happens when reading: a visit takes the station reading whose period contains its start (and shows "via
+Netatmo"), the stats take the hour's mean (total for rain).
+
+Each station brand is an adapter in `server/utils/weather-sources/` (fields it measures, period of a reading, listing
+and fetching readings), declared in `index.ts`; the connection to its service lives in Settings › Integrations
+(`server/utils/integrations/`). The `weather-stations` task fetches new readings every 10 minutes into
+`weather_station_reading`; a new station catches up on the site's visits (92 days at most). A failing station keeps
+its last error (shown in the settings) and never stops Open-Meteo.
+
+Netatmo: create an app on [dev.netatmo.com](https://dev.netatmo.com/apps/createanapp#form), add the redirect URI shown in Settings ›
+Integrations, paste its client ID and secret there, then "Connect to Netatmo" (OAuth, `read_station` scope). Readings
+come from `getmeasure` at 30 minutes, for the outdoor module (temperature, humidity), the rain gauge and the
+anemometer. Tokens are kept in the database; Netatmo rotates the refresh token on every refresh.
+
 Sunrise and sunset are computed locally (`suncalc`): a visit is placed "25 min after sunrise", and the stats give the
 usual time of the first bird relative to sunrise.
 
@@ -94,11 +113,11 @@ usual time of the first bird relative to sunrise.
 
 Three locations, by kind of data:
 
-| Location                       | Variable            | Content                                                                             | Backup     |
-| ------------------------------ | ------------------- | ----------------------------------------------------------------------------------- | ---------- |
-| `/data` (`.data/` in dev)      | `NUXT_DB_FILE_NAME` | `db.sqlite` (visits, settings, sites, accounts, species, weather) and `auth-secret` | Always     |
-| `media/` (default: in `/data`) | `NUXT_MEDIA_DIR`    | Images and videos copied from Frigate (see "Media")                                 | As needed  |
-| `cache/` (default: in `/data`) | `NUXT_CACHE_DIR`    | Identification model (`models/`), Nitro's disk cache (`nitro/`: resized images)     | Not needed |
+| Location                       | Variable            | Content                                                                                           | Backup     |
+| ------------------------------ | ------------------- | ------------------------------------------------------------------------------------------------- | ---------- |
+| `/data` (`.data/` in dev)      | `NUXT_DB_FILE_NAME` | `db.sqlite` (visits, settings, sites, accounts, species, weather, integrations) and `auth-secret` | Always     |
+| `media/` (default: in `/data`) | `NUXT_MEDIA_DIR`    | Images and videos copied from Frigate (see "Media")                                               | As needed  |
+| `cache/` (default: in `/data`) | `NUXT_CACHE_DIR`    | Identification model (`models/`), Nitro's disk cache (`nitro/`: resized images)                   | Not needed |
 
 `NUXT_DB_FILE_NAME` moves the database (the rest follows). `NUXT_AUTH_SECRET` replaces the generated secret; do not
 change it afterwards, or everyone is signed out. By default everything is in `/data`, a single volume;

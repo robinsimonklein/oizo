@@ -23,6 +23,13 @@
                   })
                 }}
               </p>
+              <p v-if="site.weatherStation" class="text-muted flex items-center gap-1.5 text-sm">
+                <UIcon name="i-lucide-thermometer-sun" class="size-4" />
+                {{ site.weatherStation.name }} ({{ weatherSourceLabel(site.weatherStation.provider) }})
+                <UTooltip v-if="site.weatherStation.lastError" :text="site.weatherStation.lastError">
+                  <UIcon name="i-lucide-circle-alert" class="text-error size-4" />
+                </UTooltip>
+              </p>
             </div>
             <UButton
               icon="i-lucide-feather"
@@ -97,6 +104,30 @@
               <p class="text-muted text-sm">{{ t('settings.sites.positionHint') }}</p>
               <SitePositionFields v-model:latitude="editing.latitude" v-model:longitude="editing.longitude" />
             </fieldset>
+            <UFormField
+              :label="t('settings.sites.weatherStation')"
+              :description="t('settings.sites.weatherStationHint')"
+              name="station"
+            >
+              <USelect
+                v-model="editing.station"
+                :items="stationItems"
+                :loading="stationsStatus === 'pending'"
+                class="w-full"
+              />
+              <template #help>
+                <p v-if="editingStation?.lastError" class="text-error">
+                  {{ t('settings.sites.stationError', { message: editingStation.lastError }) }}
+                </p>
+                <p v-else-if="stationFields.length">
+                  {{ t('settings.sites.stationMeasures', { fields: formatList(stationFields) }) }}
+                </p>
+                <p v-else-if="stationsStatus === 'success' && !stations?.length">
+                  {{ t('settings.sites.noStation') }}
+                  <ULink to="/settings/integrations" class="text-primary">{{ t('settings.integrations.title') }}</ULink>
+                </p>
+              </template>
+            </UFormField>
             <UButton type="submit" :label="t('common.save')" block loading-auto />
           </UForm>
         </template>
@@ -121,6 +152,7 @@ const t = useTranslate();
 useHead({ title: () => `${t('settings.sites.title')} · Oizo` });
 
 const toast = useToast();
+const { formatList } = useFormat();
 const { data: sites, error, refresh } = useFetch<Site[]>('/api/sites', { key: 'sites', default: () => [] });
 const { data: status } = useFetch<AppStatus>('/api/status', { key: 'status', server: false });
 const frigate = computed(() => status.value?.frigate);
@@ -157,12 +189,54 @@ const fail = (failure: unknown) => {
 };
 
 const editOpen = ref(false);
-// Coordinates kept as text while typing, empty if the site has no position.
-const editing = reactive<{ id?: number; name: string; type: SiteType; latitude: string; longitude: string }>({
+// Coordinates kept as text while typing, empty if the site has no position. The station is `provider:id`, `open-meteo`
+// for Open-Meteo only.
+const editing = reactive<{
+  id?: number;
+  name: string;
+  type: SiteType;
+  latitude: string;
+  longitude: string;
+  station: string;
+}>({
   name: '',
   type: 'feeder',
   latitude: '',
   longitude: '',
+  station: OPEN_METEO,
+});
+
+// The stations of the connected services, asked when the form opens.
+const {
+  data: stations,
+  status: stationsStatus,
+  execute: loadStations,
+} = useFetch<WeatherStationChoice[]>('/api/weather-stations', { immediate: false, server: false, default: () => [] });
+const stationKey = (station: { provider: string; id: string }) => `${station.provider}:${station.id}`;
+const editingSite = computed(() => sites.value.find(site => site.id === editing.id));
+const editingStation = computed(() =>
+  editingSite.value?.weatherStation && stationKey(editingSite.value.weatherStation) === editing.station
+    ? editingSite.value.weatherStation
+    : null,
+);
+const stationItems = computed(() => {
+  const choices = [...(stations.value ?? [])];
+  // The current station stays listed even when its service no longer offers it.
+  const current = editingSite.value?.weatherStation;
+  if (current && !choices.some(choice => stationKey(choice) === stationKey(current))) choices.push(current);
+  return [
+    { label: t('settings.sites.openMeteoOnly'), value: OPEN_METEO },
+    ...choices.map(choice => ({
+      label: `${choice.name} (${weatherSourceLabel(choice.provider)})`,
+      value: stationKey(choice),
+    })),
+  ];
+});
+const stationFields = computed(() => {
+  const choice = [...(stations.value ?? []), editingSite.value?.weatherStation].find(
+    item => item && stationKey(item) === editing.station,
+  );
+  return (choice?.fields ?? []).map(field => t(`weather.fields.${field}`));
 });
 const speciesSiteId = ref<number>();
 const speciesSite = computed(() => sites.value.find(site => site.id === speciesSiteId.value));
@@ -177,10 +251,12 @@ const edit = (site?: Site) => {
           type: site.type,
           latitude: site.latitude?.toString() ?? '',
           longitude: site.longitude?.toString() ?? '',
+          station: site.weatherStation ? stationKey(site.weatherStation) : OPEN_METEO,
         }
-      : { id: undefined, name: '', type: 'feeder', latitude: '', longitude: '' },
+      : { id: undefined, name: '', type: 'feeder', latitude: '', longitude: '', station: OPEN_METEO },
   );
   editOpen.value = true;
+  void loadStations();
 };
 
 const coordinate = (value: string | number) => (String(value).trim() ? Number(value) : null);
@@ -194,10 +270,18 @@ const validatePosition = () => {
 const saveSite = async () => {
   const { id, name, type } = editing;
   try {
-    const saved = await $fetch<{ speciesError: string | null }>(id ? `/api/sites/${id}` : '/api/sites', {
+    const saved = await $fetch<{ id: number; speciesError: string | null }>(id ? `/api/sites/${id}` : '/api/sites', {
       method: id ? 'PUT' : 'POST',
       body: { name, type, latitude: coordinate(editing.latitude), longitude: coordinate(editing.longitude) },
     });
+    const before = editingSite.value?.weatherStation;
+    if (editing.station !== (before ? stationKey(before) : OPEN_METEO)) {
+      const [provider, ...rest] = editing.station.split(':');
+      await $fetch(`/api/sites/${saved.id}/weather-station`, {
+        method: 'PUT',
+        body: { station: editing.station === OPEN_METEO ? null : { provider, id: rest.join(':') } },
+      });
+    }
     if (saved.speciesError) toast.add({ title: saved.speciesError, color: 'warning' });
     editOpen.value = false;
     await refresh();

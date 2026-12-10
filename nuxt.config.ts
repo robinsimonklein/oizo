@@ -65,6 +65,8 @@ export default defineNuxtConfig({
     scheduledTasks: {
       '* * * * *': ['identify', 'notify', 'media'],
       '*/15 * * * *': ['weather'],
+      // Local weather stations (Netatmo updates its data every 10 minutes).
+      '*/10 * * * *': ['weather-stations'],
       '15 4 * * *': ['purge'],
     },
   },

@@ -163,8 +163,62 @@ export const weatherTable = snakeCase.table(
     cloudCover: real(),
     // WMO code of the weather.
     weatherCode: integer(),
+    // % relative humidity (last: added after the first version).
+    humidity: real(),
   },
   t => [primaryKey({ columns: [t.siteId, t.time] })],
+);
+
+// A connected service (Netatmo, later iNaturalist…): its credentials and tokens, as JSON whose shape belongs to the
+// integration (`server/utils/integrations/`). Never sent to the browser as is.
+export const integrationTable = snakeCase.table('integration', {
+  // `netatmo`…
+  key: text().primaryKey(),
+  config: text({ mode: 'json' }).$type<Record<string, unknown>>().notNull(),
+  connectedAt: integer({ mode: 'timestamp_ms' }),
+  // Last failure (token refresh, API), shown in the settings until the next success.
+  lastError: text(),
+  updatedAt: integer({ mode: 'timestamp_ms' }).notNull(),
+});
+
+// A local weather station linked to a site: its values replace Open-Meteo's for the fields it measures.
+export const weatherStationTable = snakeCase.table('weather_station', {
+  id: integer().primaryKey({ autoIncrement: true }),
+  // One station per site.
+  siteId: integer()
+    .notNull()
+    .unique()
+    .references(() => siteTable.id, { onDelete: 'cascade' }),
+  // Weather source (`server/utils/weather-sources/`), for example `netatmo`.
+  provider: text().notNull(),
+  // The station's id within its provider (for Netatmo, the main module's MAC address).
+  externalId: text().notNull(),
+  // What the source needs to read this station (for Netatmo: device and module ids), and its name.
+  config: text({ mode: 'json' }).$type<Record<string, unknown>>().notNull(),
+  name: text().notNull(),
+  // Time of the latest reading kept, where the next fetch resumes.
+  lastReadingAt: integer({ mode: 'timestamp_ms' }),
+  lastSuccessAt: integer({ mode: 'timestamp_ms' }),
+  lastError: text(),
+  createdAt: integer({ mode: 'timestamp_ms' }).notNull(),
+});
+
+// What a station measured. A reading stands for the period centered on its time (30 minutes for Netatmo): means for
+// temperature, humidity and wind, total for precipitation.
+export const weatherStationReadingTable = snakeCase.table(
+  'weather_station_reading',
+  {
+    stationId: integer()
+      .notNull()
+      .references(() => weatherStationTable.id, { onDelete: 'cascade' }),
+    time: integer({ mode: 'timestamp_ms' }).notNull(),
+    // °C, % relative humidity, mm over the period, km/h.
+    temperature: real(),
+    humidity: real(),
+    precipitation: real(),
+    windSpeed: real(),
+  },
+  t => [primaryKey({ columns: [t.stationId, t.time] })],
 );
 
 export const cameraTable = snakeCase.table(
