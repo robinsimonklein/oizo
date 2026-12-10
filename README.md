@@ -85,6 +85,12 @@ is required.
 [`compose.yaml`](compose.yaml) pulls the published image (`ghcr.io/robinsimonklein/oizo`) and mounts a single volume,
 `/data`, which holds everything. Oizo listens on port 3000.
 
+Secrets Oizo stores (Netatmo tokens, the broker password) are encrypted in the database. Set `NUXT_APP_SECRET` to the
+output of `openssl rand -base64 32` and keep it outside the `/data` volume: a copy of the database alone then reveals
+none of them. Without it, the key is generated in `/data`, next to the database (Oizo logs a warning). Changing it
+later is handled: what was encrypted with the previous key is encrypted again at startup, as long as that key is still
+there (`auth-secret` or `NUXT_AUTH_SECRET`).
+
 Behind an https reverse proxy, remove `ports` and set `NUXT_AUTH_URL=https://oizo.example.org`: the session cookie
 becomes `Secure` and only that origin is accepted. `TZ` sets the time of the nightly purge (UTC by default).
 

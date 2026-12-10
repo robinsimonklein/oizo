@@ -1,6 +1,3 @@
-import { randomBytes } from 'node:crypto';
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
 import { betterAuth } from 'better-auth';
 import { drizzleAdapter } from 'better-auth/adapters/drizzle';
 import { admin, username } from 'better-auth/plugins';
@@ -9,19 +6,7 @@ import { z } from 'zod';
 import { ADMIN_ROLE, PASSWORD_MIN_LENGTH } from '../../shared/utils/account';
 import { LOCALES } from '../../shared/utils/locale';
 import * as schema from '../database/schema';
-
-// Without `NUXT_AUTH_SECRET`, a secret is generated on first start and kept next to the database (so in the volume).
-const readSecret = () => {
-  const { authSecret, dbFileName } = useRuntimeConfig();
-  if (authSecret) return String(authSecret);
-
-  const file = join(dirname(String(dbFileName)), 'auth-secret');
-  if (!existsSync(file)) {
-    mkdirSync(dirname(file), { recursive: true });
-    writeFileSync(file, randomBytes(32).toString('base64'), { mode: 0o600 });
-  }
-  return readFileSync(file, 'utf8').trim();
-};
+import { authSecret } from './secrets';
 
 let auth: ReturnType<typeof createAuth> | undefined;
 
@@ -34,7 +19,8 @@ const createAuth = () => {
     // self-hosted, its address (local IP, Tailscale, domain behind a proxy) is not known in advance.
     // Do not replace it with `allowedHosts: ['*']`, which would accept every origin (CSRF).
     baseURL: authUrl ? String(authUrl) : undefined,
-    secret: readSecret(),
+    // `NUXT_AUTH_SECRET`, otherwise derived from `NUXT_APP_SECRET` or generated next to the database (see `secrets.ts`).
+    secret: authSecret(),
     database: drizzleAdapter(useDrizzle(), {
       provider: 'sqlite',
       // The adapter looks tables up by better-auth model name, not by export name.

@@ -19,6 +19,9 @@ services:
     environment:
       # Time zone of the nightly purge.
       TZ: ${TZ:-UTC}
+      # Recommended: root secret (`openssl rand -base64 32`), which encrypts stored secrets (Netatmo tokens, broker
+      # password). Without it, a key is generated in /data, next to the database it protects.
+      # NUXT_APP_SECRET: ${OIZO_APP_SECRET}
       # Optional: the public address, when Oizo is served over https behind a reverse proxy. The session cookie then
       # becomes `Secure` and only this origin is accepted. Without it, the address of each request is used.
       # NUXT_AUTH_URL: https://oizo.example.org
