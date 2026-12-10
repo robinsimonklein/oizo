@@ -138,7 +138,14 @@ them), and Settings > About and diagnostics > Storage shows the paths and the ga
 
 Web Push (PWA): each account enables notifications on its device in Settings > Notifications (on iPhone, Oizo must
 first be added to the home screen, iOS 16.4 or later). VAPID keys are created when first needed and kept in the
-database (`setting`, key `vapidKeys`), without any environment variable.
+database (`setting`, key `vapidKeys`), without any environment variable; the private key is sealed with a key derived
+from `OIZO_APP_SECRET`, like the other stored secrets. If it no longer opens (the root secret changed, or a pair stored
+in plain by an older version), a new pair is created and every device subscribes again.
+
+A device's subscription is bound to the session it was registered with: signing out, a revoked session or a password
+reset forgets it, and the application registers it again with its new session when it opens. Only the browsers' push
+services (Google, Mozilla, Microsoft, Apple) are accepted as endpoints, and a device that does not answer within 10
+seconds counts as a failed delivery.
 
 A Nitro task (`notify`, every minute) spots settled visits (sure or confirmed species, no new detection for the visit
 gap) and queues a notification for each subscribed account that chose that type:

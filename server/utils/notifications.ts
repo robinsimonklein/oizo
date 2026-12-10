@@ -54,10 +54,11 @@ export const enqueue = (drafts: NotificationDraft[], now: Date) => {
       .map(row => row.id),
   );
   const users = db
-    .select({ id: userTable.id, role: userTable.role, locale: userTable.locale })
+    .select({ id: userTable.id, role: userTable.role, locale: userTable.locale, banned: userTable.banned })
     .from(userTable)
     .all()
-    .filter(user => subscribed.has(user.id));
+    // A banned account receives nothing.
+    .filter(user => subscribed.has(user.id) && !user.banned);
 
   let created = 0;
   for (const user of users) {
@@ -93,10 +94,11 @@ export const dispatchPending = async (now: Date) => {
   const byUser = Map.groupBy(pending, row => row.userId);
   let sent = 0;
 
-  for (const [userId, rows] of byUser) {
+  // Accounts are served side by side: a slow device of one account does not hold back the others.
+  const dispatchUser = async (userId: string, rows: typeof pending) => {
     const quiet = isQuiet(now, preferenceOf(userId));
     const due = quiet ? rows.filter(row => row.type === 'health') : rows;
-    if (!due.length) continue;
+    if (!due.length) return;
 
     const locale = db
       .select({ locale: userTable.locale })
@@ -133,7 +135,9 @@ export const dispatchPending = async (now: Date) => {
       db.update(notificationTable).set({ sentAt: now }).where(inArray(notificationTable.id, ids)).run();
       sent += ids.length;
     }
-  }
+  };
+
+  await Promise.allSettled([...byUser].map(([userId, rows]) => dispatchUser(userId, rows)));
   return sent;
 };
 

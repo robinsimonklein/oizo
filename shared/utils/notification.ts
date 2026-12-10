@@ -29,9 +29,31 @@ export const preferenceSchema = z.object({
 });
 export type NotificationPreference = z.infer<typeof preferenceSchema>;
 
+// Web Push services of the browsers (Chrome and derivatives, Firefox, Edge, Safari): the server only ever sends to them.
+const PUSH_HOSTS = [
+  'fcm.googleapis.com',
+  'android.googleapis.com',
+  'updates.push.services.mozilla.com',
+  'web.push.apple.com',
+];
+const PUSH_HOST_SUFFIXES = ['.notify.windows.com', '.push.apple.com'];
+
+/** True for the address of a known Web Push service, over https on its default port, without credentials. */
+export const isPushEndpoint = (endpoint: string) => {
+  let url: URL;
+  try {
+    url = new URL(endpoint);
+  } catch {
+    return false;
+  }
+  if (url.protocol !== 'https:' || url.port || url.username || url.password) return false;
+  const host = url.hostname.toLowerCase();
+  return PUSH_HOSTS.includes(host) || PUSH_HOST_SUFFIXES.some(suffix => host.endsWith(suffix));
+};
+
 export const subscriptionSchema = z.object({
-  endpoint: z.url({ protocol: /^https$/ }),
-  keys: z.object({ p256dh: z.string().min(1), auth: z.string().min(1) }),
+  endpoint: z.string().max(2048).refine(isPushEndpoint, 'Unknown push service'),
+  keys: z.object({ p256dh: z.string().min(1).max(256), auth: z.string().min(1).max(256) }),
 });
 
 /** Minutes elapsed since midnight at `date`, in the given time zone (the server's if unknown). */

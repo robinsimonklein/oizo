@@ -6,6 +6,38 @@ const toBytes = (base64: string) => {
   return Uint8Array.from(atob(padded), char => char.charCodeAt(0));
 };
 
+const sameKey = (key: ArrayBuffer | null | undefined, publicKey: string) => {
+  if (!key) return false;
+  const expected = toBytes(publicKey);
+  const actual = new Uint8Array(key);
+  return actual.length === expected.length && actual.every((byte, index) => byte === expected[index]);
+};
+
+/**
+ * Registers this device's existing subscription again with the current session: the server forgets a device when the
+ * session that registered it ends (sign-out, password change). A subscription made with an older instance key is
+ * replaced. Does nothing when notifications were never enabled on this device.
+ */
+export const syncPushSubscription = async () => {
+  try {
+    if (!('serviceWorker' in navigator) || !('PushManager' in window) || Notification.permission !== 'granted') return;
+    const worker = await navigator.serviceWorker.getRegistration('/sw.js');
+    let subscription = await worker?.pushManager.getSubscription();
+    if (!worker || !subscription) return;
+    const { publicKey } = await $fetch<{ publicKey: string }>('/api/notifications/vapid');
+    if (!sameKey(subscription.options.applicationServerKey, publicKey)) {
+      await subscription.unsubscribe();
+      subscription = await worker.pushManager.subscribe({
+        userVisibleOnly: true,
+        applicationServerKey: toBytes(publicKey),
+      });
+    }
+    await $fetch('/api/notifications/subscription', { method: 'POST', body: subscription.toJSON() });
+  } catch {
+    // Best effort: the notification settings page lets the account subscribe again.
+  }
+};
+
 /** This device's Web Push subscription. On iPhone, the application must be installed on the home screen. */
 export const usePush = () => {
   const supported = ref(false);
@@ -29,9 +61,16 @@ export const usePush = () => {
       if (permission.value !== 'granted') return false;
       const { publicKey } = await $fetch<{ publicKey: string }>('/api/notifications/vapid');
       const worker = await registration();
-      const subscription =
-        (await worker.pushManager.getSubscription()) ??
-        (await worker.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: toBytes(publicKey) }));
+      let subscription = await worker.pushManager.getSubscription();
+      // Subscribed with a key the instance no longer has: subscribe again.
+      if (subscription && !sameKey(subscription.options.applicationServerKey, publicKey)) {
+        await subscription.unsubscribe();
+        subscription = null;
+      }
+      subscription ??= await worker.pushManager.subscribe({
+        userVisibleOnly: true,
+        applicationServerKey: toBytes(publicKey),
+      });
       await $fetch('/api/notifications/subscription', { method: 'POST', body: subscription.toJSON() });
       subscribed.value = true;
       return true;

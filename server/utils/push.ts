@@ -1,25 +1,53 @@
 import * as webpush from 'web-push';
 import { eq } from 'drizzle-orm';
+import { isPushEndpoint } from '../../shared/utils/notification';
 import { pushSubscriptionTable, settingTable } from '../database/schema';
 import { useDrizzle } from './drizzle';
+import { decryptSecret, encryptSecret, isEncrypted } from './secrets';
 import { getSettings, isFrigateReadOnly } from './settings';
 
 type Vapid = { publicKey: string; privateKey: string };
 
 const KEY = 'vapidKeys';
+/** A device that does not answer within this delay counts as a failed delivery. */
+export const PUSH_TIMEOUT_MS = 10_000;
 let vapid: Vapid | undefined;
 
-/** The instance's VAPID keys: created when first needed, kept in the database (never sent to the browser, except the public one). */
+/** The stored key pair, if its private key is sealed and opens with the current root secret. */
+const readVapid = (): Vapid | undefined => {
+  const stored = useDrizzle().select().from(settingTable).where(eq(settingTable.key, KEY)).get()?.value as
+    Partial<Vapid> | undefined;
+  if (!stored?.publicKey || !isEncrypted(stored.privateKey)) return undefined;
+  const opened = decryptSecret(stored.privateKey);
+  return opened && !opened.stale ? { publicKey: stored.publicKey, privateKey: opened.text } : undefined;
+};
+
+/**
+ * The instance's VAPID keys: created when first needed, kept in the database with the private key sealed like the
+ * other stored secrets (only the public one is sent to the browser). A pair stored in plain by an earlier version, or
+ * sealed with another root secret, is replaced: the devices subscribed with it are forgotten and subscribe again.
+ */
 export const getVapid = (): Vapid => {
   if (vapid) return vapid;
-  const db = useDrizzle();
-  const stored = db.select().from(settingTable).where(eq(settingTable.key, KEY)).get()?.value as Vapid | undefined;
-  if (stored?.publicKey && stored.privateKey) return (vapid = stored);
+  const current = readVapid();
+  if (current) return (vapid = current);
 
+  const db = useDrizzle();
   const keys = webpush.generateVAPIDKeys();
-  db.insert(settingTable).values({ key: KEY, value: keys, updatedAt: new Date() }).onConflictDoNothing().run();
-  // Another instance may have written in the meantime: the database is authoritative.
-  return (vapid = (db.select().from(settingTable).where(eq(settingTable.key, KEY)).get()?.value as Vapid) ?? keys);
+  const value = { publicKey: keys.publicKey, privateKey: encryptSecret(keys.privateKey) };
+  db.transaction(tx => {
+    tx.delete(pushSubscriptionTable).run();
+    tx.insert(settingTable)
+      .values({ key: KEY, value, updatedAt: new Date() })
+      .onConflictDoUpdate({ target: settingTable.key, set: { value, updatedAt: new Date() } })
+      .run();
+  });
+  return (vapid = keys);
+};
+
+/** Forgets the cached key pair (tests). */
+export const resetVapidCache = () => {
+  vapid = undefined;
 };
 
 export type PushMessage = { title: string; body: string; url: string; tag?: string };
@@ -38,6 +66,11 @@ export const sendPush = async (userId: string, message: PushMessage) => {
 
   await Promise.all(
     subscriptions.map(async subscription => {
+      // Only browser push services are contacted, whatever an older version accepted.
+      if (!isPushEndpoint(subscription.endpoint)) {
+        db.delete(pushSubscriptionTable).where(eq(pushSubscriptionTable.id, subscription.id)).run();
+        return;
+      }
       try {
         await webpush.sendNotification(
           { endpoint: subscription.endpoint, keys: { p256dh: subscription.p256dh, auth: subscription.auth } },
@@ -46,6 +79,7 @@ export const sendPush = async (userId: string, message: PushMessage) => {
           {
             vapidDetails: { subject: getSettings().pushContact, publicKey, privateKey },
             TTL: 12 * 3600,
+            timeout: PUSH_TIMEOUT_MS,
           },
         );
         delivered = true;

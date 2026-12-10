@@ -87,7 +87,7 @@ and the broker, puts each camera on a site and downloads the identification mode
 `/data`, which holds everything. Oizo listens on port 3000.
 
 `OIZO_APP_SECRET` is Oizo's root secret: sessions and the encryption of the secrets it stores (Netatmo tokens, the
-broker password) derive their keys from it. The server does not start without it. Keep it stable (changing it signs
+broker password, the push notification key) derive their keys from it. The server does not start without it. Keep it stable (changing it signs
 everyone out and forgets the connected services) and out of the `/data` backups: a copy of the database alone then
 reveals none of them. Every variable is prefixed with `OIZO_`.
 

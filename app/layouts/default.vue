@@ -40,6 +40,9 @@ const t = useTranslate();
 const { user, signOut } = useUserSession();
 const passwordOpen = usePasswordModal();
 
+// This device's notifications follow the session it is signed in with.
+onMounted(syncPushSubscription);
+
 const navItems = computed(() => NAV_ITEMS.map(({ key, ...item }) => ({ ...item, label: t(`nav.${key}`) })));
 const accountItems = computed<DropdownMenuItem[]>(() => [
   { label: t('account.changePassword'), icon: 'i-lucide-key-round', onSelect: () => (passwordOpen.value = true) },
