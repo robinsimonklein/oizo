@@ -298,6 +298,9 @@ export const detectionTable = snakeCase.table(
     // Species set by hand on this detection (on its own, or for its visit): it is then taken as certain, and the model
     // no longer changes it.
     reviewedAt: integer({ mode: 'timestamp_ms' }),
+    // Time of the frame the snapshot and its box come from (Frigate 0.17 and later): the bird is then cropped from the
+    // recording at that time, at the record stream's resolution.
+    snapshotAt: integer({ mode: 'timestamp_ms' }),
   },
   t => [index('detection_visit_id_idx').on(t.visitId)],
 );

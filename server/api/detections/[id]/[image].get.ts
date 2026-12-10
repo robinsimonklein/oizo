@@ -50,7 +50,8 @@ export default defineHandler(async event => {
   // Cropped here on the bird's box once it is known, as when it is copied.
   const { frigateUrl } = getSettings();
   if (image === 'crop.jpg' && detection.box && frigateUrl) {
-    const response = await fetchBirdImage(frigateUrl, detection.id, detection.box, {
+    const frame = { box: detection.box, snapshotAt: detection.snapshotAt };
+    const response = await fetchBirdImage(frigateUrl, detection, frame, {
       height: CROP_HEIGHT,
       timeout: 10_000,
     }).catch(() => null);
