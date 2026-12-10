@@ -92,7 +92,10 @@ everyone out and forgets the connected services) and out of the `/data` backups:
 reveals none of them. Every variable is prefixed with `OIZO_`.
 
 Behind an https reverse proxy, remove `ports` and set `OIZO_AUTH_URL=https://oizo.example.org`: the session cookie
-becomes `Secure` and only that origin is accepted. `TZ` sets the time of the nightly purge (UTC by default).
+becomes `Secure` and only that origin is accepted. Also set `OIZO_TRUSTED_PROXIES` to the proxy's address or network
+(for example `172.16.0.0/12` for a proxy in another Docker container): only those addresses may name the client in
+`X-Forwarded-For`, which the sign-in attempt limit counts by. Without it, the connection's address is used, so every
+sign-in behind the proxy shares one limit. `TZ` sets the time of the nightly purge (UTC by default).
 
 To build the image from the sources instead, clone the repository, run `docker build -t oizo .`, and set `image: oizo`
 in `compose.yaml`.

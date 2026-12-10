@@ -4,6 +4,11 @@ import { clipPath, fileExists, serveFile } from '../../../../utils/media-store';
 
 // The HLS playlist and the segments it points to.
 const FILE = /^[\w-]+\.(m3u8|mp4|m4s)$/;
+const TYPES: Record<string, string> = {
+  m3u8: 'application/vnd.apple.mpegurl',
+  mp4: 'video/mp4',
+  m4s: 'video/iso.segment',
+};
 
 /** A visit's video: `clip.mp4` copied into the application, or the HLS cut by Frigate from its recordings. */
 export default defineHandler(async event => {
@@ -29,6 +34,7 @@ export default defineHandler(async event => {
   return relayFrigate(
     event,
     `vod/${encodeURIComponent(camera)}/start/${start}/end/${end}/${file}`,
+    TYPES[file.split('.').at(-1)!]!,
     // The playlist of a visit in progress keeps growing.
     file.endsWith('.m3u8') ? 'no-store' : 'private, max-age=3600',
   );

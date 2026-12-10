@@ -8,5 +8,10 @@ export default defineHandler(async event => {
   });
   if (!camera) throw new HTTPError({ status: 404 });
 
-  return relayFrigate(event, `api/${encodeURIComponent(camera.frigateName)}/latest.jpg?h=720`, 'no-store');
+  return relayFrigate(
+    event,
+    `api/${encodeURIComponent(camera.frigateName)}/latest.jpg?h=720`,
+    'image/jpeg',
+    'no-store',
+  );
 });

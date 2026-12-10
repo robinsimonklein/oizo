@@ -45,5 +45,10 @@ export default defineHandler(async event => {
     return serveFile(path!, type, null, cache);
   }
 
-  return relayFrigate(event, `api/events/${encodeURIComponent(detection.id)}/${frigate}`, 'private, max-age=3600');
+  return relayFrigate(
+    event,
+    `api/events/${encodeURIComponent(detection.id)}/${frigate}`,
+    type,
+    'private, max-age=3600',
+  );
 });

@@ -3,8 +3,11 @@ import { frigateEndpoint } from './frigate';
 import { httpError } from './i18n';
 import { getSettings } from './settings';
 
-/** Relays a Frigate media: its API has no authentication and is not reachable by the browser. */
-export const relayFrigate = async (event: H3Event, path: string, cacheControl: string) => {
+/**
+ * Relays a Frigate media: its API has no authentication and is not reachable by the browser. The content type is the
+ * one the caller expects, never Frigate's: an unexpected `text/html` would otherwise run on the application's origin.
+ */
+export const relayFrigate = async (event: H3Event, path: string, contentType: string, cacheControl: string) => {
   const { frigateUrl } = getSettings();
   if (!frigateUrl) throw httpError(event, 503, 'errors.frigateNotConfigured');
 
@@ -18,7 +21,7 @@ export const relayFrigate = async (event: H3Event, path: string, cacheControl: s
 
   return new Response(response.body, {
     headers: {
-      'content-type': response.headers.get('content-type') ?? 'application/octet-stream',
+      'content-type': contentType,
       'cache-control': cacheControl,
     },
   });
