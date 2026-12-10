@@ -46,7 +46,8 @@ describe('copie des images', () => {
     expect(detections()[0]!.mediaSavedAt).toBeInstanceOf(Date);
 
     expect(await copyDetectionImages('http://frigate.test:5000')).toBe(0);
-    expect(requested).toHaveLength(3);
+    // The event (for the bird's box), then the three images.
+    expect(requested).toHaveLength(4);
   });
 
   it('attend la fin de la détection', async () => {
@@ -62,7 +63,8 @@ describe('copie des images', () => {
     await copyDetectionImages('http://frigate.test:5000');
     await copyDetectionImages('http://frigate.test:5000');
 
-    expect(requested).toHaveLength(1);
+    // The event, then the first image.
+    expect(requested).toHaveLength(2);
     expect(detections()[0]!.mediaSavedAt).toBeNull();
   });
 

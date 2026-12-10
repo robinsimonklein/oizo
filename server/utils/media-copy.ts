@@ -2,6 +2,7 @@ import { and, asc, eq, isNotNull, isNull, lt, ne, or, sql } from 'drizzle-orm';
 import { consola } from 'consola';
 import { VIDEO_PADDING } from '../../shared/utils/visit';
 import { cameraTable, detectionTable, visitTable } from '../database/schema';
+import { detectionBox, fetchBirdImage } from './crop';
 import { useDrizzle } from './drizzle';
 import { frigateEndpoint } from './frigate';
 import { clipPath, DETECTION_IMAGES, detectionImagePath, saveResponse } from './media-store';
@@ -14,12 +15,13 @@ const BATCH = 20;
 // A visit that just ended can still be joined by a bird: we wait before copying its video.
 const SETTLE = 2 * 60_000;
 
-// Frigate path of each image of a detection.
+// Frigate path of the images of a detection taken as they are. `crop.jpg` is cropped on the bird's box.
 const FRIGATE_IMAGES = {
   'snapshot.jpg': 'snapshot.jpg',
-  'crop.jpg': 'snapshot.jpg?crop=1&height=240',
   'thumbnail.webp': 'thumbnail.webp',
 } as const;
+/** Height of `crop.jpg`, which illustrates a species. */
+export const CROP_HEIGHT = 240;
 
 const fetchFrigate = (frigateUrl: string, path: string, timeout: number) =>
   fetch(frigateEndpoint(frigateUrl, path), { signal: AbortSignal.timeout(timeout) }).catch(() => null);
@@ -47,6 +49,9 @@ export const copyDetectionImages = async (frigateUrl: string) => {
   for (const detection of pending) {
     const id = encodeURIComponent(detection.id);
     let outcome: 'saved' | 'gone' | 'failed' | 'offline' = 'saved';
+    const box = await detectionBox(frigateUrl, detection);
+    // Frigate unreachable: we will resume on the next run, without counting an attempt.
+    if (box === undefined) break;
 
     for (const image of DETECTION_IMAGES) {
       const path = detectionImagePath(detection.id, image);
@@ -54,7 +59,12 @@ export const copyDetectionImages = async (frigateUrl: string) => {
         outcome = 'gone';
         break;
       }
-      const response = await fetchFrigate(frigateUrl, `api/events/${id}/${FRIGATE_IMAGES[image]}`, 30_000);
+      const response =
+        image === 'crop.jpg'
+          ? await fetchBirdImage(frigateUrl, detection.id, box, { height: CROP_HEIGHT }).catch((error: unknown) =>
+              Response.json({ error: String(error) }, { status: 500 }),
+            )
+          : await fetchFrigate(frigateUrl, `api/events/${id}/${FRIGATE_IMAGES[image]}`, 30_000);
       if (!response) {
         outcome = 'offline';
         break;

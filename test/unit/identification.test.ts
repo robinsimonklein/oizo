@@ -1,3 +1,4 @@
+import sharp from 'sharp';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import species from '../../server/database/species.json';
 import { detectionTable } from '../../server/database/schema';
@@ -71,12 +72,59 @@ describe('identification', () => {
     }
   });
 
-  it('demande à Frigate l’image recadrée sur l’oiseau', async () => {
+  it('demande à Frigate son image recadrée quand l’événement ne donne pas de boîte', async () => {
     ingestDetection(detection('a', 0, 10));
     predict('a', 'Pie bavarde', 0.9);
     await identifyPending();
 
-    expect(String(fakeFrigate.mock.calls[0]![0])).toBe('http://frigate.test:5000/api/events/a/snapshot.jpg?crop=1');
+    // Reads only: the sub-label written afterwards is not part of it.
+    const reads = fakeFrigate.mock.calls.filter(([, init]) => init?.method !== 'POST');
+    expect(reads.map(([url]) => String(url))).toEqual([
+      'http://frigate.test:5000/api/events/a',
+      'http://frigate.test:5000/api/events/a/snapshot.jpg?crop=1',
+    ]);
+  });
+
+  it('identifie chaque oiseau sur sa propre boîte, et la garde', async () => {
+    // A 640×360 snapshot: a blue bird on the left, a yellow one on the right.
+    const snapshot = await sharp({ create: { width: 640, height: 360, channels: 3, background: '#808080' } })
+      .composite([
+        { input: { create: { width: 60, height: 60, channels: 3, background: '#0000ff' } }, left: 100, top: 150 },
+        { input: { create: { width: 60, height: 60, channels: 3, background: '#ffff00' } }, left: 480, top: 150 },
+      ])
+      .jpeg()
+      .toBuffer();
+    const boxes: Record<string, number[]> = {
+      bleu: [100 / 640, 150 / 360, 60 / 640, 60 / 360],
+      jaune: [480 / 640, 150 / 360, 60 / 640, 60 / 360],
+    };
+    const requested: string[] = [];
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (input: URL, init?: RequestInit) => {
+        if (init?.method === 'POST') return new Response('{}');
+        requested.push(input.pathname + input.search);
+        const [, , , id, image] = input.pathname.split('/');
+        return image ? new Response(new Uint8Array(snapshot)) : Response.json({ id, data: { box: boxes[id!] } });
+      }),
+    );
+    // The fake model tells the birds apart by the dominant color of what it is shown.
+    vi.mocked(classifyBird).mockImplementation(async image => {
+      const { dominant } = await sharp(image).stats();
+      return { index: classOf(dominant.b > dominant.r ? 'Mésange bleue' : 'Mésange charbonnière'), score: 0.9 };
+    });
+
+    ingestDetection(detection('bleu', 0, 30));
+    ingestDetection(detection('jaune', 5, 30));
+    await identifyPending();
+
+    expect(await visits()).toMatchObject([
+      { species: 'Mésange bleue', detections: ['bleu'] },
+      { species: 'Mésange charbonnière', detections: ['jaune'] },
+    ]);
+    expect(stored().find(item => item.id === 'bleu')!.box).toEqual(boxes.bleu);
+    // The clean snapshot, cropped here.
+    expect(requested).toContain('/api/events/bleu/snapshot.jpg?bbox=0&timestamp=0');
   });
 
   it('ne retient pas une espèce sous le seuil de 40 %', async () => {
@@ -129,7 +177,8 @@ describe('identification', () => {
 
     expect(await identifyPending()).toBe(1);
     expect(await identifyPending()).toBe(0);
-    expect(fakeFrigate).toHaveBeenCalledTimes(1);
+    // The event (for its box), then its image: nothing more once it is gone.
+    expect(fakeFrigate).toHaveBeenCalledTimes(2);
   });
 
   it('ne compte pas d’essai quand Frigate est injoignable', async () => {
@@ -146,7 +195,8 @@ describe('identification', () => {
 
     for (let i = 0; i < 4; i++) await identifyPending();
 
-    expect(fakeFrigate).toHaveBeenCalledTimes(3);
+    // Three attempts, each reading the event (for its box) then its image.
+    expect(fakeFrigate).toHaveBeenCalledTimes(6);
     expect(stored()[0]!.identificationAttempts).toBe(3);
   });
 });

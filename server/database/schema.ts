@@ -291,6 +291,10 @@ export const detectionTable = snakeCase.table(
     // Images (full frame, crop, thumbnail) copied into the application's storage: Frigate purges them.
     mediaSavedAt: integer({ mode: 'timestamp_ms' }),
     mediaAttempts: integer().notNull().default(0),
+    // The bird's box in Frigate's snapshot, relative to the image (x, y, width, height between 0 and 1), read from
+    // Frigate before identifying: the bird is identified on a crop of its own box, not on a wider image that may
+    // hold other birds.
+    box: text({ mode: 'json' }).$type<[number, number, number, number]>(),
   },
   t => [index('detection_visit_id_idx').on(t.visitId)],
 );
