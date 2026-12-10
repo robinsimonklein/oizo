@@ -36,10 +36,11 @@ forces it):
   matches the time of day (`OIZO_STAGING_SOURCE_START` is the time of its first frame), and starts again from the new
   position at its end. With 24 hours of a feeder, the same birds come back at the same time every day, at night too:
   two versions of Oizo can be compared on the same day, and a regression shows in the statistics.
-- **A live stream (`live`)**: `rtsp://`, `rtmp://`, `srt://` or an HLS playlist (`.m3u8`), relayed as is. Closer to
-  real life, but nothing repeats, and a stream that goes down stops the detections. Many feeder webcams are on video
-  platforms whose stream addresses expire after a few hours: these need a fresh address (for example
-  `yt-dlp -g <page>`) at every start, a video file is simpler.
+- **A live stream (`live`)**: `rtsp://`, `rtmp://`, `srt://`, an HLS playlist (`.m3u8`) or a YouTube live page,
+  relayed as is. Closer to real life, but nothing repeats, and a stream that goes down stops the detections. A YouTube
+  page is resolved with [yt-dlp](https://github.com/yt-dlp/yt-dlp) at every start, since its stream addresses expire
+  after a few hours; YouTube may refuse servers' addresses (data centres), in which case the camera retries every
+  minute and logs it.
 
 The video is not re-encoded: it must be H.264 (audio is dropped). No video is versioned in this repository: use one
 you are allowed to use. To prepare a file (H.264, 1280×720, playable from any position):

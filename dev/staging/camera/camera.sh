@@ -10,6 +10,20 @@ mode="${OIZO_STAGING_SOURCE_MODE:-auto}"
 start="${OIZO_STAGING_SOURCE_START:-00:00}"
 out="rtsp://127.0.0.1:${RTSP_PORT:-8554}/${MTX_PATH:-feeder}"
 
+# A video platform page (YouTube…): yt-dlp resolves it to the stream's address, which expires after a few hours; it is
+# resolved again at every start. Only for live streams: a recorded video is better downloaded once (see README.md).
+case "$src" in
+  https://www.youtube.com/* | https://youtube.com/* | https://youtu.be/* | https://m.youtube.com/*)
+    echo "camera: resolving $src with yt-dlp"
+    src="$(yt-dlp --quiet --no-warnings -g -f 'best[protocol^=m3u8][vcodec^=avc1]/best[vcodec^=avc1]' "$src")" || {
+      echo "camera: yt-dlp could not resolve the page, trying again in a minute" >&2
+      sleep 60
+      exit 1
+    }
+    [ "$mode" = auto ] && mode=live
+    ;;
+esac
+
 if [ "$mode" = auto ]; then
   case "$src" in
     rtsp://* | rtsps://* | rtmp://* | rtmps://* | srt://* | *.m3u8 | *.m3u8\?*) mode=live ;;
