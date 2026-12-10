@@ -52,9 +52,17 @@ export default defineNuxtConfig({
     },
   },
 
-  // Private instance: every response (pages, API, files) asks search engines not to index or follow it.
+  // Private instance: every response (pages, API, files) asks search engines not to index or follow it. No response is
+  // sniffed into another type, and no page can be framed by another site.
   routeRules: {
-    '/**': { headers: { 'X-Robots-Tag': 'noindex, nofollow' } },
+    '/**': {
+      headers: {
+        'X-Robots-Tag': 'noindex, nofollow',
+        'X-Content-Type-Options': 'nosniff',
+        'Content-Security-Policy': "frame-ancestors 'none'",
+        'X-Frame-Options': 'DENY',
+      },
+    },
   },
 
   nitro: {
@@ -89,6 +97,9 @@ export default defineNuxtConfig({
     cacheDir: '',
     // Optional (`OIZO_AUTH_URL`), see `server/utils/auth.ts`.
     authUrl: '',
+    // Optional (`OIZO_TRUSTED_PROXIES`): addresses or CIDR ranges of the reverse proxies in front of Oizo, allowed to
+    // name the client in `X-Forwarded-For` (sign-in attempt limit). Empty: the connection's address is used.
+    trustedProxies: '',
     // Frigate MQTT broker (`OIZO_MQTT_URL`, `OIZO_MQTT_USERNAME`, `OIZO_MQTT_PASSWORD`).
     mqttUrl: '',
     mqttUsername: '',

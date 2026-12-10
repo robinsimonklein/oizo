@@ -28,6 +28,9 @@ services:
       # Optional: the public address, when Oizo is served over https behind a reverse proxy. The session cookie then
       # becomes `Secure` and only this origin is accepted. Without it, the address of each request is used.
       # OIZO_AUTH_URL: https://oizo.example.org
+      # Optional, behind a reverse proxy: its addresses or CIDR ranges, allowed to name the client in X-Forwarded-For
+      # (the sign-in attempt limit counts by client address).
+      # OIZO_TRUSTED_PROXIES: 172.16.0.0/12
       # Optional: initial values for the Frigate and MQTT settings, editable later in Settings.
       # OIZO_FRIGATE_URL: http://frigate:5000
       # OIZO_MQTT_URL: mqtt://mosquitto:1883

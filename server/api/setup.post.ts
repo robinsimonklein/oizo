@@ -6,6 +6,8 @@ let creating = false;
 
 /** First launch: creates the administrator account. Refused as soon as an account exists. */
 export default defineHandler(async event => {
+  // Once configured, refused without reading the body.
+  if (!(await isSetupNeeded())) throw httpError(event, 403, 'errors.alreadyConfigured');
   const { username, password } = await readValidatedBody(event, accountSchemas(translatorFor(event)).credentialsSchema);
 
   if (creating) throw httpError(event, 409, 'errors.setupInProgress');
