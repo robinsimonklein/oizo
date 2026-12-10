@@ -369,3 +369,30 @@ export const notificationTable = snakeCase.table(
   },
   t => [index('notification_user_id_created_at_idx').on(t.userId, t.createdAt), unique().on(t.userId, t.key)],
 );
+
+// A read-only public link, opened without an account at `/s/<token>`: one visit, or a whole site (its species, its
+// latest visits). Exactly one of `visitId` and `siteId` is set. Deleting the link revokes it; a visit that disappears
+// (merged into another, removed) takes its links with it.
+export const shareTable = snakeCase.table(
+  'share',
+  {
+    id: integer().primaryKey({ autoIncrement: true }),
+    // Random and unguessable (`server/utils/share.ts`): the link's only key.
+    token: text().notNull().unique(),
+    visitId: integer().references(() => visitTable.id, { onDelete: 'cascade' }),
+    siteId: integer().references(() => siteTable.id, { onDelete: 'cascade' }),
+    // Shown in place of the site's position (a town, a region…). Coordinates are never shown on a shared page.
+    placeLabel: text(),
+    // Times of day shown (arrival, duration of presence relative to the sun). Off: only the day is shown.
+    showTimes: integer({ mode: 'boolean' }).notNull().default(true),
+    // A site's link shows the camera's current image.
+    showLive: integer({ mode: 'boolean' }).notNull().default(false),
+    // Empty: never expires.
+    expiresAt: integer({ mode: 'timestamp_ms' }),
+    views: integer().notNull().default(0),
+    lastViewedAt: integer({ mode: 'timestamp_ms' }),
+    createdBy: text().references(() => userTable.id, { onDelete: 'set null' }),
+    createdAt: integer({ mode: 'timestamp_ms' }).notNull(),
+  },
+  t => [index('share_visit_id_idx').on(t.visitId), index('share_site_id_idx').on(t.siteId)],
+);

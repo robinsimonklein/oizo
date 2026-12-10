@@ -5,7 +5,7 @@
   >
     <img
       v-if="detectionId && source"
-      :src="`/api/detections/${detectionId}/${source}`"
+      :src="`${base}/detections/${detectionId}/${source}`"
       alt=""
       loading="lazy"
       class="size-full object-cover"
@@ -16,11 +16,16 @@
 </template>
 
 <script setup lang="ts">
-const props = defineProps<{
-  detectionId: string | null;
-  /** Takes all the available width, as a square. */
-  fill?: boolean;
-}>();
+const props = withDefaults(
+  defineProps<{
+    detectionId: string | null;
+    /** Takes all the available width, as a square. */
+    fill?: boolean;
+    /** Where the images are asked for: behind the session, or through a shared link (`/api/public/<token>`). */
+    base?: string;
+  }>(),
+  { base: '/api' },
+);
 
 // Cropped on the bird's own box, so that another bird present at the same time stays out of it. Frigate's thumbnail
 // when there is no crop (a detection without snapshot).
