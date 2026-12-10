@@ -5,7 +5,7 @@ import { translatorFor } from '../i18n';
 import { netatmoStatus } from './netatmo';
 
 /**
- * The address Oizo is reached at: `NUXT_AUTH_URL` when set, otherwise that of the request (behind a proxy, from its
+ * The address Oizo is reached at: `OIZO_AUTH_URL` when set, otherwise that of the request (behind a proxy, from its
  * `X-Forwarded-*` headers, as better-auth does).
  */
 export const publicOrigin = (event: H3Event) => {

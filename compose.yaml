@@ -4,6 +4,10 @@
 # examples/compose.separate-volumes.yaml. Frigate and its MQTT broker run elsewhere: their addresses are entered in
 # the application on first launch.
 #
+# One variable is required: OIZO_APP_SECRET, Oizo's root secret (sessions, encryption of stored secrets). Put it in a
+# `.env` file next to this one: `echo "OIZO_APP_SECRET=$(openssl rand -base64 32)" > .env`. Keep it, and keep it out
+# of the volume's backups: changing it signs everyone out and forgets the connected services.
+#
 # The image follows the latest release. To pin a version, set OIZO_VERSION in a `.env` file next to this one (for
 # example `OIZO_VERSION=0.2.0`, see the releases). To update, run `docker compose pull && docker compose up -d`:
 # database migrations run at startup. Back up the volume first.
@@ -19,16 +23,18 @@ services:
     environment:
       # Time zone of the nightly purge.
       TZ: ${TZ:-UTC}
+      # Required: the root secret, from `.env` (see above).
+      OIZO_APP_SECRET: ${OIZO_APP_SECRET:?set OIZO_APP_SECRET in .env, for example with openssl rand -base64 32}
       # Optional: the public address, when Oizo is served over https behind a reverse proxy. The session cookie then
       # becomes `Secure` and only this origin is accepted. Without it, the address of each request is used.
-      # NUXT_AUTH_URL: https://oizo.example.org
+      # OIZO_AUTH_URL: https://oizo.example.org
       # Optional: initial values for the Frigate and MQTT settings, editable later in Settings.
-      # NUXT_FRIGATE_URL: http://frigate:5000
-      # NUXT_MQTT_URL: mqtt://mosquitto:1883
-      # NUXT_MQTT_USERNAME: oizo
-      # NUXT_MQTT_PASSWORD: change-me
+      # OIZO_FRIGATE_URL: http://frigate:5000
+      # OIZO_MQTT_URL: mqtt://mosquitto:1883
+      # OIZO_MQTT_USERNAME: oizo
+      # OIZO_MQTT_PASSWORD: change-me
       # Optional: never write to Frigate and never send notifications (test instance on a real Frigate).
-      # NUXT_FRIGATE_READ_ONLY: 'true'
+      # OIZO_FRIGATE_READ_ONLY: 'true'
     logging:
       driver: json-file
       options:

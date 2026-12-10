@@ -5,7 +5,7 @@ import { useRuntimeConfig } from 'nitro/runtime-config';
 export const dataDir = () => dirname(String(useRuntimeConfig().dbFileName));
 
 /**
- * What can be downloaded or computed again (identification model, Nitro cache): `NUXT_CACHE_DIR`, otherwise `cache/` in
+ * What can be downloaded or computed again (identification model, Nitro cache): `OIZO_CACHE_DIR`, otherwise `cache/` in
  * the data volume. No need to back it up.
  */
 export const cacheDir = () => {

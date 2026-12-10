@@ -1,3 +1,4 @@
+import { eq } from 'drizzle-orm';
 import { useRuntimeConfig } from 'nitro/runtime-config';
 import {
   MIN_SPECIES_SCORE,
@@ -11,8 +12,9 @@ import {
 import { settingTable } from '../database/schema';
 import { useDrizzle } from './drizzle';
 import { translator } from './i18n';
+import { decryptSecret, encryptSecret } from './secrets';
 
-/** True when `NUXT_FRIGATE_READ_ONLY` forces the read-only mode on, whatever the saved setting. */
+/** True when `OIZO_FRIGATE_READ_ONLY` forces the read-only mode on, whatever the saved setting. */
 export const isReadOnlyLocked = () =>
   ['1', 'true', 'yes', 'on'].includes(String(useRuntimeConfig().frigateReadOnly).toLowerCase());
 
@@ -45,10 +47,23 @@ const shape = settingsSchema.shape;
 // An unreadable setting (value from a previous version, edited by hand) is ignored, not the others.
 const isValid = (key: string, value: unknown) => !!shape[key as keyof typeof shape]?.safeParse(value).success;
 
+// Settings stored encrypted (see `secrets.ts`).
+const SECRET_KEYS = new Set(['mqttPassword']);
+const seal = (key: string, value: unknown) =>
+  SECRET_KEYS.has(key) && typeof value === 'string' && value !== '' ? encryptSecret(value) : value;
+/** The readable value of a stored setting, and whether it should be encrypted again (plain, or an older key). */
+const open = (key: string, value: unknown) => {
+  if (!SECRET_KEYS.has(key) || typeof value !== 'string' || value === '') return { value, stale: false };
+  const opened = decryptSecret(value);
+  // No key opens it (the root secret changed): ignored, as if never saved.
+  return opened ? { value: opened.text, stale: opened.stale } : { value: undefined, stale: false };
+};
+
 const writeStored = (changes: Record<string, unknown>) => {
   const updatedAt = new Date();
   useDrizzle().transaction(tx => {
-    for (const [key, value] of Object.entries(changes)) {
+    for (const [key, plain] of Object.entries(changes)) {
+      const value = seal(key, plain);
       tx.insert(settingTable)
         .values({ key, value, updatedAt })
         .onConflictDoUpdate({ target: settingTable.key, set: { value, updatedAt } })
@@ -65,9 +80,26 @@ const readStored = (): Partial<Settings> => {
       .select()
       .from(settingTable)
       .all()
-      .filter(({ key, value }) => isValid(key, value))
+      .map(({ key, value }) => ({ key, value: open(key, value).value }))
+      .filter(({ key, value }) => value !== undefined && isValid(key, value))
       .map(({ key, value }) => [key, value]),
   );
+};
+
+/** Encrypts again the secret settings stored in plain or with an older key. */
+export const sealSettings = () => {
+  const db = useDrizzle();
+  let sealed = 0;
+  for (const row of db.select().from(settingTable).all()) {
+    const { value, stale } = open(row.key, row.value);
+    if (!stale) continue;
+    db.update(settingTable)
+      .set({ value: seal(row.key, value) })
+      .where(eq(settingTable.key, row.key))
+      .run();
+    sealed++;
+  }
+  return sealed;
 };
 
 let cache: Settings | undefined;

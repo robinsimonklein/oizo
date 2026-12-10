@@ -6,13 +6,13 @@ Details of how Oizo works. For installation, see the [README](../README.md).
 
 Frigate, the MQTT broker, identification thresholds, the gap between two visits and retention are set in Settings
 (administrators) and saved in the database (`setting` table). Default values are in the code; as long as a setting has
-not been saved, it takes the matching environment variable if there is one (`NUXT_FRIGATE_URL`, `NUXT_MQTT_URL`,
-`NUXT_MQTT_USERNAME`, `NUXT_MQTT_PASSWORD`, `NUXT_MQTT_TOPIC_PREFIX`): these variables only prefill. The broker
+not been saved, it takes the matching environment variable if there is one (`OIZO_FRIGATE_URL`, `OIZO_MQTT_URL`,
+`OIZO_MQTT_USERNAME`, `OIZO_MQTT_PASSWORD`, `OIZO_MQTT_TOPIC_PREFIX`): these variables only prefill. The broker
 password is never sent back to the browser.
 
 **Read-only Frigate** (Settings > Frigate and MQTT): nothing is written back to Frigate (species sub-labels) and no push
 notification is sent, while detections are still received, identified and shown. It lets a test or staging instance
-share the real Frigate and broker without polluting them. `NUXT_FRIGATE_READ_ONLY=true` forces it on whatever the saved
+share the real Frigate and broker without polluting them. `OIZO_FRIGATE_READ_ONLY=true` forces it on whatever the saved
 setting, and the switch is then locked. A "Read-only" badge appears at the top of every page while it is active. Keep
 the broker account of such an instance read-only as well (`frigate/#`), since Oizo never publishes to it.
 
@@ -113,21 +113,22 @@ usual time of the first bird relative to sunrise.
 
 Three locations, by kind of data:
 
-| Location                       | Variable            | Content                                                                                           | Backup     |
-| ------------------------------ | ------------------- | ------------------------------------------------------------------------------------------------- | ---------- |
-| `/data` (`.data/` in dev)      | `NUXT_DB_FILE_NAME` | `db.sqlite` (visits, settings, sites, accounts, species, weather, integrations) and `auth-secret` | Always     |
-| `media/` (default: in `/data`) | `NUXT_MEDIA_DIR`    | Images and videos copied from Frigate (see "Media")                                               | As needed  |
-| `cache/` (default: in `/data`) | `NUXT_CACHE_DIR`    | Identification model (`models/`), Nitro's disk cache (`nitro/`: resized images)                   | Not needed |
+| Location                       | Variable            | Content                                                                         | Backup     |
+| ------------------------------ | ------------------- | ------------------------------------------------------------------------------- | ---------- |
+| `/data` (`.data/` in dev)      | `OIZO_DB_FILE_NAME` | `db.sqlite` (visits, settings, sites, accounts, species, weather, integrations) | Always     |
+| `media/` (default: in `/data`) | `OIZO_MEDIA_DIR`    | Images and videos copied from Frigate (see "Media")                             | As needed  |
+| `cache/` (default: in `/data`) | `OIZO_CACHE_DIR`    | Identification model (`models/`), Nitro's disk cache (`nitro/`: resized images) | Not needed |
 
-`NUXT_DB_FILE_NAME` moves the database (the rest follows). `NUXT_AUTH_SECRET` replaces the generated secret; do not
-change it afterwards, or everyone is signed out. By default everything is in `/data`, a single volume;
+`OIZO_DB_FILE_NAME` moves the database (the rest follows). `OIZO_APP_SECRET`, required, is the root secret: sessions
+and the encryption of stored secrets derive their keys from it (`server/utils/secrets.ts`); do not change it
+afterwards, or everyone is signed out and the connected services are forgotten. By default everything is in `/data`, a single volume;
 `examples/compose.separate-volumes.yaml` shows the split into three volumes. A model that lived in `<data>/models` is
 moved to the cache by itself at startup. Nitro's cache (`useStorage('cache')`, `defineCachedFunction`) is mounted on disk
 in `cache/nitro` by `server/plugins/00.storage.ts`: it survives restarts. Every night (4:15 am), the purge applies
 retention.
 
 **Changing one of these locations on an existing installation**: the application moves nothing. Stop the container,
-move the files from the old folder to the new one yourself (database and `auth-secret`, or `media/`, or
+move the files from the old folder to the new one yourself (the database, or `media/`, or
 `cache/models/`), then start again. Otherwise the application starts from an empty folder: with a new database, there
 are no more visits or accounts; with an empty media or cache folder, the old images, videos and the model are missing.
 At startup, it writes this to the logs (a new database, images or the model not found while the database mentions
@@ -160,7 +161,7 @@ and the video of each visit finished for 2 min (a few MB; copied again if the vi
 served from this storage, and from Frigate while they are not copied yet. Detections that still exist in Frigate at
 first startup are caught up the same way.
 
-Folder: `media/` next to the database (so in `/data`), or `NUXT_MEDIA_DIR` for another volume (see "Data"). Settings >
+Folder: `media/` next to the database (so in `/data`), or `OIZO_MEDIA_DIR` for another volume (see "Data"). Settings >
 Retention and storage: video copying, retention (30 days by default, except favorites and confirmed visits), and size
 used. Images follow the retention of visits. Order of magnitude: 100 detections a day, ~10 MB of images; ~1 MB per 10 s
 video visit, so ~30 GB for 30 days at 1,000 visits a day.

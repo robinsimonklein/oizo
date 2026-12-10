@@ -18,7 +18,7 @@ export const DETECTION_IMAGES = ['snapshot.jpg', 'crop.jpg', 'thumbnail.webp'] a
 export type DetectionImage = (typeof DETECTION_IMAGES)[number];
 
 /**
- * Folder of the media copied from Frigate. `NUXT_MEDIA_DIR` puts it on another volume than the database; otherwise it is
+ * Folder of the media copied from Frigate. `OIZO_MEDIA_DIR` puts it on another volume than the database; otherwise it is
  * next to it, so in `/data` of the Docker image.
  */
 export const mediaDir = () => {

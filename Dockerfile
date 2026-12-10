@@ -14,7 +14,7 @@ WORKDIR /app
 ENV NODE_ENV=production \
     HOST=0.0.0.0 \
     PORT=3000 \
-    NUXT_DB_FILE_NAME=/data/db.sqlite
+    OIZO_DB_FILE_NAME=/data/db.sqlite
 COPY --from=build /app/.output ./.output
 # Applied at startup (`server/plugins/01.migrate.ts`), path relative to the working directory.
 COPY --from=build /app/server/database/migrations ./server/database/migrations
@@ -24,7 +24,7 @@ COPY --from=build /app/scripts/reset-password.mjs ./scripts/reset-password.mjs
 # The volume inherits the folder's owner: the application does not run as root.
 RUN mkdir /data && chown node:node /data
 USER node
-# Only /data is a declared volume: /media and /cache (`NUXT_MEDIA_DIR`, `NUXT_CACHE_DIR`) can be mounted to separate
+# Only /data is a declared volume: /media and /cache (`OIZO_MEDIA_DIR`, `OIZO_CACHE_DIR`) can be mounted to separate
 # them; otherwise `media/` and `cache/` live in /data.
 VOLUME /data
 EXPOSE 3000

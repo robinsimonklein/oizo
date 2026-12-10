@@ -20,7 +20,7 @@ describe('diagnostic du stockage', () => {
 
     const { problems, media } = checkStorage();
     expect(problems).toHaveLength(1);
-    expect(problems[0]).toContain('NUXT_MEDIA_DIR');
+    expect(problems[0]).toContain('OIZO_MEDIA_DIR');
     expect(problems[0]).toContain(media);
   });
 });

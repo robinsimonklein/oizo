@@ -65,7 +65,7 @@ export type Settings = z.infer<SettingsSchemas['settingsSchema']>;
  */
 export type PublicSettings = Omit<Settings, 'mqttPassword'> & {
   mqttPasswordSet: boolean;
-  /** Read-only mode forced by the environment (`NUXT_FRIGATE_READ_ONLY`): it cannot be turned off here. */
+  /** Read-only mode forced by the environment (`OIZO_FRIGATE_READ_ONLY`): it cannot be turned off here. */
   frigateReadOnlyLocked: boolean;
 };
 

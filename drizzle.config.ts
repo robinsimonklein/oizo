@@ -7,6 +7,6 @@ export default defineConfig({
   dialect: 'sqlite',
   dbCredentials: {
     // Same variable and same default as `runtimeConfig.dbFileName` in `nuxt.config.ts`.
-    url: process.env.NUXT_DB_FILE_NAME || './.data/db.sqlite',
+    url: process.env.OIZO_DB_FILE_NAME || './.data/db.sqlite',
   },
 });

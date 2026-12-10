@@ -72,31 +72,35 @@ export default defineNuxtConfig({
   },
 
   runtimeConfig: {
+    // Every value below is overridden by an `OIZO_` environment variable (`dbFileName`: `OIZO_DB_FILE_NAME`).
+    nitro: { envPrefix: 'OIZO_' },
+    // Required root secret (`OIZO_APP_SECRET`, `openssl rand -base64 32`): sessions and stored secrets derive their
+    // keys from it (`server/utils/secrets.ts`). In dev, Nuxt generates one.
+    appSecret: '',
     public: {
       // Application version (`package.json`), changed with `npm version`.
       version: pkg.version,
     },
-    // Overridden by `NUXT_DB_FILE_NAME` (in the Docker image: `/data/db.sqlite`).
+    // Overridden by `OIZO_DB_FILE_NAME` (in the Docker image: `/data/db.sqlite`).
     dbFileName: './.data/db.sqlite',
-    // Media copied from Frigate (`NUXT_MEDIA_DIR`): next to the database by default, or on another volume.
+    // Media copied from Frigate (`OIZO_MEDIA_DIR`): next to the database by default, or on another volume.
     mediaDir: '',
-    // Cache (model, Nitro cache): `NUXT_CACHE_DIR`, `cache/` next to the database by default.
+    // Cache (model, Nitro cache): `OIZO_CACHE_DIR`, `cache/` next to the database by default.
     cacheDir: '',
-    // Optional (`NUXT_AUTH_SECRET`, `NUXT_AUTH_URL`), see `server/utils/auth.ts`.
-    authSecret: '',
+    // Optional (`OIZO_AUTH_URL`), see `server/utils/auth.ts`.
     authUrl: '',
-    // Frigate MQTT broker (`NUXT_MQTT_URL`, `NUXT_MQTT_USERNAME`, `NUXT_MQTT_PASSWORD`).
+    // Frigate MQTT broker (`OIZO_MQTT_URL`, `OIZO_MQTT_USERNAME`, `OIZO_MQTT_PASSWORD`).
     mqttUrl: '',
     mqttUsername: '',
     mqttPassword: '',
     mqttTopicPrefix: 'frigate',
-    // Read-only Frigate (`NUXT_FRIGATE_READ_ONLY=true`): forces the mode on, whatever the saved setting.
+    // Read-only Frigate (`OIZO_FRIGATE_READ_ONLY=true`): forces the mode on, whatever the saved setting.
     frigateReadOnly: '',
-    // Push notification contact (`NUXT_PUSH_CONTACT`), prefills the setting of the same name.
+    // Push notification contact (`OIZO_PUSH_CONTACT`), prefills the setting of the same name.
     pushContact: '',
-    // Frigate API (`NUXT_FRIGATE_URL`): history, images and videos.
+    // Frigate API (`OIZO_FRIGATE_URL`): history, images and videos.
     frigateUrl: '',
-    // Identification model (`NUXT_MODEL_PATH`), `models/birds.onnx` next to the database by default.
+    // Identification model (`OIZO_MODEL_PATH`), `models/birds.onnx` next to the database by default.
     modelPath: '',
   },
 });

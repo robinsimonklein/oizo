@@ -12,7 +12,7 @@ import { clipPath, DETECTION_IMAGES, detectionImagePath, fileExists, mediaDir } 
 const SAMPLE = 20;
 
 /**
- * Compares the database with what the folders contain. If `NUXT_MEDIA_DIR`, `NUXT_CACHE_DIR` or `NUXT_DB_FILE_NAME`
+ * Compares the database with what the folders contain. If `OIZO_MEDIA_DIR`, `OIZO_CACHE_DIR` or `OIZO_DB_FILE_NAME`
  * changed on an existing installation, the database talks about files the new folder does not have: we say so instead
  * of silently starting from scratch. Nothing is moved automatically, it is up to the person to do it.
  */

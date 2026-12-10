@@ -98,9 +98,9 @@
     "positionTogether": "La latitud y la longitud van juntas"
   },
   "storage": {
-    "missingImages": "Faltan en {dir} {missing} de las últimas {sample} imágenes copiadas. Si NUXT_MEDIA_DIR o el volumen han cambiado, mueve los archivos de la carpeta anterior a esta.",
+    "missingImages": "Faltan en {dir} {missing} de las últimas {sample} imágenes copiadas. Si OIZO_MEDIA_DIR o el volumen han cambiado, mueve los archivos de la carpeta anterior a esta.",
     "missingClips": "Faltan en {dir} {missing} de los últimos {sample} vídeos copiados: probablemente por la misma causa, o los ha borrado la retención.",
-    "missingModel": "Ya se han identificado detecciones, pero no se encuentra el modelo (caché: {dir}). Si NUXT_CACHE_DIR ha cambiado, mueve la carpeta models/ anterior o vuelve a descargar el modelo (Ajustes > Identificación)."
+    "missingModel": "Ya se han identificado detecciones, pero no se encuentra el modelo (caché: {dir}). Si OIZO_CACHE_DIR ha cambiado, mueve la carpeta models/ anterior o vuelve a descargar el modelo (Ajustes > Identificación)."
   },
   "sun": {
     "atSunrise": "Al amanecer",
@@ -458,7 +458,7 @@
     "topicPrefixHint": "«frigate», salvo que se haya configurado otro.",
     "readOnly": "Frigate en solo lectura",
     "readOnlyHint": "No se escribe nada de vuelta en Frigate (subetiquetas de las especies) ni se envía ninguna notificación push. Las detecciones se siguen recibiendo e identificando. Útil para una instancia de prueba conectada a un Frigate real.",
-    "readOnlyLocked": "Forzado por la variable de entorno NUXT_FRIGATE_READ_ONLY.",
+    "readOnlyLocked": "Forzado por la variable de entorno OIZO_FRIGATE_READ_ONLY.",
     "readOnlyBadge": "Solo lectura",
     "readOnlyBadgeHint": "Frigate está en solo lectura: no se escribe nada en él y no se envía ninguna notificación.",
     "testBroker": "Probar el broker",

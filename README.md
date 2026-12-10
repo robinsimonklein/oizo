@@ -64,12 +64,13 @@ You need [Frigate](https://frigate.video) 0.18 or later with a camera detecting 
 
 ```bash
 curl -O https://raw.githubusercontent.com/robinsimonklein/oizo/main/compose.yaml
+echo "OIZO_APP_SECRET=$(openssl rand -base64 32)" > .env
 docker compose up -d
 ```
 
 Open <http://localhost:3000>. The first screen creates the administrator account, then a short wizard connects Frigate
-and the broker, puts each camera on a site and downloads the identification model. That's it: no environment variable
-is required.
+and the broker, puts each camera on a site and downloads the identification model. The only required variable is
+`OIZO_APP_SECRET`, generated above.
 
 ## Requirements
 
@@ -85,7 +86,12 @@ is required.
 [`compose.yaml`](compose.yaml) pulls the published image (`ghcr.io/robinsimonklein/oizo`) and mounts a single volume,
 `/data`, which holds everything. Oizo listens on port 3000.
 
-Behind an https reverse proxy, remove `ports` and set `NUXT_AUTH_URL=https://oizo.example.org`: the session cookie
+`OIZO_APP_SECRET` is Oizo's root secret: sessions and the encryption of the secrets it stores (Netatmo tokens, the
+broker password) derive their keys from it. The server does not start without it. Keep it stable (changing it signs
+everyone out and forgets the connected services) and out of the `/data` backups: a copy of the database alone then
+reveals none of them. Every variable is prefixed with `OIZO_`.
+
+Behind an https reverse proxy, remove `ports` and set `OIZO_AUTH_URL=https://oizo.example.org`: the session cookie
 becomes `Secure` and only that origin is accepted. `TZ` sets the time of the nightly purge (UTC by default).
 
 To build the image from the sources instead, clone the repository, run `docker build -t oizo .`, and set `image: oizo`
@@ -95,11 +101,11 @@ in `compose.yaml`.
 
 By default everything lives in `/data`:
 
-| Location | Variable            | Content                                                     | Back up   |
-| -------- | ------------------- | ----------------------------------------------------------- | --------- |
-| `/data`  | `NUXT_DB_FILE_NAME` | `db.sqlite` (visits, settings, accounts…) and `auth-secret` | Yes       |
-| `media/` | `NUXT_MEDIA_DIR`    | Images and videos copied from Frigate                       | As needed |
-| `cache/` | `NUXT_CACHE_DIR`    | Identification model, resized images                        | No        |
+| Location | Variable            | Content                                   | Back up   |
+| -------- | ------------------- | ----------------------------------------- | --------- |
+| `/data`  | `OIZO_DB_FILE_NAME` | `db.sqlite` (visits, settings, accounts…) | Yes       |
+| `media/` | `OIZO_MEDIA_DIR`    | Images and videos copied from Frigate     | As needed |
+| `cache/` | `OIZO_CACHE_DIR`    | Identification model, resized images      | No        |
 
 To put the (large) media and the cache on other volumes, see
 [`examples/compose.separate-volumes.yaml`](examples/compose.separate-volumes.yaml). A folder mounted on `/data` must be

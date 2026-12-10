@@ -10,7 +10,7 @@ import { defaultSpec, type ModelSpec, modelSpec, selectedTier } from './model-ca
 import { bestClass } from './prediction';
 
 /**
- * `NUXT_MODEL_PATH` if given (for the chosen model), otherwise the file of the model in the cache folder (see
+ * `OIZO_MODEL_PATH` if given (for the chosen model), otherwise the file of the model in the cache folder (see
  * `dirs.ts`): `birds.onnx` for the default model, `birds-<tier>.onnx` for the others. The default one may also be in the
  * old location in the data volume (migrated at startup), or shipped with the application (`models/` of the Docker
  * image).
