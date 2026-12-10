@@ -19,9 +19,10 @@
         class="bg-elevated block aspect-square w-24 shrink-0 overflow-hidden rounded-md sm:w-32"
       >
         <img
-          :src="`/api/detections/${image.detectionId}/thumbnail.webp`"
+          :src="`/api/detections/${image.detectionId}/${cropFailed ? 'thumbnail.webp' : 'crop.jpg'}`"
           :alt="t('today.bestImage')"
           class="size-full object-cover"
+          @error="cropFailed = true"
         />
       </NuxtLink>
       <p class="text-default text-sm leading-relaxed">{{ tellDay(summary) }}</p>
@@ -64,6 +65,12 @@ const { data: best, refresh: refreshImage } = useFetch<{ image: { detectionId: s
 
 const summary = computed(() => (data.value ? summarizeDay(data.value, days.value) : null));
 const image = computed(() => (summary.value?.visits ? best.value?.image : null));
+// The crop on the bird, Frigate's thumbnail when there is none.
+const cropFailed = ref(false);
+watch(
+  () => image.value?.detectionId,
+  () => (cropFailed.value = false),
+);
 const siteName = computed(() => props.site.name);
 
 useRefresh(() => {

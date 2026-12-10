@@ -103,7 +103,7 @@
             <ul class="divide-default border-default divide-y rounded-lg border">
               <li v-for="item in firsts" :key="item.id">
                 <ULink :to="`/species/${item.id}`" class="hover:bg-muted flex items-center gap-3 px-3 py-2 text-sm">
-                  <VisitThumbnail crop :detection-id="coverOf(item.id)" class="size-10!" />
+                  <VisitThumbnail :detection-id="coverOf(item.id)" class="size-10!" />
                   <span class="text-highlighted grow truncate">{{ item.name }}</span>
                   <UBadge v-if="item.new" :label="t('stats.new')" color="success" variant="subtle" size="sm" />
                   <span class="text-muted shrink-0 tabular-nums">
@@ -119,7 +119,7 @@
             <ol class="space-y-3">
               <li v-for="item in ranking" :key="item.id">
                 <ULink :to="`/species/${item.id}`" class="flex items-center gap-3">
-                  <VisitThumbnail crop :detection-id="coverOf(item.id)" class="size-12!" />
+                  <VisitThumbnail :detection-id="coverOf(item.id)" class="size-12!" />
                   <div class="min-w-0 grow space-y-1">
                     <p class="flex items-baseline justify-between gap-3 text-sm">
                       <span class="text-highlighted truncate">{{ item.name }}</span>
