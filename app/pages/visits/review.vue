@@ -19,15 +19,20 @@
       />
 
       <div v-else-if="current" :key="current.id" class="mx-auto w-full max-w-2xl space-y-4">
-        <div class="bg-muted border-default aspect-video overflow-hidden rounded-lg border">
-          <NuxtImg
-            v-if="current.coverId"
-            :src="`/api/detections/${current.coverId}/snapshot.jpg`"
-            :alt="t('review.imageAlt', { species: speciesLabel(t, current) })"
-            sizes="sm:100vw lg:672px"
-            format="webp"
-            class="size-full object-contain"
-          />
+        <div
+          class="bg-muted border-default flex aspect-video items-center justify-center overflow-hidden rounded-lg border"
+        >
+          <!-- Sized on the image, so that the bird's frame lands on it. -->
+          <div v-if="current.coverId" class="relative h-full max-w-full">
+            <NuxtImg
+              :src="`/api/detections/${current.coverId}/snapshot.jpg`"
+              :alt="t('review.imageAlt', { species: speciesLabel(t, current) })"
+              sizes="sm:100vw lg:672px"
+              format="webp"
+              class="block h-full w-auto max-w-full object-contain"
+            />
+            <BirdFrame v-if="current.coverBox" :box="current.coverBox" />
+          </div>
         </div>
 
         <div>

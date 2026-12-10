@@ -84,16 +84,15 @@ export const regroupVisits = (tx: Transaction, detectionId: string) => {
   // Locked visits stay as they are.
   const found = around.filter(item => item.visitId === null || !known.get(item.visitId)?.lockedAt);
   const previous = new Set(found.flatMap(item => item.visitId ?? []));
-  const reviewed = new Map([...known].filter(([, visit]) => visit.reviewedAt && !visit.lockedAt));
-  // Detections present when the visit was reviewed carry the chosen species, as a certainty. Those that arrived
-  // since keep the model's opinion: another species may always show up.
+  // Detections whose species was set by hand carry it as a certainty. Those still in a visit reviewed with that
+  // species keep that visit (its address, and its species is not recomputed).
   const covered = new Set<string>();
   const detections = found.map(item => {
-    const visit = item.visitId === null ? undefined : reviewed.get(item.visitId);
-    if (!visit || item.startedAt > visit.reviewedAt!) return item;
+    if (!item.reviewedAt) return item;
 
-    covered.add(item.id);
-    return { ...item, speciesId: visit.speciesId, speciesScore: 1 };
+    const visit = item.visitId === null ? undefined : known.get(item.visitId);
+    if (visit?.reviewedAt && visit.speciesId === item.speciesId) covered.add(item.id);
+    return { ...item, speciesScore: 1 };
   });
   const kept = new Set<number>();
 

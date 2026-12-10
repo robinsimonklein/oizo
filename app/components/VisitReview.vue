@@ -14,7 +14,7 @@
         <template v-if="shortcuts" #trailing><UKbd value="enter" size="sm" /></template>
       </UButton>
 
-      <UModal v-model:open="open" :title="t('review.which')" :description="t('review.whichHint')">
+      <SpeciesPicker v-model:open="open" :site-id="visit.siteId" @select="save">
         <UButton
           :label="visit.species ? t('review.other') : t('review.name')"
           icon="i-lucide-search"
@@ -24,17 +24,7 @@
         >
           <template v-if="shortcuts" #trailing><UKbd value="/" size="sm" /></template>
         </UButton>
-
-        <template #body>
-          <UCommandPalette
-            :groups="groups"
-            :fuse="{ resultLimit: 40, fuseOptions: { ignoreDiacritics: true, keys: ['label', 'suffix'] } }"
-            :loading="status === 'pending'"
-            :placeholder="t('review.search')"
-            class="h-80"
-          />
-        </template>
-      </UModal>
+      </SpeciesPicker>
     </div>
 
     <!-- The likely species: one key press is enough to correct. -->
@@ -72,19 +62,6 @@ const { data: suggestions } = useFetch<{ id: number; name: string }[]>(
   { server: false, default: () => [] },
 );
 
-// Loaded on first open only.
-const {
-  data: catalog,
-  status,
-  execute,
-} = useFetch('/api/catalog', {
-  query: { site: () => props.visit.siteId },
-  server: false,
-  immediate: false,
-  default: () => [],
-});
-watch(open, value => value && status.value === 'idle' && execute());
-
 const save = async (speciesId: number) => {
   if (saving.value) return;
   saving.value = speciesId;
@@ -98,17 +75,6 @@ const save = async (speciesId: number) => {
     saving.value = undefined;
   }
 };
-
-const toItem = ({ id, name, scientificName }: { id: number; name: string; scientificName: string | null }) => ({
-  label: name,
-  suffix: scientificName ?? undefined,
-  onSelect: () => save(id),
-});
-// First the species expected on the site, then all the others.
-const groups = computed(() => [
-  { id: 'local', label: t('review.onSite'), items: catalog.value.filter(item => item.local).map(toItem) },
-  { id: 'other', label: t('review.otherSpecies'), items: catalog.value.filter(item => !item.local).map(toItem) },
-]);
 
 const shortcutKeys = computed(() =>
   props.shortcuts && !open.value

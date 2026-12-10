@@ -80,7 +80,8 @@
     "netatmoDenied": "No se concedió el acceso en Netatmo.",
     "netatmoNotConnected": "Netatmo no está conectado.",
     "stationUnavailable": "Esta estación meteorológica no está disponible.",
-    "stationNotConnected": "El servicio de esta estación meteorológica no está conectado."
+    "stationNotConnected": "El servicio de esta estación meteorológica no está conectado.",
+    "detectionOrSpeciesNotFound": "Detección o especie no encontrada."
   },
   "validation": {
     "required": "Obligatorio",
@@ -172,6 +173,7 @@
     "confirmed": "Confirmada",
     "wind": "viento {speed}",
     "detections": "Detecciones ({count})",
+    "companions": "Presentes al mismo tiempo",
     "splitHere": "Dividir la visita aquí",
     "splitBefore": "Dividir la visita antes de esta detección",
     "notABirdTitle": "¿No es un ave?",
@@ -181,7 +183,10 @@
     "mergePrevious": "Fusionar con la anterior",
     "mergeNext": "Fusionar con la siguiente",
     "notABird": "No es un ave",
-    "humidity": "{value} de humedad"
+    "humidity": "{value} de humedad",
+    "correctBird": "Corregir la especie de este pájaro",
+    "birdMoved": "Este pájaro pasó a la visita de su especie.",
+    "birdFrame": "El pájaro de esta visita"
   },
   "notifications": {
     "types": {

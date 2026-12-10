@@ -31,6 +31,7 @@
               ? img(`/api/detections/${visit.coverId}/snapshot.jpg`, { width: 960, format: 'webp' })
               : undefined
           "
+          :frame="visit.coverBox"
         />
 
         <div>
@@ -83,6 +84,15 @@
           <VisitReview :visit="visit" class="mt-3" @reviewed="onReviewed" />
         </div>
 
+        <section v-if="visit.companions.length" class="space-y-2">
+          <h3 class="text-muted text-xs font-medium">{{ t('visit.companions') }}</h3>
+          <ul class="divide-default border-default divide-y overflow-hidden rounded-lg border">
+            <li v-for="companion in visit.companions" :key="companion.id">
+              <VisitRow :visit="companion" />
+            </li>
+          </ul>
+        </section>
+
         <section class="space-y-2">
           <h3 class="text-muted text-xs font-medium">
             {{ t('visit.detections', { count: visit.detections.length }) }}
@@ -112,6 +122,16 @@
                   {{ formatPercent(detection.speciesScore) }}
                 </span>
               </button>
+              <UTooltip :text="t('visit.correctBird')">
+                <UButton
+                  icon="i-lucide-pencil"
+                  color="neutral"
+                  variant="ghost"
+                  :aria-label="t('visit.correctBird')"
+                  :loading="correcting === detection.id && saving"
+                  @click="correcting = detection.id"
+                />
+              </UTooltip>
               <UTooltip v-if="index > 0" :text="t('visit.splitHere')">
                 <UButton
                   icon="i-lucide-scissors"
@@ -127,6 +147,8 @@
           </ul>
         </section>
       </div>
+
+      <SpeciesPicker v-if="visit" v-model:open="picking" :site-id="visit.siteId" @select="correct" />
 
       <UModal v-model:open="dismissOpen" :title="t('visit.notABirdTitle')" :description="t('visit.notABirdHint')">
         <template #footer>
@@ -196,6 +218,38 @@ const split = async (detectionId: string) => {
     toast.add({ title: t('visit.splitDone'), color: 'success' });
   } catch (failure) {
     fail(failure);
+  }
+};
+
+// One bird's species, when it is not the visit's: it then joins the visit of its species.
+const correcting = ref<string>();
+const saving = ref(false);
+const picking = computed({
+  get: () => correcting.value !== undefined && !saving.value,
+  set: value => !value && !saving.value && (correcting.value = undefined),
+});
+const correct = async (speciesId: number) => {
+  const detectionId = correcting.value;
+  if (!detectionId || saving.value) return;
+  saving.value = true;
+  try {
+    const { visitId } = await $fetch<{ visitId: number | null }>(`/api/detections/${detectionId}/species`, {
+      method: 'PUT',
+      body: { speciesId },
+    });
+    if (visitId === visit.value!.id) return await onReviewed();
+
+    toast.add({ title: t('visit.birdMoved'), color: 'success' });
+    // Its only bird gone, the visit no longer exists: follow the bird.
+    if (visit.value!.detections.length === 1 && visitId !== null) {
+      await refreshNuxtData('visits');
+      await navigateTo(`/visits/${visitId}`, { replace: true });
+    } else await onReviewed();
+  } catch (failure) {
+    fail(failure);
+  } finally {
+    saving.value = false;
+    correcting.value = undefined;
   }
 };
 

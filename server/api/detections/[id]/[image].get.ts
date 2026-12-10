@@ -7,6 +7,8 @@ import {
   fileExists,
   serveFile,
 } from '../../../utils/media-store';
+import { fetchBirdImage } from '../../../utils/crop';
+import { CROP_HEIGHT } from '../../../utils/media-copy';
 
 // `crop.jpg`: the detection image cropped on the bird, to illustrate a species.
 const IMAGES: Record<DetectionImage, { frigate: string; type: string }> = {
@@ -43,6 +45,19 @@ export default defineHandler(async event => {
         });
     }
     return serveFile(path!, type, null, cache);
+  }
+
+  // Cropped here on the bird's box once it is known, as when it is copied.
+  const { frigateUrl } = getSettings();
+  if (image === 'crop.jpg' && detection.box && frigateUrl) {
+    const response = await fetchBirdImage(frigateUrl, detection.id, detection.box, {
+      height: CROP_HEIGHT,
+      timeout: 10_000,
+    }).catch(() => null);
+    if (response?.ok) {
+      response.headers.set('cache-control', 'private, max-age=3600');
+      return response;
+    }
   }
 
   return relayFrigate(

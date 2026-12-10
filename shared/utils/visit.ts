@@ -28,7 +28,12 @@ export type Visit = {
   birds: number;
   /** Detection whose image represents the visit. */
   coverId: string | null;
+  /** That detection's bird in its snapshot, to frame it when several birds share the image. */
+  coverBox: Box | null;
 };
+
+/** A bird's box in Frigate's snapshot, relative to the image: x, y, width, height, between 0 and 1. */
+export type Box = [number, number, number, number];
 
 export type VisitDetail = Visit & {
   /** The weather on arrival, if the site is placed. */
@@ -41,13 +46,18 @@ export type VisitDetail = Visit & {
     endedAt: string | null;
     species: string | null;
     speciesScore: number | null;
+    speciesId: number | null;
     identifying: boolean;
     hasSnapshot: boolean;
+    /** Species set by hand on this detection. */
+    reviewed: boolean;
   }[];
   /** The video is copied into the application (otherwise it comes from Frigate, as long as it keeps it). */
   clip: boolean;
   /** Frigate recordings that make up the video, in milliseconds. */
   recordings: Recording[];
+  /** The other visits of the same site at the same time: other species seen alongside. */
+  companions: Visit[];
   /** Neighboring visits of the same site, to merge with. */
   previousId: number | null;
   nextId: number | null;
@@ -76,6 +86,23 @@ export const maxSimultaneous = (detections: { startedAt: Date; endedAt: Date | n
 
   let present = 0;
   return changes.reduce((max, { delta }) => Math.max(max, (present += delta)), 0);
+};
+
+/**
+ * A visit's headcount, counted on the detections of its species only: an unidentified bird, or one taken for another
+ * species, present at the same time may well be another species, which has (or will have) its own visit. A species
+ * set by hand on the visit is also set on its detections. A visit without species, or without any detection of its
+ * species, counts all of them.
+ */
+export const visitBirds = ({
+  speciesId,
+  detections,
+}: {
+  speciesId: number | null;
+  detections: { startedAt: Date; endedAt: Date | null; speciesId: number | null }[];
+}) => {
+  const own = detections.filter(detection => detection.speciesId === speciesId);
+  return maxSimultaneous(speciesId === null || !own.length ? detections : own);
 };
 
 /**

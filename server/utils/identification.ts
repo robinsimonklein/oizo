@@ -3,8 +3,8 @@ import { consola } from 'consola';
 import { cameraTable, detectionTable, speciesTable } from '../database/schema';
 import species from '../database/species.json';
 import { classifyBird } from './classifier';
+import { detectionBox, fetchBirdImage } from './crop';
 import { useDrizzle } from './drizzle';
-import { frigateEndpoint } from './frigate';
 import { getSettings } from './settings';
 import { allowedClasses } from './site-species';
 import { seedSpecies, subLabelName } from './species';
@@ -16,7 +16,7 @@ const BATCH = 200;
 
 const logger = consola.withTag('identify');
 
-/** Identifies finished detections that have not been yet, from their image cropped by Frigate. */
+/** Identifies finished detections that have not been yet, from their snapshot cropped on the bird. */
 export const identifyPending = async () => {
   const { frigateUrl, minSpeciesScore } = getSettings();
   if (!frigateUrl) return 0;
@@ -51,12 +51,16 @@ export const identifyPending = async () => {
         .run();
     };
 
-    const url = frigateEndpoint(frigateUrl, `api/events/${encodeURIComponent(detection.id)}/snapshot.jpg`);
-    url.searchParams.set('crop', '1');
-
+    // Each bird is identified on its own box: with several birds on the same image, each gets its species.
+    const box = await detectionBox(frigateUrl, detection);
     // Frigate unreachable: we will resume on the next run, without counting an attempt.
-    const response = await fetch(url, { signal: AbortSignal.timeout(30_000) }).catch(() => null);
+    if (box === undefined) break;
+    const response = await fetchBirdImage(frigateUrl, detection.id, box).catch((error: unknown) => error as Error);
     if (!response) break;
+    if (response instanceof Error) {
+      fail(response);
+      continue;
+    }
 
     let match: { speciesId: number; score: number } | undefined;
     // A 404 is final: the image has exceeded Frigate's retention.
@@ -85,7 +89,8 @@ export const identifyPending = async () => {
       db.transaction(tx => {
         tx.update(detectionTable)
           .set({ identifiedAt: new Date(), speciesId: match?.speciesId ?? null, speciesScore: match?.score ?? null })
-          .where(eq(detectionTable.id, detection.id))
+          // A species set by hand meanwhile takes precedence.
+          .where(and(eq(detectionTable.id, detection.id), isNull(detectionTable.reviewedAt)))
           .run();
         // Once the species is known, the detection may change visit.
         regroupVisits(tx, detection.id);
