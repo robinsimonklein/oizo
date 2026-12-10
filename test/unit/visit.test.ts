@@ -34,15 +34,13 @@ describe('effectif d’une visite', () => {
   it('ne compte que les oiseaux de son espèce', () => {
     // Two blue tits, and an unidentified bird at the same time.
     const detections = [of(1, 0, 10), of(1, 5, 15), of(null, 5, 15), of(2, 6, 12)];
-    expect(visitBirds({ speciesId: 1, reviewedAt: null, detections })).toBe(2);
+    expect(visitBirds({ speciesId: 1, detections })).toBe(2);
   });
 
-  it('compte tout le monde sans espèce, ou une fois l’espèce choisie à la main', () => {
+  it('compte tout le monde sans espèce, ou sans détection de son espèce', () => {
     const detections = [of(null, 0, 10), of(null, 5, 15)];
-    expect(visitBirds({ speciesId: null, reviewedAt: null, detections })).toBe(2);
-    expect(visitBirds({ speciesId: 1, reviewedAt: at(20), detections })).toBe(2);
-    // Without a detection of its species (corrected species), all of them.
-    expect(visitBirds({ speciesId: 3, reviewedAt: null, detections })).toBe(2);
+    expect(visitBirds({ speciesId: null, detections })).toBe(2);
+    expect(visitBirds({ speciesId: 3, detections })).toBe(2);
   });
 });
 

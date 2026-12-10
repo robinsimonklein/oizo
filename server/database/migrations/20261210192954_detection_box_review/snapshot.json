@@ -1,7 +1,7 @@
 {
   "version": "7",
   "dialect": "sqlite",
-  "id": "63ac9dbf-aa72-49fd-8a46-95c42b9bc79f",
+  "id": "e7be8f39-1e82-4ad8-a2de-2ea16c4e1604",
   "prevIds": [
     "ae4c72e7-24c4-4f6d-af09-3ea70ad29b3e"
   ],
@@ -406,6 +406,16 @@
       "table": "detection",
       "name": "box",
       "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "detection",
+      "name": "reviewed_at",
+      "type": "integer",
       "notNull": false,
       "autoincrement": false,
       "default": null,

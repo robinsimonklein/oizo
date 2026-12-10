@@ -1,38 +1,85 @@
 import { and, count, desc, eq, gte, inArray, isNotNull } from 'drizzle-orm';
 import { DEFAULT_LOCALE, type Locale } from '../../shared/utils/locale';
-import { speciesTable, visitTable } from '../database/schema';
+import { detectionTable, speciesTable, visitTable } from '../database/schema';
 import { useDrizzle } from './drizzle';
 import { getSettings } from './settings';
 import { nameColumn, subLabelName } from './species';
 import { writeSubLabel } from './sub-label';
 import { regroupVisits } from './visits';
 
-/** Sets a visit's species by hand: the same to confirm, another to correct. */
+type Detection = typeof detectionTable.$inferSelect;
+
+/** What a species set by hand changes on a detection: the model's score only applies to the species it suggested. */
+const handSet = (detection: Detection, speciesId: number, now: Date) => ({
+  speciesId,
+  speciesScore: detection.speciesId === speciesId ? detection.speciesScore : null,
+  reviewedAt: now,
+  // Not identified yet: the model will not come back over it.
+  identifiedAt: detection.identifiedAt ?? now,
+});
+
+/**
+ * Sets a visit's species by hand: the same to confirm, another to correct. It only applies to the detections without
+ * species or of the visit's species: a bird the model took for another species may be one, present at the same time.
+ */
 export const reviewVisit = async (visitId: number, speciesId: number) => {
   const db = useDrizzle();
   const species = db.select().from(speciesTable).where(eq(speciesTable.id, speciesId)).get();
   const visit = await db.query.visitTable.findFirst({ where: { id: visitId }, with: { detections: true } });
   if (!species || !visit) return false;
 
+  const concerned = visit.detections.filter(
+    detection => detection.speciesId === null || detection.speciesId === visit.speciesId,
+  );
+  const now = new Date();
   db.transaction(tx => {
     tx.update(visitTable)
       .set({
         speciesId,
         // The model's score only applies to the species it had suggested.
         speciesScore: visit.speciesId === speciesId ? visit.speciesScore : null,
-        reviewedAt: new Date(),
+        reviewedAt: now,
       })
       .where(eq(visitTable.id, visitId))
       .run();
-    // A neighboring visit of the same species may join it.
+    for (const detection of concerned)
+      tx.update(detectionTable)
+        .set(handSet(detection, speciesId, now))
+        .where(eq(detectionTable.id, detection.id))
+        .run();
+    // A neighboring visit of the same species may join it, a bird of another species may leave it.
     if (visit.detections[0]) regroupVisits(tx, visit.detections[0].id);
   });
 
   const { frigateUrl } = getSettings();
   if (frigateUrl) {
-    await Promise.all(visit.detections.map(({ id }) => writeSubLabel(frigateUrl, id, subLabelName(species), 1)));
+    await Promise.all(concerned.map(({ id }) => writeSubLabel(frigateUrl, id, subLabelName(species), 1)));
   }
   return true;
+};
+
+/**
+ * Sets one detection's species by hand, when several birds share a visit: it joins the visit of its species (or
+ * opens one). Returns the visit it ends up in.
+ */
+export const reviewDetection = async (detectionId: string, speciesId: number) => {
+  const db = useDrizzle();
+  const species = db.select().from(speciesTable).where(eq(speciesTable.id, speciesId)).get();
+  const detection = db.select().from(detectionTable).where(eq(detectionTable.id, detectionId)).get();
+  if (!species || !detection || detection.dismissedAt) return undefined;
+
+  const visitId = db.transaction(tx => {
+    tx.update(detectionTable)
+      .set(handSet(detection, speciesId, new Date()))
+      .where(eq(detectionTable.id, detectionId))
+      .run();
+    regroupVisits(tx, detectionId);
+    return tx.select().from(detectionTable).where(eq(detectionTable.id, detectionId)).get()?.visitId ?? null;
+  });
+
+  const { frigateUrl } = getSettings();
+  if (frigateUrl) await writeSubLabel(frigateUrl, detectionId, subLabelName(species), 1);
+  return { visitId };
 };
 
 /**

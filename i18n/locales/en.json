@@ -80,7 +80,8 @@
     "netatmoDenied": "Access was not granted on Netatmo.",
     "netatmoNotConnected": "Netatmo is not connected.",
     "stationUnavailable": "This weather station is not available.",
-    "stationNotConnected": "The service of this weather station is not connected."
+    "stationNotConnected": "The service of this weather station is not connected.",
+    "detectionOrSpeciesNotFound": "Detection or species not found."
   },
   "validation": {
     "required": "Required",
@@ -182,7 +183,10 @@
     "mergePrevious": "Merge with the previous one",
     "mergeNext": "Merge with the next one",
     "notABird": "Not a bird",
-    "humidity": "{value} humidity"
+    "humidity": "{value} humidity",
+    "correctBird": "Correct this bird’s species",
+    "birdMoved": "This bird moved to the visit of its species.",
+    "birdFrame": "The bird of this visit"
   },
   "notifications": {
     "types": {

@@ -19,6 +19,7 @@ const visit = {
   endedAt: '2026-12-08T10:01:10.000Z',
   birds: 1,
   coverId: null,
+  coverBox: null,
 };
 
 describe('ligne d’une visite', () => {

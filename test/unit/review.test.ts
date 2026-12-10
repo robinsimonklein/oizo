@@ -1,9 +1,9 @@
-import { eq } from 'drizzle-orm';
+import { and, eq, isNull } from 'drizzle-orm';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { detectionTable, speciesTable } from '../../server/database/schema';
 import { useDrizzle } from '../../server/utils/drizzle';
 import { ingestDetection } from '../../server/utils/ingest';
-import { reviewVisit, suggestSpecies } from '../../server/utils/review';
+import { reviewDetection, reviewVisit, suggestSpecies } from '../../server/utils/review';
 import { listSeenSpecies } from '../../server/utils/seen-species';
 import { findVisits } from '../../server/utils/visit';
 import { seedSpecies } from '../../server/utils/species';
@@ -13,14 +13,15 @@ const subLabels: unknown[] = [];
 const idOf = (frenchName: string) =>
   useDrizzle().select().from(speciesTable).where(eq(speciesTable.frenchName, frenchName)).get()!.id;
 
-// What identification leaves behind: the model's species on the detection, then a grouping.
+// What identification leaves behind: the model's species on the detection (unless set by hand), then a grouping.
 const identify = (id: string, frenchName: string, score: number) => {
   useDrizzle()
     .update(detectionTable)
     .set({ speciesId: idOf(frenchName), speciesScore: score })
-    .where(eq(detectionTable.id, id))
+    .where(and(eq(detectionTable.id, id), isNull(detectionTable.reviewedAt)))
     .run();
 };
+const stored = (id: string) => useDrizzle().select().from(detectionTable).where(eq(detectionTable.id, id)).get()!;
 
 beforeEach(() => {
   emptyDatabase();
@@ -44,13 +45,15 @@ afterEach(() => {
 });
 
 describe('correction d’une visite', () => {
-  it('remplace l’espèce, l’écrit dans Frigate et garde l’avis du modèle', async () => {
+  it('remplace l’espèce, la reporte sur ses détections et l’écrit dans Frigate', async () => {
     const [visit] = await visits();
 
     expect(await reviewVisit(visit!.id, idOf('Geai des chênes'))).toBe(true);
 
     expect(await visits()).toMatchObject([{ id: visit!.id, species: 'Geai des chênes', score: null }]);
-    expect(useDrizzle().select().from(detectionTable).get()!.speciesId).toBe(idOf('Pie bavarde'));
+    // The model's score was for another species.
+    expect(stored('a')).toMatchObject({ speciesId: idOf('Geai des chênes'), speciesScore: null });
+    expect(stored('a').reviewedAt).not.toBeNull();
     // Frigate's sub-label is in a stable language, whoever reviews.
     expect(subLabels).toEqual([{ subLabel: 'Eurasian jay', subLabelScore: 1 }]);
   });
@@ -105,9 +108,66 @@ describe('correction d’une visite', () => {
     expect(await visits()).toMatchObject([{ score: 0.55 }]);
   });
 
+  it('laisse de côté un oiseau que le modèle voyait d’une autre espèce', async () => {
+    // Two hesitant birds at the same time: together, for lack of better.
+    ingestDetection(detection('b', 5, 12));
+    identify('b', 'Geai des chênes', 0.5);
+    ingestDetection(detection('b', 5, 12));
+    const [visit] = await visits();
+    expect(visit).toMatchObject({ species: 'Pie bavarde', detections: ['a', 'b'] });
+
+    await reviewVisit(visit!.id, idOf('Pie bavarde'));
+
+    expect(stored('b')).toMatchObject({ speciesId: idOf('Geai des chênes'), reviewedAt: null });
+    expect(subLabels).toEqual([{ subLabel: 'Eurasian magpie', subLabelScore: 1 }]);
+    expect(await visits()).toMatchObject([
+      { id: visit!.id, species: 'Pie bavarde', detections: ['a'] },
+      { species: 'Geai des chênes', detections: ['b'] },
+    ]);
+  });
+
   it('refuse une visite ou une espèce inconnue', async () => {
     expect(await reviewVisit(999, idOf('Pie bavarde'))).toBe(false);
     expect(await reviewVisit((await visits())[0]!.id, 999_999)).toBe(false);
+  });
+});
+
+describe('correction d’un oiseau', () => {
+  it('l’envoie dans la visite de son espèce, et l’écrit dans Frigate', async () => {
+    ingestDetection(detection('b', 5, 12));
+    ingestDetection(detection('b', 5, 12));
+    const [visit] = await visits();
+    expect(visit).toMatchObject({ detections: ['a', 'b'] });
+
+    const moved = await reviewDetection('b', idOf('Geai des chênes'));
+
+    const after = await visits();
+    expect(after).toMatchObject([
+      { species: 'Pie bavarde', detections: ['a'] },
+      { species: 'Geai des chênes', detections: ['b'] },
+    ]);
+    expect(moved).toEqual({ visitId: after[1]!.id });
+    expect(stored('b')).toMatchObject({ speciesId: idOf('Geai des chênes'), speciesScore: null });
+    expect(subLabels).toEqual([{ subLabel: 'Eurasian jay', subLabelScore: 1 }]);
+  });
+
+  it('le sort d’une visite revue d’une autre espèce', async () => {
+    ingestDetection(detection('b', 5, 12));
+    ingestDetection(detection('b', 5, 12));
+    const [visit] = await visits();
+    await reviewVisit(visit!.id, idOf('Pie bavarde'));
+
+    await reviewDetection('b', idOf('Geai des chênes'));
+
+    expect(await visits()).toMatchObject([
+      { id: visit!.id, species: 'Pie bavarde', detections: ['a'] },
+      { species: 'Geai des chênes', detections: ['b'] },
+    ]);
+  });
+
+  it('refuse une détection ou une espèce inconnue', async () => {
+    expect(await reviewDetection('z', idOf('Pie bavarde'))).toBeUndefined();
+    expect(await reviewDetection('a', 999_999)).toBeUndefined();
   });
 });
 

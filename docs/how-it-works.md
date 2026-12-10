@@ -31,7 +31,8 @@ Detections are grouped into visits: same site, same species, less than 60 s apar
 no species joins the visit in progress; a hesitant identification only joins a visit of the same species, so that two
 different birds present together do not get mixed up. Several species at the feeder at the same time therefore give
 one visit each, and a visit's page lists the others present alongside. A visit's headcount (the most birds of its
-species seen at the same time) only counts the detections of its species, unless its species was set by hand.
+species seen at the same time) only counts the detections of its species. Lists show each bird cropped on its own box,
+and the main image of a visit frames its bird.
 
 The same address serves images, live view (go2rtc's H.264 stream over MSE, relayed by websocket, cut after 5 min;
 iOS 17.1 or later on iPhone) and videos (HLS), relayed by the application to signed-in accounts: the browser does not
@@ -66,8 +67,11 @@ Species names: [IOC World Bird List](https://worldbirdnames.org) 15.2, CC BY 3.0
 ## Correcting and sorting
 
 On a visit, "That's right" confirms the species; the suggested species (those of the detections, then the most frequent
-on the site) correct it in one gesture, and the palette lets you pick another. A confirmed or corrected visit is no
-longer recomputed; detections keep the model's opinion.
+on the site) correct it in one gesture, and the palette lets you pick another. The species set by hand goes to the
+visit's detections without species or of its former species (`detection.reviewed_at`), and to their sub-label in
+Frigate: a bird the model saw as another species, present at the same time, is left as it is. A confirmed or corrected
+visit is no longer recomputed. The pencil on a detection corrects that bird alone: it then joins the visit of its
+species, or opens one.
 
 The "To review" queue (`/visits/review`) runs through uncertain visits with the keyboard: Enter confirms, `1` to `4`
 pick a suggested species, `/` opens the palette, → skips, `x` removes ("Not a bird").

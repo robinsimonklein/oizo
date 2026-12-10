@@ -295,6 +295,9 @@ export const detectionTable = snakeCase.table(
     // Frigate before identifying: the bird is identified on a crop of its own box, not on a wider image that may
     // hold other birds.
     box: text({ mode: 'json' }).$type<[number, number, number, number]>(),
+    // Species set by hand on this detection (on its own, or for its visit): it is then taken as certain, and the model
+    // no longer changes it.
+    reviewedAt: integer({ mode: 'timestamp_ms' }),
   },
   t => [index('detection_visit_id_idx').on(t.visitId)],
 );

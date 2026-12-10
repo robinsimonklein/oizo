@@ -37,6 +37,7 @@ export const toVisit = (visit: VisitRow, locale: Locale = DEFAULT_LOCALE): Visit
     detections,
   } = visit;
 
+  const cover = coverOf(detections, speciesId);
   const identifying = !species && detections.some(detection => awaitsIdentification(detection, MAX_ATTEMPTS));
 
   return {
@@ -58,7 +59,8 @@ export const toVisit = (visit: VisitRow, locale: Locale = DEFAULT_LOCALE): Visit
     startedAt: startedAt.toISOString(),
     endedAt: endedAt?.toISOString() ?? null,
     birds: visitBirds(visit),
-    coverId: coverOf(detections, speciesId)?.id ?? null,
+    coverId: cover?.id ?? null,
+    coverBox: cover?.box ?? null,
   };
 };
 

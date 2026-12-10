@@ -1,1 +1,0 @@
-ALTER TABLE `detection` ADD `box` text;

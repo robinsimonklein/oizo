@@ -3,10 +3,10 @@ import sharp from 'sharp';
 import { z } from 'zod';
 import { detectionTable } from '../database/schema';
 import { useDrizzle } from './drizzle';
+import type { Box } from '../../shared/utils/visit';
 import { frigateEndpoint } from './frigate';
 
-/** A bird's box in Frigate's snapshot, relative to the image: x, y, width, height, between 0 and 1. */
-export type Box = [number, number, number, number];
+export type { Box };
 
 /** Margin kept around the bird on each side, as a share of its longest side: the model saw birds with some background. */
 const MARGIN = 0.15;

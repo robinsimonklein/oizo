@@ -89,7 +89,8 @@ export const identifyPending = async () => {
       db.transaction(tx => {
         tx.update(detectionTable)
           .set({ identifiedAt: new Date(), speciesId: match?.speciesId ?? null, speciesScore: match?.score ?? null })
-          .where(eq(detectionTable.id, detection.id))
+          // A species set by hand meanwhile takes precedence.
+          .where(and(eq(detectionTable.id, detection.id), isNull(detectionTable.reviewedAt)))
           .run();
         // Once the species is known, the detection may change visit.
         regroupVisits(tx, detection.id);

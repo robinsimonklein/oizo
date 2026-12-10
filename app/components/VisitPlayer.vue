@@ -1,6 +1,17 @@
 <template>
   <div class="bg-muted border-default relative aspect-video shrink-0 overflow-hidden rounded-lg border">
-    <video ref="video" :poster="poster" controls playsinline muted preload="metadata" class="size-full" />
+    <video
+      ref="video"
+      :poster="poster"
+      controls
+      playsinline
+      muted
+      preload="metadata"
+      class="size-full"
+      @play="started = true"
+    />
+    <!-- On the poster only: the video moves on. -->
+    <BirdFrame v-if="frame && poster && !started" :box="frame" />
     <UBadge
       v-if="unavailable"
       :label="t('visit.videoUnavailable')"
@@ -14,12 +25,18 @@
 <script setup lang="ts">
 import type Hls from 'hls.js';
 
-const props = defineProps<{ src: string; poster?: string }>();
+const props = defineProps<{
+  src: string;
+  poster?: string;
+  /** The bird to frame on the poster, when several may share it. */
+  frame?: Box | null;
+}>();
 
 const t = useTranslate();
 
 const video = useTemplateRef('video');
 const unavailable = ref(false);
+const started = ref(false);
 let hls: Hls | undefined;
 let destroyed = false;
 
