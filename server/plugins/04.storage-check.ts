@@ -8,7 +8,7 @@ const logger = consola.withTag('storage');
 export default definePlugin(() => {
   if (import.meta.dev || import.meta.prerender) return;
 
-  const { database, media, cache, problems } = checkStorage();
-  logger.info(`Database: ${database} · media: ${media} · cache: ${cache}`);
+  // The folders themselves are listed in the startup banner (`05.banner.ts`).
+  const { problems } = checkStorage();
   for (const problem of problems) logger.warn(problem);
 });
