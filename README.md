@@ -175,7 +175,7 @@ notifications and media.
 
 ## Development
 
-Node 24, pnpm. Nuxt 4 in v5 compatibility mode with Nitro 3 (release candidate), Nuxt UI, Drizzle and SQLite
+Node 26, pnpm. Nuxt 4 in v5 compatibility mode with Nitro 3 (release candidate), Nuxt UI, Drizzle and SQLite
 (`node:sqlite`), better-auth.
 
 ```bash

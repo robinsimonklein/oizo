@@ -1,15 +1,16 @@
 # Ready-to-use image: data (database, settings, secret) in the /data volume, everything else is set in the
 # application. The identification model is bundled if present in `models/` at build time.
 
-FROM node:24-bookworm-slim AS build
+FROM node:26-bookworm-slim AS build
 WORKDIR /app
-RUN corepack enable
+# Node 25+ no longer bundles corepack: install it, it then follows `packageManager` in package.json.
+RUN npm install -g corepack@0.37 && corepack enable
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml .npmrc* ./
 RUN pnpm install --frozen-lockfile
 COPY . .
 RUN pnpm build
 
-FROM node:24-bookworm-slim
+FROM node:26-bookworm-slim
 WORKDIR /app
 ENV NODE_ENV=production \
     HOST=0.0.0.0 \

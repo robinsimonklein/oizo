@@ -4,6 +4,7 @@
   "type": "module",
   "private": true,
   "license": "MIT",
+  "packageManager": "pnpm@11.28.13",
   "scripts": {
     "build": "nuxt build",
     "dev": "nuxt dev",
@@ -50,7 +51,7 @@
     "@nuxt/eslint": "1.17.0",
     "@nuxt/test-utils": "^4.4.0",
     "@playwright/test": "^1.65.2",
-    "@types/node": "^24.19.4",
+    "@types/node": "^26.6.11",
     "@types/suncalc": "^1.9.2",
     "@types/web-push": "^3.6.4",
     "@vue/test-utils": "^2.6.0",
