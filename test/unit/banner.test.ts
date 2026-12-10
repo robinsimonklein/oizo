@@ -1,5 +1,9 @@
+import { stripVTControlCharacters } from 'node:util';
 import { describe, expect, it } from 'vitest';
-import { type BannerInfo, bannerMessage, listenAddress, safeUrl } from '../../server/utils/banner';
+import { type BannerInfo, bannerMessage as coloured, listenAddress, safeUrl } from '../../server/utils/banner';
+
+// Colours depend on the terminal (forced on in CI): compared without them.
+const bannerMessage = (info: BannerInfo) => stripVTControlCharacters(coloured(info));
 
 const INFO: BannerInfo = {
   version: '0.4.0',
