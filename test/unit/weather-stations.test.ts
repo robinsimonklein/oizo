@@ -139,28 +139,32 @@ describe('Netatmo connection', () => {
 });
 
 describe('Netatmo answers', () => {
-  it('lists the stations that have outdoor modules', () => {
+  it('offers the station by its outdoor modules, not its indoor base', () => {
+    // Shaped like a real answer: the base is the indoor module, and names the station.
     const stations = parseStations({
       devices: [
         {
           _id: '70:ee:50:00:00:01',
           type: 'NAMain',
-          station_name: 'Jardin',
+          station_name: 'Salon (Intérieur)',
+          home_name: 'Salon',
+          module_name: 'Intérieur',
           modules: [
-            { _id: '02:00:00:00:00:01', type: 'NAModule1' },
-            { _id: '05:00:00:00:00:01', type: 'NAModule3' },
-            { _id: '03:00:00:00:00:01', type: 'NAModule4' },
+            { _id: '02:00:00:00:00:01', type: 'NAModule1', module_name: 'Extérieur' },
+            // Unreachable for now (no `dashboard_data`): kept, it will report again.
+            { _id: '05:00:00:00:00:01', type: 'NAModule3', module_name: 'Pluviomètre' },
+            { _id: '03:00:00:00:00:01', type: 'NAModule4', module_name: 'Chambre' },
           ],
         },
         // Indoor only: nothing to say about the feeder's weather.
-        { _id: '70:ee:50:00:00:02', type: 'NAMain', station_name: 'Salon', modules: [] },
+        { _id: '70:ee:50:00:00:02', type: 'NAMain', station_name: 'Bureau', modules: [] },
       ],
     });
     expect(stations).toEqual([
       {
         provider: 'netatmo',
         id: '70:ee:50:00:00:01',
-        name: 'Jardin',
+        name: 'Salon · Extérieur, Pluviomètre',
         fields: ['temperature', 'humidity', 'precipitation'],
         config: { deviceId: '70:ee:50:00:00:01', outdoorId: '02:00:00:00:00:01', rainId: '05:00:00:00:00:01' },
       },
@@ -337,6 +341,8 @@ describe('station and Open-Meteo together', () => {
     await refreshStation({ ...linked!, lastReadingAt: at('11:15') }, now);
     expect(calls[0]!.url.searchParams.get('date_begin')).toBe(String(Date.parse('2026-12-09T10:15:00Z') / 1000));
     expect(siteStations(translator('en')).get(site.id)).toMatchObject({ name: 'Jardin', lastError: null });
+    // The outdoor module, never the indoor base, is asked for readings.
+    expect(calls[0]!.url.searchParams.get('module_id')).toBe('outdoor');
 
     // A failure is kept on the station, and Open-Meteo is left alone.
     answerFetch(() => Response.json({ error: { code: 26, message: 'User usage reached' } }, { status: 403 }));

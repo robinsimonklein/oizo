@@ -31,21 +31,26 @@ const MEASURES: { module: keyof NetatmoStation; types: string[]; fields: Station
 type Module = { _id: string; type: string; module_name?: string };
 type Device = Module & { station_name?: string; home_name?: string; modules?: Module[] };
 
-/** Stations of `getstationsdata` that have at least one outdoor module. */
+/**
+ * Stations of `getstationsdata` that have at least one outdoor module. Netatmo names the station after its indoor base
+ * ("Salon (Intérieur)"), while readings come from the outdoor modules: the choice is named after those ("Salon ·
+ * Extérieur, Pluviomètre"). A module that is unreachable for now is kept: it will report again.
+ */
 export const parseStations = (body: { devices?: Device[] }): StationOffer[] =>
   (body.devices ?? [])
     .filter(device => device.type === 'NAMain')
     .flatMap(device => {
-      const find = (type: string) => device.modules?.find(module => module.type === type)?._id;
+      const find = (type: string) => device.modules?.find(module => module.type === type);
+      const outdoor = { outdoorId: find('NAModule1'), windId: find('NAModule2'), rainId: find('NAModule3') };
       const config: NetatmoStation = {
         deviceId: device._id,
-        outdoorId: find('NAModule1'),
-        windId: find('NAModule2'),
-        rainId: find('NAModule3'),
+        ...Object.fromEntries(Object.entries(outdoor).flatMap(([key, module]) => (module ? [[key, module._id]] : []))),
       };
       const fields = fieldsOf(config);
       if (!fields.length) return [];
-      const name = device.station_name || device.home_name || device.module_name || device._id;
+      const home = device.home_name || device.station_name || device._id;
+      const modules = Object.values(outdoor).flatMap(module => (module?.module_name ? [module.module_name] : []));
+      const name = modules.length ? `${home} · ${modules.join(', ')}` : home;
       return [{ provider: NETATMO, id: device._id, name, fields, config }];
     });
 
