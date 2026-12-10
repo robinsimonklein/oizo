@@ -754,7 +754,8 @@
       "connectedSince": "Verbunden seit {date} · wähle die Station jedes Standorts unter Standorte und Kameras",
       "done": "Netatmo ist verbunden.",
       "failed": "Netatmo konnte nicht verbunden werden",
-      "setup": "Einrichtung"
+      "setup": "Einrichtung",
+      "openDeveloper": "dev.netatmo.com öffnen"
     }
   }
 }

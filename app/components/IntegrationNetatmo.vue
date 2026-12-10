@@ -49,17 +49,19 @@
 
       <!-- Setup: open until connected, then behind the Setup button. -->
       <UForm v-if="setupOpen" :state="state" class="space-y-4" @submit="save">
-        <p class="text-muted text-sm">
-          {{ t('integrations.netatmo.steps') }}
-          <ULink
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <p class="text-muted text-sm">{{ t('integrations.netatmo.steps') }}</p>
+          <UButton
+            :label="t('integrations.netatmo.openDeveloper')"
+            trailing-icon="i-lucide-external-link"
             to="https://dev.netatmo.com/apps"
             target="_blank"
             external
-            class="text-primary inline-flex items-center"
-          >
-            <UIcon name="i-lucide-external-link" class="size-3.5" />
-          </ULink>
-        </p>
+            color="neutral"
+            variant="outline"
+            size="sm"
+          />
+        </div>
         <UFormField :label="t('integrations.netatmo.redirectUri')">
           <UInput :model-value="status.redirectUri" readonly class="w-full font-mono" :ui="{ trailing: 'pe-1' }">
             <template #trailing>

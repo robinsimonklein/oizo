@@ -754,7 +754,8 @@
       "connectedSince": "Connecté depuis le {date} · choisissez la station de chaque site dans Sites et caméras",
       "done": "Netatmo est connecté.",
       "failed": "Impossible de connecter Netatmo",
-      "setup": "Configuration"
+      "setup": "Configuration",
+      "openDeveloper": "Ouvrir dev.netatmo.com"
     }
   }
 }
