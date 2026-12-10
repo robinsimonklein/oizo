@@ -1,0 +1,105 @@
+# Oizo staging: the application built from this checkout, with a real Frigate, an MQTT broker and a fake camera that
+# plays a video (or relays a live stream) instead of a real feeder. For trying a branch end to end before a release,
+# and for contributors without a camera. See README.md next to this file.
+#
+#   cp .env.example .env   # then set OIZO_APP_SECRET and OIZO_STAGING_SOURCE_URL
+#   docker compose up -d --build
+#
+# Oizo on http://localhost:3300, Frigate's API and interface (no authentication) on http://localhost:5300. Both ports
+# are bound to 127.0.0.1 only. Everything is separate from any other Oizo: own project name, own volumes.
+
+name: oizo-staging
+
+services:
+  oizo:
+    build:
+      # The repository root: the image is built from the code next to this file, not pulled from the registry.
+      context: ../..
+    image: oizo-staging:local
+    restart: unless-stopped
+    ports:
+      - '127.0.0.1:${OIZO_STAGING_PORT:-3300}:3000'
+    volumes:
+      - oizo_data:/data
+    environment:
+      TZ: ${TZ:-Europe/Paris}
+      OIZO_APP_SECRET: ${OIZO_APP_SECRET:?set OIZO_APP_SECRET in .env, for example with openssl rand -base64 32}
+      # The public address, when staging is served over https (Dokploy's domain for example). Empty locally.
+      OIZO_AUTH_URL: ${OIZO_AUTH_URL:-}
+      # Reverse proxies allowed to name the client in X-Forwarded-For (Docker's private ranges cover Dokploy's Traefik).
+      OIZO_TRUSTED_PROXIES: ${OIZO_TRUSTED_PROXIES:-172.16.0.0/12}
+      # Prefilled on first launch: the Frigate and the broker of this compose.
+      OIZO_FRIGATE_URL: http://frigate:5000
+      OIZO_MQTT_URL: mqtt://mosquitto:1883
+    depends_on:
+      - frigate
+      - mosquitto
+    logging: &logging
+      driver: json-file
+      options:
+        max-size: '10m'
+        max-file: '3'
+    healthcheck:
+      test:
+        [
+          'CMD',
+          'node',
+          '-e',
+          "fetch('http://localhost:3000/api/setup').then(r => process.exit(r.ok ? 0 : 1), () => process.exit(1))",
+        ]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # Plays OIZO_STAGING_SOURCE_URL as an RTSP camera, rtsp://camera:8554/feeder (see camera/camera.sh).
+  camera:
+    build:
+      context: ./camera
+    image: oizo-staging-camera:local
+    restart: unless-stopped
+    volumes:
+      # Local video files, read as /videos/<name>. The folder is ignored by git.
+      - ${OIZO_STAGING_VIDEOS_DIR:-./videos}:/videos:ro
+    environment:
+      TZ: ${TZ:-Europe/Paris}
+      OIZO_STAGING_SOURCE_URL: ${OIZO_STAGING_SOURCE_URL:?set OIZO_STAGING_SOURCE_URL in .env (a video file or a live stream)}
+      OIZO_STAGING_SOURCE_MODE: ${OIZO_STAGING_SOURCE_MODE:-auto}
+      OIZO_STAGING_SOURCE_START: ${OIZO_STAGING_SOURCE_START:-00:00}
+    logging: *logging
+
+  frigate:
+    image: ghcr.io/blakeblackshear/frigate:${OIZO_STAGING_FRIGATE_TAG:-0.18.4}
+    restart: unless-stopped
+    stop_grace_period: 30s
+    shm_size: '256mb'
+    # The versioned configuration is copied over Frigate's own at every start: changes made in Frigate's interface
+    # last until the next restart, and nothing is ever written back into this checkout.
+    entrypoint: ['/bin/sh', '-c', 'cp /staging/config.yml /config/config.yml && exec /init']
+    ports:
+      - '127.0.0.1:${OIZO_STAGING_FRIGATE_PORT:-5300}:5000'
+    volumes:
+      - ./frigate/config.yml:/staging/config.yml:ro
+      - frigate_config:/config
+      - frigate_media:/media/frigate
+      - type: tmpfs
+        target: /tmp/cache
+        tmpfs:
+          size: 500000000
+    environment:
+      TZ: ${TZ:-Europe/Paris}
+    depends_on:
+      - camera
+      - mosquitto
+    logging: *logging
+
+  # Anonymous broker, reachable only on this compose's network.
+  mosquitto:
+    image: eclipse-mosquitto:${OIZO_STAGING_MOSQUITTO_TAG:-2.1.4-alpine}
+    restart: unless-stopped
+    command: ['mosquitto', '-c', '/mosquitto-no-auth.conf']
+    logging: *logging
+
+volumes:
+  oizo_data:
+  frigate_config:
+  frigate_media:

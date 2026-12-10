@@ -202,6 +202,10 @@ pnpm test:e2e                                  # or: pnpm exec playwright test -
 `playwright test` alone reuses the last `pnpm build`. The two visit tests wait for the identification task, which runs
 every minute. `E2E_SERVER_LOGS=1` shows the application's logs.
 
+[`dev/staging/`](dev/staging/README.md) runs the whole chain without a feeder: the application built from the
+code, a real Frigate, an MQTT broker and a fake camera that plays a feeder video aligned on the clock, or relays a live
+stream (`docker compose up -d --build`).
+
 ## Credits
 
 - Inspiration: [YA-WAMF](https://github.com/Jellman86/YetAnother-WhosAtMyFeeder) (Yet Another WhosAtMyFeeder), whose

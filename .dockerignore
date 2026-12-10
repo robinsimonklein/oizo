@@ -13,3 +13,4 @@ scripts/*
 !scripts/reset-password.mjs
 *.log
 .DS_Store
+dev

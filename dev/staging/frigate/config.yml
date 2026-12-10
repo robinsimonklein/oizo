@@ -1,0 +1,72 @@
+# Frigate for Oizo staging: detection only (Oizo identifies the species), one camera, the fake one of this compose.
+# Copied over Frigate's configuration at every start (see compose.yaml).
+
+mqtt:
+  enabled: true
+  host: mosquitto
+  port: 1883
+
+detectors:
+  cpu:
+    type: cpu
+    num_threads: 2
+
+go2rtc:
+  streams:
+    # Same name as the camera: Oizo's live view asks go2rtc for the camera's stream.
+    feeder:
+      - rtsp://camera:8554/feeder
+
+cameras:
+  feeder:
+    enabled: true
+    ffmpeg:
+      inputs:
+        - path: rtsp://127.0.0.1:8554/feeder
+          input_args: preset-rtsp-restream
+          roles:
+            - detect
+            - record
+    detect:
+      enabled: true
+      width: 640
+      height: 360
+      fps: 4
+    objects:
+      track:
+        - bird
+      filters:
+        bird:
+          min_score: 0.45
+          threshold: 0.6
+
+review:
+  alerts:
+    labels:
+      - bird
+  detections:
+    labels:
+      - bird
+
+# Oizo identifies from the snapshots and copies the videos it keeps: Frigate's own copies can go quickly.
+snapshots:
+  enabled: true
+  bounding_box: false
+  retain:
+    default: 3
+
+record:
+  enabled: true
+  motion:
+    days: 1
+  alerts:
+    retain:
+      days: 3
+  detections:
+    retain:
+      days: 3
+
+birdseye:
+  enabled: false
+
+version: 0.18-0

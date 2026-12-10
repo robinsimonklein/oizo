@@ -1,0 +1,11 @@
+# Only RTSP, one path. Every other setting keeps mediamtx's default.
+rtmp: no
+hls: no
+webrtc: no
+srt: no
+
+paths:
+  feeder:
+    # Publishes the source; started with the server, started again whenever it exits (end of the video, lost stream).
+    runOnInit: /camera.sh
+    runOnInitRestart: yes
