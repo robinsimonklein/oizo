@@ -9,7 +9,7 @@ depends on it, and nothing specific to it belongs here.
 ## App
 
 Nuxt 4 in v5 compatibility mode with Nitro 3 (release candidate), Nuxt UI, Drizzle + SQLite in WAL mode (`node:sqlite`),
-better-auth. pnpm, Node 24. Commands are in `README.md`; before handing back: `pnpm lint`, `pnpm typecheck`,
+better-auth. pnpm, Node 26. Commands are in `README.md`; before handing back: `pnpm lint`, `pnpm typecheck`,
 `pnpm test`, `pnpm build`.
 
 - Server: Nitro helpers are imported explicitly (`nitro`, `nitro/h3`, `nitro/runtime-config`); `server/utils/` stays
