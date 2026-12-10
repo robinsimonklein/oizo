@@ -98,9 +98,9 @@
     "positionTogether": "Breiten- und Längengrad gehören zusammen"
   },
   "storage": {
-    "missingImages": "{missing} der letzten {sample} kopierten Bilder fehlen in {dir}. Wenn sich NUXT_MEDIA_DIR oder das Volume geändert hat, verschiebe die Dateien aus dem alten Ordner in diesen.",
+    "missingImages": "{missing} der letzten {sample} kopierten Bilder fehlen in {dir}. Wenn sich OIZO_MEDIA_DIR oder das Volume geändert hat, verschiebe die Dateien aus dem alten Ordner in diesen.",
     "missingClips": "{missing} der letzten {sample} kopierten Videos fehlen in {dir}: wahrscheinlich dieselbe Ursache, oder sie wurden durch die Aufbewahrungsdauer gelöscht.",
-    "missingModel": "Es wurden bereits Erkennungen bestimmt, aber das Modell ist nicht auffindbar (Cache: {dir}). Wenn sich NUXT_CACHE_DIR geändert hat, verschiebe den alten Ordner models/ oder lade das Modell erneut herunter (Einstellungen > Bestimmung)."
+    "missingModel": "Es wurden bereits Erkennungen bestimmt, aber das Modell ist nicht auffindbar (Cache: {dir}). Wenn sich OIZO_CACHE_DIR geändert hat, verschiebe den alten Ordner models/ oder lade das Modell erneut herunter (Einstellungen > Bestimmung)."
   },
   "sun": {
     "atSunrise": "Bei Sonnenaufgang",
@@ -458,7 +458,7 @@
     "topicPrefixHint": "„frigate“, sofern nicht anders konfiguriert.",
     "readOnly": "Frigate schreibgeschützt",
     "readOnlyHint": "Es wird nichts an Frigate zurückgeschrieben (Unterbezeichnungen der Arten) und es werden keine Push-Benachrichtigungen gesendet. Erkennungen werden weiterhin empfangen und bestimmt. Nützlich für eine Testinstanz, die mit einem echten Frigate verbunden ist.",
-    "readOnlyLocked": "Durch die Umgebungsvariable NUXT_FRIGATE_READ_ONLY erzwungen.",
+    "readOnlyLocked": "Durch die Umgebungsvariable OIZO_FRIGATE_READ_ONLY erzwungen.",
     "readOnlyBadge": "Schreibgeschützt",
     "readOnlyBadgeHint": "Frigate ist schreibgeschützt: Es wird nichts zurückgeschrieben und keine Benachrichtigung gesendet.",
     "testBroker": "Broker testen",

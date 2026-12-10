@@ -98,9 +98,9 @@
     "positionTogether": "Latitude and longitude go together"
   },
   "storage": {
-    "missingImages": "{missing} of the last {sample} copied images are missing from {dir}. If NUXT_MEDIA_DIR or the volume changed, move the files from the old folder to this one.",
+    "missingImages": "{missing} of the last {sample} copied images are missing from {dir}. If OIZO_MEDIA_DIR or the volume changed, move the files from the old folder to this one.",
     "missingClips": "{missing} of the last {sample} copied videos are missing from {dir}: probably the same cause, or retention deleted them.",
-    "missingModel": "Detections have already been identified but the model cannot be found (cache: {dir}). If NUXT_CACHE_DIR changed, move the old models/ folder, or download the model again (Settings > Identification)."
+    "missingModel": "Detections have already been identified but the model cannot be found (cache: {dir}). If OIZO_CACHE_DIR changed, move the old models/ folder, or download the model again (Settings > Identification)."
   },
   "sun": {
     "atSunrise": "At sunrise",
@@ -458,7 +458,7 @@
     "topicPrefixHint": "“frigate” unless configured otherwise.",
     "readOnly": "Read-only Frigate",
     "readOnlyHint": "Nothing is written back to Frigate (species sub-labels) and no push notification is sent. Detections are still received and identified. Useful for a test instance connected to a real Frigate.",
-    "readOnlyLocked": "Forced on by the NUXT_FRIGATE_READ_ONLY environment variable.",
+    "readOnlyLocked": "Forced on by the OIZO_FRIGATE_READ_ONLY environment variable.",
     "readOnlyBadge": "Read-only",
     "readOnlyBadgeHint": "Frigate is read-only: nothing is written back to it and no notification is sent.",
     "testBroker": "Test the broker",

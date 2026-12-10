@@ -15,11 +15,11 @@ const createAuth = () => {
 
   return betterAuth({
     appName: 'Oizo',
-    // Without `NUXT_AUTH_URL`, the URL (and the only accepted origin) is that of each request: the app is
+    // Without `OIZO_AUTH_URL`, the URL (and the only accepted origin) is that of each request: the app is
     // self-hosted, its address (local IP, Tailscale, domain behind a proxy) is not known in advance.
     // Do not replace it with `allowedHosts: ['*']`, which would accept every origin (CSRF).
     baseURL: authUrl ? String(authUrl) : undefined,
-    // `NUXT_AUTH_SECRET`, otherwise derived from `NUXT_APP_SECRET` or generated next to the database (see `secrets.ts`).
+    // Derived from `OIZO_APP_SECRET` (see `secrets.ts`).
     secret: authSecret(),
     database: drizzleAdapter(useDrizzle(), {
       provider: 'sqlite',

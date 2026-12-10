@@ -2,7 +2,7 @@
 //
 //   node scripts/reset-password.mjs [username]
 //
-// Without a username, the oldest administrator is chosen. The database is `NUXT_DB_FILE_NAME` (`./.data/db.sqlite` by
+// Without a username, the oldest administrator is chosen. The database is `OIZO_DB_FILE_NAME` (`./.data/db.sqlite` by
 // default); in the Docker image it is set to `/data/db.sqlite`, so:
 //
 //   docker compose exec oizo node scripts/reset-password.mjs
@@ -62,7 +62,7 @@ export const resetPassword = async (file, username, password = generatePassword(
 };
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const file = process.env.NUXT_DB_FILE_NAME || './.data/db.sqlite';
+  const file = process.env.OIZO_DB_FILE_NAME || './.data/db.sqlite';
   try {
     const { username, password } = await resetPassword(file, process.argv[2]);
     // eslint-disable-next-line no-console -- the command's output

@@ -14,7 +14,7 @@ import { useDrizzle } from './drizzle';
 import { translator } from './i18n';
 import { decryptSecret, encryptSecret } from './secrets';
 
-/** True when `NUXT_FRIGATE_READ_ONLY` forces the read-only mode on, whatever the saved setting. */
+/** True when `OIZO_FRIGATE_READ_ONLY` forces the read-only mode on, whatever the saved setting. */
 export const isReadOnlyLocked = () =>
   ['1', 'true', 'yes', 'on'].includes(String(useRuntimeConfig().frigateReadOnly).toLowerCase());
 

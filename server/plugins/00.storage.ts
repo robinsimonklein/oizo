@@ -17,7 +17,7 @@ export default definePlugin(() => {
   // A database that does not exist yet is created: on an existing installation, this is the sign of a changed path.
   const database = String(useRuntimeConfig().dbFileName);
   if (!existsSync(database))
-    logger.warn(`No database at ${database}: a new one is created. First start, or did NUXT_DB_FILE_NAME change?`);
+    logger.warn(`No database at ${database}: a new one is created. First start, or did OIZO_DB_FILE_NAME change?`);
 
   mkdirSync(cacheDir(), { recursive: true });
   useStorage().mount('cache', fsDriver({ base: join(cacheDir(), 'nitro') }));

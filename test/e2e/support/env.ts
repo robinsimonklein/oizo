@@ -34,10 +34,12 @@ export const POSITION = { latitude: 48.8566, longitude: 2.3522 };
 
 /** The environment of the application started for one browser. */
 export const appEnv = (browser: string) => ({
-  NUXT_DB_FILE_NAME: join(dataDir(browser), 'db.sqlite'),
-  NUXT_FRIGATE_URL: FRIGATE_URL,
-  NUXT_MQTT_URL: BROKER_URL,
-  NUXT_MQTT_TOPIC_PREFIX: topicPrefix(browser),
+  // Required root secret: a fixed test value.
+  OIZO_APP_SECRET: 'oizo-e2e-app-secret-of-32-characters',
+  OIZO_DB_FILE_NAME: join(dataDir(browser), 'db.sqlite'),
+  OIZO_FRIGATE_URL: FRIGATE_URL,
+  OIZO_MQTT_URL: BROKER_URL,
+  OIZO_MQTT_TOPIC_PREFIX: topicPrefix(browser),
   // Server logs stay quiet unless asked for.
   CONSOLA_LEVEL: process.env.E2E_SERVER_LOGS ? '3' : '1',
 });

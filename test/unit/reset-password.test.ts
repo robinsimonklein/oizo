@@ -80,7 +80,7 @@ describe('réinitialisation du mot de passe', () => {
   it('s’exécute en ligne de commande, sans dépendance', () => {
     insert('alice', 'admin', 1000);
     const output = execFileSync('node', [join(process.cwd(), 'scripts/reset-password.mjs'), 'alice'], {
-      env: { ...process.env, NUXT_DB_FILE_NAME: file() },
+      env: { ...process.env, OIZO_DB_FILE_NAME: file() },
       encoding: 'utf8',
     });
     expect(output).toMatch(/New password for "alice": \S{20}\n/);

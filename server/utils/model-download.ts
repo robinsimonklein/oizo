@@ -61,7 +61,7 @@ const installedCount = () => MODEL_CATALOG.filter(({ tier }) => installedModelVe
 export const removalBlocker = (tier: ModelTier) => {
   if (!modelSpec(tier)) return 'errors.modelUnknown';
   if (!installedModelVersion(tier)) return 'errors.modelNotInstalled';
-  // A file kept elsewhere (NUXT_MODEL_PATH, shipped with the image) is not ours to delete.
+  // A file kept elsewhere (OIZO_MODEL_PATH, shipped with the image) is not ours to delete.
   if (!existsSync(uploadedModelPath(tier))) return 'errors.modelNotRemovable';
   if (tier === selectedTier()) return 'errors.modelActive';
   if (installedCount() <= 1) return 'errors.modelLast';
