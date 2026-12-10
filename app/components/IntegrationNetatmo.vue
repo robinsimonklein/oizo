@@ -54,7 +54,7 @@
           <UButton
             :label="t('integrations.netatmo.openDeveloper')"
             trailing-icon="i-lucide-external-link"
-            to="https://dev.netatmo.com/apps"
+            to="https://dev.netatmo.com/apps/createanapp#form"
             target="_blank"
             external
             color="neutral"

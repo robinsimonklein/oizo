@@ -101,7 +101,7 @@ and fetching readings), declared in `index.ts`; the connection to its service li
 `weather_station_reading`; a new station catches up on the site's visits (92 days at most). A failing station keeps
 its last error (shown in the settings) and never stops Open-Meteo.
 
-Netatmo: create an app on [dev.netatmo.com](https://dev.netatmo.com/apps), add the redirect URI shown in Settings ›
+Netatmo: create an app on [dev.netatmo.com](https://dev.netatmo.com/apps/createanapp#form), add the redirect URI shown in Settings ›
 Integrations, paste its client ID and secret there, then "Connect to Netatmo" (OAuth, `read_station` scope). Readings
 come from `getmeasure` at 30 minutes, for the outdoor module (temperature, humidity), the rain gauge and the
 anemometer. Tokens are kept in the database; Netatmo rotates the refresh token on every refresh.
