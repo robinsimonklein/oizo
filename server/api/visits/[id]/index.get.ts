@@ -4,7 +4,7 @@ import { sunMoment } from '../../../../shared/utils/sun';
 import { awaitsIdentification, VIDEO_PADDING, type VisitDetail } from '../../../../shared/utils/visit';
 import { fetchRecordings } from '../../../utils/frigate';
 import { MAX_ATTEMPTS } from '../../../utils/identification';
-import { neighbours } from '../../../utils/visit';
+import { companions, neighbours } from '../../../utils/visit';
 import { weatherAt } from '../../../utils/weather';
 
 export default defineHandler(async (event): Promise<VisitDetail> => {
@@ -44,6 +44,7 @@ export default defineHandler(async (event): Promise<VisitDetail> => {
     weather: weather && { ...weather, time: weather.time.toISOString() },
     sun: placed ? sunMoment(visit.startedAt, latitude, longitude) : null,
     ...(await neighbours(visit)),
+    companions: await companions(visit, locale),
     recordings,
     // The video is copied into the application: it no longer depends on Frigate's retention.
     clip: !!visit.clipSavedAt && fileExists(clipPath(visit.id)),

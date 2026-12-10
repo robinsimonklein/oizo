@@ -172,6 +172,7 @@
     "confirmed": "Bestätigt",
     "wind": "Wind {speed}",
     "detections": "Erkennungen ({count})",
+    "companions": "Gleichzeitig da",
     "splitHere": "Besuch hier teilen",
     "splitBefore": "Besuch vor dieser Erkennung teilen",
     "notABirdTitle": "Kein Vogel?",

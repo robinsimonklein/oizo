@@ -48,6 +48,8 @@ export type VisitDetail = Visit & {
   clip: boolean;
   /** Frigate recordings that make up the video, in milliseconds. */
   recordings: Recording[];
+  /** The other visits of the same site at the same time: other species seen alongside. */
+  companions: Visit[];
   /** Neighboring visits of the same site, to merge with. */
   previousId: number | null;
   nextId: number | null;
@@ -76,6 +78,24 @@ export const maxSimultaneous = (detections: { startedAt: Date; endedAt: Date | n
 
   let present = 0;
   return changes.reduce((max, { delta }) => Math.max(max, (present += delta)), 0);
+};
+
+/**
+ * A visit's headcount, counted on the detections of its species only: an unidentified bird, or one taken for another
+ * species, present at the same time may well be another species, which has (or will have) its own visit. A visit
+ * whose species was set by hand, or without any detection of its species, counts all of them.
+ */
+export const visitBirds = ({
+  speciesId,
+  reviewedAt,
+  detections,
+}: {
+  speciesId: number | null;
+  reviewedAt: Date | null;
+  detections: { startedAt: Date; endedAt: Date | null; speciesId: number | null }[];
+}) => {
+  const own = detections.filter(detection => detection.speciesId === speciesId);
+  return maxSimultaneous(reviewedAt || speciesId === null || !own.length ? detections : own);
 };
 
 /**

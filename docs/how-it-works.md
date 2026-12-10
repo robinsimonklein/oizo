@@ -29,7 +29,9 @@ application is stopped, as long as Frigate keeps the event. An unknown camera cr
 
 Detections are grouped into visits: same site, same species, less than 60 s apart by default. A detection that still has
 no species joins the visit in progress; a hesitant identification only joins a visit of the same species, so that two
-different birds present together do not get mixed up.
+different birds present together do not get mixed up. Several species at the feeder at the same time therefore give
+one visit each, and a visit's page lists the others present alongside. A visit's headcount (the most birds of its
+species seen at the same time) only counts the detections of its species, unless its species was set by hand.
 
 The same address serves images, live view (go2rtc's H.264 stream over MSE, relayed by websocket, cut after 5 min;
 iOS 17.1 or later on iPhone) and videos (HLS), relayed by the application to signed-in accounts: the browser does not
@@ -37,10 +39,12 @@ need to reach Frigate. They disappear with Frigate's retention.
 
 ## Species identification
 
-Every minute, finished detections are identified from their image cropped by Frigate, with the Birder
+Every minute, finished detections are identified, each on a crop of its own bird, with the Birder
 `convnext_v2_tiny_eu-common` model (707 species of Europe, Apache 2.0). Below 40 %, the detection stays "Unknown
 species" ("Identification in progress…" while it waits its turn); below 70 % it is "to review" (adjustable
-thresholds). The English (IOC) name and the score are written as a sub-label in Frigate, whatever the language of the
+thresholds). The crop is made by the application from Frigate's clean snapshot and the bird's box (`data.box` of the
+event, kept in `detection.box`): Frigate's own crop is at least 300 pixels wide, half of a 640×360 detection frame, so
+birds side by side would all be identified on the same picture. Without a box, Frigate's crop is used. The English (IOC) name and the score are written as a sub-label in Frigate, whatever the language of the
 interface.
 
 **The model** is downloaded from the wizard or Settings > Identification and visits (114 MB), into `models/birds.onnx`

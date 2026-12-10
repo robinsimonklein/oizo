@@ -1,7 +1,7 @@
 import { and, eq, inArray, isNotNull, min } from 'drizzle-orm';
 import { defineHandler, getQuery } from 'nitro/h3';
 import type { StatsData } from '../../shared/utils/stats';
-import { maxSimultaneous } from '../../shared/utils/visit';
+import { visitBirds } from '../../shared/utils/visit';
 import { siteTable, speciesTable, visitTable } from '../database/schema';
 import { speciesName } from '../utils/species';
 import { weatherBetween } from '../utils/weather';
@@ -90,12 +90,12 @@ export default defineHandler(async (event): Promise<StatsData> => {
       firstSeenAt: (firstSeen.get(id) ?? new Date()).toISOString(),
       coverId: pinned.get(id) ?? covers.get(id)?.id ?? null,
     })),
-    visits: rows.map(({ siteId: visitSiteId, speciesId, startedAt, endedAt, detections }) => ({
-      siteId: visitSiteId,
-      speciesId,
-      startedAt: startedAt.toISOString(),
-      endedAt: endedAt?.toISOString() ?? null,
-      birds: maxSimultaneous(detections),
+    visits: rows.map(visit => ({
+      siteId: visit.siteId,
+      speciesId: visit.speciesId,
+      startedAt: visit.startedAt.toISOString(),
+      endedAt: visit.endedAt?.toISOString() ?? null,
+      birds: visitBirds(visit),
     })),
   };
 });

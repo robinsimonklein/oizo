@@ -7,6 +7,7 @@ import {
   speciesLabel,
   VIDEO_PADDING,
   videoPosition,
+  visitBirds,
 } from '../../shared/utils/visit';
 import { translator } from '../../server/utils/i18n';
 import { at, plain } from '../helpers';
@@ -24,6 +25,24 @@ describe('effectif', () => {
 
   it('compte une détection en cours', () => {
     expect(maxSimultaneous([present(0, null), present(100, 110)])).toBe(2);
+  });
+});
+
+describe('effectif d’une visite', () => {
+  const of = (speciesId: number | null, from: number, to: number) => ({ ...present(from, to), speciesId });
+
+  it('ne compte que les oiseaux de son espèce', () => {
+    // Two blue tits, and an unidentified bird at the same time.
+    const detections = [of(1, 0, 10), of(1, 5, 15), of(null, 5, 15), of(2, 6, 12)];
+    expect(visitBirds({ speciesId: 1, reviewedAt: null, detections })).toBe(2);
+  });
+
+  it('compte tout le monde sans espèce, ou une fois l’espèce choisie à la main', () => {
+    const detections = [of(null, 0, 10), of(null, 5, 15)];
+    expect(visitBirds({ speciesId: null, reviewedAt: null, detections })).toBe(2);
+    expect(visitBirds({ speciesId: 1, reviewedAt: at(20), detections })).toBe(2);
+    // Without a detection of its species (corrected species), all of them.
+    expect(visitBirds({ speciesId: 3, reviewedAt: null, detections })).toBe(2);
   });
 });
 

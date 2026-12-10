@@ -3,7 +3,7 @@ import { DEFAULT_LOCALE, type Locale } from '../../shared/utils/locale';
 import { periodStart } from '../../shared/utils/stats';
 import type { SeenSpecies, SpeciesDetail, SpeciesHabits } from '../../shared/utils/species';
 import { sunDay } from '../../shared/utils/sun';
-import { maxSimultaneous } from '../../shared/utils/visit';
+import { visitBirds } from '../../shared/utils/visit';
 import { precipitationOf } from '../../shared/utils/weather';
 import { weatherAt } from './weather';
 import { getSettings } from './settings';
@@ -131,7 +131,7 @@ export const speciesHabits = async (speciesId: number, siteId?: number, now = ne
   const visits = await useDrizzle().query.visitTable.findMany({
     where: { speciesId, ...(siteId && { siteId }) },
     orderBy: { startedAt: 'asc' },
-    with: { site: true, detections: { columns: { startedAt: true, endedAt: true } } },
+    with: { site: true, detections: { columns: { startedAt: true, endedAt: true, speciesId: true } } },
   });
 
   // The first pass of each day, relative to sunrise.
@@ -146,7 +146,7 @@ export const speciesHabits = async (speciesId: number, siteId?: number, now = ne
     return day ? [Math.round((startedAt.getTime() - day.sunrise.getTime()) / 60_000)] : [];
   });
 
-  const birds = visits.map(visit => maxSimultaneous(visit.detections));
+  const birds = visits.map(visitBirds);
   const season = visits.filter(visit => visit.startedAt >= periodStart('season', now));
   const weather = visits.flatMap(visit => {
     const hour = weatherAt(visit.siteId, visit.startedAt);

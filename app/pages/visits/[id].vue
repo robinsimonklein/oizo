@@ -83,6 +83,15 @@
           <VisitReview :visit="visit" class="mt-3" @reviewed="onReviewed" />
         </div>
 
+        <section v-if="visit.companions.length" class="space-y-2">
+          <h3 class="text-muted text-xs font-medium">{{ t('visit.companions') }}</h3>
+          <ul class="divide-default border-default divide-y overflow-hidden rounded-lg border">
+            <li v-for="companion in visit.companions" :key="companion.id">
+              <VisitRow :visit="companion" />
+            </li>
+          </ul>
+        </section>
+
         <section class="space-y-2">
           <h3 class="text-muted text-xs font-medium">
             {{ t('visit.detections', { count: visit.detections.length }) }}

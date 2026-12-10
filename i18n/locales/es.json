@@ -172,6 +172,7 @@
     "confirmed": "Confirmada",
     "wind": "viento {speed}",
     "detections": "Detecciones ({count})",
+    "companions": "Presentes al mismo tiempo",
     "splitHere": "Dividir la visita aquí",
     "splitBefore": "Dividir la visita antes de esta detección",
     "notABirdTitle": "¿No es un ave?",

@@ -1,5 +1,5 @@
 import { DEFAULT_LOCALE, type Locale } from '../../shared/utils/locale';
-import { awaitsIdentification, maxSimultaneous, needsReview, type Visit } from '../../shared/utils/visit';
+import { awaitsIdentification, needsReview, visitBirds, type Visit } from '../../shared/utils/visit';
 import type { detectionTable, siteTable, speciesTable, visitTable } from '../database/schema';
 import { useDrizzle } from './drizzle';
 import { MAX_ATTEMPTS } from './identification';
@@ -57,7 +57,7 @@ export const toVisit = (visit: VisitRow, locale: Locale = DEFAULT_LOCALE): Visit
     site: site.name,
     startedAt: startedAt.toISOString(),
     endedAt: endedAt?.toISOString() ?? null,
-    birds: maxSimultaneous(detections),
+    birds: visitBirds(visit),
     coverId: coverOf(detections, speciesId)?.id ?? null,
   };
 };
@@ -117,4 +117,22 @@ export const neighbours = async ({ id, siteId, startedAt }: { id: number; siteId
     }),
   ]);
   return { previousId: previous?.id ?? null, nextId: next?.id ?? null };
+};
+
+/** The other visits of the same site overlapping a visit: when several species share the feeder, each has its own. */
+export const companions = async (
+  { id, siteId, startedAt, endedAt }: { id: number; siteId: number; startedAt: Date; endedAt: Date | null },
+  locale: Locale = DEFAULT_LOCALE,
+) => {
+  const visits = await useDrizzle().query.visitTable.findMany({
+    where: {
+      siteId,
+      id: { ne: id },
+      startedAt: { lte: endedAt ?? new Date() },
+      OR: [{ endedAt: { gte: startedAt } }, { endedAt: { isNull: true } }],
+    },
+    orderBy: { startedAt: 'asc' },
+    with: { site: true, species: true, detections: true },
+  });
+  return visits.map(visit => toVisit(visit, locale));
 };
