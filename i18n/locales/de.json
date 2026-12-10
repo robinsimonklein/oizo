@@ -740,24 +740,21 @@
     "connected": "Verbunden",
     "notConnected": "Nicht verbunden",
     "netatmo": {
-      "description": "Deine Netatmo-Wetterstation misst direkt neben dem Futterhaus. Sobald eine Station einem Standort zugeordnet ist, ersetzen ihre Temperatur und Luftfeuchtigkeit (sowie Regen und Wind mit diesen Modulen) die Werte von Open-Meteo; alles andere kommt weiterhin von Open-Meteo.",
-      "steps": "Lege auf dev.netatmo.com eine App an, füge ihr die unten stehende Weiterleitungs-URI hinzu und kopiere dann ihre Client-ID und ihr Client-Secret hierher.",
-      "openDeveloper": "dev.netatmo.com öffnen",
+      "description": "Temperatur, Luftfeuchtigkeit, Regen und Wind von deiner eigenen Station.",
+      "steps": "Lege auf dev.netatmo.com eine App mit dieser Weiterleitungs-URI an und füge dann ihre Zugangsdaten ein.",
       "clientId": "Client-ID",
       "clientSecret": "Client-Secret",
       "unchanged": "Unverändert",
       "redirectUri": "Weiterleitungs-URI",
-      "redirectUriHint": "Genau so in den Einstellungen deiner Netatmo-App eintragen.",
       "copy": "Kopieren",
       "copied": "Kopiert",
       "connect": "Mit Netatmo verbinden",
       "reconnect": "Erneut verbinden",
       "disconnect": "Trennen",
-      "saveFirst": "Speichere Client-ID und Secret, bevor du dich verbindest.",
-      "connectedSince": "Verbunden seit {date}.",
-      "linkStations": "Wähle die Station jedes Standorts unter Standorte und Kameras.",
+      "connectedSince": "Verbunden seit {date} · wähle die Station jedes Standorts unter Standorte und Kameras",
       "done": "Netatmo ist verbunden.",
-      "failed": "Netatmo konnte nicht verbunden werden"
+      "failed": "Netatmo konnte nicht verbunden werden",
+      "setup": "Einrichtung"
     }
   }
 }

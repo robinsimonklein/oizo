@@ -740,24 +740,21 @@
     "connected": "Conectado",
     "notConnected": "No conectado",
     "netatmo": {
-      "description": "Tu estación meteorológica Netatmo mide justo al lado del comedero. Una vez asociada una estación a un sitio, su temperatura y humedad (y la lluvia y el viento, con esos módulos) sustituyen a las de Open-Meteo; todo lo demás sigue viniendo de Open-Meteo.",
-      "steps": "En dev.netatmo.com, crea una aplicación, añádele la URI de redirección de abajo y copia aquí su client ID y su client secret.",
-      "openDeveloper": "Abrir dev.netatmo.com",
+      "description": "Temperatura, humedad, lluvia y viento de tu propia estación.",
+      "steps": "Crea una aplicación en dev.netatmo.com con esta URI de redirección y pega aquí sus credenciales.",
       "clientId": "Client ID",
       "clientSecret": "Client secret",
       "unchanged": "Sin cambios",
       "redirectUri": "URI de redirección",
-      "redirectUriHint": "Añádela tal cual en los ajustes de tu aplicación Netatmo.",
       "copy": "Copiar",
       "copied": "Copiado",
       "connect": "Conectar con Netatmo",
       "reconnect": "Volver a conectar",
       "disconnect": "Desconectar",
-      "saveFirst": "Guarda el client ID y el secret antes de conectar.",
-      "connectedSince": "Conectado desde el {date}.",
-      "linkStations": "Elige la estación de cada sitio en Sitios y cámaras.",
+      "connectedSince": "Conectado desde el {date} · elige la estación de cada sitio en Sitios y cámaras",
       "done": "Netatmo está conectado.",
-      "failed": "No se pudo conectar Netatmo"
+      "failed": "No se pudo conectar Netatmo",
+      "setup": "Configuración"
     }
   }
 }

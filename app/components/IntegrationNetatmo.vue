@@ -2,19 +2,21 @@
   <UCard>
     <template #header>
       <div class="flex items-center gap-3">
-        <UIcon name="i-lucide-thermometer-sun" class="text-muted size-5" />
-        <h2 class="text-highlighted grow font-medium">Netatmo</h2>
+        <img src="/integrations/netatmo.svg" alt="" class="size-8 shrink-0" />
+        <div class="min-w-0 grow">
+          <h2 class="text-highlighted font-medium">Netatmo</h2>
+          <p class="text-muted text-sm">{{ t('integrations.netatmo.description') }}</p>
+        </div>
         <UBadge
           :label="t(status.connected ? 'integrations.connected' : 'integrations.notConnected')"
-          :color="status.connected ? 'success' : 'neutral'"
+          :color="status.lastError ? 'error' : status.connected ? 'success' : 'neutral'"
           variant="subtle"
+          size="sm"
         />
       </div>
     </template>
 
     <div class="space-y-4">
-      <p class="text-muted text-sm">{{ t('integrations.netatmo.description') }}</p>
-
       <UAlert
         v-if="status.lastError"
         color="error"
@@ -23,46 +25,57 @@
         :title="status.lastError"
       />
 
-      <template v-if="status.connected">
-        <p class="text-muted text-sm">
-          <template v-if="status.connectedAt">
-            {{ t('integrations.netatmo.connectedSince', { date: formatShortDay(status.connectedAt) }) }}
-          </template>
-          {{ t('integrations.netatmo.linkStations') }}
+      <div v-if="status.connected" class="flex flex-wrap items-center gap-2">
+        <p class="text-muted grow text-sm">
+          {{ t('integrations.netatmo.connectedSince', { date: formatShortDay(status.connectedAt ?? new Date()) }) }}
         </p>
-      </template>
-      <p v-else class="text-muted text-sm">
-        {{ t('integrations.netatmo.steps') }}
-        <ULink
-          to="https://dev.netatmo.com/apps"
-          target="_blank"
-          external
-          class="text-primary inline-flex items-center gap-1"
-        >
-          {{ t('integrations.netatmo.openDeveloper') }}
-          <UIcon name="i-lucide-external-link" class="size-3.5" />
-        </ULink>
-      </p>
+        <UButton
+          :label="t('integrations.netatmo.setup')"
+          icon="i-lucide-settings-2"
+          color="neutral"
+          variant="ghost"
+          size="sm"
+          @click="setupOpen = !setupOpen"
+        />
+        <UButton
+          :label="t('integrations.netatmo.disconnect')"
+          color="error"
+          variant="ghost"
+          size="sm"
+          loading-auto
+          @click="disconnect"
+        />
+      </div>
 
-      <UFormField
-        :label="t('integrations.netatmo.redirectUri')"
-        :description="t('integrations.netatmo.redirectUriHint')"
-      >
-        <div class="flex gap-2">
-          <UInput :model-value="status.redirectUri" readonly class="grow font-mono" />
-          <UButton
-            :label="copied ? t('integrations.netatmo.copied') : t('integrations.netatmo.copy')"
-            :icon="copied ? 'i-lucide-check' : 'i-lucide-copy'"
-            color="neutral"
-            variant="outline"
-            @click="copy(status.redirectUri)"
-          />
-        </div>
-      </UFormField>
-
-      <UForm :state="state" class="space-y-4" @submit="save">
+      <!-- Setup: open until connected, then behind the Setup button. -->
+      <UForm v-if="setupOpen" :state="state" class="space-y-4" @submit="save">
+        <p class="text-muted text-sm">
+          {{ t('integrations.netatmo.steps') }}
+          <ULink
+            to="https://dev.netatmo.com/apps"
+            target="_blank"
+            external
+            class="text-primary inline-flex items-center"
+          >
+            <UIcon name="i-lucide-external-link" class="size-3.5" />
+          </ULink>
+        </p>
+        <UFormField :label="t('integrations.netatmo.redirectUri')">
+          <UInput :model-value="status.redirectUri" readonly class="w-full font-mono" :ui="{ trailing: 'pe-1' }">
+            <template #trailing>
+              <UButton
+                :icon="copied ? 'i-lucide-check' : 'i-lucide-copy'"
+                :aria-label="t(copied ? 'integrations.netatmo.copied' : 'integrations.netatmo.copy')"
+                color="neutral"
+                variant="link"
+                size="sm"
+                @click="copy(status.redirectUri)"
+              />
+            </template>
+          </UInput>
+        </UFormField>
         <div class="grid gap-4 sm:grid-cols-2">
-          <UFormField :label="t('integrations.netatmo.clientId')" name="clientId" required>
+          <UFormField :label="t('integrations.netatmo.clientId')" name="clientId">
             <UInput v-model="state.clientId" class="w-full" autocomplete="off" />
           </UFormField>
           <UFormField :label="t('integrations.netatmo.clientSecret')" name="clientSecret">
@@ -75,7 +88,7 @@
             />
           </UFormField>
         </div>
-        <div class="flex flex-wrap items-center gap-2">
+        <div class="flex flex-wrap justify-end gap-2">
           <UButton
             type="submit"
             :label="t('common.save')"
@@ -91,16 +104,7 @@
             to="/api/integrations/netatmo/authorize"
             external
           />
-          <UButton
-            v-if="status.connected"
-            :label="t('integrations.netatmo.disconnect')"
-            color="error"
-            variant="ghost"
-            loading-auto
-            @click="disconnect"
-          />
         </div>
-        <p v-if="!canConnect" class="text-muted text-xs">{{ t('integrations.netatmo.saveFirst') }}</p>
       </UForm>
     </div>
   </UCard>
@@ -116,6 +120,12 @@ const toast = useToast();
 const route = useRoute();
 const router = useRouter();
 const { copy, copied } = useClipboard();
+
+const setupOpen = ref(!props.status.connected);
+watch(
+  () => props.status.connected,
+  connected => (setupOpen.value = !connected),
+);
 
 const state = reactive({ clientId: props.status.clientId, clientSecret: '' });
 // Saved credentials, unchanged since: the authorization uses those.
