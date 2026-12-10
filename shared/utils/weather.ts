@@ -1,16 +1,33 @@
 import { formatNumber, formatTemperature } from './format';
 import type { Locale } from './locale';
 
-// Presentation of Open-Meteo weather, on the browser side as well as the server side.
+// Presentation of the weather, on the browser side as well as the server side. Open-Meteo gives every field; a local
+// station linked to the site replaces the fields it measures.
+
+/** Fields a local weather station can provide instead of Open-Meteo. */
+export const STATION_FIELDS = ['temperature', 'humidity', 'precipitation', 'windSpeed'] as const;
+export type StationField = (typeof STATION_FIELDS)[number];
+
+/** Where a value comes from: `open-meteo`, or the provider of the site's station (`netatmo`…). */
+export type WeatherSourceName = string;
+export const OPEN_METEO = 'open-meteo';
+
+/** Display name of a weather source. */
+export const weatherSourceLabel = (source: WeatherSourceName) =>
+  ({ 'open-meteo': 'Open-Meteo', netatmo: 'Netatmo' })[source] ?? source;
 
 export type Weather = {
   time: string;
   temperature: number | null;
+  /** % relative humidity. */
+  humidity: number | null;
   precipitation: number | null;
   snowfall: number | null;
   windSpeed: number | null;
   cloudCover: number | null;
   weatherCode: number | null;
+  /** Source of the fields a station can provide, when it is not Open-Meteo. */
+  sources: Partial<Record<StationField, WeatherSourceName>>;
 };
 
 /** The sky, whose label is `weather.sky.<kind>`. */

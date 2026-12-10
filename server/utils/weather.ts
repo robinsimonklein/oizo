@@ -1,14 +1,31 @@
 import { and, eq, gte, inArray, isNotNull, lt, min } from 'drizzle-orm';
+import type { StationField, WeatherSourceName } from '../../shared/utils/weather';
 import { siteTable, visitTable, weatherTable } from '../database/schema';
 import { useDrizzle } from './drizzle';
+import { stationReadings } from './weather-stations';
 
 // Open-Meteo: free and keyless for non-commercial use (https://open-meteo.com/en/terms). The forecast API
 // also keeps the last 92 days, which is enough to catch up on the visits of a site just placed.
 const FORECAST_URL = 'https://api.open-meteo.com/v1/forecast';
 const MAX_PAST_DAYS = 92;
-const VARIABLES = ['temperature_2m', 'precipitation', 'snowfall', 'wind_speed_10m', 'cloud_cover', 'weather_code'];
+const VARIABLES = [
+  'temperature_2m',
+  'relative_humidity_2m',
+  'precipitation',
+  'snowfall',
+  'wind_speed_10m',
+  'cloud_cover',
+  'weather_code',
+];
 // Open-Meteo has no cloud cover at 15 minutes: quarter-hour rows take the one of their hour.
-const QUARTER_VARIABLES = ['temperature_2m', 'precipitation', 'snowfall', 'wind_speed_10m', 'weather_code'];
+const QUARTER_VARIABLES = [
+  'temperature_2m',
+  'relative_humidity_2m',
+  'precipitation',
+  'snowfall',
+  'wind_speed_10m',
+  'weather_code',
+];
 const QUARTER = 15 * 60 * 1000;
 const HOUR = 4 * QUARTER;
 
@@ -21,6 +38,7 @@ const rowsOf = (series: Series, cloudCover?: (time: number) => number | null): W
   series.time!.map((time, index) => ({
     time: new Date(time! * 1000),
     temperature: series.temperature_2m?.[index] ?? null,
+    humidity: series.relative_humidity_2m?.[index] ?? null,
     precipitation: series.precipitation?.[index] ?? null,
     snowfall: series.snowfall?.[index] ?? null,
     windSpeed: series.wind_speed_10m?.[index] ?? null,
@@ -115,11 +133,75 @@ export const updateWeatherIfMoved = (before: Position | undefined, site: Positio
   refreshSiteWeather(site).catch(error => console.warn(`[weather] ${site.name}: ${(error as Error).message}`));
 };
 
+type WeatherRow = typeof weatherTable.$inferSelect;
+type StationValues = Partial<Record<StationField, number | null>>;
+/** Weather of a site at a time: Open-Meteo, with the fields of the site's station when it measured them. */
+export type MergedWeather = Omit<WeatherRow, 'siteId'> & {
+  siteId: number;
+  sources: Partial<Record<StationField, WeatherSourceName>>;
+};
+
+// eslint-disable-next-line no-unused-vars
+const values = <Row>(group: Row[], pick: (row: Row) => number | null | undefined) =>
+  group.flatMap(row => {
+    const value = pick(row);
+    return value === null || value === undefined ? [] : [value];
+  });
+const sum = (list: number[]) => (list.length ? list.reduce((total, value) => total + value, 0) : null);
+const mean = (list: number[]) => (list.length ? list.reduce((total, value) => total + value, 0) / list.length : null);
+
+/**
+ * Open-Meteo's values, replaced field by field by the station's where it has one. A field the station does not
+ * measure, or measured nothing for (module offline), keeps Open-Meteo's value.
+ */
+export const mergeWeather = (
+  base: Omit<WeatherRow, 'siteId'> | null,
+  station: { provider: string; fields: StationField[]; values: StationValues } | null,
+  siteId: number,
+  time: Date,
+): MergedWeather | null => {
+  const sources: MergedWeather['sources'] = {};
+  const merged: MergedWeather = {
+    time,
+    temperature: null,
+    humidity: null,
+    precipitation: null,
+    snowfall: null,
+    windSpeed: null,
+    cloudCover: null,
+    weatherCode: null,
+    ...base,
+    siteId,
+    sources,
+  };
+  let replaced = false;
+  for (const field of station?.fields ?? []) {
+    const value = station!.values[field];
+    if (value === null || value === undefined) continue;
+    merged[field] = value;
+    sources[field] = station!.provider;
+    replaced = true;
+  }
+  return base || replaced ? merged : null;
+};
+
+/** Means of the station's readings in an hour, and the hour's precipitation (from the mean per period). */
+const stationHour = (readings: StationValues[], period: number): StationValues => {
+  const precipitation = mean(values(readings, row => row.precipitation));
+  return {
+    temperature: mean(values(readings, row => row.temperature)),
+    humidity: mean(values(readings, row => row.humidity)),
+    windSpeed: mean(values(readings, row => row.windSpeed)),
+    precipitation: precipitation === null ? null : (precipitation * HOUR) / period,
+  };
+};
+
 /**
  * The weather hours of a period, for one site or all. Quarter-hour rows are merged into their hour: mean temperature,
- * wind and cloud cover, total rain and snow, and the most severe weather code.
+ * humidity, wind and cloud cover, total rain and snow, and the most severe weather code. The site's station, if it
+ * has one, gives the hour's value of the fields it measures.
  */
-export const weatherBetween = (from: Date, to: Date, siteId?: number) => {
+export const weatherBetween = (from: Date, to: Date, siteId?: number): MergedWeather[] => {
   const rows = useDrizzle()
     .select()
     .from(weatherTable)
@@ -133,35 +215,60 @@ export const weatherBetween = (from: Date, to: Date, siteId?: number) => {
     .orderBy(weatherTable.time)
     .all();
 
-  const hours = new Map<string, (typeof rows)[number][]>();
+  const hourOf = (time: Date) => Math.floor(time.getTime() / HOUR) * HOUR;
+  const hours = new Map<string, WeatherRow[]>();
   for (const row of rows) {
-    const key = `${row.siteId}:${Math.floor(row.time.getTime() / HOUR)}`;
+    const key = `${row.siteId}:${hourOf(row.time)}`;
     hours.set(key, [...(hours.get(key) ?? []), row]);
   }
-  // eslint-disable-next-line no-unused-vars
-  const values = (group: typeof rows, pick: (row: (typeof rows)[number]) => number | null) =>
-    group.flatMap(row => (pick(row) === null ? [] : [pick(row)!]));
-  const sum = (list: number[]) => (list.length ? list.reduce((total, value) => total + value, 0) : null);
-  const mean = (list: number[]) => (list.length ? list.reduce((total, value) => total + value, 0) / list.length : null);
+  const base = new Map(
+    [...hours].map(([key, group]) => [
+      key,
+      {
+        time: new Date(hourOf(group[0]!.time)),
+        temperature: mean(values(group, row => row.temperature)),
+        humidity: mean(values(group, row => row.humidity)),
+        // Only a single row is a whole hour: its values already are the hour's.
+        precipitation: group.length === 1 ? group[0]!.precipitation : sum(values(group, row => row.precipitation)),
+        snowfall: group.length === 1 ? group[0]!.snowfall : sum(values(group, row => row.snowfall)),
+        windSpeed: mean(values(group, row => row.windSpeed)),
+        cloudCover: mean(values(group, row => row.cloudCover)),
+        weatherCode: values(group, row => row.weatherCode).reduce<number | null>(
+          (worst, code) => Math.max(worst ?? code, code),
+          null,
+        ),
+      },
+    ]),
+  );
 
-  return [...hours.values()].map(group => ({
-    siteId: group[0]!.siteId,
-    time: new Date(Math.floor(group[0]!.time.getTime() / HOUR) * HOUR),
-    temperature: mean(values(group, row => row.temperature)),
-    // Only a single row is a whole hour: its values already are the hour's.
-    precipitation: group.length === 1 ? group[0]!.precipitation : sum(values(group, row => row.precipitation)),
-    snowfall: group.length === 1 ? group[0]!.snowfall : sum(values(group, row => row.snowfall)),
-    windSpeed: mean(values(group, row => row.windSpeed)),
-    cloudCover: mean(values(group, row => row.cloudCover)),
-    weatherCode: values(group, row => row.weatherCode).reduce<number | null>(
-      (worst, code) => Math.max(worst ?? code, code),
-      null,
-    ),
-  }));
+  // The stations' readings, by site and hour.
+  const stations = new Map<string, { provider: string; fields: StationField[]; values: StationValues }>();
+  for (const { station, readings } of stationReadings(from, to, siteId ? [siteId] : undefined)) {
+    const byHour = new Map<number, typeof readings>();
+    for (const reading of readings)
+      byHour.set(hourOf(reading.time), [...(byHour.get(hourOf(reading.time)) ?? []), reading]);
+    for (const [hour, group] of byHour)
+      stations.set(`${station.siteId}:${hour}`, {
+        provider: station.provider,
+        fields: station.fields,
+        values: stationHour(group, station.period),
+      });
+  }
+
+  return [...new Set([...base.keys(), ...stations.keys()])]
+    .flatMap(key => {
+      const [site, hour] = key.split(':').map(Number) as [number, number];
+      const merged = mergeWeather(base.get(key) ?? null, stations.get(key) ?? null, site, new Date(hour));
+      return merged ? [merged] : [];
+    })
+    .sort((a, b) => a.time.getTime() - b.time.getTime() || a.siteId - b.siteId);
 };
 
-/** The weather at the quarter hour a visit starts, or at its hour when only hourly data is known. */
-export const weatherAt = (siteId: number, at: Date) => {
+/**
+ * The weather at the quarter hour a visit starts, or at its hour when only hourly data is known, with the reading of
+ * the site's station whose period contains that time.
+ */
+export const weatherAt = (siteId: number, at: Date): MergedWeather | null => {
   const quarter = new Date(Math.floor(at.getTime() / QUARTER) * QUARTER);
   const hour = new Date(Math.floor(at.getTime() / HOUR) * HOUR);
   const rows = useDrizzle()
@@ -169,5 +276,27 @@ export const weatherAt = (siteId: number, at: Date) => {
     .from(weatherTable)
     .where(and(eq(weatherTable.siteId, siteId), inArray(weatherTable.time, [quarter, hour])))
     .all();
-  return rows.find(row => row.time.getTime() === quarter.getTime()) ?? rows[0] ?? null;
+  const row = rows.find(item => item.time.getTime() === quarter.getTime()) ?? rows[0] ?? null;
+  const rowPeriod =
+    row && row.time.getTime() === quarter.getTime() && quarter.getTime() !== hour.getTime() ? QUARTER : HOUR;
+
+  // A reading stands for the period centered on its time: the nearest one, if `at` falls within it.
+  const [found] = stationReadings(new Date(at.getTime() - HOUR), new Date(at.getTime() + HOUR), [siteId]);
+  const nearest = found?.readings
+    .filter(reading => Math.abs(reading.time.getTime() - at.getTime()) <= found.station.period / 2)
+    .sort((a, b) => Math.abs(a.time.getTime() - at.getTime()) - Math.abs(b.time.getTime() - at.getTime()))[0];
+  const station = nearest && {
+    provider: found.station.provider,
+    fields: found.station.fields,
+    values: {
+      ...nearest,
+      // Rain over the station's period, brought to that of the Open-Meteo row it replaces.
+      precipitation:
+        nearest.precipitation === null
+          ? null
+          : (nearest.precipitation * (row ? rowPeriod : found.station.period)) / found.station.period,
+    },
+  };
+
+  return mergeWeather(row, station ?? null, siteId, row?.time ?? at);
 };

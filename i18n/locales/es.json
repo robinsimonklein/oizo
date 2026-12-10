@@ -72,7 +72,15 @@
     "notFrigate": "Esta dirección no parece ser la de Frigate.",
     "unreachable": "Dirección inaccesible.",
     "brokerTimeout": "El broker no responde.",
-    "gbifUnavailableKeepingFullList": "GBIF no responde ({message}): todas las especies del modelo siguen permitidas."
+    "gbifUnavailableKeepingFullList": "GBIF no responde ({message}): todas las especies del modelo siguen permitidas.",
+    "netatmoCredentials": "Introduce primero el client ID y el client secret de tu aplicación Netatmo.",
+    "netatmoReconnect": "Netatmo ya no acepta la conexión: vuelve a conectar en Integraciones.",
+    "netatmoApi": "Netatmo respondió con un error ({status}) {message}",
+    "netatmoState": "Esta autorización de Netatmo caducó o no se inició aquí. Inténtalo de nuevo.",
+    "netatmoDenied": "No se concedió el acceso en Netatmo.",
+    "netatmoNotConnected": "Netatmo no está conectado.",
+    "stationUnavailable": "Esta estación meteorológica no está disponible.",
+    "stationNotConnected": "El servicio de esta estación meteorológica no está conectado."
   },
   "validation": {
     "required": "Obligatorio",
@@ -141,7 +149,15 @@
       "dry": "Seco",
       "rain": "Lluvia",
       "snow": "Nieve"
-    }
+    },
+    "fields": {
+      "temperature": "temperatura",
+      "humidity": "humedad",
+      "precipitation": "lluvia",
+      "windSpeed": "viento"
+    },
+    "via": "vía {source}",
+    "sourceDetail": "{fields} de {source}, el resto de Open-Meteo"
   },
   "visit": {
     "identifying": "Identificación en curso…",
@@ -163,7 +179,8 @@
     "splitDone": "Visita dividida en dos",
     "mergePrevious": "Fusionar con la anterior",
     "mergeNext": "Fusionar con la siguiente",
-    "notABird": "No es un ave"
+    "notABird": "No es un ave",
+    "humidity": "{value} de humedad"
   },
   "notifications": {
     "types": {
@@ -534,7 +551,13 @@
       "fieldName": "Nombre",
       "fieldType": "Tipo",
       "position": "Posición",
-      "positionHint": "Opcional. Sin ella, el tiempo y la salida y puesta del sol no están disponibles, y se proponen todas las especies del modelo."
+      "positionHint": "Opcional. Sin ella, el tiempo y la salida y puesta del sol no están disponibles, y se proponen todas las especies del modelo.",
+      "weatherStation": "Estación meteorológica",
+      "weatherStationHint": "Opcional. Open-Meteo da el tiempo de cada sitio ubicado; una estación local sustituye sus valores para lo que mide.",
+      "openMeteoOnly": "Solo Open-Meteo",
+      "noStation": "Conecta una estación meteorológica en Integraciones para elegirla aquí.",
+      "stationMeasures": "Mide: {fields}.",
+      "stationError": "Último error: {message}"
     },
     "notifications": {
       "title": "Notificaciones",
@@ -560,6 +583,11 @@
       "activated": "Notificaciones activadas",
       "activationFailed": "No se han podido activar",
       "testFailed": "La prueba ha fallado"
+    },
+    "integrations": {
+      "title": "Integraciones",
+      "intro": "Servicios y dispositivos conectados a Oizo.",
+      "loadFailed": "No se pudieron cargar las integraciones."
     }
   },
   "model": {
@@ -707,5 +735,29 @@
   },
   "app": {
     "description": "Las aves del comedero"
+  },
+  "integrations": {
+    "connected": "Conectado",
+    "notConnected": "No conectado",
+    "netatmo": {
+      "description": "Tu estación meteorológica Netatmo mide justo al lado del comedero. Una vez asociada una estación a un sitio, su temperatura y humedad (y la lluvia y el viento, con esos módulos) sustituyen a las de Open-Meteo; todo lo demás sigue viniendo de Open-Meteo.",
+      "steps": "En dev.netatmo.com, crea una aplicación, añádele la URI de redirección de abajo y copia aquí su client ID y su client secret.",
+      "openDeveloper": "Abrir dev.netatmo.com",
+      "clientId": "Client ID",
+      "clientSecret": "Client secret",
+      "unchanged": "Sin cambios",
+      "redirectUri": "URI de redirección",
+      "redirectUriHint": "Añádela tal cual en los ajustes de tu aplicación Netatmo.",
+      "copy": "Copiar",
+      "copied": "Copiado",
+      "connect": "Conectar con Netatmo",
+      "reconnect": "Volver a conectar",
+      "disconnect": "Desconectar",
+      "saveFirst": "Guarda el client ID y el secret antes de conectar.",
+      "connectedSince": "Conectado desde el {date}.",
+      "linkStations": "Elige la estación de cada sitio en Sitios y cámaras.",
+      "done": "Netatmo está conectado.",
+      "failed": "No se pudo conectar Netatmo"
+    }
   }
 }

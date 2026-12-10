@@ -202,7 +202,8 @@ every minute. `E2E_SERVER_LOGS=1` shows the application's logs.
 - Species names: [IOC World Bird List](https://worldbirdnames.org) 15.2 (CC BY 3.0).
 - Species traits: [AVONET](https://doi.org/10.6084/m9.figshare.16586228) (CC BY 4.0).
 - Species observed near you: [GBIF](https://www.gbif.org).
-- Weather: [Open-Meteo](https://open-meteo.com) (CC BY 4.0).
+- Weather: [Open-Meteo](https://open-meteo.com) (CC BY 4.0), and optionally your own [Netatmo](https://dev.netatmo.com)
+  station.
 - Species photos and descriptions: [Wikipedia](https://www.wikipedia.org) (in the language of the account) and
   [Wikidata](https://www.wikidata.org).
 - Screenshot photos: [Wikimedia Commons](https://commons.wikimedia.org) contributors, see

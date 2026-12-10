@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import type { SiteWeatherStation } from './integrations';
 import type { Translate } from './locale';
 
 /** Types of site; the label of each is `sites.types.<type>`. */
@@ -29,6 +30,8 @@ export type Site = SiteFields & {
   speciesFetchedAt: string | null;
   /** Species the model can suggest on this site. */
   allowedSpecies: number;
+  /** Local weather station whose values replace Open-Meteo's for the fields it measures. */
+  weatherStation: SiteWeatherStation | null;
 };
 
 export type SiteSpecies = {

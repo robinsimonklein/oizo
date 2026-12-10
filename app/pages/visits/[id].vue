@@ -68,6 +68,12 @@
               <span v-if="(visit.weather.windSpeed ?? 0) >= 30"
                 >, {{ t('visit.wind', { speed: formatWind(visit.weather.windSpeed!) }) }}</span
               >
+              <span v-if="visit.weather.humidity !== null" class="tabular-nums"
+                >· {{ t('visit.humidity', { value: formatPercent(visit.weather.humidity / 100) }) }}</span
+              >
+              <UTooltip v-if="stationSource" :text="stationSource.detail">
+                <span class="text-dimmed text-xs">{{ t('weather.via', { source: stationSource.label }) }}</span>
+              </UTooltip>
             </span>
             <span v-if="visit.sun" class="flex items-center gap-1.5">
               <UIcon :name="visit.sun.event === 'sunset' ? 'i-lucide-sunset' : 'i-lucide-sunrise'" class="size-4" />
@@ -137,7 +143,8 @@ import type { DropdownMenuItem } from '@nuxt/ui';
 const img = useImage();
 
 const t = useTranslate();
-const { formatDuration, formatPercent, formatTemperature, formatWind, lowercase, sunMomentLabel } = useFormat();
+const { formatDuration, formatList, formatPercent, formatTemperature, formatWind, lowercase, sunMomentLabel } =
+  useFormat();
 const route = useRoute();
 
 useHead({ title: () => `${t('visit.title')} · Oizo` });
@@ -234,6 +241,14 @@ const menu = computed<DropdownMenuItem[][]>(() => {
 
 const player = useTemplateRef('player');
 const sky = computed(() => skyOf(visit.value?.weather?.weatherCode ?? null));
+// The site's station replaced some of Open-Meteo's values: a discreet mention, the fields in the tooltip.
+const stationSource = computed(() => {
+  const sources = Object.entries(visit.value?.weather?.sources ?? {});
+  if (!sources.length) return null;
+  const label = weatherSourceLabel(sources[0]![1]);
+  const fields = formatList(sources.map(([field]) => t(`weather.fields.${field}`)));
+  return { label, detail: t('weather.sourceDetail', { fields, source: label }) };
+});
 
 const play = (startedAt: string) =>
   player.value?.seek(videoPosition(visit.value!.recordings, Date.parse(visit.value!.startedAt), Date.parse(startedAt)));

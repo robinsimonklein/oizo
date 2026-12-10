@@ -72,7 +72,15 @@
     "notFrigate": "Diese Adresse scheint nicht zu Frigate zu gehören.",
     "unreachable": "Adresse nicht erreichbar.",
     "brokerTimeout": "Der Broker antwortet nicht.",
-    "gbifUnavailableKeepingFullList": "GBIF antwortet nicht ({message}): Alle Arten des Modells bleiben erlaubt."
+    "gbifUnavailableKeepingFullList": "GBIF antwortet nicht ({message}): Alle Arten des Modells bleiben erlaubt.",
+    "netatmoCredentials": "Gib zuerst Client-ID und Client-Secret deiner Netatmo-App ein.",
+    "netatmoReconnect": "Netatmo akzeptiert die Verbindung nicht mehr: verbinde dich unter Integrationen erneut.",
+    "netatmoApi": "Netatmo hat mit einem Fehler geantwortet ({status}) {message}",
+    "netatmoState": "Diese Netatmo-Autorisierung ist abgelaufen oder wurde nicht hier gestartet. Versuche es erneut.",
+    "netatmoDenied": "Der Zugriff wurde bei Netatmo nicht gewährt.",
+    "netatmoNotConnected": "Netatmo ist nicht verbunden.",
+    "stationUnavailable": "Diese Wetterstation ist nicht verfügbar.",
+    "stationNotConnected": "Der Dienst dieser Wetterstation ist nicht verbunden."
   },
   "validation": {
     "required": "Erforderlich",
@@ -141,7 +149,15 @@
       "dry": "Trocken",
       "rain": "Regen",
       "snow": "Schnee"
-    }
+    },
+    "fields": {
+      "temperature": "Temperatur",
+      "humidity": "Luftfeuchtigkeit",
+      "precipitation": "Regen",
+      "windSpeed": "Wind"
+    },
+    "via": "über {source}",
+    "sourceDetail": "{fields} von {source}, der Rest von Open-Meteo"
   },
   "visit": {
     "identifying": "Bestimmung läuft …",
@@ -163,7 +179,8 @@
     "splitDone": "Besuch in zwei geteilt",
     "mergePrevious": "Mit dem vorherigen zusammenführen",
     "mergeNext": "Mit dem nächsten zusammenführen",
-    "notABird": "Kein Vogel"
+    "notABird": "Kein Vogel",
+    "humidity": "{value} Luftfeuchtigkeit"
   },
   "notifications": {
     "types": {
@@ -534,7 +551,13 @@
       "fieldName": "Name",
       "fieldType": "Typ",
       "position": "Standort",
-      "positionHint": "Optional. Ohne ihn sind Wetter sowie Sonnenauf- und -untergang nicht verfügbar, und alle Arten des Modells werden vorgeschlagen."
+      "positionHint": "Optional. Ohne ihn sind Wetter sowie Sonnenauf- und -untergang nicht verfügbar, und alle Arten des Modells werden vorgeschlagen.",
+      "weatherStation": "Wetterstation",
+      "weatherStationHint": "Optional. Open-Meteo liefert das Wetter jedes verorteten Standorts; eine lokale Station ersetzt dessen Werte für das, was sie misst.",
+      "openMeteoOnly": "Nur Open-Meteo",
+      "noStation": "Verbinde unter Integrationen eine Wetterstation, um sie hier auszuwählen.",
+      "stationMeasures": "Misst: {fields}.",
+      "stationError": "Letzter Fehler: {message}"
     },
     "notifications": {
       "title": "Benachrichtigungen",
@@ -560,6 +583,11 @@
       "activated": "Benachrichtigungen aktiviert",
       "activationFailed": "Aktivierung nicht möglich",
       "testFailed": "Test fehlgeschlagen"
+    },
+    "integrations": {
+      "title": "Integrationen",
+      "intro": "Mit Oizo verbundene Dienste und Geräte.",
+      "loadFailed": "Die Integrationen konnten nicht geladen werden."
     }
   },
   "model": {
@@ -707,5 +735,29 @@
   },
   "app": {
     "description": "Die Vögel an der Futterstelle"
+  },
+  "integrations": {
+    "connected": "Verbunden",
+    "notConnected": "Nicht verbunden",
+    "netatmo": {
+      "description": "Deine Netatmo-Wetterstation misst direkt neben dem Futterhaus. Sobald eine Station einem Standort zugeordnet ist, ersetzen ihre Temperatur und Luftfeuchtigkeit (sowie Regen und Wind mit diesen Modulen) die Werte von Open-Meteo; alles andere kommt weiterhin von Open-Meteo.",
+      "steps": "Lege auf dev.netatmo.com eine App an, füge ihr die unten stehende Weiterleitungs-URI hinzu und kopiere dann ihre Client-ID und ihr Client-Secret hierher.",
+      "openDeveloper": "dev.netatmo.com öffnen",
+      "clientId": "Client-ID",
+      "clientSecret": "Client-Secret",
+      "unchanged": "Unverändert",
+      "redirectUri": "Weiterleitungs-URI",
+      "redirectUriHint": "Genau so in den Einstellungen deiner Netatmo-App eintragen.",
+      "copy": "Kopieren",
+      "copied": "Kopiert",
+      "connect": "Mit Netatmo verbinden",
+      "reconnect": "Erneut verbinden",
+      "disconnect": "Trennen",
+      "saveFirst": "Speichere Client-ID und Secret, bevor du dich verbindest.",
+      "connectedSince": "Verbunden seit {date}.",
+      "linkStations": "Wähle die Station jedes Standorts unter Standorte und Kameras.",
+      "done": "Netatmo ist verbunden.",
+      "failed": "Netatmo konnte nicht verbunden werden"
+    }
   }
 }
