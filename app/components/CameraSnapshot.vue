@@ -15,6 +15,7 @@
       :camera-id="camera.id"
       :label="t('camera.liveLabel', { site: camera.site })"
       @error="liveFailed"
+      @native-fullscreen="nativeFullscreen = $event"
     />
     <img
       v-else-if="camera"
@@ -91,8 +92,13 @@ watch(live, value => {
   if (value) armLimit();
 });
 
+// On iPhone, the native player can hide the page (home screen app): live view must not stop under it, or the video
+// would be taken out of the page while it is fullscreen.
+const nativeFullscreen = ref(false);
+watch(live, value => !value && (nativeFullscreen.value = false));
 const visibility = useDocumentVisibility();
-watch(visibility, value => value === 'hidden' && (live.value = false));
+const pageHidden = () => visibility.value === 'hidden' && !nativeFullscreen.value && (live.value = false);
+watch([visibility, nativeFullscreen], pageHidden);
 
 // Fullscreen for the whole frame (image or live view, with our buttons) when the browser allows it. On iPhone, only a
 // video can go fullscreen: the button only appears in live view and opens the native player.
