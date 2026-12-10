@@ -81,14 +81,20 @@ export const identifyPending = async () => {
       }
     }
 
-    db.transaction(tx => {
-      tx.update(detectionTable)
-        .set({ identifiedAt: new Date(), speciesId: match?.speciesId ?? null, speciesScore: match?.score ?? null })
-        .where(eq(detectionTable.id, detection.id))
-        .run();
-      // Once the species is known, the detection may change visit.
-      regroupVisits(tx, detection.id);
-    });
+    try {
+      db.transaction(tx => {
+        tx.update(detectionTable)
+          .set({ identifiedAt: new Date(), speciesId: match?.speciesId ?? null, speciesScore: match?.score ?? null })
+          .where(eq(detectionTable.id, detection.id))
+          .run();
+        // Once the species is known, the detection may change visit.
+        regroupVisits(tx, detection.id);
+      });
+    } catch (error) {
+      // Counted as an attempt: one detection that cannot be stored must not hold back the queue.
+      fail(error);
+      continue;
+    }
     done++;
   }
 

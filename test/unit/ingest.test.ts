@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { cameraTable, detectionTable, siteTable } from '../../server/database/schema';
 import { useDrizzle } from '../../server/utils/drizzle';
 import { ingestDetection } from '../../server/utils/ingest';
+import { sameBroker } from '../../shared/utils/settings';
 import { at, detection, emptyDatabase, visits } from '../helpers';
 
 beforeEach(emptyDatabase);
@@ -45,5 +46,44 @@ describe('ingestion', () => {
     ingestDetection(detection('b', 5, 15, { camera: 'nichoir' }));
 
     expect(await visits()).toMatchObject([{ detections: ['a'] }, { detections: ['b'] }]);
+  });
+});
+
+describe('large presence windows', () => {
+  it('keeps storing detections when one window holds more than SQLite binds in a statement', async () => {
+    ingestDetection(detection('first', 0, 5));
+    const cameraId = useDrizzle().select().from(cameraTable).get()!.id;
+    // 33,000 overlapping detections (more than the 32,766 parameters of a statement), inserted directly.
+    const rows = Array.from({ length: 33_000 }, (_, index) => ({
+      id: `bulk-${index}`,
+      cameraId,
+      startedAt: at(10),
+      endedAt: at(15 + (index % 100)),
+      hasSnapshot: true,
+      hasClip: true,
+    }));
+    for (let index = 0; index < rows.length; index += 500)
+      useDrizzle()
+        .insert(detectionTable)
+        .values(rows.slice(index, index + 500))
+        .run();
+
+    ingestDetection(detection('last', 120, 125));
+
+    const stored = useDrizzle().select().from(detectionTable).all();
+    expect(stored).toHaveLength(33_002);
+    expect(new Set(stored.map(row => row.visitId)).size).toBe(1);
+    expect(await visits()).toHaveLength(1);
+  }, 60_000);
+});
+
+describe('broker addresses', () => {
+  it('compares protocol, host and port', () => {
+    expect(sameBroker('mqtt://hub:1883', 'mqtt://HUB')).toBe(true);
+    expect(sameBroker('mqtt://user:pass@hub', 'mqtt://hub:1883')).toBe(true);
+    expect(sameBroker('mqtt://hub', 'mqtt://attacker.local')).toBe(false);
+    expect(sameBroker('mqtt://hub', 'mqtts://hub')).toBe(false);
+    expect(sameBroker('mqtt://hub', 'mqtt://hub:1884')).toBe(false);
+    expect(sameBroker('', '')).toBe(false);
   });
 });

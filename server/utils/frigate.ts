@@ -35,6 +35,32 @@ export type Detection = {
 
 const toDate = (seconds: number) => new Date(Math.round(seconds * 1000));
 
+/** Earliest plausible detection: anything older is a broken or forged message. */
+const EARLIEST = Date.UTC(2015, 0, 1);
+/** Clock difference tolerated between Frigate and Oizo. */
+const CLOCK_SKEW = 24 * 3600_000;
+/** Longest plausible detection: a bird does not stay in view for half a day. */
+export const MAX_DETECTION = 12 * 3600_000;
+// Frigate's event identifiers (`1796747146.080924-abc`): never a path of their own (`.`, `..`).
+const ID = /^(?!\.+$)[\w.-]{1,128}$/;
+
+/**
+ * True for a detection whose identifier and times are plausible. A single message with an arbitrary span would
+ * otherwise pull every detection of its site into one visit. Exported for tests.
+ */
+export const isPlausible = (detection: Detection, now = Date.now()) => {
+  const start = detection.startedAt.getTime();
+  const end = detection.endedAt?.getTime();
+  return (
+    ID.test(detection.frigateId) &&
+    detection.camera.length > 0 &&
+    detection.camera.length <= 100 &&
+    start >= EARLIEST &&
+    start <= now + CLOCK_SKEW &&
+    (end === undefined || (end >= start && end - start <= MAX_DETECTION))
+  );
+};
+
 /** `null` for what is not a bird, or for an unreadable message. */
 export const parseDetection = (payload: string): Detection | null => {
   let json: unknown;
@@ -50,7 +76,7 @@ export const parseDetection = (payload: string): Detection | null => {
   const event = message.data.after;
   if (event.label !== 'bird' || event.false_positive) return null;
 
-  return {
+  const detection: Detection = {
     frigateId: event.id,
     camera: event.camera,
     startedAt: toDate(event.start_time),
@@ -59,6 +85,7 @@ export const parseDetection = (payload: string): Detection | null => {
     hasSnapshot: event.has_snapshot,
     hasClip: event.has_clip,
   };
+  return isPlausible(detection) ? detection : null;
 };
 
 // An API event (`GET /api/events`). Its `sub_label` is ignored, as on MQTT.
@@ -98,15 +125,17 @@ export const fetchDetections = async (frigateUrl: string, after?: Date): Promise
     const events = z.array(apiEventSchema).parse(await response.json());
 
     detections.push(
-      ...events.map(event => ({
-        frigateId: event.id,
-        camera: event.camera,
-        startedAt: toDate(event.start_time),
-        endedAt: event.end_time ? toDate(event.end_time) : null,
-        score: event.data?.top_score ?? null,
-        hasSnapshot: event.has_snapshot,
-        hasClip: event.has_clip,
-      })),
+      ...events
+        .map(event => ({
+          frigateId: event.id,
+          camera: event.camera,
+          startedAt: toDate(event.start_time),
+          endedAt: event.end_time ? toDate(event.end_time) : null,
+          score: event.data?.top_score ?? null,
+          hasSnapshot: event.has_snapshot,
+          hasClip: event.has_clip,
+        }))
+        .filter(detection => isPlausible(detection)),
     );
 
     before = events.length === PAGE_SIZE ? events.at(-1)!.start_time : undefined;
