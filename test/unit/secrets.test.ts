@@ -26,15 +26,10 @@ afterEach(() => {
 });
 
 describe('root secret', () => {
-  it('is required, and leftover NUXT_ variables are named with their new name', () => {
-    expect(configProblems({})).toEqual([]);
+  it('is required', () => {
+    expect(configProblems()).toEqual([]);
     config.appSecret = 'too short';
-    expect(configProblems({})).toEqual([expect.stringContaining('OIZO_APP_SECRET is required')]);
-
-    config.appSecret = testSecret;
-    expect(configProblems({ NUXT_DB_FILE_NAME: '/data/db.sqlite', NUXT_APP_SECRET: 'x', NUXT_PUBLIC_X: 'y' })).toEqual([
-      expect.stringContaining('NUXT_DB_FILE_NAME → OIZO_DB_FILE_NAME, NUXT_APP_SECRET → OIZO_APP_SECRET.'),
-    ]);
+    expect(configProblems()).toEqual([expect.stringContaining('OIZO_APP_SECRET is required')]);
   });
 
   it('derives keys like Nuxt’s deriveSecret: HKDF-SHA256, salt "nuxt", one per purpose', async () => {

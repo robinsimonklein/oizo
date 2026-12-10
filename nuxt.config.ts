@@ -72,8 +72,7 @@ export default defineNuxtConfig({
   },
 
   runtimeConfig: {
-    // Every value below is overridden by an `OIZO_` environment variable (`dbFileName`: `OIZO_DB_FILE_NAME`). Nuxt's
-    // `NUXT_` prefix is no longer read: `server/plugins/00.config.ts` refuses to start while one is left.
+    // Every value below is overridden by an `OIZO_` environment variable (`dbFileName`: `OIZO_DB_FILE_NAME`).
     nitro: { envPrefix: 'OIZO_' },
     // Required root secret (`OIZO_APP_SECRET`, `openssl rand -base64 32`): sessions and stored secrets derive their
     // keys from it (`server/utils/secrets.ts`). In dev, Nuxt generates one.

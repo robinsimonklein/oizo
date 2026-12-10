@@ -89,8 +89,7 @@ and the broker, puts each camera on a site and downloads the identification mode
 `OIZO_APP_SECRET` is Oizo's root secret: sessions and the encryption of the secrets it stores (Netatmo tokens, the
 broker password) derive their keys from it. The server does not start without it. Keep it stable (changing it signs
 everyone out and forgets the connected services) and out of the `/data` backups: a copy of the database alone then
-reveals none of them. Every variable is prefixed with `OIZO_`; a leftover `OIZO_` variable stops the server with the
-name to use instead.
+reveals none of them. Every variable is prefixed with `OIZO_`.
 
 Behind an https reverse proxy, remove `ports` and set `OIZO_AUTH_URL=https://oizo.example.org`: the session cookie
 becomes `Secure` and only that origin is accepted. `TZ` sets the time of the nightly purge (UTC by default).
