@@ -47,6 +47,32 @@
             loading-auto
           />
         </UForm>
+
+        <section class="border-default space-y-3 border-t pt-6">
+          <div>
+            <h2 class="text-highlighted text-sm font-medium">{{ t('settings.identification.reidentify') }}</h2>
+            <p class="text-muted text-sm">{{ t('settings.identification.reidentifyHint') }}</p>
+          </div>
+          <UFormField :label="t('settings.identification.reidentifyDays')" name="reidentifyDays">
+            <UInputNumber v-model="days" :min="1" :max="30" :format-options="dayUnit" />
+          </UFormField>
+          <p class="text-muted text-sm">
+            {{
+              reidentify?.running
+                ? t('settings.identification.reidentifyRunning')
+                : t('settings.identification.reidentifyCount', { count: reidentify?.count ?? 0 })
+            }}
+          </p>
+          <UButton
+            :label="t('settings.identification.reidentifyButton')"
+            icon="i-lucide-refresh-cw"
+            color="neutral"
+            variant="subtle"
+            :disabled="!reidentify?.count || reidentify.running"
+            loading-auto
+            @click="startReidentify"
+          />
+        </section>
       </div>
     </template>
   </UDashboardPanel>
@@ -70,4 +96,26 @@ watchEffect(() => {
 const seconds = { style: 'unit', unit: 'second', unitDisplay: 'short' } as const;
 
 const submit = () => save({ ...state });
+
+// Detections identified before each bird was cropped on its own box.
+const days = ref(7);
+const dayUnit = { style: 'unit', unit: 'day', unitDisplay: 'long' } as const;
+const { data: reidentify, refresh: refreshReidentify } = useFetch('/api/identification/reidentify', {
+  query: { days },
+  server: false,
+});
+// While it runs, the state follows.
+useRefresh(() => reidentify.value?.running && refreshReidentify(), 5000);
+
+const toast = useToast();
+const startReidentify = async () => {
+  try {
+    await $fetch('/api/identification/reidentify', { method: 'POST', body: { days: days.value } });
+    toast.add({ title: t('settings.identification.reidentifyStarted'), color: 'success' });
+  } catch (failure) {
+    const data = (failure as { data?: { message?: string } }).data;
+    toast.add({ title: data?.message ?? t('common.error'), color: 'error' });
+  }
+  await refreshReidentify();
+};
 </script>

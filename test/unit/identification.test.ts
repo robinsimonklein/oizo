@@ -1,13 +1,14 @@
 import sharp from 'sharp';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import species from '../../server/database/species.json';
-import { detectionTable } from '../../server/database/schema';
+import { detectionTable, speciesTable } from '../../server/database/schema';
 import { classifyBird } from '../../server/utils/classifier';
+import { eq } from 'drizzle-orm';
 import { useDrizzle } from '../../server/utils/drizzle';
-import { identifyPending } from '../../server/utils/identification';
+import { identifyPending, reidentifySince } from '../../server/utils/identification';
 import { ingestDetection } from '../../server/utils/ingest';
 import { resetSettingsCache, saveSettings } from '../../server/utils/settings';
-import { classOf, detection, emptyDatabase, visits } from '../helpers';
+import { at, classOf, detection, emptyDatabase, visits } from '../helpers';
 
 vi.mock('../../server/utils/classifier', () => ({ classifyBird: vi.fn() }));
 
@@ -15,6 +16,8 @@ vi.mock('../../server/utils/classifier', () => ({ classifyBird: vi.fn() }));
 const predictions = new Map<string, { index: number; score: number }>();
 const subLabels: { url: string; body: unknown }[] = [];
 let snapshotStatus = 200;
+// Events whose images Frigate no longer has.
+const gone = new Set<string>();
 
 const fakeFrigate = vi.fn(async (input: URL, init?: RequestInit) => {
   if (init?.method === 'POST') {
@@ -22,7 +25,7 @@ const fakeFrigate = vi.fn(async (input: URL, init?: RequestInit) => {
     return new Response('{}');
   }
   const id = input.pathname.split('/')[3]!;
-  return new Response(id, { status: snapshotStatus });
+  return new Response(id, { status: gone.has(id) ? 404 : snapshotStatus });
 });
 
 const predict = (id: string, frenchName: string, score: number) =>
@@ -35,6 +38,7 @@ beforeEach(() => {
   predictions.clear();
   subLabels.length = 0;
   snapshotStatus = 200;
+  gone.clear();
   fakeFrigate.mockClear();
   vi.stubGlobal('fetch', fakeFrigate);
   vi.mocked(classifyBird).mockImplementation(async image => predictions.get(image.toString())!);
@@ -124,7 +128,65 @@ describe('identification', () => {
     ]);
     expect(stored().find(item => item.id === 'bleu')!.box).toEqual(boxes.bleu);
     // The clean snapshot, cropped here.
-    expect(requested).toContain('/api/events/bleu/snapshot.jpg?bbox=0&timestamp=0');
+    expect(requested).toContain('/api/events/bleu/snapshot-clean.webp');
+  });
+
+  it('recadre sur l’enregistrement quand Frigate donne l’instant de l’instantané, sinon sur sa copie propre', async () => {
+    // The recording is at twice the detection stream's resolution: a blue bird where the box is.
+    const image = (scale: number, color: string) =>
+      sharp({ create: { width: 640 * scale, height: 360 * scale, channels: 3, background: '#808080' } })
+        .composite([
+          {
+            input: { create: { width: 60 * scale, height: 60 * scale, channels: 3, background: color } },
+            left: 100 * scale,
+            top: 150 * scale,
+          },
+        ])
+        .jpeg()
+        .toBuffer();
+    const [recording, clean] = await Promise.all([image(2, '#0000ff'), image(1, '#ffff00')]);
+    const box = [100 / 640, 150 / 360, 60 / 640, 60 / 360];
+    const requested: string[] = [];
+    let recordings = true;
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (input: URL, init?: RequestInit) => {
+        if (init?.method === 'POST') return new Response('{}');
+        const path = input.pathname + input.search;
+        requested.push(path);
+        if (/^\/api\/events\/[ab]$/.test(path))
+          return Response.json({ data: { box, snapshot_frame_time: 1_765_000_000.5 } });
+        if (path.startsWith('/api/mangeoire/recordings/1765000000.5/'))
+          return recordings ? new Response(new Uint8Array(recording)) : new Response('', { status: 404 });
+        // Frigate 0.16: only the PNG clean copy.
+        if (path.endsWith('snapshot-clean.png')) return new Response(new Uint8Array(clean));
+        return new Response('', { status: 404 });
+      }),
+    );
+    const sizes: number[] = [];
+    // Mostly background with the wider margin: the average color tells the birds apart.
+    vi.mocked(classifyBird).mockImplementation(async picture => {
+      const { channels } = await sharp(picture).stats();
+      sizes.push((await sharp(picture).metadata()).width!);
+      return {
+        index: classOf(channels[2]!.mean > channels[0]!.mean ? 'Mésange bleue' : 'Mésange charbonnière'),
+        score: 0.9,
+      };
+    });
+
+    ingestDetection(detection('a', 0, 10));
+    await identifyPending();
+    expect(await visits()).toMatchObject([{ species: 'Mésange bleue' }]);
+    expect(stored()[0]!.snapshotAt).toEqual(new Date(1_765_000_000_500));
+    // At the recording's resolution, with a wider margin.
+    expect(sizes[0]).toBe(Math.round(120 * 1.6));
+
+    // Without recordings, the clean copy.
+    recordings = false;
+    ingestDetection(detection('b', 100, 110));
+    await identifyPending();
+    expect(await visits()).toMatchObject([{ species: 'Mésange bleue' }, { species: 'Mésange charbonnière' }]);
+    expect(requested).toContain('/api/events/b/snapshot-clean.png');
   });
 
   it('ne retient pas une espèce sous le seuil de 40 %', async () => {
@@ -198,5 +260,33 @@ describe('identification', () => {
     // Three attempts, each reading the event (for its box) then its image.
     expect(fakeFrigate).toHaveBeenCalledTimes(6);
     expect(stored()[0]!.identificationAttempts).toBe(3);
+  });
+
+  it('identifie à nouveau les détections récentes, sauf celles revues à la main ou que Frigate n’a plus', async () => {
+    for (const id of ['a', 'b', 'c']) ingestDetection(detection(id, 0, 10));
+    predict('a', 'Pie bavarde', 0.9);
+    predict('b', 'Pie bavarde', 0.9);
+    predict('c', 'Pie bavarde', 0.9);
+    await identifyPending();
+    useDrizzle().update(detectionTable).set({ reviewedAt: new Date() }).where(eq(detectionTable.id, 'b')).run();
+
+    // The model now sees a jay; Frigate no longer has the images of `c`.
+    predict('a', 'Geai des chênes', 0.95);
+    predict('b', 'Geai des chênes', 0.95);
+    gone.add('c');
+
+    expect(await reidentifySince(at(-60))).toBe(1);
+    const names = new Map(
+      useDrizzle()
+        .select()
+        .from(speciesTable)
+        .all()
+        .map(item => [item.id, item.frenchName]),
+    );
+    expect(Object.fromEntries(stored().map(item => [item.id, names.get(item.speciesId!)]))).toEqual({
+      a: 'Geai des chênes',
+      b: 'Pie bavarde',
+      c: 'Pie bavarde',
+    });
   });
 });

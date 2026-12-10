@@ -1,9 +1,10 @@
-import { and, asc, eq, isNotNull, isNull, lt, sql } from 'drizzle-orm';
+import { and, asc, count, eq, gte, isNotNull, isNull, lt, sql } from 'drizzle-orm';
 import { consola } from 'consola';
 import { cameraTable, detectionTable, speciesTable } from '../database/schema';
 import species from '../database/species.json';
 import { classifyBird } from './classifier';
-import { detectionBox, fetchBirdImage } from './crop';
+import { detectionFrame, fetchBirdImage, type Frame } from './crop';
+import { recopyCrop } from './media-copy';
 import { useDrizzle } from './drizzle';
 import { getSettings } from './settings';
 import { allowedClasses } from './site-species';
@@ -16,14 +17,71 @@ const BATCH = 200;
 
 const logger = consola.withTag('identify');
 
+type Detection = typeof detectionTable.$inferSelect;
+type Outcome =
+  | { status: 'offline' }
+  | { status: 'gone' }
+  | { status: 'failed'; error: unknown }
+  | { status: 'done'; match?: { speciesId: number; score: number }; frame: Frame | null };
+
+/**
+ * Identifies one detection on its own bird's crop, and writes the species as a sub-label in Frigate. `offline` when
+ * Frigate cannot be reached, `gone` when it no longer has the images.
+ */
+const recognize = async (frigateUrl: string, detection: Detection, minSpeciesScore: number): Promise<Outcome> => {
+  const db = useDrizzle();
+  // Each bird is identified on its own box: with several birds on the same image, each gets its species.
+  const frame = await detectionFrame(frigateUrl, detection);
+  if (frame === undefined) return { status: 'offline' };
+  const response = await fetchBirdImage(frigateUrl, detection, frame).catch((error: unknown) => error as Error);
+  if (!response) return { status: 'offline' };
+  if (response instanceof Error) return { status: 'failed', error: response };
+  // A 404 is final: the image has exceeded Frigate's retention.
+  if (response.status === 404) return { status: 'gone' };
+
+  try {
+    if (!response.ok) throw new Error(`Frigate answered ${response.status}`);
+    const camera = db.select().from(cameraTable).where(eq(cameraTable.id, detection.cameraId)).get();
+    const { index, score } = await classifyBird(
+      Buffer.from(await response.arrayBuffer()),
+      camera ? allowedClasses(camera.siteId) : undefined,
+    );
+    const label = species[index];
+    if (!label?.fr || score < minSpeciesScore) return { status: 'done', frame };
+
+    const known = db.select().from(speciesTable).where(eq(speciesTable.englishName, label.en)).get();
+    if (!known) throw new Error(`Species missing from the reference: ${label.en}`);
+    await writeSubLabel(frigateUrl, detection.id, subLabelName(known), score);
+    return { status: 'done', match: { speciesId: known.id, score }, frame };
+  } catch (error) {
+    return { status: 'failed', error };
+  }
+};
+
+/** Stores a detection's species, unless set by hand meanwhile, then lets it change visit. */
+const storeSpecies = (detectionId: string, match?: { speciesId: number; score: number }) =>
+  useDrizzle().transaction(tx => {
+    tx.update(detectionTable)
+      .set({ identifiedAt: new Date(), speciesId: match?.speciesId ?? null, speciesScore: match?.score ?? null })
+      // A species set by hand meanwhile takes precedence.
+      .where(and(eq(detectionTable.id, detectionId), isNull(detectionTable.reviewedAt)))
+      .run();
+    // Once the species is known, the detection may change visit.
+    regroupVisits(tx, detectionId);
+  });
+
+const seedIfEmpty = () => {
+  // The reference data may have been missing at startup (database not up to date yet): without it, nothing would be recognized.
+  if (!useDrizzle().select().from(speciesTable).limit(1).get()) seedSpecies();
+};
+
 /** Identifies finished detections that have not been yet, from their snapshot cropped on the bird. */
 export const identifyPending = async () => {
   const { frigateUrl, minSpeciesScore } = getSettings();
   if (!frigateUrl) return 0;
 
   const db = useDrizzle();
-  // The reference data may have been missing at startup (database not up to date yet): without it, nothing would be recognized.
-  if (!db.select().from(speciesTable).limit(1).get()) seedSpecies();
+  seedIfEmpty();
 
   const pending = db
     .select()
@@ -51,50 +109,16 @@ export const identifyPending = async () => {
         .run();
     };
 
-    // Each bird is identified on its own box: with several birds on the same image, each gets its species.
-    const box = await detectionBox(frigateUrl, detection);
+    const outcome = await recognize(frigateUrl, detection, minSpeciesScore);
     // Frigate unreachable: we will resume on the next run, without counting an attempt.
-    if (box === undefined) break;
-    const response = await fetchBirdImage(frigateUrl, detection.id, box).catch((error: unknown) => error as Error);
-    if (!response) break;
-    if (response instanceof Error) {
-      fail(response);
+    if (outcome.status === 'offline') break;
+    if (outcome.status === 'failed') {
+      fail(outcome.error);
       continue;
     }
 
-    let match: { speciesId: number; score: number } | undefined;
-    // A 404 is final: the image has exceeded Frigate's retention.
-    if (response.status !== 404) {
-      try {
-        if (!response.ok) throw new Error(`Frigate answered ${response.status}`);
-        const camera = db.select().from(cameraTable).where(eq(cameraTable.id, detection.cameraId)).get();
-        const { index, score } = await classifyBird(
-          Buffer.from(await response.arrayBuffer()),
-          camera ? allowedClasses(camera.siteId) : undefined,
-        );
-        const label = species[index];
-        if (label?.fr && score >= minSpeciesScore) {
-          const known = db.select().from(speciesTable).where(eq(speciesTable.englishName, label.en)).get();
-          if (!known) throw new Error(`Species missing from the reference: ${label.en}`);
-          match = { speciesId: known.id, score };
-          await writeSubLabel(frigateUrl, detection.id, subLabelName(known), score);
-        }
-      } catch (error) {
-        fail(error);
-        continue;
-      }
-    }
-
     try {
-      db.transaction(tx => {
-        tx.update(detectionTable)
-          .set({ identifiedAt: new Date(), speciesId: match?.speciesId ?? null, speciesScore: match?.score ?? null })
-          // A species set by hand meanwhile takes precedence.
-          .where(and(eq(detectionTable.id, detection.id), isNull(detectionTable.reviewedAt)))
-          .run();
-        // Once the species is known, the detection may change visit.
-        regroupVisits(tx, detection.id);
-      });
+      storeSpecies(detection.id, outcome.status === 'done' ? outcome.match : undefined);
     } catch (error) {
       // Counted as an attempt: one detection that cannot be stored must not hold back the queue.
       fail(error);
@@ -105,4 +129,61 @@ export const identifyPending = async () => {
 
   if (done) logger.info(`${done} detection(s) processed`);
   return done;
+};
+
+/** Detections that can be identified again: finished, with an image, and whose species nobody set by hand. */
+const reidentifiable = (since: Date) =>
+  and(
+    gte(detectionTable.startedAt, since),
+    isNull(detectionTable.dismissedAt),
+    isNull(detectionTable.reviewedAt),
+    isNotNull(detectionTable.endedAt),
+    isNotNull(detectionTable.identifiedAt),
+    eq(detectionTable.hasSnapshot, true),
+  );
+
+/** How many detections since that date a re-identification would go over. */
+export const countReidentifiable = (since: Date) =>
+  useDrizzle().select({ total: count() }).from(detectionTable).where(reidentifiable(since)).get()?.total ?? 0;
+
+let reidentifying: Promise<number> | undefined;
+/** Whether a re-identification is running. */
+export const isReidentifying = () => reidentifying !== undefined;
+
+/**
+ * Identifies again, each on its own bird's crop, detections since a date that were identified before it existed
+ * (on Frigate's wider crop), as long as Frigate still has their images: a detection it no longer has keeps its
+ * species. Visits are regrouped, and the copied crop (`crop.jpg`) is made again. Runs once at a time; returns the
+ * number of detections identified again.
+ */
+export const reidentifySince = (since: Date) => {
+  reidentifying ??= (async () => {
+    const { frigateUrl, minSpeciesScore } = getSettings();
+    if (!frigateUrl) return 0;
+    seedIfEmpty();
+
+    const candidates = useDrizzle()
+      .select()
+      .from(detectionTable)
+      .where(reidentifiable(since))
+      .orderBy(asc(detectionTable.startedAt))
+      .all();
+    let done = 0;
+    for (const detection of candidates) {
+      const outcome = await recognize(frigateUrl, detection, minSpeciesScore);
+      if (outcome.status === 'offline') break;
+      if (outcome.status !== 'done') continue;
+
+      try {
+        storeSpecies(detection.id, outcome.match);
+        await recopyCrop(frigateUrl, detection, outcome.frame);
+        done++;
+      } catch (error) {
+        logger.warn(`Re-identification failed (${detection.id}): ${error instanceof Error ? error.message : error}`);
+      }
+    }
+    logger.info(`${done} detection(s) identified again`);
+    return done;
+  })().finally(() => (reidentifying = undefined));
+  return reidentifying;
 };
