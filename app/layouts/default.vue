@@ -3,6 +3,7 @@
     <UDashboardSidebar id="main" :default-size="15" :toggle="false" :ui="{ footer: 'flex-col items-stretch pb-3' }">
       <template #header>
         <ULink to="/" class="text-highlighted px-2.5 font-semibold tracking-tight">Oizo</ULink>
+        <ReadOnlyBadge class="ms-auto" />
       </template>
 
       <UNavigationMenu :items="navItems" orientation="vertical" />

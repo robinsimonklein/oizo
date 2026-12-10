@@ -40,6 +40,8 @@ export default defineNuxtConfig({
         { name: 'apple-mobile-web-app-capable', content: 'yes' },
         { name: 'apple-mobile-web-app-status-bar-style', content: 'black' },
         { name: 'theme-color', content: '#000000' },
+        // Private instance: kept out of search engines (with `robots.txt` and the `X-Robots-Tag` header).
+        { name: 'robots', content: 'noindex, nofollow' },
       ],
       link: [
         { rel: 'manifest', href: '/manifest.webmanifest' },
@@ -48,6 +50,11 @@ export default defineNuxtConfig({
         { rel: 'apple-touch-icon', href: '/apple-touch-icon.png' },
       ],
     },
+  },
+
+  // Private instance: every response (pages, API, files) asks search engines not to index or follow it.
+  routeRules: {
+    '/**': { headers: { 'X-Robots-Tag': 'noindex, nofollow' } },
   },
 
   nitro: {

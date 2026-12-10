@@ -9,7 +9,7 @@ test('identifies without writing anything back to a read-only Frigate', async ({
 }) => {
   test.setTimeout(3 * 60_000);
   const readOnly = page.getByRole('switch', { name: text('frigate.readOnly') });
-  // The badge in the header of every page (two panels side by side in the settings).
+  // The badge in the side column (desktop viewport): one per screen.
   const badge = page.getByText(text('frigate.readOnlyBadge'), { exact: true }).first();
 
   await goto('/settings/frigate', { waitUntil: 'hydration' });
