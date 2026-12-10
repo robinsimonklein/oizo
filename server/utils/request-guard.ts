@@ -27,6 +27,11 @@ export const isCrossOrigin = (method: string, headers: Headers, authUrl: string)
     const site = headers.get('sec-fetch-site');
     return site === 'cross-site' || site === 'same-site';
   }
+  return isForeignOrigin(origin, headers, authUrl);
+};
+
+/** True when `origin` is not this application's: its host is neither the request's nor `OIZO_AUTH_URL`'s. */
+export const isForeignOrigin = (origin: string, headers: Headers, authUrl: string) => {
   const host = hostOf(origin);
   if (!host) return true;
   const allowed = [headers.get('host'), headers.get('x-forwarded-host')?.split(',')[0], authUrl && hostOf(authUrl)]
