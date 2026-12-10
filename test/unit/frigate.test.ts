@@ -3,6 +3,9 @@ import { backfillDetections } from '../../server/utils/backfill';
 import { fetchDetections, frigateEndpoint, parseDetection } from '../../server/utils/frigate';
 import { emptyDatabase, visits } from '../helpers';
 
+// 8 December 2026, 10 am UTC.
+const T = 1_796_724_000;
+
 const message = (after: Record<string, unknown> = {}) =>
   JSON.stringify({
     type: 'end',
@@ -11,8 +14,8 @@ const message = (after: Record<string, unknown> = {}) =>
       camera: 'mangeoire',
       label: 'bird',
       top_score: 0.84,
-      start_time: 1_000.5,
-      end_time: 1_010,
+      start_time: T + 0.5,
+      end_time: T + 10,
       has_snapshot: true,
       has_clip: true,
       ...after,
@@ -26,8 +29,8 @@ describe('messages MQTT', () => {
     expect(parseDetection(message())).toEqual({
       frigateId: 'a',
       camera: 'mangeoire',
-      startedAt: new Date(1_000_500),
-      endedAt: new Date(1_010_000),
+      startedAt: new Date((T + 0.5) * 1000),
+      endedAt: new Date((T + 10) * 1000),
       score: 0.84,
       hasSnapshot: true,
       hasClip: true,
@@ -43,6 +46,12 @@ describe('messages MQTT', () => {
     ['un faux positif', message({ false_positive: true })],
     ['un message incomplet', '{"type":"end"}'],
     ['du texte', 'online'],
+    ['a start before Frigate existed', message({ start_time: 1, end_time: 4_102_444_800 })],
+    ['a start far in the future', message({ start_time: 4_102_444_800, end_time: 4_102_444_810 })],
+    ['an end before its start', message({ end_time: T - 10 })],
+    ['a detection of more than 12 hours', message({ end_time: T + 13 * 3600 })],
+    ['an identifier that is a path', message({ id: '..' })],
+    ['an overlong identifier', message({ id: 'a'.repeat(200) })],
   ])('ignore %s', (_, payload) => {
     expect(parseDetection(payload)).toBeNull();
   });
@@ -53,8 +62,8 @@ describe('API de Frigate', () => {
     id: `e${index}`,
     camera: 'mangeoire',
     label: 'bird',
-    start_time: index * 100,
-    end_time: index * 100 + 5,
+    start_time: T + index * 100,
+    end_time: T + index * 100 + 5,
     has_snapshot: true,
     has_clip: true,
   });

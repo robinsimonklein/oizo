@@ -2,6 +2,26 @@ import { z } from 'zod';
 import { MODEL_TIERS } from './model';
 import type { Translate } from './locale';
 
+const DEFAULT_PORTS: Record<string, string> = { 'mqtt:': '1883', 'mqtts:': '8883', 'ws:': '80', 'wss:': '443' };
+
+/**
+ * True when two broker addresses lead to the same broker (protocol, host and port). The saved password is only ever
+ * presented to the broker it was saved for.
+ */
+export const sameBroker = (a: string, b: string) => {
+  try {
+    const [first, second] = [new URL(a), new URL(b)];
+    const port = (url: URL) => url.port || DEFAULT_PORTS[url.protocol] || '';
+    return (
+      first.protocol === second.protocol &&
+      first.hostname.toLowerCase() === second.hostname.toLowerCase() &&
+      port(first) === port(second)
+    );
+  } catch {
+    return false;
+  }
+};
+
 /** Below this, the species suggested by the model is not kept. */
 export const MIN_SPECIES_SCORE = 0.4;
 /** Below this, it is shown as "to review". */
@@ -23,7 +43,13 @@ export const settingsSchemas = (t: Translate) => {
     mqttUrl: brokerUrl,
     mqttUsername: z.string().max(200),
     mqttPassword: z.string().max(200),
-    mqttTopicPrefix: z.string().trim().min(1, t('validation.topicPrefix')).max(100),
+    // No MQTT wildcard: the prefix names Frigate's own topics.
+    mqttTopicPrefix: z
+      .string()
+      .trim()
+      .min(1, t('validation.topicPrefix'))
+      .max(100)
+      .regex(/^[^+#]+$/, t('validation.topicPrefixWildcard')),
     /** The identification model (see `MODEL_TIERS`). */
     identificationModel: z.enum(MODEL_TIERS),
     /** Read-only Frigate: nothing is written back to it (sub-labels) and no push notification is sent. */

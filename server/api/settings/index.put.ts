@@ -1,6 +1,6 @@
 import { defineHandler, HTTPError, readBody } from 'nitro/h3';
 import { z } from 'zod';
-import { settingsSchemas } from '../../../shared/utils/settings';
+import { sameBroker, settingsSchemas } from '../../../shared/utils/settings';
 
 /** Saves part of the settings: the others keep their value. */
 export default defineHandler(async event => {
@@ -13,6 +13,11 @@ export default defineHandler(async event => {
   const update = settingsUpdateSchema.safeParse({ ...current, ...(typeof body === 'object' ? body : {}) });
   if (!update.success) throw new HTTPError({ status: 400, message: z.prettifyError(update.error) });
 
-  saveSettings(update.data);
+  // The saved password only goes to the broker it was saved for: another broker without a password gets none.
+  const changes = { ...update.data };
+  const savedUrl = getSettings().mqttUrl;
+  if (changes.mqttPassword === undefined && changes.mqttUrl !== savedUrl && !sameBroker(changes.mqttUrl, savedUrl))
+    changes.mqttPassword = '';
+  saveSettings(changes);
   return publicSettings();
 });

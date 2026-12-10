@@ -1,4 +1,4 @@
-import { and, eq, gte, inArray, isNull, lte, notInArray, or } from 'drizzle-orm';
+import { and, eq, gte, inArray, isNull, lte, or } from 'drizzle-orm';
 import { cameraTable, detectionTable, visitTable } from '../database/schema';
 import type { useDrizzle } from './drizzle';
 import { endOf, groupSightings, MAX_OPEN, speciesOf } from './grouping';
@@ -6,6 +6,17 @@ import { getSettings } from './settings';
 
 type Transaction = Parameters<Parameters<ReturnType<typeof useDrizzle>['transaction']>[0]>[0];
 type DetectionRow = typeof detectionTable.$inferSelect;
+
+// SQLite binds at most 32,766 parameters per statement: long lists go in slices.
+const CHUNK = 500;
+const chunks = <T>(items: T[]) =>
+  Array.from({ length: Math.ceil(items.length / CHUNK) }, (_, index) =>
+    items.slice(index * CHUNK, (index + 1) * CHUNK),
+  );
+const earliest = (values: number[], initial: number) =>
+  values.reduce((min, value) => (value < min ? value : min), initial);
+const latest = (values: number[], initial: number) =>
+  values.reduce((max, value) => (value > max ? value : max), initial);
 
 // The period of continuous presence around a detection: nothing outside it is within a minute, whatever the
 // species. It is therefore all that a change to this detection can move.
@@ -30,8 +41,14 @@ const presenceAround = (tx: Transaction, cameraIds: number[], detection: Detecti
       )
       .all();
 
-    const nextStart = Math.min(start, ...found.map(item => item.startedAt.getTime()));
-    const nextEnd = Math.max(end, ...found.map(item => endOf(item)));
+    const nextStart = earliest(
+      found.map(item => item.startedAt.getTime()),
+      start,
+    );
+    const nextEnd = latest(
+      found.map(item => endOf(item)),
+      end,
+    );
     if (nextStart === start && nextEnd === end) return found;
     [start, end] = [nextStart, nextEnd];
   }
@@ -60,16 +77,8 @@ export const regroupVisits = (tx: Transaction, detectionId: string) => {
   const { sureSpeciesScore, visitGapSeconds } = getSettings();
   const around = presenceAround(tx, cameraIds, detection, visitGapSeconds * 1000);
   const known = new Map(
-    tx
-      .select()
-      .from(visitTable)
-      .where(
-        inArray(
-          visitTable.id,
-          around.flatMap(item => item.visitId ?? []),
-        ),
-      )
-      .all()
+    chunks([...new Set(around.flatMap(item => item.visitId ?? []))])
+      .flatMap(ids => tx.select().from(visitTable).where(inArray(visitTable.id, ids)).all())
       .map(visit => [visit.id, visit]),
   );
   // Locked visits stay as they are.
@@ -109,9 +118,21 @@ export const regroupVisits = (tx: Transaction, detectionId: string) => {
     const favorites = group.flatMap(item => known.get(item.visitId ?? -1)?.favoriteAt?.getTime() ?? []);
     const times = {
       siteId: camera.siteId,
-      favoriteAt: favorites.length ? new Date(Math.max(...favorites)) : null,
-      startedAt: new Date(Math.min(...group.map(item => item.startedAt.getTime()))),
-      endedAt: open ? null : new Date(Math.max(...group.map(item => endOf(item)))),
+      favoriteAt: favorites.length ? new Date(latest(favorites, -Infinity)) : null,
+      startedAt: new Date(
+        earliest(
+          group.map(item => item.startedAt.getTime()),
+          Infinity,
+        ),
+      ),
+      endedAt: open
+        ? null
+        : new Date(
+            latest(
+              group.map(item => endOf(item)),
+              -Infinity,
+            ),
+          ),
     };
 
     const rank = ([id, count]: [number, number]) => (checked.has(id) ? detections.length : 0) + count;
@@ -124,23 +145,13 @@ export const regroupVisits = (tx: Transaction, detectionId: string) => {
     else tx.update(visitTable).set(values).where(eq(visitTable.id, visitId)).run();
     kept.add(visitId);
 
-    tx.update(detectionTable)
-      .set({ visitId })
-      .where(
-        inArray(
-          detectionTable.id,
-          group.map(item => item.id),
-        ),
-      )
-      .run();
+    for (const ids of chunks(group.map(item => item.id)))
+      tx.update(detectionTable).set({ visitId }).where(inArray(detectionTable.id, ids)).run();
   }
 
   // Visits emptied of their detections disappear.
-  if (previous.size) {
-    tx.delete(visitTable)
-      .where(and(inArray(visitTable.id, [...previous]), notInArray(visitTable.id, [...kept])))
-      .run();
-  }
+  const emptied = [...previous].filter(id => !kept.has(id));
+  for (const ids of chunks(emptied)) tx.delete(visitTable).where(inArray(visitTable.id, ids)).run();
 };
 
 /** Recomputes a visit's times from its detections, and its species if nobody set it. Empty, it disappears. */
@@ -162,8 +173,20 @@ export const refreshVisit = (tx: Transaction, visitId: number) => {
   const open = detections.some(item => !item.endedAt);
   tx.update(visitTable)
     .set({
-      startedAt: new Date(Math.min(...detections.map(item => item.startedAt.getTime()))),
-      endedAt: open ? null : new Date(Math.max(...detections.map(item => endOf(item)))),
+      startedAt: new Date(
+        earliest(
+          detections.map(item => item.startedAt.getTime()),
+          Infinity,
+        ),
+      ),
+      endedAt: open
+        ? null
+        : new Date(
+            latest(
+              detections.map(item => endOf(item)),
+              -Infinity,
+            ),
+          ),
       ...(!visit.reviewedAt && speciesOf(detections, getSettings().sureSpeciesScore)),
     })
     .where(eq(visitTable.id, visitId))

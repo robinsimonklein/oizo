@@ -40,11 +40,15 @@
         <UFormField :label="t('frigate.user')" name="mqttUsername">
           <UInput v-model="state.mqttUsername" class="w-full" autocomplete="off" />
         </UFormField>
-        <UFormField :label="t('frigate.password')" name="mqttPassword">
+        <UFormField
+          :label="t('frigate.password')"
+          name="mqttPassword"
+          :description="passwordSet && !keepsPassword ? t('frigate.passwordForNewBroker') : undefined"
+        >
           <UInput
             v-model="state.mqttPassword"
             type="password"
-            :placeholder="passwordSet ? t('frigate.unchanged') : ''"
+            :placeholder="keepsPassword ? t('frigate.unchanged') : ''"
             class="w-full"
             autocomplete="new-password"
           />
@@ -98,6 +102,8 @@ const state = reactive({
 });
 const locked = computed(() => props.settings.frigateReadOnlyLocked);
 const passwordSet = computed(() => props.settings.mqttPasswordSet);
+// The saved password is only kept, and used, for the broker it was saved for.
+const keepsPassword = computed(() => passwordSet.value && sameBroker(state.mqttUrl, props.settings.mqttUrl));
 
 const frigateCheck = ref<FrigateCheck>();
 const brokerCheck = ref<{ ok: boolean; error?: string }>();
@@ -112,8 +118,8 @@ const testFrigate = async () => {
   });
 };
 
-// A blank password keeps the saved one.
-const password = () => (state.mqttPassword || !passwordSet.value ? state.mqttPassword : undefined);
+// A blank password keeps the saved one, on the same broker.
+const password = () => (state.mqttPassword || !keepsPassword.value ? state.mqttPassword : undefined);
 
 const testBroker = async () => {
   brokerCheck.value = await $fetch('/api/settings/test-mqtt', {
