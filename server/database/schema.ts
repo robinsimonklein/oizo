@@ -324,12 +324,17 @@ export const pushSubscriptionTable = snakeCase.table(
     userId: text()
       .notNull()
       .references(() => userTable.id, { onDelete: 'cascade' }),
+    // The session that registered the device: signing out, a revoked session or a password reset forgets the device
+    // too. The application registers it again with its new session.
+    sessionId: text()
+      .notNull()
+      .references(() => sessionTable.id, { onDelete: 'cascade' }),
     endpoint: text().notNull().unique(),
     p256dh: text().notNull(),
     auth: text().notNull(),
     createdAt: integer({ mode: 'timestamp_ms' }).notNull(),
   },
-  t => [index('push_subscription_user_id_idx').on(t.userId)],
+  t => [index('push_subscription_user_id_idx').on(t.userId), index('push_subscription_session_id_idx').on(t.sessionId)],
 );
 
 // A notification for an account: log, send queue and deduplication all at once.

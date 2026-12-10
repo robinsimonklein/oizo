@@ -4,6 +4,8 @@ import {
   notificationPreferenceTable,
   notificationTable,
   pushSubscriptionTable,
+  sessionTable,
+  settingTable,
   siteSpeciesTable,
   siteTable,
   speciesTable,
@@ -12,19 +14,22 @@ import {
 } from '../../server/database/schema';
 import { useDrizzle } from '../../server/utils/drizzle';
 import { dispatchPending, enqueue } from '../../server/utils/notifications';
+import { getVapid, PUSH_TIMEOUT_MS, resetVapidCache } from '../../server/utils/push';
+import { isEncrypted } from '../../server/utils/secrets';
 import { resetSettingsCache, saveSettings } from '../../server/utils/settings';
 import { reviewDraft, visitDrafts } from '../../server/utils/notification-rules';
 import { seedSpecies } from '../../server/utils/species';
-import { isQuiet, seasonOf, seasonStart } from '../../shared/utils/notification';
+import { isPushEndpoint, isQuiet, seasonOf, seasonStart, subscriptionSchema } from '../../shared/utils/notification';
 import { emptyDatabase } from '../helpers';
 import type { Locale } from '../../shared/utils/locale';
 
-const sent: { endpoint: string; payload: string }[] = [];
+const sent: { endpoint: string; payload: string; options: { timeout?: number } }[] = [];
+let generated = 0;
 vi.mock('web-push', () => ({
-  generateVAPIDKeys: () => ({ publicKey: 'public', privateKey: 'private' }),
-  sendNotification: async (subscription: { endpoint: string }, payload: string) => {
+  generateVAPIDKeys: () => ({ publicKey: `public-${++generated}`, privateKey: `private-${generated}` }),
+  sendNotification: async (subscription: { endpoint: string }, payload: string, options: { timeout?: number }) => {
     if (subscription.endpoint.includes('gone')) throw Object.assign(new Error('Gone'), { statusCode: 410 });
-    sent.push({ endpoint: subscription.endpoint, payload });
+    sent.push({ endpoint: subscription.endpoint, payload, options });
   },
 }));
 
@@ -57,11 +62,18 @@ const user = (id: string, role: string | null = null) =>
     .values({ id, name: id, email: `${id}@oizo.test`, emailVerified: false, role, createdAt: NOW, updatedAt: NOW })
     .run();
 
-const subscribe = (userId: string) =>
+const subscribe = (userId: string, endpoint = `https://fcm.googleapis.com/fcm/send/${userId}`) => {
+  const sessionId = `session-${userId}-${endpoint.length}-${Math.random()}`;
+  db()
+    .insert(sessionTable)
+    .values({ id: sessionId, userId, token: sessionId, expiresAt: ago(-24), createdAt: NOW, updatedAt: NOW })
+    .run();
   db()
     .insert(pushSubscriptionTable)
-    .values({ userId, endpoint: `https://push.test/${userId}`, p256dh: 'p', auth: 'a', createdAt: NOW })
+    .values({ userId, sessionId, endpoint, p256dh: 'p', auth: 'a', createdAt: NOW })
     .run();
+  return sessionId;
+};
 
 beforeEach(() => {
   emptyDatabase();
@@ -259,7 +271,10 @@ describe('envoi', () => {
     await dispatchPending(NOW);
 
     const titles = Object.fromEntries(sent.map(({ endpoint, payload }) => [endpoint, JSON.parse(payload).title]));
-    expect(titles).toEqual({ 'https://push.test/alice': 'Hello', 'https://push.test/bob': 'Bonjour' });
+    expect(titles).toEqual({
+      'https://fcm.googleapis.com/fcm/send/alice': 'Hello',
+      'https://fcm.googleapis.com/fcm/send/bob': 'Bonjour',
+    });
   });
 
   it('retient tout pendant les heures calmes, sauf la santé, puis regroupe au réveil', async () => {
@@ -293,6 +308,33 @@ describe('envoi', () => {
     ).toBe(true);
   });
 
+  it('forgets a device when the session that registered it ends', async () => {
+    user('alice');
+    const sessionId = subscribe('alice');
+    db().delete(sessionTable).where(eq(sessionTable.id, sessionId)).run();
+    expect(db().select().from(pushSubscriptionTable).all()).toHaveLength(0);
+    expect(enqueue([draft('a')], NOW)).toBe(0);
+  });
+
+  it('sends nothing to a banned account', () => {
+    user('alice');
+    subscribe('alice');
+    db().update(userTable).set({ banned: true }).where(eq(userTable.id, 'alice')).run();
+    expect(enqueue([draft('a')], NOW)).toBe(0);
+  });
+
+  it('only contacts browser push services, with a time limit', async () => {
+    user('alice');
+    subscribe('alice');
+    // Stored by an older version, which accepted any https address.
+    subscribe('alice', 'https://127.0.0.1:8443/internal');
+    enqueue([draft('a')], NOW);
+    expect(await dispatchPending(NOW)).toBe(1);
+    expect(sent.map(({ endpoint }) => endpoint)).toEqual(['https://fcm.googleapis.com/fcm/send/alice']);
+    expect(sent[0]!.options.timeout).toBe(PUSH_TIMEOUT_MS);
+    expect(db().select().from(pushSubscriptionTable).all()).toHaveLength(1);
+  });
+
   it('oublie un appareil disparu et garde la notification en attente', async () => {
     user('gone');
     subscribe('gone');
@@ -300,5 +342,65 @@ describe('envoi', () => {
     expect(await dispatchPending(NOW)).toBe(0);
     expect(db().select().from(pushSubscriptionTable).all()).toHaveLength(0);
     expect(db().select().from(notificationTable).all()[0]!.sentAt).toBeNull();
+  });
+});
+
+describe('push endpoints', () => {
+  it('accepts the browsers push services only', () => {
+    for (const endpoint of [
+      'https://fcm.googleapis.com/fcm/send/abc',
+      'https://updates.push.services.mozilla.com/wpush/v2/abc',
+      'https://wns2-par02p.notify.windows.com/w/?token=abc',
+      'https://web.push.apple.com/abc',
+    ])
+      expect(isPushEndpoint(endpoint)).toBe(true);
+    for (const endpoint of [
+      'https://127.0.0.1:8443/internal/admin',
+      'https://169.254.169.254/latest/',
+      'https://fcm.googleapis.com:8443/fcm/send/abc',
+      'https://user:pass@fcm.googleapis.com/fcm/send/abc',
+      'http://fcm.googleapis.com/fcm/send/abc',
+      'https://fcm.googleapis.com.evil.test/abc',
+    ])
+      expect(isPushEndpoint(endpoint)).toBe(false);
+    expect(
+      subscriptionSchema.safeParse({ endpoint: 'https://192.168.1.1:5000/api', keys: { p256dh: 'p', auth: 'a' } })
+        .success,
+    ).toBe(false);
+  });
+});
+
+describe('VAPID keys', () => {
+  beforeEach(() => {
+    db().delete(settingTable).where(eq(settingTable.key, 'vapidKeys')).run();
+    resetVapidCache();
+  });
+
+  const stored = () =>
+    db().select().from(settingTable).where(eq(settingTable.key, 'vapidKeys')).get()?.value as {
+      publicKey: string;
+      privateKey: string;
+    };
+
+  it('stores the private key sealed', () => {
+    const keys = getVapid();
+    expect(stored().publicKey).toBe(keys.publicKey);
+    expect(isEncrypted(stored().privateKey)).toBe(true);
+    expect(stored().privateKey).not.toContain(keys.privateKey);
+    resetVapidCache();
+    expect(getVapid()).toEqual(keys);
+  });
+
+  it('replaces a pair stored in plain and forgets the devices subscribed with it', () => {
+    user('alice');
+    subscribe('alice');
+    db()
+      .insert(settingTable)
+      .values({ key: 'vapidKeys', value: { publicKey: 'old', privateKey: 'old-private' }, updatedAt: NOW })
+      .run();
+    const keys = getVapid();
+    expect(keys.publicKey).not.toBe('old');
+    expect(isEncrypted(stored().privateKey)).toBe(true);
+    expect(db().select().from(pushSubscriptionTable).all()).toHaveLength(0);
   });
 });

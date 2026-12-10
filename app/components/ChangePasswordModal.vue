@@ -37,5 +37,7 @@ const onSubmit = async () => {
   }
   open.value = false;
   toast.add({ title: t('account.passwordChanged'), color: 'success' });
+  // Every session was replaced, and this device's notifications with them.
+  await syncPushSubscription();
 };
 </script>
