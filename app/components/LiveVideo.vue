@@ -6,7 +6,7 @@
 // Live view over MSE: go2rtc sends the camera's H.264 stream cut into fMP4, appended as it arrives to a
 // MediaSource (ManagedMediaSource on iPhone, iOS 17.1 or later).
 const props = defineProps<{ cameraId: number; label: string }>();
-const emit = defineEmits<{ error: [] }>();
+const emit = defineEmits<{ error: []; nativeFullscreen: [active: boolean] }>();
 
 const CODECS = ['avc1.640029', 'avc1.64002A', 'avc1.640033', 'avc1.4D4029', 'avc1.42E01E', 'hvc1.1.6.L153.B0'];
 /** Seconds kept behind the playback position. */
@@ -95,7 +95,12 @@ const start = () => {
  * Fullscreen with the native player, where the page cannot go fullscreen itself (iPhone). Returns false if the
  * browser does not allow it.
  */
-type IosVideo = HTMLVideoElement & { webkitEnterFullscreen?: () => void; webkitSupportsFullscreen?: boolean };
+type IosVideo = HTMLVideoElement & {
+  webkitEnterFullscreen?: () => void;
+  webkitExitFullscreen?: () => void;
+  webkitSupportsFullscreen?: boolean;
+  webkitDisplayingFullscreen?: boolean;
+};
 const enterNativeFullscreen = () => {
   const element = video.value as IosVideo | null;
   if (!element?.webkitEnterFullscreen || element.webkitSupportsFullscreen === false) return false;
@@ -104,16 +109,28 @@ const enterNativeFullscreen = () => {
 };
 defineExpose({ enterNativeFullscreen });
 
+const began = () => emit('nativeFullscreen', true);
 // When leaving the native player, iOS pauses the video: live view resumes.
-const resume = () => video.value?.play().catch(() => {});
+const ended = () => {
+  emit('nativeFullscreen', false);
+  video.value?.play().catch(() => {});
+};
 
 onMounted(() => {
   start();
-  video.value?.addEventListener('webkitendfullscreen', resume);
+  video.value?.addEventListener('webkitbeginfullscreen', began);
+  video.value?.addEventListener('webkitendfullscreen', ended);
 });
 watch(() => props.cameraId, start);
+// A video removed from the page while the native player shows it can leave an iPhone home screen app unable to take any
+// tap once the player is closed: the player is closed first.
+onBeforeUnmount(() => {
+  const element = video.value as IosVideo | null;
+  if (element?.webkitDisplayingFullscreen) element.webkitExitFullscreen?.();
+});
 onUnmounted(() => {
-  video.value?.removeEventListener('webkitendfullscreen', resume);
+  video.value?.removeEventListener('webkitbeginfullscreen', began);
+  video.value?.removeEventListener('webkitendfullscreen', ended);
   stop();
 });
 </script>
