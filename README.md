@@ -191,6 +191,10 @@ Before proposing a change: `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm bui
 too (see [`CONTRIBUTING.md`](CONTRIBUTING.md)). Migrations (`pnpm db:generate`) are only generated at commit time.
 `.env.example` lists the optional variables.
 
+To work without a feeder, `node scripts/seed-demo.mjs` fills the dev database with a week of fake visits (several
+species at once, birds to review, generated images) once the application has been started and the account created; with
+`ffmpeg` installed, the latest visits also get a generated video. Running it again replaces what it seeded.
+
 End-to-end tests ([Playwright](https://playwright.dev) with `@nuxt/test-utils`, in `test/e2e/`) build the application
 and run it in Chromium and WebKit against a fake Frigate and an in-memory MQTT broker, with a stub identification model:
 setup and the wizard, sign-in, languages, a bird's visit from Frigate to its correction, read-only Frigate, models and
