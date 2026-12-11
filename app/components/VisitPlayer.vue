@@ -29,10 +29,17 @@
         @waiting="waiting = true"
         @playing="waiting = false"
         @canplay="waiting = false"
-        @durationchange="duration = video?.duration ?? 0"
+        @durationchange="
+          duration = video?.duration ?? 0;
+          load();
+        "
         @loadedmetadata="start !== undefined && seek(start)"
-        @timeupdate="sync"
+        @timeupdate="
+          sync();
+          load();
+        "
         @seeked="sync"
+        @progress="load"
         @volumechange="muted = video?.muted ?? true"
         @ratechange="rate = video?.playbackRate ?? 1"
       />
@@ -95,8 +102,15 @@
           @pointermove="hover = ratioOf($event)"
           @pointerleave="hover = null"
         >
-          <div class="h-1 rounded-full bg-white/30">
-            <div class="h-full rounded-full bg-white" :style="{ width: `${progress}%` }" />
+          <!-- What is played, over what is already loaded. -->
+          <div class="relative h-1 overflow-hidden rounded-full bg-white/20">
+            <span
+              v-for="(part, index) in loaded"
+              :key="index"
+              class="absolute inset-y-0 bg-white/35"
+              :style="{ left: `${part.left}%`, width: `${part.width}%` }"
+            />
+            <div class="relative h-full rounded-full bg-white" :style="{ width: `${progress}%` }" />
           </div>
           <div
             v-for="row in tracks"
@@ -259,6 +273,16 @@ const clock = (seconds: number) => {
 
 // The browser only says where the video is a few times a second: while it plays, every frame asks.
 const sync = () => (current.value = video.value?.currentTime ?? 0);
+// The parts of the video already loaded, as shares of its length.
+const loaded = ref<{ left: number; width: number }[]>([]);
+const load = () => {
+  const { buffered } = video.value ?? {};
+  if (!buffered || !total.value) return;
+  loaded.value = Array.from({ length: buffered.length }, (_, index) => {
+    const left = (buffered.start(index) / total.value) * 100;
+    return { left, width: Math.min(100, (buffered.end(index) / total.value) * 100) - left };
+  });
+};
 const { pause: stopFollowing, resume: follow } = useRafFn(sync, { immediate: false });
 watch(playing, value => (value ? follow() : stopFollowing()));
 
