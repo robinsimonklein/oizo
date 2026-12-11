@@ -719,7 +719,9 @@
     "seePage": "Seite ansehen",
     "dismissFailed": "Der Besuch konnte nicht entfernt werden.",
     "open": "Prüfen",
-    "birds": "Dieser Vogel | Diese {count} Vögel"
+    "birds": "Dieser Vogel | Diese {count} Vögel",
+    "previous": "Vorherige zu prüfende Art",
+    "next": "Nächste zu prüfende Art"
   },
   "visits": {
     "favorite": "Favorit",

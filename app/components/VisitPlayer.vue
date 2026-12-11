@@ -97,7 +97,8 @@
           <div
             v-for="row in tracks"
             :key="row.key"
-            class="relative mt-0.5 h-1 rounded-full bg-white/10 group-hover/bar:h-1.5"
+            class="relative mt-0.5 h-1 rounded-full bg-white/10 transition-opacity group-hover/bar:h-1.5"
+            :class="highlight && row.key !== highlight ? 'opacity-35' : ''"
           >
             <span
               v-for="passage in row.passages"
@@ -215,6 +216,8 @@ const props = defineProps<{
   visit?: TimelineVisit;
   /** Where the birds' images are asked for through a shared link (`/api/public/<token>`). */
   base?: string;
+  /** The species being asked about (its id as text, `unknown` for the unnamed birds): the other lines step back. */
+  highlight?: string;
 }>();
 // Followed by the timeline drawn under the video.
 const playback = defineModel<Playback>('playback');

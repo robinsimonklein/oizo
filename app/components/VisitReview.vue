@@ -1,5 +1,28 @@
 <template>
-  <section class="flex flex-wrap items-center gap-x-3 gap-y-2 px-3 py-2.5" :aria-label="t('review.which')">
+  <section class="flex flex-wrap items-center gap-x-2.5 gap-y-2 px-3 py-2.5" :aria-label="t('review.which')">
+    <!-- One of several species to review: which one, and the way to the others. -->
+    <nav v-if="count && count > 1" class="flex shrink-0 items-center" :aria-label="t('visits.toReview')">
+      <UButton
+        icon="i-lucide-chevron-left"
+        color="neutral"
+        variant="ghost"
+        size="xs"
+        :aria-label="t('review.previous')"
+        @click="emit('go', -1)"
+      />
+      <span class="text-muted px-0.5 text-xs tabular-nums">
+        <span class="text-highlighted font-medium">{{ position }}</span> / {{ count }}
+      </span>
+      <UButton
+        icon="i-lucide-chevron-right"
+        color="neutral"
+        variant="ghost"
+        size="xs"
+        :aria-label="t('review.next')"
+        @click="emit('go', 1)"
+      />
+    </nav>
+
     <!-- The birds to name, as the model saw them: a click plays the video from the bird's arrival. -->
     <ul v-if="birds.length" class="flex shrink-0 gap-1">
       <li v-for="bird in birds.slice(0, SHOWN)" :key="bird.id">
@@ -12,15 +35,14 @@
           <VisitThumbnail :detection-id="bird.hasSnapshot ? bird.id : null" class="size-10!" />
         </button>
       </li>
-      <li v-if="birds.length > SHOWN" class="text-muted self-center ps-1 text-xs tabular-nums">
+      <li v-if="birds.length > SHOWN" class="text-muted self-center text-xs tabular-nums">
         +{{ birds.length - SHOWN }}
       </li>
     </ul>
 
     <!-- The model's species, with a picture to compare the birds with (larger when hovered). -->
-    <div class="flex min-w-0 grow items-center gap-2">
+    <div class="flex min-w-0 grow basis-40 items-center gap-2">
       <template v-if="current">
-        <UIcon name="i-lucide-arrow-right" class="text-dimmed size-4 shrink-0" />
         <SpeciesReference
           :species-id="current.id"
           :name="current.name"
@@ -29,10 +51,10 @@
         />
       </template>
       <p class="min-w-0 leading-tight">
-        <span class="text-highlighted block truncate font-medium">
+        <span class="text-highlighted line-clamp-2 font-medium">
           {{ current ? `${current.name} ?` : t('review.which') }}
         </span>
-        <span class="text-muted text-xs tabular-nums">
+        <span class="text-muted block truncate text-xs tabular-nums">
           {{ t('review.birds', { count: birds.length }) }}
           <template v-if="current?.score"> · {{ formatPercent(current.score) }}</template>
         </span>
@@ -45,6 +67,7 @@
         :label="t('review.confirm')"
         icon="i-lucide-check"
         size="sm"
+        class="h-8"
         :loading="saving === current.id"
         :disabled="saving !== undefined"
         @click="save(current.id)"
@@ -60,6 +83,7 @@
           :color="current ? 'neutral' : 'primary'"
           :variant="current ? 'subtle' : 'solid'"
           size="sm"
+          class="h-8"
         />
         <template #content>
           <div class="w-72 max-w-[calc(100vw-2rem)] p-1">
@@ -119,11 +143,16 @@ const props = defineProps<{
   /** The birds to name: those suggested as this species, or left unnamed. */
   group: VisitSpecies;
   shortcuts?: boolean;
+  /** Among the visit's species to review, the place of this one (from 1) and how many they are. */
+  position?: number;
+  count?: number;
 }>();
 const emit = defineEmits<{
   reviewed: [];
   /** Play from this moment, in seconds from the video's asked start (see `videoPosition`). */
   play: [seconds: number];
+  /** To the previous (-1) or the next (1) species to review. */
+  go: [step: number];
   /** These are no birds. */
   dismiss: [];
 }>();
@@ -135,7 +164,7 @@ const { formatPercent } = useFormat();
 const ITEM =
   'hover:bg-elevated flex w-full cursor-pointer items-center gap-2.5 rounded-md px-2 py-1.5 text-start text-sm';
 // Birds shown; the others are counted.
-const SHOWN = 3;
+const SHOWN = 1;
 // The model's other guesses offered.
 const GUESSES = 3;
 

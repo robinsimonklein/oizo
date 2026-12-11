@@ -719,7 +719,9 @@
     "seePage": "Ver la página",
     "dismissFailed": "No se ha podido quitar la visita.",
     "open": "Revisar",
-    "birds": "Esta ave | Estas {count} aves"
+    "birds": "Esta ave | Estas {count} aves",
+    "previous": "Especie por revisar anterior",
+    "next": "Especie por revisar siguiente"
   },
   "visits": {
     "favorite": "Favorita",

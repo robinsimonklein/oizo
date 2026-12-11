@@ -719,7 +719,9 @@
     "seePage": "See the page",
     "dismissFailed": "The visit could not be removed.",
     "open": "Review",
-    "birds": "This bird | These {count} birds"
+    "birds": "This bird | These {count} birds",
+    "previous": "Previous species to review",
+    "next": "Next species to review"
   },
   "visits": {
     "favorite": "Favorite",

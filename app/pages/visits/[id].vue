@@ -51,6 +51,7 @@
           v-model:detailed="detailed"
           v-model:playback="playback"
           :visit="visit"
+          :highlight="toReview && keyOf(toReview)"
           :src="`/api/visits/${visit.id}/video/${visit.clip ? 'clip.mp4' : 'index.m3u8'}`"
           :poster="
             visit.coverId
@@ -78,6 +79,9 @@
               :key="String(toReview.id)"
               :visit="visit"
               :group="toReview"
+              :position="pending.indexOf(toReview) + 1"
+              :count="pending.length"
+              @go="go"
               @reviewed="onSpeciesReviewed"
               @play="seconds => player?.seek(seconds)"
               @dismiss="dismissGroup(toReview.id)"
@@ -140,12 +144,18 @@ useRefresh(() => visit.value?.detections.some(detection => detection.identifying
 const detailed = ref(false);
 // The species asked about under the video: the one chosen in the timeline, else the first one to review.
 const reviewing = ref<string>();
-const toReview = computed(() => {
+const keyOf = (group: VisitSpecies) => String(group.id ?? 'unknown');
+const pending = computed(() => {
   const value = visit.value;
-  if (!value || value.identifying) return undefined;
-  const pending = value.species.filter(group => group.toReview);
-  return pending.find(group => String(group.id ?? 'unknown') === reviewing.value) ?? pending[0];
+  return !value || value.identifying ? [] : value.species.filter(group => group.toReview);
 });
+const toReview = computed(() => pending.value.find(group => keyOf(group) === reviewing.value) ?? pending.value[0]);
+// From one species to review to another, round and round.
+const go = (step: number) => {
+  const list = pending.value;
+  const next = list[(list.indexOf(toReview.value!) + step + list.length) % list.length];
+  if (next) reviewing.value = keyOf(next);
+};
 // One species settled, the next one to review takes its place.
 const onSpeciesReviewed = async () => {
   await onReviewed();

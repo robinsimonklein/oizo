@@ -719,7 +719,9 @@
     "seePage": "Voir la fiche",
     "dismissFailed": "La visite n’a pas pu être retirée.",
     "open": "Vérifier",
-    "birds": "Cet oiseau | Ces {count} oiseaux"
+    "birds": "Cet oiseau | Ces {count} oiseaux",
+    "previous": "Espèce à vérifier précédente",
+    "next": "Espèce à vérifier suivante"
   },
   "visits": {
     "favorite": "Favori",
