@@ -20,6 +20,25 @@ better-auth. pnpm, Node 26. Commands are in `README.md`; before handing back: `p
   default English).
 - Code conventions: see `eslint.config.mjs` and `.prettierrc.json`.
 
+## Domain
+
+- A detection is one bird, as Frigate tracked it. A visit is a moment of activity on a site, whatever the species: it
+  lasts until no bird has been seen for the visit gap. Its species are computed from its detections (`visit_species`),
+  so a list, a count or a correction is per species of a visit, or per bird, never "the visit's species".
+- A visit's page is built around the application's own player (`VisitPlayer`), its timeline of the birds
+  (`VisitTimeline`) and the review line under the video (`VisitReview`), which the "To review" queue shares.
+- `docs/how-it-works.md` describes the behavior in detail (grouping, identification, player, correcting, media): read
+  the matching section before changing one of these, and update it in the same change.
+
+## Demo data and screenshots
+
+- `node scripts/seed-demo.mjs` fills a development database with fake visits (drawn birds, generated videos). Never
+  run it against a real installation's database.
+- The README's screenshots (`docs/screenshots/`, WebP) show a separate demo instance: its own database, an afternoon
+  of invented visits, bird photos from Wikimedia Commons credited in `docs/screenshots/CREDITS.md`. Desktop
+  1440×900 at 2×, phone 393×659 at 3×, English, light theme. Retake them when a screen they show changes noticeably,
+  and keep the credits to the photos actually used.
+
 ## Language
 
 - Commit messages: English, Conventional Commits (`feat:`, `fix:`, `chore:`, `docs:`, `refactor:`, `test:`…).

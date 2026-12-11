@@ -16,18 +16,24 @@
 </p>
 
 Oizo plugs into [Frigate](https://frigate.video), the open-source video surveillance system. Frigate spots a bird on
-your camera; Oizo names the species with a model that runs on your own machine, groups the comings and goings into
-**visits**, keeps the photo, the video and the weather of each one, and turns it all into stats you can actually enjoy.
-Self-hosted, private, one Docker container.
+your camera; Oizo names the species of each bird with a model that runs on your own machine, groups the comings and
+goings into **visits**, keeps the photos, the video and the weather of each one, and turns it all into stats you can
+actually enjoy. Self-hosted, private, one Docker container.
 
 ## Features
 
 - 🐦 **Species identification, locally.** A [Birder](https://github.com/birder-project/birder) model trained on 707
-  European species runs on your server, and only considers the species actually seen around your feeder.
-- 🎬 **Visits, not raw detections.** Detections of the same bird are grouped into one visit, with its photos, video
-  clip, number of birds, weather and time relative to sunrise or sunset.
-- ✅ **Fix it in one tap.** Confirm, correct, merge or split a visit. Uncertain identifications land in a "To review"
-  queue you can clear with the keyboard.
+  European species runs on your server, names each bird on its own crop, and only considers the species actually seen
+  around your feeder.
+- 🎬 **Visits, not raw detections.** A visit is a moment of activity at the feeder: every bird of every species that
+  came until it went quiet again, with their photos, one video, the headcount of each species, the weather and the
+  time relative to sunrise or sunset.
+- ▶️ **A player that knows its birds.** Under the progress bar, one line per species shows when each bird arrived and
+  left; point at it to see who was there, open the detailed timeline to jump to a bird, slow down to a quarter or step
+  frame by frame.
+- ✅ **Fix it in one tap.** Uncertain identifications are asked in one line under the video: confirm, pick another
+  species, or answer for one bird alone. A "To review" queue clears them with the keyboard, and a visit can be merged
+  or split.
 - 📊 **Stats worth looking at.** Visits per day and per hour, arrival times, the hours of each species, first sightings
   of the season, peak headcount, and how rain and temperature change things.
 - 📍 **Several sites.** A feeder, a nest box… each Frigate camera belongs to a site.
@@ -43,7 +49,7 @@ Self-hosted, private, one Docker container.
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/screenshots/visit.webp" alt="A visit: video, species, weather, one-tap correction" /></td>
+    <td width="50%"><img src="docs/screenshots/visit.webp" alt="A visit: the video with a line per species, the species to review under it, and the detailed timeline of its birds" /></td>
     <td width="50%"><img src="docs/screenshots/stats.webp" alt="Stats: visits per day, species per day, arrival times, hours of each species" /></td>
   </tr>
   <tr>
@@ -52,7 +58,7 @@ Self-hosted, private, one Docker container.
       <p align="center">
         <img src="docs/screenshots/today-mobile.webp" alt="The Today screen on a phone" width="45%" />
         &nbsp;
-        <img src="docs/screenshots/visit-mobile.webp" alt="A visit on a phone" width="45%" />
+        <img src="docs/screenshots/visit-mobile.webp" alt="A visit on a phone: the player and the species to review" width="45%" />
       </p>
     </td>
   </tr>
@@ -134,7 +140,7 @@ Everything can then be changed in Settings.
 
 `compose.yaml` follows the latest release. To update, back up the volume, then run
 `docker compose pull && docker compose up -d`; database migrations run at startup. To stay on a given version, put
-`OIZO_VERSION=0.2.0` (see the [releases](https://github.com/robinsimonklein/oizo/releases)) in a `.env` file next to
+`OIZO_VERSION=0.6.0` (see the [releases](https://github.com/robinsimonklein/oizo/releases)) in a `.env` file next to
 `compose.yaml`.
 
 ## Identification models
@@ -148,8 +154,9 @@ Oizo identifies species with models from the [Birder](https://github.com/birder-
 | Default  | `convnext_v2_tiny_eu-common`                    | 114 MB | A good balance                            |
 | Accurate | `rope_vit_reg4_b14_capi-intermediate-eu-common` | 353 MB | Telling similar species apart, but slower |
 
-Frigate only detects that there is a bird; the species is always decided by Oizo. When a site has a position, only the
-species observed nearby (according to [GBIF](https://www.gbif.org)) are considered, which avoids exotic guesses.
+Frigate only detects that there is a bird; the species is always decided by Oizo, for each bird on a crop of its own:
+two species side by side at the feeder get two names. When a site has a position, only the species observed nearby
+(according to [GBIF](https://www.gbif.org)) are considered, which avoids exotic guesses.
 
 ## Languages
 
@@ -172,8 +179,8 @@ setup and welcome pages have their own switcher.
 
 ## Going further
 
-[`docs/how-it-works.md`](docs/how-it-works.md) details the grouping into visits, identification, storage, weather,
-notifications and media.
+[`docs/how-it-works.md`](docs/how-it-works.md) details the grouping into visits, the player and its timeline,
+identification, correcting and the review queue, storage, weather, notifications and media.
 
 ## Development
 
@@ -197,8 +204,8 @@ species at once, birds to review, generated images) once the application has bee
 
 End-to-end tests ([Playwright](https://playwright.dev) with `@nuxt/test-utils`, in `test/e2e/`) build the application
 and run it in Chromium and WebKit against a fake Frigate and an in-memory MQTT broker, with a stub identification model:
-setup and the wizard, sign-in, languages, a bird's visit from Frigate to its correction, read-only Frigate, models and
-site positions. They run in CI on every pull request; locally:
+setup and the wizard, sign-in, languages, a bird's visit from Frigate to its correction, read-only Frigate, models,
+site positions and staying out of search engines. They run in CI on every pull request; locally:
 
 ```bash
 pnpm exec playwright install chromium webkit   # once
