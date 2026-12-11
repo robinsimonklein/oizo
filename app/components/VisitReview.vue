@@ -1,149 +1,225 @@
 <template>
-  <section class="border-default overflow-hidden rounded-lg border">
-    <header class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 px-4 py-3">
-      <h3 class="text-highlighted font-semibold">{{ t('review.which') }}</h3>
-      <p class="text-muted text-sm">{{ hint }}</p>
-    </header>
-
-    <!-- The model's choices, the likeliest first: one click (or one key) confirms or corrects. -->
-    <ol
-      v-if="choices.length"
-      class="divide-default border-default grid divide-y border-t"
-      :class="shortcuts ? 'grid-cols-[auto_minmax(0,1fr)_auto_auto]' : 'grid-cols-[minmax(0,1fr)_auto_auto]'"
-    >
-      <li v-for="choice in choices" :key="choice.id" class="col-span-full grid grid-cols-subgrid">
-        <button
-          type="button"
-          class="hover:bg-elevated/60 col-span-full grid min-h-12 cursor-pointer grid-cols-subgrid items-center gap-x-3 px-4 py-2 text-start disabled:cursor-default"
-          :class="choice.current ? 'bg-muted' : ''"
-          :disabled="saving !== undefined"
-          @click="save(choice.id)"
-        >
-          <UKbd v-if="shortcuts" :value="choice.key" size="sm" />
-          <span class="min-w-0">
-            <span class="block truncate" :class="choice.current ? 'text-highlighted font-semibold' : 'text-default'">
-              {{ choice.name }}
-            </span>
-            <span v-if="choice.score !== null" class="mt-1 flex items-center gap-2 sm:hidden">
-              <span class="bg-accented relative h-1 w-20 rounded-full">
-                <span
-                  class="absolute inset-y-0 start-0 rounded-full"
-                  :class="choice.current ? 'bg-inverted' : 'bg-(--ui-text-dimmed)'"
-                  :style="{ width: `${choice.score * 100}%` }"
-                />
-              </span>
-              <span class="text-muted text-xs tabular-nums">{{ formatPercent(choice.score) }}</span>
-            </span>
-          </span>
-          <span class="hidden items-center gap-3 sm:flex">
-            <span class="bg-accented relative h-1 w-28 rounded-full">
-              <span
-                v-if="choice.score !== null"
-                class="absolute inset-y-0 start-0 rounded-full"
-                :class="choice.current ? 'bg-inverted' : 'bg-(--ui-text-dimmed)'"
-                :style="{ width: `${choice.score * 100}%` }"
-              />
-            </span>
-            <span class="text-muted w-10 text-end text-sm tabular-nums">
-              {{ choice.score !== null ? formatPercent(choice.score) : '' }}
-            </span>
-          </span>
-          <span class="flex justify-end">
-            <!-- Drawn as a button: the whole line is the button. -->
-            <span
-              v-if="choice.current"
-              class="bg-inverted text-inverted inline-flex h-7 items-center gap-1.5 rounded-md px-2.5 text-sm font-medium"
-            >
-              <UIcon v-if="saving === choice.id" name="i-lucide-loader-circle" class="size-4 animate-spin" />
-              <UIcon v-else name="i-lucide-check" class="size-4" />
-              {{ t('review.confirm') }}
-            </span>
-            <UIcon
-              v-else-if="saving === choice.id"
-              name="i-lucide-loader-circle"
-              class="text-muted size-4 animate-spin"
-            />
-          </span>
-        </button>
-      </li>
-    </ol>
-
-    <footer class="border-default flex items-center justify-between gap-2 border-t px-2 py-1.5">
-      <SpeciesPicker v-model:open="open" :site-id="siteId" :description="hint" @select="save">
+  <section class="@container" :aria-label="t('review.which')">
+    <div class="flex flex-wrap items-center gap-x-2.5 gap-y-2 px-3 py-2.5">
+      <!-- One of several species to review: which one, and the way to the others. -->
+      <nav v-if="count && count > 1" class="flex shrink-0 items-center" :aria-label="t('visits.toReview')">
         <UButton
-          :label="group.id ? t('review.other') : t('review.name')"
-          icon="i-lucide-search"
+          icon="i-lucide-chevron-left"
           color="neutral"
           variant="ghost"
+          size="xs"
+          :aria-label="t('review.previous')"
+          @click="emit('go', -1)"
+        />
+        <span class="text-muted px-0.5 text-xs tabular-nums">
+          <span class="text-highlighted font-medium">{{ position }}</span> / {{ count }}
+        </span>
+        <UButton
+          icon="i-lucide-chevron-right"
+          color="neutral"
+          variant="ghost"
+          size="xs"
+          :aria-label="t('review.next')"
+          @click="emit('go', 1)"
+        />
+      </nav>
+
+      <!-- The birds to name, as the model saw them: a click plays the video from the bird's arrival. -->
+      <ul v-if="birds.length" class="flex shrink-0 gap-1">
+        <li v-for="bird in birds.slice(0, SHOWN)" :key="bird.id">
+          <button
+            type="button"
+            class="hover:ring-accented block cursor-pointer rounded-md ring-2 ring-transparent"
+            :aria-label="t('visit.playBird')"
+            @click="emit('play', bird.at)"
+          >
+            <VisitThumbnail :detection-id="bird.hasSnapshot ? bird.id : null" class="size-10!" />
+          </button>
+        </li>
+        <li v-if="birds.length > SHOWN" class="text-muted self-center text-xs tabular-nums">
+          +{{ birds.length - SHOWN }}
+        </li>
+      </ul>
+
+      <!-- The model's species, with a picture to compare the birds with (larger when hovered). -->
+      <div class="flex min-w-0 grow basis-40 items-center gap-2">
+        <template v-if="current">
+          <SpeciesReference
+            :species-id="current.id"
+            :name="current.name"
+            :detection-id="data.referenceId"
+            class="size-10!"
+          />
+        </template>
+        <p class="min-w-0 leading-tight">
+          <span class="text-highlighted line-clamp-2 font-medium">
+            {{ current ? `${current.name}\u00A0?` : t('review.which') }}
+          </span>
+          <span class="text-muted block truncate text-xs tabular-nums">
+            {{ t('review.birds', { count: birds.length }) }}
+            <template v-if="current?.score"> · {{ formatPercent(current.score) }}</template>
+          </span>
+        </p>
+      </div>
+
+      <!-- Where the line is narrow (a phone), the buttons take the line under, sharing its width. -->
+      <div class="flex flex-wrap items-center gap-1.5 @max-lg:w-full">
+        <UButton
+          v-if="current"
+          :label="t('review.confirm')"
+          icon="i-lucide-check"
           size="sm"
+          class="h-8 @max-lg:flex-1 @max-lg:justify-center"
+          :loading="saving === current.id"
+          :disabled="saving !== undefined"
+          @click="save(current.id)"
         >
-          <template v-if="shortcuts" #trailing><UKbd value="/" size="sm" /></template>
+          <template v-if="shortcuts" #trailing><UKbd value="enter" size="sm" /></template>
         </UButton>
-      </SpeciesPicker>
-      <UButton
-        v-if="dismissable"
-        :label="t('visit.notABird')"
-        color="neutral"
-        variant="ghost"
-        size="sm"
-        class="text-muted"
-        @click="emit('dismiss')"
-      />
-    </footer>
+
+        <!-- Everything else it may be: the model's other guesses, any species, or no bird at all. -->
+        <UPopover v-model:open="more" :content="{ align: 'end' }">
+          <UButton
+            :label="current ? t('review.other') : t('review.name')"
+            trailing-icon="i-lucide-chevron-down"
+            :color="current ? 'neutral' : 'primary'"
+            :variant="current ? 'subtle' : 'solid'"
+            size="sm"
+            class="h-8 @max-lg:flex-1 @max-lg:justify-center"
+          />
+          <template #content>
+            <div class="w-72 max-w-[calc(100vw-2rem)] p-1">
+              <button
+                v-for="choice in others"
+                :key="choice.id"
+                type="button"
+                class="hover:bg-elevated flex w-full cursor-pointer items-center gap-2.5 rounded-md p-1.5 text-start text-sm disabled:cursor-default"
+                :disabled="saving !== undefined"
+                @click="save(choice.id)"
+              >
+                <SpeciesReference
+                  :species-id="choice.id"
+                  :name="choice.name"
+                  :detection-id="choice.referenceId"
+                  class="size-10!"
+                />
+                <span class="min-w-0 grow">
+                  <span class="block truncate">{{ choice.name }}</span>
+                  <span v-if="choice.score !== null" class="text-muted text-xs tabular-nums">
+                    {{ formatPercent(choice.score) }}
+                  </span>
+                </span>
+                <UIcon
+                  v-if="saving === choice.id"
+                  name="i-lucide-loader-circle"
+                  class="text-muted size-4 animate-spin"
+                />
+                <UKbd v-else-if="shortcuts" :value="choice.key" size="sm" />
+              </button>
+              <USeparator v-if="others.length" class="my-1" />
+              <button type="button" :class="ITEM" @click="search">
+                <UIcon name="i-lucide-search" class="text-dimmed size-4" />
+                <span class="grow">{{ t('review.search') }}</span>
+                <UKbd v-if="shortcuts" value="/" size="sm" />
+              </button>
+              <button type="button" :class="ITEM" @click="dismiss">
+                <UIcon name="i-lucide-ban" class="text-dimmed size-4" />
+                <span class="grow">{{ t('visit.notABird') }}</span>
+                <UKbd v-if="shortcuts" value="x" size="sm" />
+              </button>
+            </div>
+          </template>
+        </UPopover>
+        <!-- What the page adds: skipping. -->
+        <slot />
+      </div>
+
+      <SpeciesPicker v-model:open="open" :site-id="siteId" :description="hint" @select="save" />
+    </div>
   </section>
 </template>
 
 <script setup lang="ts">
 // Confirm or correct in one gesture the species of a visit's birds that the model suggested as one species (or could
-// not name): the model's species, one of its other guesses, or the search. With `shortcuts`, the keyboard is enough
-// (Enter, the number of a choice, /).
+// not name), in one line under the video so that it stays in view: the birds, the model's species with a picture to
+// compare with and its confirmation; the other guesses, the search and "not a bird" wait in a menu. With `shortcuts`,
+// the keyboard is enough (Enter, the number of another guess, /, x).
 const props = defineProps<{
-  visitId: number;
-  siteId: number;
+  /** The visit: its id and site, and its detections to find the birds in. */
+  visit: Pick<VisitDetail, 'id' | 'siteId' | 'startedAt' | 'detections' | 'recordings'>;
   /** The birds to name: those suggested as this species, or left unnamed. */
   group: VisitSpecies;
   shortcuts?: boolean;
-  dismissable?: boolean;
+  /** Among the visit's species to review, the place of this one (from 1) and how many they are. */
+  position?: number;
+  count?: number;
 }>();
-const emit = defineEmits<{ reviewed: []; dismiss: [] }>();
+const emit = defineEmits<{
+  reviewed: [];
+  /** Play from this moment, in seconds from the video's asked start (see `videoPosition`). */
+  play: [seconds: number];
+  /** To the previous (-1) or the next (1) species to review. */
+  go: [step: number];
+  /** These are no birds. */
+  dismiss: [];
+}>();
 
 const t = useTranslate();
 const toast = useToast();
 const { formatPercent } = useFormat();
+
+const ITEM =
+  'hover:bg-elevated flex w-full cursor-pointer items-center gap-2.5 rounded-md px-2 py-1.5 text-start text-sm';
+// Birds shown; the others are counted.
+const SHOWN = 1;
+// The model's other guesses offered.
+const GUESSES = 3;
+
+const siteId = computed(() => props.visit.siteId);
+const more = ref(false);
 const open = ref(false);
 const hint = computed(() =>
   props.group.name ? t('review.whichHintSpecies', { species: props.group.name }) : t('review.whichHintUnnamed'),
 );
 const saving = ref<number>();
 
-const { data: suggestions } = useFetch<{ id: number; name: string; score: number | null }[]>(
-  () => `/api/visits/${props.visitId}/suggestions`,
-  { query: computed(() => (props.group.id ? { from: props.group.id } : {})), server: false, default: () => [] },
-);
-
-// Three choices at most, the model's species included.
-const CHOICES = 3;
-
-const choices = computed(() => {
-  const { id, name, score, reviewed } = props.group;
-  const current = id && name && !reviewed ? [{ id, name, score, current: true, key: 'enter' }] : [];
-  const others = suggestions.value.slice(0, CHOICES - current.length).map((suggestion, index) => ({
-    ...suggestion,
-    current: false,
-    key: String(index + 1),
-  }));
-  return [...current, ...others];
+const birds = computed(() => {
+  const { visit, group } = props;
+  const start = Date.parse(visit.startedAt);
+  return visit.detections
+    .filter(detection => detection.speciesId === group.id && (group.id !== null || !detection.identifying))
+    .map(detection => ({
+      id: detection.id,
+      hasSnapshot: detection.hasSnapshot,
+      at: videoPosition(visit.recordings, start, Date.parse(detection.startedAt)),
+    }));
 });
+
+const { data } = useFetch<ReviewChoices>(() => `/api/visits/${props.visit.id}/suggestions`, {
+  query: computed(() => (props.group.id ? { from: props.group.id } : {})),
+  server: false,
+  default: () => ({ referenceId: null, suggestions: [] }),
+});
+
+/** The model's species, to confirm. */
+const current = computed(() => {
+  const { id, name, score, reviewed } = props.group;
+  return id && name && !reviewed ? { id, name, score } : undefined;
+});
+const others = computed(() =>
+  data.value.suggestions.slice(0, GUESSES).map((suggestion, index) => ({ ...suggestion, key: String(index + 1) })),
+);
 
 const save = async (speciesId: number) => {
   if (saving.value) return;
   saving.value = speciesId;
   try {
-    await $fetch(`/api/visits/${props.visitId}/species`, {
+    await $fetch(`/api/visits/${props.visit.id}/species`, {
       method: 'PUT',
       body: { speciesId, from: props.group.id },
     });
     open.value = false;
+    more.value = false;
     emit('reviewed');
   } catch {
     toast.add({ title: t('review.saveFailed'), color: 'error' });
@@ -152,14 +228,22 @@ const save = async (speciesId: number) => {
   }
 };
 
+const search = () => {
+  more.value = false;
+  open.value = true;
+};
+const dismiss = () => {
+  more.value = false;
+  emit('dismiss');
+};
+
 const shortcutKeys = computed(() =>
   props.shortcuts && !open.value
     ? {
-        enter: () => props.group.id && !props.group.reviewed && save(props.group.id),
-        '/': () => (open.value = true),
-        ...Object.fromEntries(
-          choices.value.filter(choice => !choice.current).map(choice => [choice.key, () => save(choice.id)]),
-        ),
+        enter: () => current.value && save(current.value.id),
+        '/': search,
+        x: dismiss,
+        ...Object.fromEntries(others.value.map(choice => [choice.key, () => save(choice.id)])),
       }
     : {},
 );

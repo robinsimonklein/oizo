@@ -27,17 +27,23 @@ The server subscribes to `frigate/events` on the configured broker, and reconnec
 Frigate's address, history is re-read on every connection from the last known detection: nothing is lost while the
 application is stopped, as long as Frigate keeps the event. An unknown camera creates its site.
 
-Detections are grouped into visits: same site, same species, less than 60 s apart by default. A detection that still has
-no species joins the visit in progress; a hesitant identification only joins a visit of the same species, so that two
-different birds present together do not get mixed up. Several species at the feeder at the same time therefore give
-one visit each, and a visit's page lists the others present alongside. Frigate sometimes loses a bird and tracks it
-again as a new detection, the first ending a few seconds after the second starts: a hesitant identification that
-follows a visit of another species this way, at the same spot in the image (their boxes within a box and a half of
-each other), and for which the model considered that species (15 % or more), is taken for the same bird and joins that
-visit. Two birds side by side overlap for longer, a bird that lands elsewhere is not at the same spot, and each keeps
-its own visit. A visit's headcount (the most birds of its
-species seen at the same time) only counts the detections of its species. Lists show each bird cropped on its own box,
-and the main image of a visit frames its bird.
+Detections are grouped into visits: a visit is a moment of activity on a site, whatever the species. It starts with a
+bird and lasts as long as no more than 60 s (by default) go by without any bird; several species at the feeder
+together are one visit. A bird is there from its detection's start to the last frame Frigate saw it on (its end
+comes a few seconds later, and the last frame is only known from MQTT). The species of a visit are computed from its
+detections (`visit_species`): for each, its headcount (the most birds of that species seen at the same time), its
+number of detections and the model's best confidence; the visit's own headcount counts every bird. Birds the model
+could not name are listed apart. Lists show one bird of each species, cropped on its own box, and the main image of a
+visit frames its bird.
+
+A visit's page shows its video in the application's own player (play, speed down to a quarter, sound, full screen; with
+the keyboard: space, the arrows for 5 s, `,` and `.` for one frame). Its controls lie over the bottom of the image and
+fade while the video plays untouched; under the progress bar, a thin line per species shows its birds in its color, from
+arrival to departure (hatched while the species is to review). Pointing at the bar names the birds there at that moment,
+each with its image, and the species on screen at the moment played are named in a corner. A button in the controls
+opens the detailed timeline under the video: one row per species, each bird a bar, birds of the same species there
+together one under the other. Hovering a bar shows the bird, a click plays from its arrival and selects it (to correct
+that bird alone or split the visit there), and a press or a drag beside the bars moves the video.
 
 The same address serves images, live view (go2rtc's H.264 stream over MSE, relayed by websocket, cut after 5 min;
 iOS 17.1 or later on iPhone) and videos (HLS), relayed by the application to signed-in accounts: the browser does not
@@ -82,19 +88,23 @@ Species names: [IOC World Bird List](https://worldbirdnames.org) 15.2, CC BY 3.0
 
 ## Correcting and sorting
 
-On a visit, "That's right" confirms the species; the suggested species (those of the detections, then the most frequent
-on the site) correct it in one gesture, and the palette lets you pick another. The species set by hand goes to the
-visit's detections without species or of its former species, and to the same bird tracked again by Frigate
-(`detection.reviewed_at`), and to their sub-label in Frigate: a bird the model saw as another species, present at the
-same time, is left as it is. A confirmed or corrected
-visit is no longer recomputed. The pencil on a detection corrects that bird alone: it then joins the visit of its
-species, or opens one.
+A visit with a species to review asks about it in one line under its video, one species at a time, so that the video
+stays in view: the birds concerned as the model saw them (a click plays the video from the bird's arrival), then the
+model's species, which "That's right" confirms. A menu holds its other guesses and the most frequent species on the
+site, which correct it in one gesture, the palette to pick another, and "Not a bird". Each species comes with a picture
+to compare with: one
+of its birds seen here that is certain (set by hand, or the model was sure), otherwise Wikipedia's. The species set by
+hand goes to the visit's birds the model suggested as that species (or left unnamed) and that were not set by hand yet
+(`detection.reviewed_at`), and to their sub-label in Frigate: the visit's other species are left as they are. A species
+set by hand is no longer changed by the model. "Correct this bird's species", on a bird selected in the timeline,
+corrects that bird alone.
 
-The "To review" queue (`/visits/review`) runs through uncertain visits with the keyboard: Enter confirms, `1` to `4`
-pick a suggested species, `/` opens the palette, → skips, `x` removes ("Not a bird").
+The "To review" queue (`/visits/review`) runs through the species to review, each with its visit's video played from
+its first bird and the same line under it, with the keyboard: Enter confirms, `1` to `3` pick another suggested
+species, `/` opens the palette, → skips, `x` removes ("Not a bird").
 
 From a visit's page: the star makes it a favorite (for the whole household); the "…" menu merges it with the previous or
-next visit of the same site, or removes it; a detection's scissors split the visit right before it. A merged or split
+next visit of the same site, or removes it; "Split the visit here" on a selected bird splits the visit right before it. A merged or split
 visit is no longer grouped automatically (`visit.locked_at`). Removed detections stay in the database
 (`detection.dismissed_at`) so that Frigate does not bring them back, and follow retention.
 

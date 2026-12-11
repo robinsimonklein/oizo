@@ -192,12 +192,11 @@
       "weather": "Wetter",
       "sun": "Sonne"
     },
-    "birds": "Vogel des Besuchs · {count} | Vögel des Besuchs · {count}",
-    "birdActions": "Aktionen für diesen Vogel",
     "playBird": "Ab der Ankunft dieses Vogels abspielen",
     "passages": "Wann jeder Vogel da war",
     "together": "{count} Vögel gleichzeitig",
-    "changeSpecies": "Art ändern"
+    "changeSpecies": "Art ändern",
+    "passageCount": "{count} Aufenthalt | {count} Aufenthalte"
   },
   "notifications": {
     "types": {
@@ -714,12 +713,13 @@
     "allDone": "Alles ist geprüft",
     "allDoneHint": "Kein Besuch wartet auf eine Bestätigung.",
     "backToVisits": "Zurück zu den Besuchen",
-    "imageAlt": "Bild des Besuchs: {species}",
-    "modelProposes": "Das Modell schlägt vor",
-    "modelUnsure": "Das Modell hat die Art nicht erkannt",
     "skip": "Überspringen",
     "seePage": "Seite ansehen",
-    "dismissFailed": "Der Besuch konnte nicht entfernt werden."
+    "dismissFailed": "Der Besuch konnte nicht entfernt werden.",
+    "open": "Prüfen",
+    "birds": "Dieser Vogel | Diese {count} Vögel",
+    "previous": "Vorherige zu prüfende Art",
+    "next": "Nächste zu prüfende Art"
   },
   "visits": {
     "favorite": "Favorit",
@@ -837,5 +837,16 @@
     "visitDescription": "{species} bei {site}",
     "siteDescription": "Die bei {site} beobachteten Vögel",
     "allVisits": "Zurück zu {site}"
+  },
+  "player": {
+    "play": "Abspielen",
+    "pause": "Pause",
+    "mute": "Ton aus",
+    "unmute": "Ton an",
+    "fullscreen": "Vollbild",
+    "exitFullscreen": "Vollbild beenden",
+    "speed": "Wiedergabegeschwindigkeit",
+    "position": "Position im Video",
+    "details": "Detaillierte Zeitleiste"
   }
 }

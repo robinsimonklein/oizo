@@ -192,12 +192,11 @@
       "weather": "Météo",
       "sun": "Soleil"
     },
-    "birds": "Oiseau de la visite · {count} | Oiseaux de la visite · {count}",
-    "birdActions": "Actions sur cet oiseau",
     "playBird": "Lire depuis l’arrivée de cet oiseau",
     "passages": "Le passage de chaque oiseau",
     "together": "{count} oiseaux en même temps",
-    "changeSpecies": "Changer l’espèce"
+    "changeSpecies": "Changer l’espèce",
+    "passageCount": "{count} passage | {count} passages"
   },
   "notifications": {
     "types": {
@@ -714,12 +713,13 @@
     "allDone": "Tout est vérifié",
     "allDoneHint": "Aucune visite n’attend de confirmation.",
     "backToVisits": "Retour aux visites",
-    "imageAlt": "Image de la visite : {species}",
-    "modelProposes": "Le modèle propose",
-    "modelUnsure": "Le modèle n’a pas reconnu l’espèce",
     "skip": "Passer",
     "seePage": "Voir la fiche",
-    "dismissFailed": "La visite n’a pas pu être retirée."
+    "dismissFailed": "La visite n’a pas pu être retirée.",
+    "open": "Vérifier",
+    "birds": "Cet oiseau | Ces {count} oiseaux",
+    "previous": "Espèce à vérifier précédente",
+    "next": "Espèce à vérifier suivante"
   },
   "visits": {
     "favorite": "Favori",
@@ -837,5 +837,16 @@
     "visitDescription": "{species} à {site}",
     "siteDescription": "Les oiseaux observés à {site}",
     "allVisits": "Retour à {site}"
+  },
+  "player": {
+    "play": "Lire",
+    "pause": "Pause",
+    "mute": "Couper le son",
+    "unmute": "Activer le son",
+    "fullscreen": "Plein écran",
+    "exitFullscreen": "Quitter le plein écran",
+    "speed": "Vitesse de lecture",
+    "position": "Position dans la vidéo",
+    "details": "Timeline détaillée"
   }
 }

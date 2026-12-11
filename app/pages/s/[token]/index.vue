@@ -63,10 +63,10 @@
       <ul class="divide-default border-default divide-y overflow-hidden rounded-lg border">
         <li v-for="visit in page.site.visits" :key="visit.id">
           <ULink :to="`/s/${token}/visits/${visit.id}`" class="hover:bg-muted flex items-center gap-3 p-3">
-            <VisitThumbnail :detection-id="visit.coverId" :base="base" />
+            <VisitThumbnails :covers="visit.species.map(item => item.coverId)" :fallback="visit.coverId" :base="base" />
             <div class="min-w-0 grow">
               <p class="text-highlighted truncate text-sm font-medium">
-                {{ visit.species }}<span v-if="visit.birds > 1"> ×{{ visit.birds }}</span>
+                <VisitSpeciesNames :species="visit.species" :identifying="false" />
               </p>
               <p class="text-muted text-sm tabular-nums">
                 <DayLabel :at="visit.startedAt" />

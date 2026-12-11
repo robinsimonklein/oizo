@@ -4,6 +4,7 @@ import {
   awaitsIdentification,
   maxSimultaneous,
   needsReview,
+  packLanes,
   speciesLabel,
   VIDEO_PADDING,
   videoLength,
@@ -128,5 +129,28 @@ describe('identification en attente', () => {
     expect(speciesLabel(t, { species: null, identifying: true })).toBe('Identification en cours…');
     expect(speciesLabel(t, { species: null, identifying: false })).toBe('Espèce inconnue');
     expect(speciesLabel(translator('en'), { species: null, identifying: false })).toBe('Unknown species');
+  });
+});
+
+describe('packLanes', () => {
+  it('keeps birds that follow each other on one lane', () => {
+    expect(
+      packLanes([
+        { start: 0, end: 10 },
+        { start: 10, end: 20 },
+        { start: 25, end: 30 },
+      ]),
+    ).toEqual([0, 0, 0]);
+  });
+
+  it('puts birds there at the same time one under the other, whatever the order given', () => {
+    expect(
+      packLanes([
+        { start: 12, end: 20 },
+        { start: 0, end: 15 },
+        { start: 5, end: 8 },
+        { start: 16, end: 18 },
+      ]),
+    ).toEqual([1, 0, 1, 0]);
   });
 });

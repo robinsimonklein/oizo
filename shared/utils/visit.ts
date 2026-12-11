@@ -81,6 +81,20 @@ export type VisitDetail = Visit & {
   nextId: number | null;
 };
 
+/** What the timeline of a visit draws: its species, and each bird's presence along its video. */
+export type TimelineVisit = Pick<
+  VisitDetail,
+  'startedAt' | 'endedAt' | 'identifying' | 'species' | 'detections' | 'recordings'
+>;
+
+/** What is offered to review a visit's birds suggested as one species, or left unnamed. */
+export type ReviewChoices = {
+  /** A picture of the suggested species taken here (a detection), to compare with. */
+  referenceId: string | null;
+  /** The other species to offer, the likeliest first; `score` is the model's, empty for a species only frequent here. */
+  suggestions: { id: number; name: string; score: number | null; referenceId: string | null }[];
+};
+
 /** Name displayed in place of the species: being identified, or never recognized. */
 export const speciesLabel = (
   t: Translate,
@@ -140,6 +154,27 @@ export const videoPosition = (recordings: Recording[], visitStart: number, at: n
  */
 export const videoLength = (recordings: Recording[], visitStart: number, visitEnd: number) =>
   videoPosition(recordings, visitStart, visitEnd + VIDEO_PADDING * 1000);
+
+/**
+ * A lane for each interval, so that those that overlap are drawn one under the other: the first lane that is free when
+ * the interval starts. Returned in the order given.
+ */
+export const packLanes = (intervals: { start: number; end: number }[]) => {
+  const ends: number[] = [];
+  const lanes = intervals.map(() => 0);
+  const order = intervals.map((_, index) => index).sort((a, b) => intervals[a]!.start - intervals[b]!.start);
+  for (const index of order) {
+    const { start, end } = intervals[index]!;
+    const free = ends.findIndex(busy => busy <= start);
+    const lane = free < 0 ? ends.length : free;
+    ends[lane] = end;
+    lanes[index] = lane;
+  }
+  return lanes;
+};
+
+/** Where a video is: seconds played, its length, and what Frigate added before the asked start (see `videoLength`). */
+export type Playback = { current: number; duration: number; lead: number };
 
 /**
  * Is a detection still waiting for identification? It needs an image (Frigate gives it at the end), and giving up comes

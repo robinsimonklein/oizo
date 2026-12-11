@@ -1,7 +1,15 @@
 import { DEFAULT_LOCALE, type Locale } from '../../shared/utils/locale';
-import { awaitsIdentification, maxSimultaneous, type Visit, type VisitSpecies } from '../../shared/utils/visit';
+import {
+  awaitsIdentification,
+  maxSimultaneous,
+  VIDEO_PADDING,
+  type Visit,
+  type VisitDetail,
+  type VisitSpecies,
+} from '../../shared/utils/visit';
 import type { detectionTable, siteTable, speciesTable, visitSpeciesTable, visitTable } from '../database/schema';
 import { useDrizzle } from './drizzle';
+import { fetchRecordings } from './frigate';
 import { isSure, presenceEnd } from './grouping';
 import { MAX_ATTEMPTS } from './identification';
 import { getSettings } from './settings';
@@ -105,6 +113,47 @@ export const toVisit = (visit: VisitRow, locale: Locale = DEFAULT_LOCALE): Visit
     coverId: cover?.id ?? null,
     coverBox: cover?.box ?? null,
   };
+};
+
+/** A visit's birds for its page, from the first to the last. */
+export const toVisitDetections = (
+  detections: (DetectionRow & { species: typeof speciesTable.$inferSelect | null })[],
+  locale: Locale = DEFAULT_LOCALE,
+): VisitDetail['detections'] =>
+  [...detections]
+    .sort((a, b) => a.startedAt.getTime() - b.startedAt.getTime())
+    .map(detection => ({
+      id: detection.id,
+      startedAt: detection.startedAt.toISOString(),
+      endedAt: detection.endedAt?.toISOString() ?? null,
+      lastSeenAt: detection.lastSeenAt?.toISOString() ?? null,
+      species: detection.species ? speciesName(detection.species, locale) : null,
+      speciesScore: detection.speciesScore,
+      speciesId: detection.speciesId,
+      reviewed: detection.reviewedAt !== null,
+      identifying: awaitsIdentification(detection, MAX_ATTEMPTS),
+      hasSnapshot: detection.hasSnapshot,
+    }));
+
+/**
+ * Frigate's recordings that make up a visit's video. Without them (Frigate unreachable, or gone) the page stays
+ * readable, only a bird's place in the video is less precise.
+ */
+export const visitRecordings = async (visit: {
+  startedAt: Date;
+  endedAt: Date | null;
+  detections: { camera: { frigateName: string } }[];
+}) => {
+  const { frigateUrl } = getSettings();
+  const camera = visit.detections[0]?.camera.frigateName;
+  if (!frigateUrl || !camera) return [];
+  const padding = VIDEO_PADDING * 1000;
+  return fetchRecordings(
+    frigateUrl,
+    camera,
+    new Date(visit.startedAt.getTime() - padding),
+    new Date((visit.endedAt?.getTime() ?? Date.now()) + padding),
+  ).catch(() => []);
 };
 
 export type VisitFilter = {

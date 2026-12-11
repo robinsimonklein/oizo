@@ -1,0 +1,125 @@
+import { mountSuspended } from '@nuxt/test-utils/runtime';
+import { describe, expect, it } from 'vitest';
+import VisitTimeline from '~/components/VisitTimeline.vue';
+
+const species = (id: number | null, name: string | null, extra = {}) => ({
+  id,
+  name,
+  scientificName: null,
+  birds: 1,
+  detections: 1,
+  score: id ? 0.9 : null,
+  sure: !!id,
+  reviewed: false,
+  toReview: !id,
+  coverId: null,
+  coverBox: null,
+  ...extra,
+});
+
+const detection = (id: string, speciesId: number | null, from: number, to: number, extra = {}) => ({
+  id,
+  startedAt: new Date(Date.UTC(2026, 11, 8, 10, 0, from)).toISOString(),
+  endedAt: new Date(Date.UTC(2026, 11, 8, 10, 0, to)).toISOString(),
+  lastSeenAt: null,
+  species: speciesId === 1 ? 'Great tit' : speciesId === 2 ? 'Blue tit' : null,
+  speciesScore: speciesId ? 0.9 : null,
+  speciesId,
+  identifying: false,
+  hasSnapshot: false,
+  reviewed: false,
+  ...extra,
+});
+
+const visit = {
+  id: 7,
+  species: [species(1, 'Great tit', { birds: 2, detections: 2 }), species(2, 'Blue tit'), species(null, null)],
+  identifying: false,
+  toReview: true,
+  favorite: false,
+  locked: false,
+  siteId: 1,
+  site: 'Feeder',
+  startedAt: '2026-12-08T10:00:00.000Z',
+  endedAt: '2026-12-08T10:00:36.000Z',
+  birds: 3,
+  coverId: null,
+  coverBox: null,
+  weather: null,
+  sun: null,
+  clip: true,
+  recordings: [],
+  previousId: null,
+  nextId: null,
+  detections: [
+    detection('a', 1, 0, 20),
+    detection('b', 1, 10, 30),
+    detection('c', 2, 8, 16),
+    detection('d', null, 26, 36),
+  ],
+};
+
+describe('visit timeline', () => {
+  it('draws one row per species, with a bar for each of its birds', async () => {
+    const timeline = await mountSuspended(VisitTimeline, { props: { visit, editable: true } });
+
+    expect(timeline.text()).toContain('Great tit');
+    expect(timeline.text()).toContain('×2');
+    expect(timeline.text()).toContain('Blue tit');
+    expect(timeline.text()).toContain('Unknown species');
+    expect(timeline.findAll('button[aria-pressed]:not([data-review])')).toHaveLength(4);
+    // Only the unnamed bird is to review; the sure species can be changed.
+    expect(timeline.findAll('button[data-review]').map(button => button.text())).toEqual(['Review']);
+    expect(timeline.findAll('button[aria-label="Change the species"]')).toHaveLength(2);
+  });
+
+  it('plays from a bird’s arrival and selects it', async () => {
+    const timeline = await mountSuspended(VisitTimeline, { props: { visit, editable: true } });
+
+    // The blue tit arrived 8 s into the visit, and the video starts 2 s before the visit.
+    await timeline.findAll('button[aria-pressed]:not([data-review])')[2]!.trigger('click');
+    expect(timeline.emitted('seek')).toEqual([[10]]);
+    expect(timeline.emitted('update:selected')).toEqual([['c']]);
+  });
+
+  it('asks for the review of a species to review from its row', async () => {
+    const closed = await mountSuspended(VisitTimeline, { props: { visit, editable: true } });
+    const button = closed.find('button[data-review]');
+    expect(button.attributes('aria-pressed')).toBe('false');
+
+    await button.trigger('click');
+    expect(closed.emitted('update:reviewing')).toEqual([['unknown']]);
+    // The video shows the bird: it arrived 26 s into the visit.
+    expect(closed.emitted('seek')).toEqual([[28]]);
+
+    const opened = await mountSuspended(VisitTimeline, { props: { visit, editable: true, reviewing: 'unknown' } });
+    expect(opened.find('button[data-review]').attributes('aria-pressed')).toBe('true');
+    // A species that is sure has nothing to review.
+    const sure = await mountSuspended(VisitTimeline, { props: { visit, editable: true, reviewing: '1' } });
+    expect(sure.find('button[data-review]').attributes('aria-pressed')).toBe('false');
+  });
+
+  it('through a shared link, asks the link for its images, leads nowhere and can leave times out', async () => {
+    const shared = await mountSuspended(VisitTimeline, {
+      props: { visit, base: '/api/public/token', hideTimes: true, selected: 'a' },
+    });
+    expect(shared.find('a').exists()).toBe(false);
+    expect(shared.text()).toContain('Great tit');
+    // Nothing to open: the species to review is only said to be.
+    expect(shared.find('button[data-review]').exists()).toBe(false);
+    expect(shared.text().match(/To review/g)).toHaveLength(1);
+    expect(shared.text()).not.toMatch(/\d{2}:\d{2}:\d{2}/);
+  });
+
+  it('offers to correct the chosen bird, and to split the visit before it unless it is the first', async () => {
+    const first = await mountSuspended(VisitTimeline, { props: { visit, editable: true, selected: 'a' } });
+    expect(first.text()).toContain('Correct this bird’s species');
+    expect(first.text()).not.toContain('Split the visit here');
+
+    const later = await mountSuspended(VisitTimeline, { props: { visit, editable: true, selected: 'c' } });
+    expect(later.text()).toContain('Split the visit here');
+
+    const shared = await mountSuspended(VisitTimeline, { props: { visit, selected: 'c' } });
+    expect(shared.text()).not.toContain('Split the visit here');
+  });
+});

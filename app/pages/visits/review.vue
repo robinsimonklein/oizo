@@ -18,66 +18,70 @@
         class="flex-1"
       />
 
-      <div v-else-if="current" :key="`${current.id}:${group!.id}`" class="mx-auto w-full max-w-2xl space-y-4">
-        <div
-          class="bg-muted border-default flex aspect-video items-center justify-center overflow-hidden rounded-lg border"
-        >
-          <!-- Sized on the image, so that the bird's frame lands on it. -->
-          <div v-if="group!.coverId" class="relative h-full max-w-full">
-            <NuxtImg
-              :src="`/api/detections/${group!.coverId}/snapshot.jpg`"
-              :alt="t('review.imageAlt', { species: speciesLabel(t, { species: group!.name, identifying: false }) })"
-              sizes="sm:100vw lg:672px"
-              format="webp"
-              class="block h-full w-auto max-w-full object-contain"
-            />
-            <BirdFrame v-if="group!.coverBox" :box="group!.coverBox" />
-          </div>
-        </div>
-
-        <div>
+      <div v-else-if="current" :key="`${current.id}:${group!.id}`" class="mx-auto w-full max-w-3xl space-y-2">
+        <!-- One line above the video: when and where. The question itself is asked under it. -->
+        <div class="flex flex-wrap items-center justify-between gap-x-3">
           <p class="text-muted text-sm">
-            {{ t(group!.id ? 'review.modelProposes' : 'review.modelUnsure') }}
+            <DayLabel :at="current.startedAt" />, <TimeOfDay :at="current.startedAt" /> · {{ current.site }}
+            <i v-if="group!.scientificName"> · {{ group!.scientificName }}</i>
           </p>
-          <h2 class="text-xl font-semibold">
-            <SpeciesName :species="group!.name" :identifying="false" />
-            <span v-if="group!.birds > 1">×{{ group!.birds }}</span>
-            <span v-if="group!.score" class="text-muted ms-1 text-base font-normal tabular-nums">
-              {{ formatPercent(group!.score) }}
-            </span>
-          </h2>
-          <p class="text-muted text-sm">
-            <i v-if="group!.scientificName">{{ group!.scientificName }} · </i><DayLabel :at="current.startedAt" />,
-            <TimeOfDay :at="current.startedAt" /> · {{ current.site }}
-          </p>
-        </div>
-
-        <VisitReview :visit-id="current.id" :site-id="current.siteId" :group="group!" shortcuts @reviewed="done" />
-
-        <div class="border-default flex flex-wrap items-center gap-2 border-t pt-4">
-          <UButton
-            :label="t('visit.notABird')"
-            icon="i-lucide-ban"
-            color="neutral"
-            variant="ghost"
-            size="sm"
-            :loading="dismissing"
-            @click="dismiss"
-          >
-            <template #trailing><UKbd value="x" size="sm" /></template>
-          </UButton>
-          <UButton :label="t('review.skip')" color="neutral" variant="ghost" size="sm" @click="skip">
-            <template #trailing><UKbd value="arrowright" size="sm" /></template>
-          </UButton>
           <UButton
             :label="t('review.seePage')"
             :to="`/visits/${current.id}`"
             color="neutral"
             variant="link"
             size="sm"
-            class="ms-auto"
+            class="px-0"
           />
         </div>
+
+        <!-- The visit as on its page: its video, played from the first of the birds to name, and who was there when. -->
+        <VisitPlayer
+          v-if="detail"
+          ref="player"
+          v-model:playback="playback"
+          :visit="detail"
+          :src="`/api/visits/${detail.id}/video/${detail.clip ? 'clip.mp4' : 'index.m3u8'}`"
+          :poster="
+            group!.coverId
+              ? img(`/api/detections/${group!.coverId}/snapshot.jpg`, { width: 960, format: 'webp' })
+              : undefined
+          "
+          :frame="group!.coverBox"
+          :length="length"
+          :start="start"
+        >
+          <VisitTimeline
+            :visit="detail"
+            :playback="playback"
+            :reviewing="String(group!.id ?? 'unknown')"
+            @seek="seconds => player?.seek(seconds)"
+            @scrub="seconds => player?.scrub(seconds)"
+          />
+          <template #review>
+            <VisitReview
+              :visit="detail"
+              :group="group!"
+              shortcuts
+              @reviewed="done"
+              @play="seconds => player?.seek(seconds)"
+              @dismiss="dismiss"
+            >
+              <!-- As tall as the line's own buttons, and sharing their width where they take the line under. -->
+              <UButton
+                :label="t('review.skip')"
+                color="neutral"
+                variant="ghost"
+                size="sm"
+                class="h-8 @max-lg:flex-1 @max-lg:justify-center"
+                @click="skip"
+              >
+                <template #trailing><UKbd value="arrowright" size="sm" /></template>
+              </UButton>
+            </VisitReview>
+          </template>
+        </VisitPlayer>
+        <USkeleton v-else class="aspect-video rounded-lg" />
       </div>
     </template>
   </UDashboardPanel>
@@ -85,7 +89,7 @@
 
 <script setup lang="ts">
 const t = useTranslate();
-const { formatPercent } = useFormat();
+const img = useImage();
 useHead({ title: () => `${t('review.title')} · Oizo` });
 
 const back = '/visits?filter=to-review';
@@ -110,6 +114,39 @@ watch(
 const index = ref(0);
 const current = computed(() => queue.value[index.value]?.visit);
 const group = computed(() => queue.value[index.value]?.group);
+// The visit in full, for its video and its timeline: the one of the item shown, never the previous one's.
+const loaded = ref<VisitDetail>();
+watch(
+  // Asked again for each item: the previous one may have changed the same visit.
+  () => queue.value[index.value],
+  async item => {
+    const id = item?.visit.id;
+    loaded.value = undefined;
+    if (id === undefined) return;
+    const visit = await $fetch<VisitDetail>(`/api/visits/${id}`).catch(() => undefined);
+    if (visit && current.value?.id === id) loaded.value = visit;
+  },
+  { immediate: true },
+);
+const detail = computed(() => (loaded.value?.id === current.value?.id ? loaded.value : undefined));
+
+const player = useTemplateRef('player');
+const playback = ref<Playback>();
+const length = computed(() => {
+  const value = detail.value;
+  if (!value?.endedAt) return undefined;
+  return videoLength(value.recordings, Date.parse(value.startedAt), Date.parse(value.endedAt));
+});
+// Where the first of the birds to name arrives in the video.
+const start = computed(() => {
+  const value = detail.value;
+  const first = value?.detections.find(
+    detection => detection.speciesId === group.value?.id && (detection.speciesId !== null || !detection.identifying),
+  );
+  if (!value || !first) return undefined;
+  return videoPosition(value.recordings, Date.parse(value.startedAt), Date.parse(first.startedAt));
+});
+
 const position = computed(() => Math.min(index.value + 1, queue.value.length));
 
 const skip = () => {
@@ -132,7 +169,7 @@ const dismiss = async () => {
   }
 };
 
-defineShortcuts({ arrowright: skip, x: dismiss });
+defineShortcuts({ arrowright: skip });
 
 const done = () => {
   queue.value.splice(index.value, 1);

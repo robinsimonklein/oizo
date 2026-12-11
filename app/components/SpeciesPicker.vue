@@ -1,5 +1,6 @@
 <template>
-  <UModal v-model:open="open" :title="t('review.which')" :description="description">
+  <!-- The palette brings its own margins: the body adds none around it. -->
+  <UModal v-model:open="open" :title="t('review.which')" :description="description" :ui="{ body: 'p-0 sm:p-0' }">
     <slot />
 
     <template #body>

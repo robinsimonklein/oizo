@@ -1,20 +1,65 @@
 <template>
-  <div class="space-y-2">
-    <div class="bg-muted border-default relative aspect-video shrink-0 overflow-hidden rounded-lg border">
+  <div class="border-default overflow-hidden rounded-lg border">
+    <!--
+      The video with its controls laid over it: this part goes full screen. In a low window it is no taller than what
+      leaves room for the line under it.
+    -->
+    <div
+      ref="stage"
+      tabindex="0"
+      class="@container relative bg-black outline-none"
+      :class="isFullscreen ? 'h-full' : 'aspect-video max-h-[max(14rem,calc(100dvh-16rem))] w-full'"
+      @keydown="onKey"
+      @pointermove="$event.pointerType !== 'touch' && wake()"
+      @pointerleave="$event.pointerType !== 'touch' && (idle = true)"
+    >
       <video
         ref="video"
         :poster="poster"
-        controls
         playsinline
         muted
         preload="metadata"
-        class="size-full"
-        @play="started = true"
-        @durationchange="duration = video?.duration ?? 0"
-        @timeupdate="current = video?.currentTime ?? 0"
+        class="size-full cursor-pointer object-contain"
+        @pointerdown="touched = $event.pointerType === 'touch'"
+        @click="tap"
+        @play="
+          started = true;
+          playing = true;
+        "
+        @pause="playing = false"
+        @waiting="waiting = true"
+        @playing="waiting = false"
+        @canplay="waiting = false"
+        @durationchange="
+          duration = video?.duration ?? 0;
+          load();
+        "
+        @loadedmetadata="start !== undefined && seek(start)"
+        @timeupdate="
+          sync();
+          load();
+        "
+        @seeked="sync"
+        @progress="load"
+        @volumechange="muted = video?.muted ?? true"
+        @ratechange="rate = video?.playbackRate ?? 1"
       />
       <!-- On the poster only: the video moves on. -->
       <BirdFrame v-if="frame && poster && !started" :box="frame" />
+      <button
+        v-if="!started && !unavailable"
+        type="button"
+        class="absolute top-1/2 left-1/2 flex size-14 -translate-1/2 cursor-pointer items-center justify-center rounded-full bg-black/60 text-white backdrop-blur-sm hover:bg-black/75"
+        :aria-label="t('player.play')"
+        @click="toggle"
+      >
+        <UIcon name="i-lucide-play" class="ms-0.5 size-6" />
+      </button>
+      <UIcon
+        v-else-if="waiting && playing"
+        name="i-lucide-loader-circle"
+        class="pointer-events-none absolute top-1/2 left-1/2 size-8 -translate-1/2 animate-spin text-white"
+      />
       <UBadge
         v-if="unavailable"
         :label="t('visit.videoUnavailable')"
@@ -22,29 +67,168 @@
         variant="solid"
         class="absolute inset-s-2 top-2"
       />
+
+      <!-- Who is on screen right now. -->
+      <ul v-if="started && present.length" class="pointer-events-none absolute inset-s-2 top-2 flex flex-wrap gap-1.5">
+        <li
+          v-for="row in present"
+          :key="row.key"
+          class="flex items-center gap-1.5 rounded-full bg-black/60 px-2 py-0.5 text-xs font-medium text-white backdrop-blur-sm"
+        >
+          <span class="size-2 rounded-full" :style="{ background: row.color }" />
+          {{ row.group?.name ?? t(row.group ? 'visit.unknownSpecies' : 'visit.identifying') }}
+          <span v-if="row.count > 1" class="text-white/70">×{{ row.count }}</span>
+        </li>
+      </ul>
+
+      <!-- The controls, over the bottom of the image: they fade while the video plays untouched. -->
+      <div
+        class="dark absolute inset-x-0 bottom-0 bg-linear-to-t from-black/80 to-transparent px-3 pt-10 pb-1.5 text-white transition-opacity duration-200"
+        :class="shown ? '' : 'pointer-events-none opacity-0'"
+        @pointerdown="wake"
+      >
+        <!--
+          Where the video is and, under it, a thin line per species with its birds in its color. A press or a drag
+          moves the video; hovering says who is there at that moment.
+        -->
+        <div
+          ref="slider"
+          role="slider"
+          class="group/bar relative cursor-pointer touch-none py-1.5"
+          :aria-label="t('player.position')"
+          :aria-valuemin="0"
+          :aria-valuemax="Math.round(total)"
+          :aria-valuenow="Math.round(current)"
+          :aria-valuetext="clock(current)"
+          v-on="bar.handlers"
+          @pointermove="hover = ratioOf($event)"
+          @pointerleave="hover = null"
+        >
+          <!--
+            One box for the whole video, holding a line per species: it fills as the video goes, over what is already
+            loaded. Without birds to draw it is a plain bar.
+          -->
+          <div
+            class="relative flex flex-col gap-0.5 overflow-hidden rounded-md bg-black/45 py-1 ring-1 ring-white/15"
+            :class="tracks.length ? '' : 'h-1.5 py-0!'"
+          >
+            <span
+              v-for="(part, index) in loaded"
+              :key="index"
+              class="absolute inset-y-0 bg-white/8"
+              :style="{ left: `${part.left}%`, width: `${part.width}%` }"
+            />
+            <span class="absolute inset-y-0 left-0 bg-white/25" :style="{ width: `${progress}%` }" />
+            <div
+              v-for="row in tracks"
+              :key="row.key"
+              class="relative h-1 transition-opacity group-hover/bar:h-1.5"
+              :class="highlight && row.key !== highlight ? 'opacity-35' : ''"
+            >
+              <span
+                v-for="passage in row.passages"
+                :key="passage.id"
+                class="absolute inset-y-0 min-w-1 rounded-full"
+                :style="{
+                  left: `${passage.left}%`,
+                  width: `${passage.width}%`,
+                  background: row.group?.toReview ? hatched(row.color) : row.color,
+                }"
+              />
+            </div>
+          </div>
+          <span
+            class="pointer-events-none absolute inset-y-1 w-0.5 -translate-x-1/2 rounded-full bg-white"
+            :style="{ left: `${progress}%` }"
+          />
+
+          <!-- Kept inside the bar's width, whatever its own. -->
+          <div
+            v-if="hover !== null && total"
+            ref="bubble"
+            class="pointer-events-none absolute bottom-full mb-1 flex -translate-x-1/2 flex-col items-center gap-1.5 rounded-lg bg-black/80 p-1.5 text-xs backdrop-blur-sm @max-lg:gap-1"
+            :style="{ left: `${bubbleLeft}px` }"
+          >
+            <!--
+              One line per bird: its image, then its name in full. In a small player (a phone) the names alone, so
+              that they fit over the image.
+            -->
+            <ul v-if="hovered.length" class="space-y-1 self-stretch @max-lg:space-y-0.5">
+              <li v-for="item in hovered" :key="item.id" class="flex items-center gap-2 pe-1.5 @max-lg:ps-1">
+                <VisitThumbnail
+                  :base="base"
+                  :detection-id="item.hasSnapshot ? item.id : null"
+                  class="size-10! @max-lg:hidden"
+                />
+                <span class="flex items-center gap-1.5 text-sm font-medium whitespace-nowrap @max-lg:text-xs">
+                  <span class="size-2 shrink-0 rounded-full" :style="{ background: item.color }" />
+                  {{ item.species ?? t(item.identifying ? 'visit.identifying' : 'visit.unknownSpecies') }}
+                </span>
+              </li>
+            </ul>
+            <span class="tabular-nums">{{ clock(hover * total) }}</span>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-1">
+          <UButton
+            :icon="playing ? 'i-lucide-pause' : 'i-lucide-play'"
+            color="neutral"
+            variant="ghost"
+            size="sm"
+            :disabled="unavailable"
+            :aria-label="t(playing ? 'player.pause' : 'player.play')"
+            @click="toggle"
+          />
+          <span class="px-1 text-sm whitespace-nowrap text-white/70 tabular-nums">
+            <span class="text-white">{{ clock(current) }}</span> / {{ clock(total) }}
+          </span>
+          <span class="grow" />
+          <UButton
+            v-if="$slots.default && !isFullscreen"
+            icon="i-lucide-list-tree"
+            color="neutral"
+            :variant="detailed ? 'soft' : 'ghost'"
+            size="sm"
+            :aria-label="t('player.details')"
+            :aria-expanded="detailed"
+            @click="detailed = !detailed"
+          />
+          <UDropdownMenu :items="rates" :content="{ align: 'end' }" :portal="isFullscreen ? (stage ?? true) : true">
+            <UButton
+              :label="`${rate}×`"
+              color="neutral"
+              variant="ghost"
+              size="sm"
+              class="tabular-nums"
+              :aria-label="t('player.speed')"
+            />
+          </UDropdownMenu>
+          <UButton
+            :icon="muted ? 'i-lucide-volume-x' : 'i-lucide-volume-2'"
+            color="neutral"
+            variant="ghost"
+            size="sm"
+            :aria-label="t(muted ? 'player.unmute' : 'player.mute')"
+            @click="video && (video.muted = !video.muted)"
+          />
+          <UButton
+            :icon="isFullscreen ? 'i-lucide-minimize' : 'i-lucide-maximize'"
+            color="neutral"
+            variant="ghost"
+            size="sm"
+            :aria-label="t(isFullscreen ? 'player.exitFullscreen' : 'player.fullscreen')"
+            @click="fullscreen"
+          />
+        </div>
+      </div>
     </div>
 
-    <!-- When each bird was there: a click plays from its arrival. -->
-    <div
-      v-if="segments.length"
-      role="group"
-      class="bg-accented relative h-1.5 rounded-full"
-      :aria-label="t('visit.passages')"
-    >
-      <button
-        v-for="(segment, index) in segments"
-        :key="index"
-        type="button"
-        class="bg-inverted/60 hover:bg-inverted absolute inset-y-0 min-w-1.5 cursor-pointer rounded-full"
-        :style="{ insetInlineStart: `${segment.left}%`, width: `${segment.width}%` }"
-        :aria-label="segment.label"
-        @click="seek(segment.start)"
-      />
-      <div
-        class="bg-primary ring-default pointer-events-none absolute -top-1 h-3.5 w-0.5 rounded-full ring-2"
-        :style="{ insetInlineStart: `${Math.min(100, (current / duration) * 100)}%` }"
-      />
-    </div>
+    <!-- Right under the image, so that both are seen together: what is asked about the visit (see `VisitReview`). -->
+    <div v-if="$slots.review" class="border-default border-b last:border-b-0"><slot name="review" /></div>
+
+    <!-- The detailed timeline (see `VisitTimeline`), opened from the controls. -->
+    <div v-if="$slots.default" v-show="detailed"><slot /></div>
   </div>
 </template>
 
@@ -56,22 +240,59 @@ const props = defineProps<{
   poster?: string;
   /** The bird to frame on the poster, when several may share it. */
   frame?: Box | null;
-  /** Each bird's presence in the video, in seconds, drawn under it. */
-  marks?: { start: number; end: number; label: string }[];
   /**
-   * The length the marks expect, in seconds (see `videoLength`), once the visit is over: what the video has beyond it
-   * was added at its start by Frigate, and moves the marks.
+   * The length the visit's video should have, in seconds (see `videoLength`), once the visit is over: what the video
+   * has beyond it was added at its start by Frigate.
    */
   length?: number;
+  /** Plays by itself from this moment, in seconds from the asked start (see `videoPosition`). */
+  start?: number;
+  /** The visit whose birds are drawn along the bar, each species a thin line in its color. */
+  visit?: TimelineVisit;
+  /** Where the birds' images are asked for through a shared link (`/api/public/<token>`). */
+  base?: string;
+  /** The species being asked about (its id as text, `unknown` for the unnamed birds): the other lines step back. */
+  highlight?: string;
 }>();
+// Followed by the timeline drawn under the video.
+const playback = defineModel<Playback>('playback');
+/** The detailed timeline, given as the default slot, is open. */
+const detailed = defineModel<boolean>('detailed', { default: false });
 
 const t = useTranslate();
 
 const video = useTemplateRef('video');
+const stage = useTemplateRef('stage');
 const unavailable = ref(false);
 const started = ref(false);
+const playing = ref(false);
+const waiting = ref(false);
+const muted = ref(true);
+const rate = ref(1);
 const duration = ref(0);
 const current = ref(0);
+
+const total = computed(() => (duration.value && Number.isFinite(duration.value) ? duration.value : 0));
+const progress = computed(() => (total.value ? Math.min(100, (current.value / total.value) * 100) : 0));
+const clock = (seconds: number) => {
+  const whole = Math.max(0, Math.floor(seconds));
+  return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, '0')}`;
+};
+
+// The browser only says where the video is a few times a second: while it plays, every frame asks.
+const sync = () => (current.value = video.value?.currentTime ?? 0);
+// The parts of the video already loaded, as shares of its length.
+const loaded = ref<{ left: number; width: number }[]>([]);
+const load = () => {
+  const { buffered } = video.value ?? {};
+  if (!buffered || !total.value) return;
+  loaded.value = Array.from({ length: buffered.length }, (_, index) => {
+    const left = (buffered.start(index) / total.value) * 100;
+    return { left, width: Math.min(100, (buffered.end(index) / total.value) * 100) - left };
+  });
+};
+const { pause: stopFollowing, resume: follow } = useRafFn(sync, { immediate: false });
+watch(playing, value => (value ? follow() : stopFollowing()));
 
 // Seconds Frigate added before the asked start: the video ends where asked, so its extra length is all at its start.
 const lead = computed(() => {
@@ -80,15 +301,69 @@ const lead = computed(() => {
   return Math.max(0, total - props.length);
 });
 
-const segments = computed(() => {
+watchEffect(() => {
   const total = duration.value;
-  if (!total || !Number.isFinite(total) || unavailable.value) return [];
-  return (props.marks ?? []).map(mark => {
-    const start = Math.min(Math.max(mark.start + lead.value, 0), total);
-    const end = Math.min(Math.max(mark.end + lead.value, start), total);
-    return { ...mark, left: (start / total) * 100, width: ((end - start) / total) * 100 };
-  });
+  playback.value = {
+    current: current.value,
+    duration: total && Number.isFinite(total) && !unavailable.value ? total : 0,
+    lead: lead.value,
+  };
 });
+
+// A species still to review is drawn hatched, as in the detailed timeline; finer here, the lines being thin.
+const hatched = (color: string) =>
+  `repeating-linear-gradient(135deg, ${color} 0 3px, color-mix(in oklab, ${color} 30%, transparent) 3px 6px)`;
+
+// The visit's birds along the bar.
+const EMPTY: TimelineVisit = {
+  startedAt: '',
+  endedAt: null,
+  identifying: false,
+  species: [],
+  detections: [],
+  recordings: [],
+};
+const { rows } = useVisitTracks(
+  () => props.visit ?? EMPTY,
+  () => playback.value,
+);
+const tracks = computed(() => (props.visit && total.value ? rows.value : []));
+// The species on screen at the moment played, with how many of their birds.
+const present = computed(() =>
+  tracks.value.flatMap(row => {
+    const count = row.passages.filter(passage => passage.playing).length;
+    return count ? [{ ...row, count }] : [];
+  }),
+);
+// The birds there at the moment pointed on the bar, three at most.
+const hovered = computed(() => {
+  const at = (hover.value ?? -1) * 100;
+  return tracks.value
+    .flatMap(row => row.passages.map(passage => ({ ...passage, color: row.color })))
+    .filter(passage => at >= passage.left && at <= passage.left + passage.width)
+    .slice(0, 3);
+});
+
+// The controls stay while the video is stopped, pointed at or being moved, and a moment after the pointer last moved.
+const idle = ref(true);
+let idling: ReturnType<typeof setTimeout> | undefined;
+const wake = () => {
+  idle.value = false;
+  clearTimeout(idling);
+  idling = setTimeout(() => (idle.value = true), 2500);
+};
+// With a finger there is no pointing without pressing: on a video that plays, a tap on the image shows the controls
+// (and the birds along the bar) or puts them away, and the button is what stops it.
+const touched = ref(false);
+const tap = () => {
+  if (!touched.value || !playing.value) return toggle();
+  if (idle.value) return wake();
+  clearTimeout(idling);
+  idle.value = true;
+};
+const shown = computed(() => !playing.value || !idle.value || bar.scrubbing.value || hover.value !== null);
+onBeforeUnmount(() => clearTimeout(idling));
+
 let hls: Hls | undefined;
 let destroyed = false;
 
@@ -123,12 +398,80 @@ onBeforeUnmount(() => {
   hls?.destroy();
 });
 
-/** Plays the video from this moment, in seconds as the marks count them. */
-const seek = (seconds: number) => {
-  if (!video.value) return;
-  video.value.currentTime = Math.max(0, seconds + lead.value);
-  video.value.play().catch(() => {});
+const toggle = () => {
+  if (!video.value || unavailable.value) return;
+  if (video.value.paused) video.value.play().catch(() => {});
+  else video.value.pause();
 };
 
-defineExpose({ seek });
+/** Moves the video to a moment of its own, in seconds, without starting or stopping it. */
+const moveTo = (seconds: number) => {
+  if (!video.value) return;
+  video.value.currentTime = Math.min(Math.max(seconds, 0), total.value || Infinity);
+  sync();
+};
+
+/** Moves the video to this moment, in seconds from the asked start (see `videoPosition`), as it is: playing or not. */
+const scrub = (seconds: number) => moveTo(seconds + lead.value);
+
+/** Plays the video from this moment, in seconds from the asked start. */
+const seek = (seconds: number) => {
+  scrub(seconds);
+  video.value?.play().catch(() => {});
+};
+
+const ratioOf = (event: PointerEvent) => {
+  const bounds = (event.currentTarget as HTMLElement).getBoundingClientRect();
+  return bounds.width ? Math.min(Math.max((event.clientX - bounds.left) / bounds.width, 0), 1) : null;
+};
+const hover = ref<number | null>(null);
+const bar = useScrub(ratio => moveTo(ratio * total.value));
+// Where the bubble naming the birds is centered: over the pointer, without going past the bar's ends.
+const { width: sliderWidth } = useElementSize(useTemplateRef('slider'));
+const { width: bubbleWidth } = useElementSize(useTemplateRef('bubble'), undefined, { box: 'border-box' });
+const bubbleLeft = computed(() => {
+  const half = bubbleWidth.value / 2;
+  const at = (hover.value ?? 0) * sliderWidth.value;
+  return Math.max(Math.min(at, sliderWidth.value - half), half);
+});
+
+const rates = computed(() =>
+  [0.25, 0.5, 1, 2].map(value => ({
+    label: `${value}×`,
+    type: 'checkbox' as const,
+    checked: rate.value === value,
+    onSelect: () => video.value && (video.value.playbackRate = value),
+  })),
+);
+
+// The video with its controls goes full screen; on an iPhone only the video itself can, with the system's controls.
+const { isFullscreen, isSupported, toggle: toggleFullscreen } = useFullscreen(stage);
+const fullscreen = () => {
+  if (isSupported.value) return toggleFullscreen();
+  (video.value as (HTMLVideoElement & { webkitEnterFullscreen?: () => void }) | null)?.webkitEnterFullscreen?.();
+};
+
+// One frame at a time, to look at a bird: detection streams and recordings rarely go beyond 30 images a second.
+const FRAME = 1 / 30;
+const onKey = (event: KeyboardEvent) => {
+  if (event.metaKey || event.ctrlKey || event.altKey || (event.target as HTMLElement).closest('button, [role=menu]'))
+    return;
+  const actions: Record<string, () => void> = {
+    ' ': toggle,
+    k: toggle,
+    ArrowLeft: () => moveTo(current.value - 5),
+    ArrowRight: () => moveTo(current.value + 5),
+    ',': () => moveTo(current.value - FRAME),
+    '.': () => moveTo(current.value + FRAME),
+    m: () => video.value && (video.value.muted = !video.value.muted),
+    f: fullscreen,
+  };
+  const action = actions[event.key];
+  if (!action) return;
+  event.preventDefault();
+  event.stopPropagation();
+  action();
+};
+
+defineExpose({ seek, scrub });
 </script>

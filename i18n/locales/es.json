@@ -192,12 +192,11 @@
       "weather": "Tiempo",
       "sun": "Sol"
     },
-    "birds": "Ave de la visita · {count} | Aves de la visita · {count}",
-    "birdActions": "Acciones sobre esta ave",
     "playBird": "Reproducir desde la llegada de esta ave",
     "passages": "Cuándo estuvo cada ave",
     "together": "{count} aves a la vez",
-    "changeSpecies": "Cambiar la especie"
+    "changeSpecies": "Cambiar la especie",
+    "passageCount": "{count} aparición | {count} apariciones"
   },
   "notifications": {
     "types": {
@@ -714,12 +713,13 @@
     "allDone": "Todo está revisado",
     "allDoneHint": "Ninguna visita espera confirmación.",
     "backToVisits": "Volver a las visitas",
-    "imageAlt": "Imagen de la visita: {species}",
-    "modelProposes": "El modelo propone",
-    "modelUnsure": "El modelo no ha reconocido la especie",
     "skip": "Omitir",
     "seePage": "Ver la página",
-    "dismissFailed": "No se ha podido quitar la visita."
+    "dismissFailed": "No se ha podido quitar la visita.",
+    "open": "Revisar",
+    "birds": "Esta ave | Estas {count} aves",
+    "previous": "Especie por revisar anterior",
+    "next": "Especie por revisar siguiente"
   },
   "visits": {
     "favorite": "Favorita",
@@ -837,5 +837,16 @@
     "visitDescription": "{species} en {site}",
     "siteDescription": "Las aves observadas en {site}",
     "allVisits": "Volver a {site}"
+  },
+  "player": {
+    "play": "Reproducir",
+    "pause": "Pausa",
+    "mute": "Silenciar",
+    "unmute": "Activar el sonido",
+    "fullscreen": "Pantalla completa",
+    "exitFullscreen": "Salir de pantalla completa",
+    "speed": "Velocidad de reproducción",
+    "position": "Posición en el vídeo",
+    "details": "Línea de tiempo detallada"
   }
 }
