@@ -34,7 +34,8 @@ test('follows a bird from Frigate to a corrected visit', async ({ page, goto, pu
   expect(poster).toBeTruthy();
   expect((await page.request.get(poster!)).ok()).toBe(true);
 
-  // Corrected all the same.
+  // Corrected all the same, from its row of the detailed timeline.
+  await page.getByRole('button', { name: text('player.details') }).click();
   await page.getByRole('button', { name: text('visit.changeSpecies') }).click();
   await page.getByPlaceholder(text('review.search')).fill('Periparus ater');
   await page.getByRole('option', { name: /Coal tit/ }).click();

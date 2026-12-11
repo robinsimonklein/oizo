@@ -39,6 +39,7 @@
             </h2>
             <UBadge v-if="visit.toReview" :label="t('visits.toReview')" color="warning" variant="subtle" />
           </div>
+          <p v-if="scientificNames" class="text-muted text-sm italic">{{ scientificNames }}</p>
           <p class="text-muted text-sm">
             {{ visit.site }}
             <template v-if="visit.birds > 1"> · {{ t('visit.together', { count: visit.birds }) }}</template>
@@ -139,6 +140,8 @@ useHead({ title: () => `${t('visit.title')} · Oizo` });
 const { data: visit, error, refresh } = useFetch<VisitDetail>(`/api/visits/${route.params.id}`, { server: false });
 // While a detection waits for its identification, the detail view updates itself.
 useRefresh(() => visit.value?.detections.some(detection => detection.identifying) && refresh(), 5000);
+
+const scientificNames = computed(() => visit.value?.species.flatMap(group => group.scientificName ?? []).join(', '));
 
 // The detailed timeline under the video, closed until asked for: the bar over the video says the essential.
 const detailed = ref(false);
