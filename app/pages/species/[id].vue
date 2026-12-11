@@ -281,7 +281,7 @@ useHead({ title: () => `${species.value?.name ?? t('species.title')} · Oizo` })
 
 const tiles = computed(() => {
   const ended = (species.value?.history ?? []).filter(visit => visit.endedAt);
-  const total = presence(ended.map(visit => ({ ...visit, speciesId: null })));
+  const total = presence(ended);
 
   return [
     { label: t('nav.visits'), value: species.value?.visits },

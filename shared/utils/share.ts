@@ -60,8 +60,8 @@ export const sharePath = (token: string) => `/s/${token}`;
  */
 export type PublicVisit = {
   id: number;
-  species: string | null;
-  scientificName: string | null;
+  /** The species named during the visit, the most seen first. */
+  species: { name: string; scientificName: string | null; birds: number }[];
   birds: number;
   startedAt: string;
   endedAt: string | null;
@@ -75,8 +75,6 @@ export type PublicVisit = {
 export type PublicVisitDetail = PublicVisit & {
   weather: Pick<Weather, 'temperature' | 'humidity' | 'windSpeed' | 'weatherCode'> | null;
   sun: SunMoment | null;
-  /** The other species seen at the same time. */
-  companions: string[];
   /** Video file to ask for, if any: `clip.mp4` copied into the application, or Frigate's HLS. */
   video: 'clip.mp4' | 'index.m3u8' | null;
 };

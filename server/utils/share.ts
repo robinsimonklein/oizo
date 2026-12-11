@@ -19,7 +19,7 @@ import { clipPath, fileExists } from './media-store';
 import { listSeenSpecies, speciesImages } from './seen-species';
 import { getSettings } from './settings';
 import { speciesName } from './species';
-import { companions, findVisits, toVisit } from './visit';
+import { findVisits, toVisit, visitWith } from './visit';
 import { weatherAt } from './weather';
 
 type ShareRow = typeof shareTable.$inferSelect;
@@ -73,7 +73,7 @@ export const listShares = async (
   const rows = await useDrizzle().query.shareTable.findMany({
     ...(Object.keys(where).length && { where }),
     orderBy: { createdAt: 'desc' },
-    with: { site: true, visit: { with: { species: true, site: true } } },
+    with: { site: true, visit: { with: { species: { with: { species: true } }, site: true } } },
   });
 
   return rows.map(row => ({
@@ -83,7 +83,7 @@ export const listShares = async (
     visitId: row.visitId,
     siteId: row.siteId,
     target: row.visit
-      ? `${row.visit.species ? speciesName(row.visit.species, locale) : '?'} · ${row.visit.site.name}`
+      ? `${row.visit.species.map(item => speciesName(item.species, locale)).join(', ') || '?'} · ${row.visit.site.name}`
       : (row.site?.name ?? ''),
     targetAt: row.visit?.startedAt.toISOString() ?? null,
     placeLabel: row.placeLabel,
@@ -125,8 +125,9 @@ const toPublicVisit = (visit: Visit, showTimes: boolean): PublicVisit => {
   const endedAt = visit.endedAt ? new Date(visit.endedAt) : null;
   return {
     id: visit.id,
-    species: visit.species,
-    scientificName: visit.scientificName,
+    species: visit.species.flatMap(({ name, scientificName, birds }) =>
+      name === null ? [] : [{ name, scientificName, birds }],
+    ),
     birds: visit.birds,
     startedAt: (showTimes ? startedAt : dayOf(startedAt)).toISOString(),
     endedAt: showTimes ? (endedAt?.toISOString() ?? null) : null,
@@ -141,11 +142,11 @@ const toPublicVisit = (visit: Visit, showTimes: boolean): PublicVisit => {
 export const shareVisit = async (share: ShareRow, visitId: number) => {
   const visit = await useDrizzle().query.visitTable.findFirst({
     where: { id: visitId },
-    with: { site: true, species: true, detections: { with: { camera: true } } },
+    with: { ...visitWith, detections: { with: { camera: true } } },
   });
   if (!visit || (share.visitId !== null ? visit.id !== share.visitId : visit.siteId !== share.siteId)) return;
   // A visit left without a species is often not a bird: it stays private, unless it is the shared visit itself.
-  if (share.visitId === null && !visit.speciesId) return;
+  if (share.visitId === null && !visit.species.length) return;
   return visit;
 };
 
@@ -174,9 +175,6 @@ export const publicVisitDetail = async (
       weatherCode: weather.weatherCode,
     },
     sun: placed && share.showTimes ? sunMoment(visit.startedAt, latitude, longitude) : null,
-    companions: [...new Set((await companions(visit, locale)).flatMap(companion => companion.species ?? []))].filter(
-      name => name !== (visit.species && speciesName(visit.species, locale)),
-    ),
     video,
   };
 };
@@ -196,7 +194,7 @@ export const publicSite = async (share: ShareRow, locale: Locale = DEFAULT_LOCAL
     coverId: speciesImages(item.id, 1, site.id)[0]?.detectionId ?? null,
   }));
   const visits = (await findVisits({ siteId: site.id }, locale))
-    .filter(visit => visit.species)
+    .filter(visit => visit.species.some(item => item.id !== null))
     .slice(0, SHARED_VISITS)
     .map(visit => toPublicVisit(visit, share.showTimes));
   const totals = db
@@ -240,11 +238,11 @@ export const publicShare = async (
 export const shareDetection = async (share: ShareRow, detectionId: string) => {
   const detection = await useDrizzle().query.detectionTable.findFirst({
     where: { id: detectionId, dismissedAt: { isNull: true } },
-    with: { camera: true, visit: true },
+    with: { camera: true, visit: { with: { species: true } } },
   });
   if (!detection?.visit) return;
   if (share.visitId !== null) return detection.visitId === share.visitId ? detection : undefined;
-  return detection.camera.siteId === share.siteId && detection.visit.speciesId !== null ? detection : undefined;
+  return detection.camera.siteId === share.siteId && detection.visit.species.length ? detection : undefined;
 };
 
 /** The camera whose current image a site's link shows, if it shows one. */

@@ -15,7 +15,7 @@ import {
 } from '../../server/utils/share';
 import { seedSpecies } from '../../server/utils/species';
 import { expiryDate } from '../../shared/utils/share';
-import { at, detection, emptyDatabase } from '../helpers';
+import { at, detection, emptyDatabase, identifyAs } from '../helpers';
 
 const db = () => useDrizzle();
 const speciesId = (englishName: string) =>
@@ -23,17 +23,11 @@ const speciesId = (englishName: string) =>
 const visitOf = (detectionId: string) =>
   db().select().from(detectionTable).where(eq(detectionTable.id, detectionId)).get()!.visitId!;
 
-// An identified detection, with its visit of the same species.
+// An identified detection, in its own visit.
 const seen = (id: string, from: number, englishName: string | null, camera = 'mangeoire') => {
   ingestDetection(detection(id, from, from + 10, { camera }));
   if (!englishName) return;
-  const species = speciesId(englishName);
-  db().update(detectionTable).set({ speciesId: species, speciesScore: 0.9 }).where(eq(detectionTable.id, id)).run();
-  db()
-    .update(visitTable)
-    .set({ speciesId: species, speciesScore: 0.9 })
-    .where(eq(visitTable.id, visitOf(id)))
-    .run();
+  identifyAs(id, speciesId(englishName), 0.9);
 };
 
 let siteId: number;
@@ -56,7 +50,10 @@ describe('lien vers une visite', () => {
     const found = (await findActiveShare(share.token))!;
 
     const page = await publicShare(found, 'fr');
-    expect(page).toMatchObject({ kind: 'visit', visit: { species: 'Pie bavarde', startedAt: at(0).toISOString() } });
+    expect(page).toMatchObject({
+      kind: 'visit',
+      visit: { species: [{ name: 'Pie bavarde', birds: 1 }], startedAt: at(0).toISOString() },
+    });
     expect(JSON.stringify(page)).not.toMatch(/latitude|longitude/);
 
     expect(await shareDetection(found, 'a')).toBeDefined();

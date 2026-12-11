@@ -6,7 +6,7 @@ import { ingestDetection } from '../../server/utils/ingest';
 import { seedSpecies } from '../../server/utils/species';
 import { translator } from '../../server/utils/i18n';
 import { bestImage } from '../../server/utils/summary';
-import { at, detection, emptyDatabase, plain } from '../helpers';
+import { at, detection, emptyDatabase, identifyAs, plain } from '../helpers';
 import { dayWindow, summarizeDay, summaryDays, tellDay } from '../../shared/utils/summary';
 import type { Locale } from '../../shared/utils/locale';
 
@@ -17,7 +17,7 @@ const tell = (summary: ReturnType<typeof summarizeDay>, locale: Locale = 'fr') =
   plain(tellDay(summary, locale, translator(locale)));
 const visit = (start: string, speciesId: number | null, birds = 1) => ({
   siteId: 1,
-  speciesId,
+  species: speciesId === null ? [] : [{ id: speciesId, birds }],
   startedAt: new Date(start).toISOString(),
   endedAt: null,
   birds,
@@ -90,8 +90,15 @@ describe('résumé', () => {
       birds: 3,
     });
     expect(
-      summarizeDay({ species: [mesange], visits: visits.map(v => ({ ...v, birds: 1 })), weather: [] }, days, now)
-        .highlight,
+      summarizeDay(
+        {
+          species: [mesange],
+          visits: visits.map(v => ({ ...v, birds: 1, species: [{ id: 1, birds: 1 }] })),
+          weather: [],
+        },
+        days,
+        now,
+      ).highlight,
     ).toEqual({
       kind: 'top',
       speciesId: 1,
@@ -138,14 +145,7 @@ describe('plus belle image', () => {
 
   const add = (id: string, from: number, speciesScore: number) => {
     ingestDetection(detection(id, from, from + 10));
-    const db = useDrizzle();
-    const speciesId = db.select().from(speciesTable).limit(1).get()!.id;
-    db.update(detectionTable)
-      .set({ speciesId, speciesScore, identifiedAt: new Date() })
-      .where(eq(detectionTable.id, id))
-      .run();
-    const { visitId } = db.select().from(detectionTable).where(eq(detectionTable.id, id)).get()!;
-    db.update(visitTable).set({ speciesId, speciesScore }).where(eq(visitTable.id, visitId!)).run();
+    identifyAs(id, useDrizzle().select().from(speciesTable).limit(1).get()!.id, speciesScore);
   };
 
   it('prend l’oiseau le mieux reconnu de la période, un favori d’abord', () => {

@@ -2,14 +2,24 @@ import { mountSuspended } from '@nuxt/test-utils/runtime';
 import { describe, expect, it } from 'vitest';
 import VisitRow from '~/components/VisitRow.vue';
 
+const magpie = {
+  id: 1,
+  name: 'Pie bavarde',
+  scientificName: 'Pica pica',
+  birds: 1,
+  detections: 1,
+  score: 0.92,
+  sure: true,
+  reviewed: false,
+  toReview: false,
+  coverId: null,
+  coverBox: null,
+};
+
 const visit = {
   id: 7,
-  speciesId: 1,
-  species: 'Pie bavarde',
-  scientificName: 'Pica pica',
-  speciesScore: 0.92,
+  species: [magpie],
   identifying: false,
-  reviewed: false,
   toReview: false,
   siteId: 1,
   favorite: false,
@@ -35,15 +45,24 @@ describe('ligne d’une visite', () => {
 
   it('signale l’effectif et une identification incertaine', async () => {
     const row = await mountSuspended(VisitRow, {
-      props: { visit: { ...visit, birds: 3, speciesScore: 0.5, toReview: true } },
+      props: {
+        visit: { ...visit, birds: 3, species: [{ ...magpie, birds: 3, score: 0.5, sure: false }], toReview: true },
+      },
     });
 
     expect(row.text()).toContain('×3');
     expect(row.text()).toContain('To review');
   });
 
+  it('names every species of the visit', async () => {
+    const tit = { ...magpie, id: 2, name: 'Mésange bleue', birds: 2 };
+    const row = await mountSuspended(VisitRow, { props: { visit: { ...visit, species: [magpie, tit] } } });
+
+    expect(row.text()).toContain('Pie bavarde and Mésange bleue ×2');
+  });
+
   it('distingue une identification en cours d’une espèce inconnue', async () => {
-    const unknown = { ...visit, species: null, speciesScore: null };
+    const unknown = { ...visit, species: [] };
     const pending = await mountSuspended(VisitRow, { props: { visit: { ...unknown, identifying: true } } });
     expect(pending.text()).toContain('Identification in progress');
 

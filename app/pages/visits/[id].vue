@@ -48,50 +48,70 @@
         <section class="space-y-1">
           <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
             <h2 class="text-highlighted text-2xl font-semibold tracking-tight">
-              <SpeciesName :species="visit.species" :identifying="visit.identifying" />
-              <span v-if="visit.birds > 1" class="text-muted font-medium"> ×{{ visit.birds }}</span>
+              <VisitSpeciesNames :species="visit.species" :identifying="visit.identifying" />
             </h2>
-            <UBadge
-              v-if="visit.reviewed"
-              :label="t('visit.confirmed')"
-              icon="i-lucide-check"
-              color="success"
-              variant="subtle"
-            />
-            <UBadge v-else-if="visit.toReview" :label="t('visits.toReview')" color="warning" variant="subtle" />
+            <UBadge v-if="visit.toReview" :label="t('visits.toReview')" color="warning" variant="subtle" />
           </div>
-          <p class="text-muted flex flex-wrap items-center gap-x-2 text-sm">
-            <i v-if="visit.scientificName">{{ visit.scientificName }}</i>
-            <span v-if="visit.scientificName" aria-hidden="true">·</span>
-            <span>{{ visit.site }}</span>
-            <template v-if="visit.speciesId">
-              <span aria-hidden="true">·</span>
-              <ULink
-                :to="`/species/${visit.speciesId}`"
-                class="text-highlighted inline-flex items-center font-medium hover:underline"
-              >
-                {{ t('visit.speciesPage') }}<UIcon name="i-lucide-chevron-right" class="size-4" />
-              </ULink>
-            </template>
+          <p class="text-muted text-sm">
+            {{ visit.site }}
+            <template v-if="visit.birds > 1"> · {{ t('visit.together', { count: visit.birds }) }}</template>
           </p>
-          <UButton
-            v-if="visit.reviewed"
-            :label="t('visit.changeSpecies')"
-            color="neutral"
-            variant="link"
-            size="sm"
-            class="text-muted -ms-2.5"
-            @click="changing = true"
-          />
         </section>
 
-        <VisitReview
-          v-if="!visit.reviewed && !visit.identifying"
-          :visit="visit"
-          dismissable
-          @reviewed="onReviewed"
-          @dismiss="dismissOpen = true"
-        />
+        <!-- The species seen, each with its page; those to review can be confirmed or corrected here. -->
+        <section v-if="visit.species.length" class="space-y-3">
+          <ul class="divide-default border-default divide-y overflow-hidden rounded-lg border">
+            <li v-for="group in visit.species" :key="group.id ?? 'unknown'" class="flex items-center">
+              <component
+                :is="group.id ? ULink : 'div'"
+                v-bind="group.id ? { to: `/species/${group.id}` } : {}"
+                class="flex min-w-0 grow items-center gap-3 py-2.5 ps-3 pe-2"
+                :class="group.id ? 'hover:bg-muted' : ''"
+              >
+                <VisitThumbnail :detection-id="group.coverId" class="size-11!" />
+                <span class="min-w-0 grow">
+                  <span class="block truncate font-medium">
+                    <SpeciesName :species="group.name" :identifying="false" />
+                    <span v-if="group.birds > 1" class="text-muted"> ×{{ group.birds }}</span>
+                  </span>
+                  <span v-if="group.scientificName" class="text-muted block truncate text-sm italic">
+                    {{ group.scientificName }}
+                  </span>
+                </span>
+                <UBadge v-if="group.toReview" :label="t('visits.toReview')" color="warning" variant="subtle" />
+                <UIcon
+                  v-else-if="group.reviewed"
+                  name="i-lucide-check"
+                  class="text-success size-4"
+                  :aria-label="t('visit.confirmed')"
+                />
+              </component>
+              <UButton
+                v-if="group.id && !group.toReview"
+                icon="i-lucide-pencil"
+                color="neutral"
+                variant="ghost"
+                size="sm"
+                class="me-2"
+                :aria-label="t('visit.changeSpecies')"
+                @click="changing = group"
+              />
+            </li>
+          </ul>
+
+          <template v-if="!visit.identifying">
+            <VisitReview
+              v-for="group in visit.species.filter(item => item.toReview)"
+              :key="group.id ?? 'unknown'"
+              :visit-id="visit.id"
+              :site-id="visit.siteId"
+              :group="group"
+              dismissable
+              @reviewed="onReviewed"
+              @dismiss="dismissGroup(group.id)"
+            />
+          </template>
+        </section>
 
         <VisitFacts
           :started-at="visit.startedAt"
@@ -142,32 +162,24 @@
             </li>
           </ol>
         </section>
-
-        <section v-if="visit.companions.length" class="space-y-2">
-          <h3 class="text-muted text-sm font-medium">{{ t('visit.companions') }}</h3>
-          <ul class="flex flex-wrap gap-2">
-            <li v-for="companion in visit.companions" :key="companion.id">
-              <ULink
-                :to="`/visits/${companion.id}`"
-                class="border-default hover:bg-muted flex items-center gap-2 rounded-full border py-1 ps-1 pe-3"
-              >
-                <span class="size-7 shrink-0 overflow-hidden rounded-full">
-                  <VisitThumbnail :detection-id="companion.coverId" fill />
-                </span>
-                <span class="text-highlighted text-sm font-medium">
-                  <SpeciesName :species="companion.species" :identifying="companion.identifying" />
-                </span>
-                <span class="text-muted text-sm tabular-nums"><TimeOfDay :at="companion.startedAt" /></span>
-              </ULink>
-            </li>
-          </ul>
-        </section>
       </div>
 
       <ShareModal v-if="visit" v-model:open="shareOpen" :target="{ visitId: visit.id }" />
 
-      <SpeciesPicker v-if="visit" v-model:open="picking" :site-id="visit.siteId" @select="correct" />
-      <SpeciesPicker v-if="visit" v-model:open="changing" :site-id="visit.siteId" @select="changeSpecies" />
+      <SpeciesPicker
+        v-if="visit"
+        v-model:open="picking"
+        :site-id="visit.siteId"
+        :description="t('visit.correctBird')"
+        @select="correct"
+      />
+      <SpeciesPicker
+        v-if="visit"
+        v-model:open="changingOpen"
+        :site-id="visit.siteId"
+        :description="changing?.name ? t('review.whichHintSpecies', { species: changing.name }) : undefined"
+        @select="changeSpecies"
+      />
 
       <UModal v-model:open="dismissOpen" :title="t('visit.notABirdTitle')" :description="t('visit.notABirdHint')">
         <template #footer>
@@ -181,6 +193,7 @@
 
 <script setup lang="ts">
 import type { DropdownMenuItem } from '@nuxt/ui';
+import { ULink } from '#components';
 const img = useImage();
 
 const t = useTranslate();
@@ -239,7 +252,7 @@ const split = async (detectionId: string) => {
   }
 };
 
-// One bird's species, when it is not the visit's: it then joins the visit of its species.
+// One bird's species, set by hand.
 const correcting = ref<string>();
 const saving = ref(false);
 const picking = computed({
@@ -255,11 +268,8 @@ const correct = async (speciesId: number) => {
       method: 'PUT',
       body: { speciesId },
     });
-    if (visitId === visit.value!.id) return await onReviewed();
-
-    toast.add({ title: t('visit.birdMoved'), color: 'success' });
-    // Its only bird gone, the visit no longer exists: follow the bird.
-    if (visit.value!.detections.length === 1 && visitId !== null) {
+    // A visit merged or split by hand may have regrouped: follow the bird.
+    if (visitId !== null && visitId !== visit.value!.id) {
       await refreshNuxtData('visits');
       await navigateTo(`/visits/${visitId}`, { replace: true });
     } else await onReviewed();
@@ -272,6 +282,38 @@ const correct = async (speciesId: number) => {
 };
 
 const shareOpen = ref(false);
+
+// "Not a bird" for the birds of one species to review (unnamed for `null`): the rest of the visit stays.
+const dismissGroup = async (from: number | null) => {
+  try {
+    await $fetch(`/api/visits/${visit.value!.id}/dismiss`, { method: 'POST', body: { from } });
+    if (visit.value!.species.length === 1) {
+      await refreshNuxtData('visits');
+      await navigateTo('/visits', { replace: true });
+    } else await onReviewed();
+  } catch (failure) {
+    fail(failure);
+  }
+};
+
+// Another species for birds whose species was sure, or already set by hand.
+const changing = ref<VisitSpecies>();
+const changingOpen = computed({
+  get: () => changing.value !== undefined,
+  set: value => !value && (changing.value = undefined),
+});
+const changeSpecies = async (speciesId: number) => {
+  try {
+    await $fetch(`/api/visits/${visit.value!.id}/species`, {
+      method: 'PUT',
+      body: { speciesId, from: changing.value!.id },
+    });
+    changing.value = undefined;
+    await onReviewed();
+  } catch {
+    toast.add({ title: t('review.saveFailed'), color: 'error' });
+  }
+};
 
 const dismissOpen = ref(false);
 const dismiss = async () => {
@@ -350,16 +392,4 @@ const birdMenu = (detectionId: string, index: number): DropdownMenuItem[] => [
     ? [{ label: t('visit.splitHere'), icon: 'i-lucide-scissors', onSelect: () => void split(detectionId) }]
     : []),
 ];
-
-// Another species for a visit already confirmed.
-const changing = ref(false);
-const changeSpecies = async (speciesId: number) => {
-  try {
-    await $fetch(`/api/visits/${visit.value!.id}/species`, { method: 'PUT', body: { speciesId } });
-    changing.value = false;
-    await onReviewed();
-  } catch {
-    toast.add({ title: t('review.saveFailed'), color: 'error' });
-  }
-};
 </script>

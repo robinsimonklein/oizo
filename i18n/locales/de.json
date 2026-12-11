@@ -175,7 +175,6 @@
     "loadFailed": "Dieser Besuch konnte nicht geladen werden.",
     "confirmed": "Bestätigt",
     "wind": "Wind {speed}",
-    "companions": "Gleichzeitig da",
     "splitHere": "Besuch hier teilen",
     "notABirdTitle": "Kein Vogel?",
     "notABirdHint": "Der Besuch verschwindet aus den Listen und der Statistik. Frigate bringt ihn nicht zurück.",
@@ -186,7 +185,6 @@
     "notABird": "Kein Vogel",
     "humidity": "{value} Luftfeuchtigkeit",
     "correctBird": "Art dieses Vogels korrigieren",
-    "birdMoved": "Dieser Vogel wurde dem Besuch seiner Art zugeordnet.",
     "birdFrame": "Der Vogel dieses Besuchs",
     "facts": {
       "time": "Uhrzeit",
@@ -198,7 +196,7 @@
     "birdActions": "Aktionen für diesen Vogel",
     "playBird": "Ab der Ankunft dieses Vogels abspielen",
     "passages": "Wann jeder Vogel da war",
-    "speciesPage": "Artenseite",
+    "together": "{count} Vögel gleichzeitig",
     "changeSpecies": "Art ändern"
   },
   "notifications": {
@@ -703,7 +701,8 @@
   "review": {
     "confirm": "Stimmt",
     "which": "Welche Art?",
-    "whichHint": "Sie gilt für den ganzen Besuch.",
+    "whichHintSpecies": "Für die Vögel dieses Besuchs, die als {species} erkannt wurden.",
+    "whichHintUnnamed": "Für die Vögel dieses Besuchs, die das Modell nicht bestimmen konnte.",
     "other": "Eine andere Art",
     "name": "Art benennen",
     "search": "Nach einem gebräuchlichen oder wissenschaftlichen Namen suchen",
@@ -835,7 +834,6 @@
     "latestVisits": "Letzte Besuche",
     "live": "Live",
     "liveUnavailable": "Bild nicht verfügbar",
-    "alsoPresent": "Ebenfalls da: {species}",
     "visitDescription": "{species} bei {site}",
     "siteDescription": "Die bei {site} beobachteten Vögel",
     "allVisits": "Zurück zu {site}"

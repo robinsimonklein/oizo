@@ -1,13 +1,12 @@
-import { and, count, desc, eq, isNotNull, max, min, or } from 'drizzle-orm';
+import { and, count, desc, eq, max, min, sum } from 'drizzle-orm';
 import { DEFAULT_LOCALE, type Locale } from '../../shared/utils/locale';
 import { periodStart } from '../../shared/utils/stats';
 import type { SeenSpecies, SpeciesDetail, SpeciesHabits } from '../../shared/utils/species';
 import { sunDay } from '../../shared/utils/sun';
-import { visitBirds } from '../../shared/utils/visit';
 import { precipitationOf } from '../../shared/utils/weather';
 import { weatherAt } from './weather';
 import { getSettings } from './settings';
-import { detectionTable, speciesTable, visitTable } from '../database/schema';
+import { detectionTable, speciesTable, visitSpeciesTable, visitTable } from '../database/schema';
 import { useDrizzle } from './drizzle';
 import { nameColumn } from './species';
 
@@ -21,11 +20,9 @@ export const speciesImages = (speciesId: number, limit: number, siteId?: number)
     .innerJoin(visitTable, eq(detectionTable.visitId, visitTable.id))
     .where(
       and(
-        eq(visitTable.speciesId, speciesId),
+        eq(detectionTable.speciesId, speciesId),
         siteId === undefined ? undefined : eq(visitTable.siteId, siteId),
         eq(detectionTable.hasSnapshot, true),
-        // The model agrees, or someone decided.
-        or(eq(detectionTable.speciesId, speciesId), isNotNull(visitTable.reviewedAt)),
       ),
     )
     .orderBy(desc(detectionTable.speciesScore), desc(detectionTable.score))
@@ -61,11 +58,12 @@ export const listSeenSpecies = (speciesId?: number, siteId?: number, locale: Loc
       visits: count(visitTable.id),
       firstSeen: min(visitTable.startedAt),
       lastSeen: max(visitTable.startedAt),
-      bestScore: max(visitTable.speciesScore),
-      reviewed: count(visitTable.reviewedAt),
+      bestScore: max(visitSpeciesTable.score),
+      reviewed: sum(visitSpeciesTable.reviewed),
     })
-    .from(visitTable)
-    .innerJoin(speciesTable, eq(visitTable.speciesId, speciesTable.id))
+    .from(visitSpeciesTable)
+    .innerJoin(visitTable, eq(visitSpeciesTable.visitId, visitTable.id))
+    .innerJoin(speciesTable, eq(visitSpeciesTable.speciesId, speciesTable.id))
     .where(
       and(
         speciesId === undefined ? undefined : eq(speciesTable.id, speciesId),
@@ -79,7 +77,7 @@ export const listSeenSpecies = (speciesId?: number, siteId?: number, locale: Loc
       ...species,
       firstSeen: new Date(firstSeen!).toISOString(),
       lastSeen: new Date(lastSeen!).toISOString(),
-      sure: reviewed > 0 || Number(bestScore) >= getSettings().sureSpeciesScore,
+      sure: Number(reviewed) > 0 || Number(bestScore) >= getSettings().sureSpeciesScore,
       coverId: coverOf(species.id, siteId),
     }));
 
@@ -93,8 +91,11 @@ export const findSeenSpecies = (
 
   const history = useDrizzle()
     .select({ startedAt: visitTable.startedAt, endedAt: visitTable.endedAt })
-    .from(visitTable)
-    .where(and(eq(visitTable.speciesId, speciesId), siteId === undefined ? undefined : eq(visitTable.siteId, siteId)))
+    .from(visitSpeciesTable)
+    .innerJoin(visitTable, eq(visitSpeciesTable.visitId, visitTable.id))
+    .where(
+      and(eq(visitSpeciesTable.speciesId, speciesId), siteId === undefined ? undefined : eq(visitTable.siteId, siteId)),
+    )
     .orderBy(visitTable.startedAt)
     .all()
     .map(({ startedAt, endedAt }) => ({
@@ -129,9 +130,9 @@ const median = (values: number[]) => {
 /** A species' habits at home: time relative to the sun, group size, season, weather. */
 export const speciesHabits = async (speciesId: number, siteId?: number, now = new Date()): Promise<SpeciesHabits> => {
   const visits = await useDrizzle().query.visitTable.findMany({
-    where: { speciesId, ...(siteId && { siteId }) },
+    where: { species: { speciesId }, ...(siteId && { siteId }) },
     orderBy: { startedAt: 'asc' },
-    with: { site: true, detections: { columns: { startedAt: true, endedAt: true, speciesId: true } } },
+    with: { site: true, species: { where: { speciesId } } },
   });
 
   // The first pass of each day, relative to sunrise.
@@ -146,7 +147,7 @@ export const speciesHabits = async (speciesId: number, siteId?: number, now = ne
     return day ? [Math.round((startedAt.getTime() - day.sunrise.getTime()) / 60_000)] : [];
   });
 
-  const birds = visits.map(visitBirds);
+  const birds = visits.map(visit => visit.species[0]?.birds ?? 0);
   const season = visits.filter(visit => visit.startedAt >= periodStart('season', now));
   const weather = visits.flatMap(visit => {
     const hour = weatherAt(visit.siteId, visit.startedAt);

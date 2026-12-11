@@ -49,13 +49,14 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllGlobals());
 
 describe('identification', () => {
-  it('nomme la visite et écrit le sous-label dans Frigate', async () => {
+  it('names the bird and writes the sub-label in Frigate', async () => {
     ingestDetection(detection('a', 0, 10));
     predict('a', 'Pie bavarde', 0.9123);
 
     expect(await identifyPending()).toBe(1);
 
-    expect(await visits()).toMatchObject([{ species: 'Pie bavarde', score: 0.9123 }]);
+    expect(await visits()).toMatchObject([{ species: ['Pie bavarde'] }]);
+    expect(stored()[0]!.speciesScore).toBe(0.9123);
     expect(subLabels).toEqual([
       { url: '/api/events/a/sub_label', body: { subLabel: 'Eurasian magpie', subLabelScore: 0.91 } },
     ]);
@@ -70,7 +71,7 @@ describe('identification', () => {
       expect(await identifyPending()).toBe(1);
 
       // Identified in the application, but Frigate only received the read of the image.
-      expect(await visits()).toMatchObject([{ species: 'Pie bavarde' }]);
+      expect(await visits()).toMatchObject([{ species: ['Pie bavarde'] }]);
       expect(subLabels).toEqual([]);
     } finally {
       saveSettings({ frigateReadOnly: false });
@@ -125,8 +126,7 @@ describe('identification', () => {
     await identifyPending();
 
     expect(await visits()).toMatchObject([
-      { species: 'Mésange bleue', detections: ['bleu'] },
-      { species: 'Mésange charbonnière', detections: ['jaune'] },
+      { species: ['Mésange bleue', 'Mésange charbonnière'], detections: ['bleu', 'jaune'] },
     ]);
     expect(stored().find(item => item.id === 'bleu')!.box).toEqual(boxes.bleu);
     // The clean snapshot, cropped here.
@@ -203,7 +203,7 @@ describe('identification', () => {
     predict('a', 'Pie bavarde', 0.39);
     await identifyPending();
 
-    expect(await visits()).toMatchObject([{ species: null, score: null }]);
+    expect(await visits()).toMatchObject([{ species: [] }]);
     expect(stored()[0]!.identifiedAt).not.toBeNull();
     expect(subLabels).toEqual([]);
   });
@@ -234,10 +234,10 @@ describe('identification', () => {
     predictions.set('a', { index: species.findIndex(label => label.en === 'Unknown'), score: 0.99 });
     await identifyPending();
 
-    expect(await visits()).toMatchObject([{ species: null }]);
+    expect(await visits()).toMatchObject([{ species: [] }]);
   });
 
-  it('sépare la visite quand deux espèces sûres s’y croisent, en gardant son adresse', async () => {
+  it('keeps every species in the visit, and its address', async () => {
     ingestDetection(detection('a', 0, 30));
     ingestDetection(detection('b', 5, 20));
     ingestDetection(detection('c', 40, 50));
@@ -249,10 +249,7 @@ describe('identification', () => {
     await identifyPending();
 
     const after = await visits();
-    expect(after).toMatchObject([
-      { species: 'Pie bavarde', detections: ['a', 'c'] },
-      { species: 'Geai des chênes', detections: ['b'] },
-    ]);
+    expect(after).toMatchObject([{ species: ['Pie bavarde', 'Geai des chênes'], detections: ['a', 'b', 'c'] }]);
     expect(after[0]!.id).toBe(before!.id);
   });
 

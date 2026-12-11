@@ -1,4 +1,4 @@
-import { and, eq, gte, inArray } from 'drizzle-orm';
+import { and, eq, gte, inArray, isNull } from 'drizzle-orm';
 import { detectionTable, visitTable } from '../database/schema';
 import { useDrizzle } from './drizzle';
 import { refreshVisit } from './visits';
@@ -18,19 +18,24 @@ export const setFavorite = (visitId: number, favorite: boolean) =>
     .get() !== undefined;
 
 /**
- * "Not a bird": the visit disappears. Its detections stay in the database, flagged, so Frigate does not bring them
- * back.
+ * "Not a bird": the visit disappears, or only its birds suggested as `from` (left unnamed for `null`). They stay in
+ * the database, flagged, so Frigate does not bring them back.
  */
-export const dismissVisit = (visitId: number) =>
+export const dismissVisit = (visitId: number, from?: number | null) =>
   useDrizzle().transaction(tx => {
     const visit = tx.select().from(visitTable).where(eq(visitTable.id, visitId)).get();
     if (!visit) return false;
 
-    tx.update(detectionTable)
-      .set({ dismissedAt: new Date(), visitId: null })
-      .where(eq(detectionTable.visitId, visitId))
-      .run();
-    tx.delete(visitTable).where(eq(visitTable.id, visitId)).run();
+    const concerned =
+      from === undefined
+        ? eq(detectionTable.visitId, visitId)
+        : and(
+            eq(detectionTable.visitId, visitId),
+            from === null ? isNull(detectionTable.speciesId) : eq(detectionTable.speciesId, from),
+            isNull(detectionTable.reviewedAt),
+          );
+    tx.update(detectionTable).set({ dismissedAt: new Date(), visitId: null }).where(concerned).run();
+    refreshVisit(tx, visitId);
     return true;
   });
 
@@ -46,19 +51,12 @@ export const mergeVisits = (visitId: number, otherId: number) =>
     const other = visits.find(visit => visit.id === otherId);
     if (!target || !other || visitId === otherId || target.siteId !== other.siteId) return false;
 
-    // A species set by hand takes precedence over the model's.
-    const reviewed = target.reviewedAt ? target : other.reviewedAt ? other : undefined;
     tx.update(detectionTable).set({ visitId }).where(eq(detectionTable.visitId, otherId)).run();
     tx.delete(visitTable).where(eq(visitTable.id, otherId)).run();
     tx.update(visitTable)
       .set({
         lockedAt: new Date(),
         favoriteAt: latest(target.favoriteAt, other.favoriteAt),
-        ...(reviewed && {
-          speciesId: reviewed.speciesId,
-          speciesScore: reviewed.speciesScore,
-          reviewedAt: reviewed.reviewedAt,
-        }),
       })
       .where(eq(visitTable.id, visitId))
       .run();

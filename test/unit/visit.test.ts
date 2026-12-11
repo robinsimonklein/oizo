@@ -8,7 +8,7 @@ import {
   VIDEO_PADDING,
   videoLength,
   videoPosition,
-  visitBirds,
+  visitSpeciesLabel,
 } from '../../shared/utils/visit';
 import { translator } from '../../server/utils/i18n';
 import { at, plain } from '../helpers';
@@ -29,19 +29,24 @@ describe('effectif', () => {
   });
 });
 
-describe('effectif d’une visite', () => {
-  const of = (speciesId: number | null, from: number, to: number) => ({ ...present(from, to), speciesId });
+describe('species of a visit', () => {
+  const t = translator('en');
+  const list = (items: string[]) => new Intl.ListFormat('en').format(items);
 
-  it('ne compte que les oiseaux de son espèce', () => {
-    // Two blue tits, and an unidentified bird at the same time.
-    const detections = [of(1, 0, 10), of(1, 5, 15), of(null, 5, 15), of(2, 6, 12)];
-    expect(visitBirds({ speciesId: 1, detections })).toBe(2);
+  it('names every species, with their headcount', () => {
+    const species = [
+      { name: 'Blue tit', birds: 2 },
+      { name: 'Great tit', birds: 1 },
+      { name: null, birds: 1 },
+    ];
+    expect(visitSpeciesLabel(t, list, { species, identifying: false })).toBe(
+      'Blue tit ×2, Great tit, and Unknown species',
+    );
   });
 
-  it('compte tout le monde sans espèce, ou sans détection de son espèce', () => {
-    const detections = [of(null, 0, 10), of(null, 5, 15)];
-    expect(visitBirds({ speciesId: null, detections })).toBe(2);
-    expect(visitBirds({ speciesId: 3, detections })).toBe(2);
+  it('says when nothing is named yet', () => {
+    expect(visitSpeciesLabel(t, list, { species: [], identifying: true })).toBe('Identification in progress…');
+    expect(visitSpeciesLabel(t, list, { species: [], identifying: false })).toBe('Unknown species');
   });
 });
 

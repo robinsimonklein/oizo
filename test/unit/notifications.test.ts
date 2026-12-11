@@ -11,6 +11,7 @@ import {
   speciesTable,
   userTable,
   visitTable,
+  visitSpeciesTable,
 } from '../../server/database/schema';
 import { useDrizzle } from '../../server/utils/drizzle';
 import { dispatchPending, enqueue } from '../../server/utils/notifications';
@@ -42,19 +43,19 @@ const ago = (hours: number) => new Date(NOW.getTime() - hours * 3600 * 1000);
 
 let siteId: number;
 
-// A visit of `name`, `from` hours before now, that lasted 10 s.
-const visit = (name: string, from: number, score = 0.9) =>
-  db()
+// A visit of `name`, `from` hours before now, that lasted `seconds`.
+const visit = (name: string, from: number, score = 0.9, seconds = 10) => {
+  const row = db()
     .insert(visitTable)
-    .values({
-      siteId,
-      startedAt: ago(from),
-      endedAt: new Date(ago(from).getTime() + 10_000),
-      speciesId: idOf(name),
-      speciesScore: score,
-    })
+    .values({ siteId, startedAt: ago(from), endedAt: new Date(ago(from).getTime() + seconds * 1000) })
     .returning()
     .get();
+  db()
+    .insert(visitSpeciesTable)
+    .values({ visitId: row.id, speciesId: idOf(name), birds: 1, detections: 1, score, reviewed: false })
+    .run();
+  return row;
+};
 
 const user = (id: string, role: string | null = null) =>
   db()
@@ -135,23 +136,14 @@ describe('déclencheurs', () => {
   });
 
   it('attend que la visite soit posée', () => {
-    db()
-      .insert(visitTable)
-      .values({
-        siteId,
-        startedAt: ago(0.01),
-        endedAt: ago(0.001),
-        speciesId: idOf('European robin'),
-        speciesScore: 0.9,
-      })
-      .run();
+    visit('European robin', 0.01, 0.9, 32.4);
     expect(visitDrafts(NOW)).toEqual([]);
   });
 
   it('ignore une espèce hésitante, sauf si quelqu’un l’a confirmée', () => {
     const doubtful = visit('European robin', 1, 0.5);
     expect(visitDrafts(NOW)).toEqual([]);
-    db().update(visitTable).set({ reviewedAt: NOW }).where(eq(visitTable.id, doubtful.id)).run();
+    db().update(visitSpeciesTable).set({ reviewed: true }).where(eq(visitSpeciesTable.visitId, doubtful.id)).run();
     expect(visitDrafts(NOW)).toMatchObject([{ type: 'new_species' }]);
   });
 

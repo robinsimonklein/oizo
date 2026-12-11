@@ -175,7 +175,6 @@
     "loadFailed": "Could not load this visit.",
     "confirmed": "Confirmed",
     "wind": "wind {speed}",
-    "companions": "Also there at the same time",
     "splitHere": "Split the visit here",
     "notABirdTitle": "Not a bird?",
     "notABirdHint": "The visit disappears from the lists and the statistics. Frigate will not bring it back.",
@@ -186,7 +185,6 @@
     "notABird": "Not a bird",
     "humidity": "{value} humidity",
     "correctBird": "Correct this bird’s species",
-    "birdMoved": "This bird moved to the visit of its species.",
     "birdFrame": "The bird of this visit",
     "facts": {
       "time": "Time",
@@ -198,7 +196,7 @@
     "birdActions": "Actions on this bird",
     "playBird": "Play from this bird’s arrival",
     "passages": "When each bird was there",
-    "speciesPage": "Species page",
+    "together": "{count} birds at the same time",
     "changeSpecies": "Change the species"
   },
   "notifications": {
@@ -703,7 +701,8 @@
   "review": {
     "confirm": "That’s right",
     "which": "Which species?",
-    "whichHint": "It will apply to the whole visit.",
+    "whichHintSpecies": "For the birds of this visit taken for {species}.",
+    "whichHintUnnamed": "For the birds of this visit the model could not name.",
     "other": "Another species",
     "name": "Name the species",
     "search": "Search a common or scientific name",
@@ -835,7 +834,6 @@
     "latestVisits": "Latest visits",
     "live": "Live",
     "liveUnavailable": "Image unavailable",
-    "alsoPresent": "Also present: {species}",
     "visitDescription": "{species} at {site}",
     "siteDescription": "The birds seen at {site}",
     "allVisits": "Back to {site}"

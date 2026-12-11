@@ -1,4 +1,4 @@
-import { and, inArray, isNotNull, isNull, lt } from 'drizzle-orm';
+import { and, eq, inArray, isNotNull, isNull, lt, notExists } from 'drizzle-orm';
 import { detectionTable, visitTable } from '../database/schema';
 import { MAX_MEDIA_ATTEMPTS } from './media-copy';
 import { clipPath, DETECTION_IMAGES, detectionImagePath, removeFile } from './media-store';
@@ -58,7 +58,7 @@ export const purgeOldVisits = (now = Date.now()) => {
   return count;
 };
 
-/** Deletes copied videos beyond their retention, except those of favorites and confirmed visits. */
+/** Deletes copied videos beyond their retention, except those of favorites and of visits reviewed by hand. */
 export const purgeOldClips = (now = Date.now()) => {
   const { clipRetentionDays } = getSettings();
   if (!clipRetentionDays) return 0;
@@ -73,7 +73,13 @@ export const purgeOldClips = (now = Date.now()) => {
         isNotNull(visitTable.endedAt),
         lt(visitTable.endedAt, new Date(now - clipRetentionDays * DAY)),
         isNull(visitTable.favoriteAt),
-        isNull(visitTable.reviewedAt),
+        // A visit where someone set a species by hand was looked at closely.
+        notExists(
+          db
+            .select({ id: detectionTable.id })
+            .from(detectionTable)
+            .where(and(eq(detectionTable.visitId, visitTable.id), isNotNull(detectionTable.reviewedAt))),
+        ),
       ),
     )
     .all()

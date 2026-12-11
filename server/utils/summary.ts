@@ -1,10 +1,11 @@
-import { and, desc, eq, gte, isNotNull, isNull, lt, sql } from 'drizzle-orm';
+import { and, desc, eq, gte, isNotNull, isNull, lt, or, sql } from 'drizzle-orm';
 import { detectionTable, visitTable } from '../database/schema';
 import { useDrizzle } from './drizzle';
+import { getSettings } from './settings';
 
 /**
- * The best image of a period: a favorite visit first, then the best recognized bird. Only detections whose
- * species is the visit's count, with an image.
+ * The best image of a period: a favorite visit first, then the best recognized bird. Only birds whose species is
+ * certain count (the model is sure, or someone set it), with an image.
  */
 export const bestImage = (from: Date, to: Date, siteId?: number) =>
   useDrizzle()
@@ -16,10 +17,10 @@ export const bestImage = (from: Date, to: Date, siteId?: number) =>
         gte(visitTable.startedAt, from),
         lt(visitTable.startedAt, to),
         siteId === undefined ? undefined : eq(visitTable.siteId, siteId),
-        isNotNull(visitTable.speciesId),
+        isNotNull(detectionTable.speciesId),
+        or(isNotNull(detectionTable.reviewedAt), gte(detectionTable.speciesScore, getSettings().sureSpeciesScore)),
         eq(detectionTable.hasSnapshot, true),
         isNull(detectionTable.dismissedAt),
-        eq(detectionTable.speciesId, visitTable.speciesId),
       ),
     )
     .orderBy(

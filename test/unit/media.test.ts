@@ -129,7 +129,7 @@ describe('rétention des médias', () => {
     await copyVisitClips('http://frigate.test:5000', at(DAY).getTime());
     const [plain, favorite, reviewed] = visits();
     useDrizzle().update(visitTable).set({ favoriteAt: new Date() }).where(eq(visitTable.id, favorite!.id)).run();
-    useDrizzle().update(visitTable).set({ reviewedAt: new Date() }).where(eq(visitTable.id, reviewed!.id)).run();
+    useDrizzle().update(detectionTable).set({ reviewedAt: new Date() }).where(eq(detectionTable.id, 'c')).run();
 
     saveSettings({ clipRetentionDays: 7 });
     expect(purgeOldClips(at(10 * DAY).getTime())).toBe(1);

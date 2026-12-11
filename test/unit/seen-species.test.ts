@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { detectionTable, speciesTable, visitTable } from '../../server/database/schema';
+import { speciesTable } from '../../server/database/schema';
 import { useDrizzle } from '../../server/utils/drizzle';
 import { ingestDetection } from '../../server/utils/ingest';
 import { findSeenSpecies, listSeenSpecies, speciesHabits } from '../../server/utils/seen-species';
@@ -7,20 +7,16 @@ import { fetchWikidata, speciesInfo, speciesTraits } from '../../server/utils/sp
 import { DIETS, HABITATS } from '../../shared/utils/species';
 import traits from '../../server/database/traits.json';
 import { seedSpecies } from '../../server/utils/species';
-import { at, detection, emptyDatabase } from '../helpers';
+import { at, detection, emptyDatabase, identifyAs } from '../helpers';
 import { eq } from 'drizzle-orm';
 
 const idOf = (englishName: string) =>
   useDrizzle().select().from(speciesTable).where(eq(speciesTable.englishName, englishName)).get()!.id;
 
-// An identified detection, with its visit of the same species.
+// An identified detection, in its own visit.
 const seen = (id: string, from: number, englishName: string, score: number) => {
-  const db = useDrizzle();
   ingestDetection(detection(id, from, from + 10));
-  const speciesId = idOf(englishName);
-  const row = db.select().from(detectionTable).where(eq(detectionTable.id, id)).get()!;
-  db.update(detectionTable).set({ speciesId, speciesScore: score }).where(eq(detectionTable.id, id)).run();
-  db.update(visitTable).set({ speciesId, speciesScore: score }).where(eq(visitTable.id, row.visitId!)).run();
+  identifyAs(id, idOf(englishName), score);
 };
 
 beforeEach(() => {

@@ -1,7 +1,9 @@
-// Rule for grouping detections into visits: same site, same species, less than a minute of absence.
-// No database access, so it can be verified on its own.
+// What a visit is: a moment of activity on a site, whatever the species, that ends when no bird has been seen for a
+// while. Its species are computed from its detections. No database access, so it can be verified on its own.
 
-/** Beyond this absence (adjustable), a returning bird opens a new visit. */
+import { maxSimultaneous } from '../../shared/utils/visit';
+
+/** Beyond this absence of any bird (adjustable), a returning bird opens a new visit. */
 export const VISIT_GAP = 60_000;
 /** A detection left open for longer has probably lost its end message. */
 export const MAX_OPEN = 60 * 60_000;
@@ -9,141 +11,71 @@ export const MAX_OPEN = 60 * 60_000;
 export type Sighting = {
   startedAt: Date;
   endedAt: Date | null;
+  /** The last time Frigate actually detected the bird: it only ends a detection several frames later. */
+  lastSeenAt?: Date | null;
   speciesId: number | null;
   speciesScore: number | null;
-  /** The model's best species for this bird, best first, with their probabilities. */
-  alternatives?: { speciesId: number; score: number }[] | null;
-  /** The bird's box in its snapshot, relative to the image (x, y, width, height). */
-  box?: [number, number, number, number] | null;
+  /** Species set by hand. */
+  reviewedAt?: Date | null;
 };
 
-/**
- * Frigate sometimes loses a bird and tracks it again as a new detection: the first one only ends a few seconds after
- * the second starts (Frigate waits before declaring it gone), and they follow each other.
- */
-const SAME_BIRD_GAP = 10_000;
-const SAME_BIRD_OVERLAP = 6_000;
-/** Below this, the model did not really consider the other species for this bird. */
-const SAME_BIRD_SCORE = 0.15;
-/**
- * How far apart two boxes of the same bird can be, in box sizes from center to center: each box is the one of its own
- * snapshot, seconds apart, and a bird hops around a feeder. A bird elsewhere in the image is another one.
- */
-const SAME_BIRD_REACH = 1.5;
-
-/** Whether two detections were at the same spot. Without both boxes, nothing says they were not. */
-const sameSpot = (a: Sighting, b: Sighting) => {
-  if (!a.box || !b.box) return true;
-  const [ax, ay, aw, ah] = a.box;
-  const [bx, by, bw, bh] = b.box;
-  return (
-    Math.abs(ax + aw / 2 - (bx + bw / 2)) <= SAME_BIRD_REACH * Math.max(aw, bw) &&
-    Math.abs(ay + ah / 2 - (by + bh / 2)) <= SAME_BIRD_REACH * Math.max(ah, bh)
-  );
+/** When a detection's bird left: the last time Frigate saw it, its end otherwise, bounded while it is open. */
+export const endOf = ({ startedAt, endedAt, lastSeenAt }: Sighting, now = Date.now()) => {
+  if (endedAt) return (lastSeenAt ?? endedAt).getTime();
+  return Math.max(startedAt.getTime(), Math.min(now, startedAt.getTime() + MAX_OPEN));
 };
 
-const overlap = (a: Sighting, b: Sighting) =>
-  Math.max(0, Math.min(endOf(a), endOf(b)) - Math.max(a.startedAt.getTime(), b.startedAt.getTime()));
-
-/**
- * Whether a hesitant identification is most likely the same bird as detections of another species, tracked again by
- * Frigate: they follow each other with no more than Frigate's own overlap, at the same spot, and the model considered
- * that species for it. Two birds side by side overlap for longer, and a bird that lands elsewhere when another leaves
- * is not at the same spot: each keeps its own species.
- */
-export const sameBird = (sighting: Sighting, others: Sighting[], speciesId: number, sureScore: number) => {
-  if ((sighting.speciesScore ?? 0) >= sureScore || sighting.speciesId === speciesId || !others.length) return false;
-  if (!sighting.alternatives?.some(item => item.speciesId === speciesId && item.score >= SAME_BIRD_SCORE)) return false;
-
-  const start = sighting.startedAt.getTime();
-  const end = endOf(sighting);
-  const close = others.some(
-    other =>
-      Math.max(other.startedAt.getTime() - end, start - endOf(other)) <= SAME_BIRD_GAP && sameSpot(sighting, other),
-  );
-  return close && others.reduce((total, other) => total + overlap(sighting, other), 0) <= SAME_BIRD_OVERLAP;
-};
-
-export const endOf = ({ startedAt, endedAt }: Sighting, now = Date.now()) =>
-  endedAt?.getTime() ?? Math.max(startedAt.getTime(), Math.min(now, startedAt.getTime() + MAX_OPEN));
-
-type Group<T> = { speciesId: number | null; start: number; end: number; sightings: T[] };
-
-// Gathers detections of the same species as long as the absence stays short.
-const chain = <T extends Sighting>(sightings: T[], speciesId: number | null, gap: number) => {
-  const groups: Group<T>[] = [];
+/** Splits detections into visits: they follow each other as long as no bird has been missing for longer than `gap`. */
+export const groupSightings = <T extends Sighting>(sightings: T[], gap = VISIT_GAP): T[][] => {
+  const groups: { end: number; sightings: T[] }[] = [];
   for (const sighting of [...sightings].sort((a, b) => a.startedAt.getTime() - b.startedAt.getTime())) {
-    const start = sighting.startedAt.getTime();
     const last = groups.at(-1);
-    if (last && start - last.end <= gap) {
+    if (last && sighting.startedAt.getTime() - last.end <= gap) {
       last.sightings.push(sighting);
       last.end = Math.max(last.end, endOf(sighting));
     } else {
-      groups.push({ speciesId, start, end: endOf(sighting), sightings: [sighting] });
+      groups.push({ end: endOf(sighting), sightings: [sighting] });
     }
   }
-  return groups;
+  return groups.map(group => group.sightings);
 };
 
-/**
- * Splits detections into visits. Only a sure species opens its own visit. A hesitant identification only joins the
- * visit of the suggested species: when several species mingle, it would otherwise inflate another one's visit. For lack
- * of better, the hesitant ones together form a separate visit, to review. A detection without species joins the visit
- * taking place at the same time. A hesitant identification that follows a visit of another species, which the model
- * considered for it, is the same bird tracked again by Frigate (see `sameBird`): it joins that visit.
- */
-export const groupSightings = <T extends Sighting>(sightings: T[], sureScore: number, gap = VISIT_GAP): T[][] => {
-  const isSure = (sighting: T) => sighting.speciesId !== null && (sighting.speciesScore ?? 0) >= sureScore;
-
-  const sure = new Map<number, T[]>();
-  for (const sighting of sightings.filter(isSure)) {
-    sure.set(sighting.speciesId!, [...(sure.get(sighting.speciesId!) ?? []), sighting]);
-  }
-  const groups = [...sure].flatMap(([speciesId, list]) => chain(list, speciesId, gap));
-
-  const alone: T[] = [];
-  for (const sighting of sightings.filter(sighting => !isSure(sighting))) {
-    const start = sighting.startedAt.getTime();
-    const end = endOf(sighting);
-    // Absence time between the detection and a visit, negative when they overlap.
-    const distance = (group: Group<T>) => Math.max(group.start - end, start - group.end);
-    // A long detection of another species (or without species) must not stretch a visit shorter than itself.
-    const fits = (group: Group<T>) =>
-      distance(group) <= gap &&
-      (sighting.speciesId === null || group.speciesId === sighting.speciesId) &&
-      (group.speciesId === sighting.speciesId ||
-        end - start <= gap ||
-        (start >= group.start - gap && end <= group.end + gap));
-    // The same bird as a visit of another species, tracked again by Frigate: it joins it, whatever its length.
-    const continues = (group: Group<T>) =>
-      sighting.speciesId !== null &&
-      group.speciesId !== null &&
-      sameBird(sighting, group.sightings, group.speciesId, sureScore);
-    const host = groups
-      .filter(group => fits(group) || continues(group))
-      .sort(
-        (a, b) =>
-          Number(b.speciesId === sighting.speciesId) - Number(a.speciesId === sighting.speciesId) ||
-          distance(a) - distance(b),
-      )[0];
-
-    if (host) host.sightings.push(sighting);
-    else alone.push(sighting);
-  }
-
-  return [...groups, ...chain(alone, null, gap)].map(group => group.sightings);
+export type SpeciesPresence = {
+  speciesId: number;
+  /** Birds of the species seen at the same time, at most. */
+  birds: number;
+  detections: number;
+  /** The model's best confidence for the species among its detections. */
+  score: number | null;
+  /** Set by hand on at least one of its detections. */
+  reviewed: boolean;
 };
 
-/** A visit's species: among the sure identifications if there are any, the one with the most accumulated confidence. */
-export const speciesOf = (sightings: Sighting[], sureScore: number) => {
-  const sure = sightings.filter(sighting => (sighting.speciesScore ?? 0) >= sureScore);
-  const votes = new Map<number, { total: number; best: number }>();
-  for (const { speciesId, speciesScore } of sure.length ? sure : sightings) {
-    if (speciesId === null || speciesScore === null) continue;
-    const vote = votes.get(speciesId) ?? { total: 0, best: 0 };
-    votes.set(speciesId, { total: vote.total + speciesScore, best: Math.max(vote.best, speciesScore) });
-  }
-  const winner = [...votes].sort(([, a], [, b]) => b.total - a.total)[0];
+/** Whether a species is certain: set by hand, or the model was sure of it at least once. */
+export const isSure = ({ score, reviewed }: Pick<SpeciesPresence, 'score' | 'reviewed'>, sureScore: number) =>
+  reviewed || (score ?? 0) >= sureScore;
 
-  return { speciesId: winner?.[0] ?? null, speciesScore: winner?.[1].best ?? null };
+/** The species of a visit, the most seen first: each one with its detections. Detections without species are left out. */
+export const presencesOf = (sightings: Sighting[]): SpeciesPresence[] => {
+  const bySpecies = new Map<number, Sighting[]>();
+  for (const sighting of sightings) {
+    if (sighting.speciesId === null) continue;
+    bySpecies.set(sighting.speciesId, [...(bySpecies.get(sighting.speciesId) ?? []), sighting]);
+  }
+
+  return [...bySpecies]
+    .map(([speciesId, own]) => {
+      const scores = own.flatMap(item => (item.speciesScore === null ? [] : [item.speciesScore]));
+      return {
+        speciesId,
+        birds: maxSimultaneous(own.map(item => ({ startedAt: item.startedAt, endedAt: presenceEnd(item) }))),
+        detections: own.length,
+        score: scores.length ? Math.max(...scores) : null,
+        reviewed: own.some(item => !!item.reviewedAt),
+      };
+    })
+    .sort((a, b) => b.detections - a.detections || (b.score ?? 0) - (a.score ?? 0));
 };
+
+/** When a detection's bird left, empty while it is being tracked. */
+export const presenceEnd = (sighting: Sighting) => (sighting.endedAt ? new Date(endOf(sighting)) : null);

@@ -82,8 +82,8 @@ export const summarizeDay = (
 
   const names = new Map(data.species.map(({ id, name }) => [id, name]));
   const counts = new Map<number, number>();
-  for (const { speciesId } of visits) {
-    if (speciesId !== null) counts.set(speciesId, (counts.get(speciesId) ?? 0) + 1);
+  for (const { species } of visits) {
+    for (const { id } of species) counts.set(id, (counts.get(id) ?? 0) + 1);
   }
 
   // The peak: the clock hour with the most visits (the earliest in case of a tie).
@@ -101,15 +101,18 @@ export const summarizeDay = (
     const first = data.species.find(item => item.id === id)?.firstSeenAt;
     return first && inWindow(first, window.from, end) ? [{ id, name: names.get(id)! }] : [];
   });
-  const biggest = visits.reduce<(typeof visits)[number] | null>(
-    (best, visit) => (visit.speciesId !== null && visit.birds > (best?.birds ?? 1) ? visit : best),
-    null,
-  );
+  // The largest group of one species.
+  const biggest = visits
+    .flatMap(visit => visit.species)
+    .reduce<{ id: number; birds: number } | null>(
+      (best, item) => (item.birds > (best?.birds ?? 1) ? item : best),
+      null,
+    );
   const [topId, topVisits] = rank[0] ?? [];
   const highlight: SummaryHighlight | null = newcomers.length
     ? { kind: 'new', species: newcomers }
     : biggest
-      ? { kind: 'group', speciesId: biggest.speciesId!, name: names.get(biggest.speciesId!)!, birds: biggest.birds }
+      ? { kind: 'group', speciesId: biggest.id, name: names.get(biggest.id)!, birds: biggest.birds }
       : topId === undefined
         ? null
         : { kind: 'top', speciesId: topId, name: names.get(topId)!, visits: topVisits! };

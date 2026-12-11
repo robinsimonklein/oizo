@@ -1,12 +1,13 @@
-import { and, count, desc, eq, gte, inArray, isNotNull } from 'drizzle-orm';
+import { and, count, desc, eq, gte, inArray } from 'drizzle-orm';
 import { DEFAULT_LOCALE, type Locale } from '../../shared/utils/locale';
-import { detectionTable, speciesTable, visitTable } from '../database/schema';
+import { awaitsIdentification } from '../../shared/utils/visit';
+import { detectionTable, speciesTable, visitSpeciesTable, visitTable } from '../database/schema';
 import { useDrizzle } from './drizzle';
-import { sameBird } from './grouping';
+import { MAX_ATTEMPTS } from './identification';
 import { getSettings } from './settings';
 import { nameColumn, subLabelName } from './species';
 import { writeSubLabel } from './sub-label';
-import { regroupVisits } from './visits';
+import { refreshVisit } from './visits';
 
 type Detection = typeof detectionTable.$inferSelect;
 
@@ -19,46 +20,33 @@ const handSet = (detection: Detection, speciesId: number, now: Date) => ({
   identifiedAt: detection.identifiedAt ?? now,
 });
 
+/** Is this detection one of the group `from` of its visit: the birds suggested as that species, or left unnamed? */
+const inGroup = (detection: Detection, from: number | null) =>
+  detection.speciesId === from &&
+  (from !== null || !awaitsIdentification(detection, MAX_ATTEMPTS)) &&
+  !detection.dismissedAt;
+
 /**
- * Sets a visit's species by hand: the same to confirm, another to correct. It only applies to the detections without
- * species or of the visit's species, and to the same bird tracked again by Frigate (see `sameBird`): a bird the model
- * took for another species may be one, present at the same time.
+ * Sets by hand the species of a visit's birds that the model suggested as `from` (unnamed birds for `null`): the same
+ * species to confirm, another to correct. Birds already set by hand keep theirs.
  */
-export const reviewVisit = async (visitId: number, speciesId: number) => {
+export const reviewVisit = async (visitId: number, from: number | null, speciesId: number) => {
   const db = useDrizzle();
   const species = db.select().from(speciesTable).where(eq(speciesTable.id, speciesId)).get();
   const visit = await db.query.visitTable.findFirst({ where: { id: visitId }, with: { detections: true } });
   if (!species || !visit) return false;
 
-  // The same bird tracked again by Frigate, which the model took for another species, is part of it too.
-  const own = visit.detections.filter(detection => detection.speciesId === visit.speciesId);
-  const { sureSpeciesScore } = getSettings();
-  const concerned = visit.detections.filter(
-    detection =>
-      detection.speciesId === null ||
-      detection.speciesId === visit.speciesId ||
-      (!detection.reviewedAt &&
-        visit.speciesId !== null &&
-        sameBird(detection, own, visit.speciesId, sureSpeciesScore)),
-  );
+  const concerned = visit.detections.filter(detection => !detection.reviewedAt && inGroup(detection, from));
+  if (!concerned.length) return false;
+
   const now = new Date();
   db.transaction(tx => {
-    tx.update(visitTable)
-      .set({
-        speciesId,
-        // The model's score only applies to the species it had suggested.
-        speciesScore: visit.speciesId === speciesId ? visit.speciesScore : null,
-        reviewedAt: now,
-      })
-      .where(eq(visitTable.id, visitId))
-      .run();
     for (const detection of concerned)
       tx.update(detectionTable)
         .set(handSet(detection, speciesId, now))
         .where(eq(detectionTable.id, detection.id))
         .run();
-    // A neighboring visit of the same species may join it, a bird of another species may leave it.
-    if (visit.detections[0]) regroupVisits(tx, visit.detections[0].id);
+    refreshVisit(tx, visitId);
   });
 
   const { frigateUrl } = getSettings();
@@ -68,65 +56,63 @@ export const reviewVisit = async (visitId: number, speciesId: number) => {
   return true;
 };
 
-/**
- * Sets one detection's species by hand, when several birds share a visit: it joins the visit of its species (or
- * opens one). Returns the visit it ends up in.
- */
+/** Sets one detection's species by hand. Returns the visit it is in. */
 export const reviewDetection = async (detectionId: string, speciesId: number) => {
   const db = useDrizzle();
   const species = db.select().from(speciesTable).where(eq(speciesTable.id, speciesId)).get();
   const detection = db.select().from(detectionTable).where(eq(detectionTable.id, detectionId)).get();
   if (!species || !detection || detection.dismissedAt) return undefined;
 
-  const visitId = db.transaction(tx => {
+  db.transaction(tx => {
     tx.update(detectionTable)
       .set(handSet(detection, speciesId, new Date()))
       .where(eq(detectionTable.id, detectionId))
       .run();
-    regroupVisits(tx, detectionId);
-    return tx.select().from(detectionTable).where(eq(detectionTable.id, detectionId)).get()?.visitId ?? null;
+    if (detection.visitId !== null) refreshVisit(tx, detection.visitId);
   });
 
   const { frigateUrl } = getSettings();
   if (frigateUrl) await writeSubLabel(frigateUrl, detectionId, subLabelName(species), 1);
-  return { visitId };
+  return { visitId: detection.visitId };
 };
 
 /**
- * Species to suggest in one gesture to correct a visit: those the model saw in its detections (its best guesses for
- * each bird, with the best probability it gave them), then the most frequent on the site in the last 30 days, without
- * a score. The visit's current species is not among them.
+ * Species to suggest in one gesture to correct a visit's birds suggested as `from` (unnamed for `null`): those the
+ * model saw in them (its best guesses for each bird, with the best probability it gave them), then the most frequent
+ * on the site in the last 30 days, without a score. `from` itself is not among them.
  */
-export const suggestSpecies = async (visitId: number, limit = 4, locale: Locale = DEFAULT_LOCALE) => {
+export const suggestSpecies = async (
+  visitId: number,
+  from: number | null,
+  limit = 4,
+  locale: Locale = DEFAULT_LOCALE,
+) => {
   const db = useDrizzle();
   const visit = await db.query.visitTable.findFirst({ where: { id: visitId }, with: { detections: true } });
   if (!visit) return undefined;
 
   const scores = new Map<number, number>();
   const keep = (speciesId: number, score: number) => scores.set(speciesId, Math.max(scores.get(speciesId) ?? 0, score));
-  for (const detection of visit.detections) {
+  for (const detection of visit.detections.filter(item => inGroup(item, from))) {
     for (const alternative of detection.alternatives ?? []) keep(alternative.speciesId, alternative.score);
     if (detection.speciesId !== null) keep(detection.speciesId, detection.speciesScore ?? 0);
   }
   const fromDetections = [...scores].sort((a, b) => b[1] - a[1]).map(([speciesId]) => speciesId);
 
   const frequent = db
-    .select({ speciesId: visitTable.speciesId, total: count() })
-    .from(visitTable)
+    .select({ speciesId: visitSpeciesTable.speciesId, total: count() })
+    .from(visitSpeciesTable)
+    .innerJoin(visitTable, eq(visitSpeciesTable.visitId, visitTable.id))
     .where(
-      and(
-        eq(visitTable.siteId, visit.siteId),
-        isNotNull(visitTable.speciesId),
-        gte(visitTable.startedAt, new Date(Date.now() - 30 * 24 * 3600_000)),
-      ),
+      and(eq(visitTable.siteId, visit.siteId), gte(visitTable.startedAt, new Date(Date.now() - 30 * 24 * 3600_000))),
     )
-    .groupBy(visitTable.speciesId)
+    .groupBy(visitSpeciesTable.speciesId)
     .orderBy(desc(count()))
     .limit(limit * 2)
     .all()
-    .map(row => row.speciesId!);
+    .map(row => row.speciesId);
 
-  const ids = [...new Set([...fromDetections, ...frequent])].filter(id => id !== visit.speciesId).slice(0, limit);
+  const ids = [...new Set([...fromDetections, ...frequent])].filter(id => id !== from).slice(0, limit);
   if (!ids.length) return [];
 
   const names = new Map(

@@ -1,5 +1,5 @@
 <template>
-  <UModal v-model:open="open" :title="t('review.which')" :description="t('review.whichHint')">
+  <UModal v-model:open="open" :title="t('review.which')" :description="description">
     <slot />
 
     <template #body>
@@ -16,7 +16,7 @@
 
 <script setup lang="ts">
 // Search for a species among the whole catalog, those expected on the site first.
-const props = defineProps<{ siteId: number }>();
+const props = defineProps<{ siteId: number; /** Whose species it sets. */ description?: string }>();
 const emit = defineEmits<{ select: [speciesId: number] }>();
 const open = defineModel<boolean>('open', { default: false });
 
