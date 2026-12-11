@@ -114,15 +114,16 @@
           <div
             v-if="hover !== null && total"
             class="pointer-events-none absolute bottom-full mb-1 flex -translate-x-1/2 flex-col items-center gap-1.5 rounded-lg bg-black/80 p-1.5 text-xs backdrop-blur-sm"
-            :style="{ left: `${Math.min(Math.max(hover * 100, 8), 92)}%` }"
+            :style="{ left: `${Math.min(Math.max(hover * 100, 14), 86)}%` }"
           >
-            <ul v-if="hovered.length" class="flex gap-1.5">
-              <li v-for="item in hovered" :key="item.id" class="w-20">
-                <VisitThumbnail :base="base" :detection-id="item.hasSnapshot ? item.id : null" class="size-20!" />
-                <p class="mt-1 flex items-center gap-1 truncate">
-                  <span class="size-1.5 shrink-0 rounded-full" :style="{ background: item.color }" />
-                  <span class="truncate">{{ item.species ?? t('visit.unknownSpecies') }}</span>
-                </p>
+            <!-- One line per bird: its image, then its name in full. -->
+            <ul v-if="hovered.length" class="space-y-1.5 self-stretch">
+              <li v-for="item in hovered" :key="item.id" class="flex items-center gap-2 pe-1.5">
+                <VisitThumbnail :base="base" :detection-id="item.hasSnapshot ? item.id : null" class="size-14!" />
+                <span class="flex items-center gap-1.5 text-sm font-medium whitespace-nowrap">
+                  <span class="size-2 shrink-0 rounded-full" :style="{ background: item.color }" />
+                  {{ item.species ?? t(item.identifying ? 'visit.identifying' : 'visit.unknownSpecies') }}
+                </span>
               </li>
             </ul>
             <span class="tabular-nums">{{ clock(hover * total) }}</span>
