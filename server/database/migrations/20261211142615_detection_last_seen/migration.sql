@@ -1,0 +1,1 @@
+ALTER TABLE `detection` ADD `last_seen_at` integer;

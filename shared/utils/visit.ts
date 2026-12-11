@@ -44,6 +44,8 @@ export type VisitDetail = Visit & {
     id: string;
     startedAt: string;
     endedAt: string | null;
+    /** The last time the bird was actually seen, when Frigate said so: its end comes seconds later. */
+    lastSeenAt: string | null;
     species: string | null;
     speciesScore: number | null;
     speciesId: number | null;
@@ -118,6 +120,14 @@ export const videoPosition = (recordings: Recording[], visitStart: number, at: n
     1000
   );
 };
+
+/**
+ * Length the video should have, in seconds, once the visit is over: the recordings between its padded start and end.
+ * Frigate cuts the end where asked, but starts on the key frame before the asked start (a key frame every few seconds,
+ * depending on the camera): the video's real length minus this one is what Frigate added at the start.
+ */
+export const videoLength = (recordings: Recording[], visitStart: number, visitEnd: number) =>
+  videoPosition(recordings, visitStart, visitEnd + VIDEO_PADDING * 1000);
 
 /**
  * Is a detection still waiting for identification? It needs an image (Frigate gives it at the end), and giving up comes

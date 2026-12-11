@@ -6,6 +6,7 @@ import {
   needsReview,
   speciesLabel,
   VIDEO_PADDING,
+  videoLength,
   videoPosition,
   visitBirds,
 } from '../../shared/utils/visit';
@@ -55,6 +56,17 @@ describe('position dans la vidéo', () => {
     ];
 
     expect(videoPosition(recordings, start, from + 65_000)).toBe(15);
+  });
+
+  it('expects the recordings up to the padded end', () => {
+    const from = start - VIDEO_PADDING * 1000;
+    const recordings = [
+      { start: from - 4_000, end: from + 10_000 },
+      { start: from + 60_000, end: from + 80_000 },
+    ];
+
+    // A visit from `start` to 70 s later: 10 s, then 70 + padding - 60 s of the second recording.
+    expect(videoLength(recordings, start, start + 70_000)).toBe(10 + 10 + 2 * VIDEO_PADDING);
   });
 
   it('suit l’horloge sans liste d’enregistrements', () => {
