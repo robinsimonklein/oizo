@@ -67,7 +67,15 @@
               @play="seconds => player?.seek(seconds)"
               @dismiss="dismiss"
             >
-              <UButton :label="t('review.skip')" color="neutral" variant="ghost" size="sm" @click="skip">
+              <!-- As tall as the line's own buttons, and sharing their width where they take the line under. -->
+              <UButton
+                :label="t('review.skip')"
+                color="neutral"
+                variant="ghost"
+                size="sm"
+                class="h-8 @max-lg:flex-1 @max-lg:justify-center"
+                @click="skip"
+              >
                 <template #trailing><UKbd value="arrowright" size="sm" /></template>
               </UButton>
             </VisitReview>
