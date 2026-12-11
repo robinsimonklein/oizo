@@ -1,64 +1,107 @@
 import { DEFAULT_LOCALE, type Locale } from '../../shared/utils/locale';
-import { awaitsIdentification, needsReview, visitBirds, type Visit } from '../../shared/utils/visit';
-import type { detectionTable, siteTable, speciesTable, visitTable } from '../database/schema';
+import { awaitsIdentification, maxSimultaneous, type Visit, type VisitSpecies } from '../../shared/utils/visit';
+import type { detectionTable, siteTable, speciesTable, visitSpeciesTable, visitTable } from '../database/schema';
 import { useDrizzle } from './drizzle';
+import { isSure, presenceEnd } from './grouping';
 import { MAX_ATTEMPTS } from './identification';
 import { getSettings } from './settings';
 import { speciesName } from './species';
 
+type DetectionRow = typeof detectionTable.$inferSelect;
 type VisitRow = typeof visitTable.$inferSelect & {
   site: typeof siteTable.$inferSelect;
-  species: typeof speciesTable.$inferSelect | null;
-  detections: (typeof detectionTable.$inferSelect)[];
+  species: (typeof visitSpeciesTable.$inferSelect & { species: typeof speciesTable.$inferSelect })[];
+  detections: DetectionRow[];
 };
 
-/** Among the detections that have an image: preferably the visit's species, the best recognized. */
-const coverOf = (detections: VisitRow['detections'], speciesId: number | null) => {
-  const rank = (detection: VisitRow['detections'][number]) =>
-    (detection.speciesId === speciesId ? 2 : 0) + (detection.speciesScore ?? 0);
+/** The relations `toVisit` needs. */
+export const visitWith = {
+  site: true,
+  species: { with: { species: true } },
+  detections: true,
+} as const;
+
+/** Among the detections that have an image: the best recognized, of the species given first. */
+const coverOf = (detections: DetectionRow[], speciesId?: number | null) => {
+  const rank = (detection: DetectionRow) =>
+    (speciesId !== undefined && detection.speciesId === speciesId ? 2 : 0) + (detection.speciesScore ?? 0);
 
   return detections
     .filter(detection => detection.hasSnapshot)
     .sort((a, b) => rank(b) - rank(a) || (b.score ?? 0) - (a.score ?? 0))[0];
 };
 
-export const toVisit = (visit: VisitRow, locale: Locale = DEFAULT_LOCALE): Visit => {
-  const {
-    id,
-    species,
-    speciesId,
-    speciesScore,
-    reviewedAt,
-    favoriteAt,
-    lockedAt,
-    startedAt,
-    endedAt,
-    site,
-    detections,
-  } = visit;
+const headcount = (detections: DetectionRow[]) =>
+  maxSimultaneous(detections.map(item => ({ startedAt: item.startedAt, endedAt: presenceEnd(item) })));
 
-  const cover = coverOf(detections, speciesId);
-  const identifying = !species && detections.some(detection => awaitsIdentification(detection, MAX_ATTEMPTS));
+export const toVisit = (visit: VisitRow, locale: Locale = DEFAULT_LOCALE): Visit => {
+  const { id, favoriteAt, lockedAt, startedAt, endedAt, site, detections } = visit;
+  const { sureSpeciesScore } = getSettings();
+  const over = endedAt !== null;
+
+  const identified: VisitSpecies[] = visit.species.map(row => {
+    const cover = coverOf(
+      detections.filter(detection => detection.speciesId === row.speciesId),
+      row.speciesId,
+    );
+    const sure = isSure(row, sureSpeciesScore);
+    return {
+      id: row.speciesId,
+      name: speciesName(row.species, locale),
+      scientificName: row.species.scientificName,
+      birds: row.birds,
+      detections: row.detections,
+      score: row.score,
+      sure,
+      reviewed: row.reviewed,
+      toReview: over && !sure,
+      coverId: cover?.id ?? null,
+      coverBox: cover?.box ?? null,
+    };
+  });
+
+  // Birds without species yet whose identification is still to come.
+  const waiting = detections.filter(
+    detection => detection.speciesId === null && awaitsIdentification(detection, MAX_ATTEMPTS),
+  );
+  // Birds the model could not name: to name, or to remove if they were not birds.
+  const unnamed = detections.filter(detection => detection.speciesId === null && !waiting.includes(detection));
+  const unknownCover = coverOf(unnamed);
+  const species = unnamed.length
+    ? [
+        ...identified,
+        {
+          id: null,
+          name: null,
+          scientificName: null,
+          birds: headcount(unnamed),
+          detections: unnamed.length,
+          score: null,
+          sure: false,
+          reviewed: false,
+          toReview: over,
+          coverId: unknownCover?.id ?? null,
+          coverBox: unknownCover?.box ?? null,
+        },
+      ]
+    : identified;
+
+  const cover =
+    coverOf(detections.filter(detection => species.some(item => item.sure && item.id === detection.speciesId))) ??
+    coverOf(detections);
 
   return {
     id,
-    speciesId,
-    species: species ? speciesName(species, locale) : null,
-    scientificName: species?.scientificName ?? null,
-    speciesScore,
-    identifying,
-    reviewed: reviewedAt !== null,
+    species,
+    identifying: waiting.length > 0,
+    toReview: species.some(item => item.toReview),
     favorite: favoriteAt !== null,
     locked: lockedAt !== null,
-    toReview:
-      needsReview({ speciesScore, reviewed: reviewedAt !== null }, getSettings().sureSpeciesScore) ||
-      // A finished visit left without a species needs naming, or removing if it was not a bird.
-      (!reviewedAt && !species && endedAt !== null && !identifying),
     siteId: site.id,
     site: site.name,
     startedAt: startedAt.toISOString(),
     endedAt: endedAt?.toISOString() ?? null,
-    birds: visitBirds(visit),
+    birds: headcount(detections),
     coverId: cover?.id ?? null,
     coverBox: cover?.box ?? null,
   };
@@ -78,15 +121,10 @@ export const findVisits = async (
   locale: Locale = DEFAULT_LOCALE,
 ) => {
   const where = {
-    // To review: species suggested without enough confidence, or none, not reviewed yet.
-    ...(toReview && {
-      reviewedAt: { isNull: true as const },
-      endedAt: { isNotNull: true as const },
-      OR: [{ speciesScore: { lt: getSettings().sureSpeciesScore } }, { speciesId: { isNull: true as const } }],
-    }),
+    ...(toReview && { endedAt: { isNotNull: true as const } }),
     ...(favorite && { favoriteAt: { isNotNull: true as const } }),
     ...(since && { startedAt: { gte: since } }),
-    ...(speciesId && { speciesId }),
+    ...(speciesId && { species: { speciesId } }),
     ...(siteId && { siteId }),
   };
 
@@ -95,12 +133,12 @@ export const findVisits = async (
     ...(Object.keys(where).length && { where }),
     orderBy: { startedAt: 'desc' },
     limit: since || toReview || favorite ? 1000 : 100,
-    with: { site: true, species: true, detections: true },
+    with: visitWith,
   });
 
   const result = visits.map(visit => toVisit(visit, locale));
   // A visit still being identified is not to be reviewed right away.
-  return toReview ? result.filter(visit => visit.toReview) : result;
+  return toReview ? result.filter(visit => visit.toReview && !visit.identifying) : result;
 };
 
 /** The visits of the same site just before and just after, for a merge. */
@@ -119,22 +157,4 @@ export const neighbours = async ({ id, siteId, startedAt }: { id: number; siteId
     }),
   ]);
   return { previousId: previous?.id ?? null, nextId: next?.id ?? null };
-};
-
-/** The other visits of the same site overlapping a visit: when several species share the feeder, each has its own. */
-export const companions = async (
-  { id, siteId, startedAt, endedAt }: { id: number; siteId: number; startedAt: Date; endedAt: Date | null },
-  locale: Locale = DEFAULT_LOCALE,
-) => {
-  const visits = await useDrizzle().query.visitTable.findMany({
-    where: {
-      siteId,
-      id: { ne: id },
-      startedAt: { lte: endedAt ?? new Date() },
-      OR: [{ endedAt: { gte: startedAt } }, { endedAt: { isNull: true } }],
-    },
-    orderBy: { startedAt: 'asc' },
-    with: { site: true, species: true, detections: true },
-  });
-  return visits.map(visit => toVisit(visit, locale));
 };

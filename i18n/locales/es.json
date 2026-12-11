@@ -175,7 +175,6 @@
     "loadFailed": "No se ha podido cargar esta visita.",
     "confirmed": "Confirmada",
     "wind": "viento {speed}",
-    "companions": "Presentes al mismo tiempo",
     "splitHere": "Dividir la visita aquí",
     "notABirdTitle": "¿No es un ave?",
     "notABirdHint": "La visita desaparece de las listas y de las estadísticas. Frigate no la volverá a traer.",
@@ -186,7 +185,6 @@
     "notABird": "No es un ave",
     "humidity": "{value} de humedad",
     "correctBird": "Corregir la especie de este pájaro",
-    "birdMoved": "Este pájaro pasó a la visita de su especie.",
     "birdFrame": "El pájaro de esta visita",
     "facts": {
       "time": "Hora",
@@ -198,7 +196,7 @@
     "birdActions": "Acciones sobre esta ave",
     "playBird": "Reproducir desde la llegada de esta ave",
     "passages": "Cuándo estuvo cada ave",
-    "speciesPage": "Ficha de la especie",
+    "together": "{count} aves a la vez",
     "changeSpecies": "Cambiar la especie"
   },
   "notifications": {
@@ -703,7 +701,8 @@
   "review": {
     "confirm": "Correcto",
     "which": "¿Qué especie?",
-    "whichHint": "Se aplicará a toda la visita.",
+    "whichHintSpecies": "Para las aves de la visita tomadas por {species}.",
+    "whichHintUnnamed": "Para las aves de la visita que el modelo no supo identificar.",
     "other": "Otra especie",
     "name": "Nombrar la especie",
     "search": "Buscar un nombre común o científico",
@@ -835,7 +834,6 @@
     "latestVisits": "Últimas visitas",
     "live": "En directo",
     "liveUnavailable": "Imagen no disponible",
-    "alsoPresent": "También presentes: {species}",
     "visitDescription": "{species} en {site}",
     "siteDescription": "Las aves observadas en {site}",
     "allVisits": "Volver a {site}"

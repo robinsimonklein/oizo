@@ -4,7 +4,7 @@ import { sunMoment } from '../../../../shared/utils/sun';
 import { awaitsIdentification, VIDEO_PADDING, type VisitDetail } from '../../../../shared/utils/visit';
 import { fetchRecordings } from '../../../utils/frigate';
 import { MAX_ATTEMPTS } from '../../../utils/identification';
-import { companions, neighbours } from '../../../utils/visit';
+import { neighbours, visitWith } from '../../../utils/visit';
 import { weatherAt } from '../../../utils/weather';
 
 export default defineHandler(async (event): Promise<VisitDetail> => {
@@ -14,8 +14,7 @@ export default defineHandler(async (event): Promise<VisitDetail> => {
   const visit = await useDrizzle().query.visitTable.findFirst({
     where: { id: Number(getRouterParam(event, 'id')) || 0 },
     with: {
-      site: true,
-      species: true,
+      ...visitWith,
       detections: { orderBy: { startedAt: 'asc' }, with: { camera: true, species: true } },
     },
   });
@@ -44,7 +43,6 @@ export default defineHandler(async (event): Promise<VisitDetail> => {
     weather: weather && { ...weather, time: weather.time.toISOString() },
     sun: placed ? sunMoment(visit.startedAt, latitude, longitude) : null,
     ...(await neighbours(visit)),
-    companions: await companions(visit, locale),
     recordings,
     // The video is copied into the application: it no longer depends on Frigate's retention.
     clip: !!visit.clipSavedAt && fileExists(clipPath(visit.id)),

@@ -235,7 +235,7 @@ export const cameraTable = snakeCase.table(
   t => [index('camera_site_id_idx').on(t.siteId)],
 );
 
-// A presence on a site: detections close together in time.
+// A moment of activity on a site: birds of any species, until none has been seen for a while (`visitGapSeconds`).
 export const visitTable = snakeCase.table(
   'visit',
   {
@@ -246,11 +246,6 @@ export const visitTable = snakeCase.table(
     startedAt: integer({ mode: 'timestamp_ms' }).notNull(),
     // Empty while a bird is being tracked.
     endedAt: integer({ mode: 'timestamp_ms' }),
-    // Majority species of the detections, and the best confidence it got there.
-    speciesId: integer().references(() => speciesTable.id),
-    speciesScore: real(),
-    // Species confirmed or corrected by hand: grouping no longer touches it. Detections keep the model's opinion.
-    reviewedAt: integer({ mode: 'timestamp_ms' }),
     // Marked as favorite, for the whole household.
     favoriteAt: integer({ mode: 'timestamp_ms' }),
     // Merged or split by hand: its detections are no longer grouped automatically.
@@ -263,6 +258,27 @@ export const visitTable = snakeCase.table(
     clipAttempts: integer().notNull().default(0),
   },
   t => [index('visit_site_id_started_at_idx').on(t.siteId, t.startedAt)],
+);
+
+// The species seen during a visit, computed from its detections (see `presencesOf`): one row per species.
+export const visitSpeciesTable = snakeCase.table(
+  'visit_species',
+  {
+    visitId: integer()
+      .notNull()
+      .references(() => visitTable.id, { onDelete: 'cascade' }),
+    speciesId: integer()
+      .notNull()
+      .references(() => speciesTable.id),
+    // Birds of the species seen at the same time, at most.
+    birds: integer().notNull(),
+    detections: integer().notNull(),
+    // The model's best confidence for the species among the detections.
+    score: real(),
+    // Set by hand on at least one of the detections.
+    reviewed: integer({ mode: 'boolean' }).notNull(),
+  },
+  t => [primaryKey({ columns: [t.visitId, t.speciesId] }), index('visit_species_species_id_idx').on(t.speciesId)],
 );
 
 // A bird tracked by Frigate. The application then identifies its species.

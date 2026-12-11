@@ -7,8 +7,7 @@
     <VisitThumbnail :detection-id="visit.coverId" />
     <div class="min-w-0 grow">
       <p class="text-highlighted truncate text-sm font-medium">
-        <SpeciesName :species="visit.species" :identifying="visit.identifying" />
-        <span v-if="visit.birds > 1">×{{ visit.birds }}</span>
+        <VisitSpeciesNames :species="visit.species" :identifying="visit.identifying" />
         <UIcon
           v-if="visit.favorite"
           name="i-lucide-star"

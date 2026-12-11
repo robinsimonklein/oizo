@@ -13,10 +13,9 @@
 
     <div>
       <h1 class="text-highlighted text-2xl font-semibold">
-        <SpeciesName :species="visit.species" :identifying="false" />
-        <span v-if="visit.birds > 1">×{{ visit.birds }}</span>
+        <VisitSpeciesNames :species="visit.species" :identifying="false" />
       </h1>
-      <p v-if="visit.scientificName" class="text-muted text-sm italic">{{ visit.scientificName }}</p>
+      <p v-if="scientificNames" class="text-muted text-sm italic">{{ scientificNames }}</p>
       <p class="text-muted mt-1 text-sm tabular-nums">
         <DayLabel :at="visit.startedAt" />
         <template v-if="showTimes">
@@ -46,9 +45,6 @@
           {{ sunMomentLabel(visit.sun) }}
         </span>
       </p>
-      <p v-if="visit.companions.length" class="text-muted mt-1 text-sm">
-        {{ t('public.alsoPresent', { species: formatList(visit.companions) }) }}
-      </p>
     </div>
   </article>
 </template>
@@ -65,7 +61,7 @@ const props = defineProps<{
 
 const t = useTranslate();
 const img = useImage();
-const { formatList, formatPresence, formatTemperature, formatWind, lowercase, sunMomentLabel } = useFormat();
+const { formatPresence, formatTemperature, formatWind, lowercase, sunMomentLabel } = useFormat();
 
 const poster = computed(() =>
   props.visit.coverId
@@ -73,4 +69,7 @@ const poster = computed(() =>
     : undefined,
 );
 const sky = computed(() => skyOf(props.visit.weather?.weatherCode ?? null));
+const scientificNames = computed(() =>
+  props.visit.species.flatMap(({ scientificName }) => (scientificName ? [scientificName] : [])).join(', '),
+);
 </script>

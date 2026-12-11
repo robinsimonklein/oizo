@@ -92,7 +92,7 @@ const base = `/api/public/${token}`;
 // Rendered on the server: link previews (messaging apps, websites) read the page's title and image.
 const { data: page, error } = await useFetch<PublicShare>(base, { key: `share:${token}` });
 
-const { formatShortDay } = useFormat();
+const { formatList, formatShortDay } = useFormat();
 const tiles = computed(() => {
   if (page.value?.kind !== 'site') return [];
   const { totals } = page.value.site;
@@ -115,9 +115,9 @@ const preview = computed(() => {
   const value = page.value;
   if (!value) return { title: t('public.notFoundTitle'), description: undefined, image: undefined };
   if (value.kind === 'visit') {
-    const species = value.visit.species ?? t('visit.unknownSpecies');
+    const species = visitSpeciesLabel(t, formatList, { species: value.visit.species, identifying: false });
     return {
-      title: value.visit.birds > 1 ? `${species} ×${value.visit.birds}` : species,
+      title: species,
       description: t('public.visitDescription', { species, site: value.placeLabel ?? value.site }),
       image: value.visit.coverId,
     };

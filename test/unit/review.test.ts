@@ -44,13 +44,15 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-describe('correction d’une visite', () => {
-  it('remplace l’espèce, la reporte sur ses détections et l’écrit dans Frigate', async () => {
+const magpie = () => idOf('Pie bavarde');
+
+describe('reviewing the birds of a species in a visit', () => {
+  it('replaces their species, sets it on each of them and writes it in Frigate', async () => {
     const [visit] = await visits();
 
-    expect(await reviewVisit(visit!.id, idOf('Geai des chênes'))).toBe(true);
+    expect(await reviewVisit(visit!.id, magpie(), idOf('Geai des chênes'))).toBe(true);
 
-    expect(await visits()).toMatchObject([{ id: visit!.id, species: 'Geai des chênes', score: null }]);
+    expect(await visits()).toMatchObject([{ id: visit!.id, species: ['Geai des chênes'] }]);
     // The model's score was for another species.
     expect(stored('a')).toMatchObject({ speciesId: idOf('Geai des chênes'), speciesScore: null });
     expect(stored('a').reviewedAt).not.toBeNull();
@@ -58,108 +60,65 @@ describe('correction d’une visite', () => {
     expect(subLabels).toEqual([{ subLabel: 'Eurasian jay', subLabelScore: 1 }]);
   });
 
-  it('résiste aux détections et identifications suivantes', async () => {
+  it('withstands the identifications that follow', async () => {
     const [visit] = await visits();
-    await reviewVisit(visit!.id, idOf('Geai des chênes'));
+    await reviewVisit(visit!.id, magpie(), idOf('Geai des chênes'));
 
-    ingestDetection(detection('b', 20, 30));
-    identify('b', 'Pie bavarde', 0.6);
-    ingestDetection(detection('b', 20, 30));
+    identify('a', 'Pie bavarde', 0.9);
+    ingestDetection(detection('a', 0, 10));
 
-    // The hesitant identification of another species stays apart, to review.
-    expect(await visits()).toMatchObject([
-      { id: visit!.id, species: 'Geai des chênes', detections: ['a'] },
-      { species: 'Pie bavarde', detections: ['b'] },
-    ]);
+    expect(await visits()).toMatchObject([{ id: visit!.id, species: ['Geai des chênes'] }]);
   });
 
-  it('vaut pour les détections déjà là, même identifiées après', async () => {
-    ingestDetection(detection('b', 12, 14));
+  it('leaves the other species of the visit alone', async () => {
+    ingestDetection(detection('b', 5, 12));
+    identify('b', 'Geai des chênes', 0.5);
+    ingestDetection(detection('b', 5, 12));
     const [visit] = await visits();
-    await reviewVisit(visit!.id, idOf('Geai des chênes'));
+    expect(visit).toMatchObject({ species: ['Pie bavarde', 'Geai des chênes'], detections: ['a', 'b'] });
 
-    identify('b', 'Pie bavarde', 0.95);
-    ingestDetection(detection('b', 12, 14));
+    await reviewVisit(visit!.id, magpie(), magpie());
 
-    expect(await visits()).toMatchObject([{ species: 'Geai des chênes', detections: ['a', 'b'] }]);
+    expect(stored('b')).toMatchObject({ speciesId: idOf('Geai des chênes'), reviewedAt: null });
+    expect(subLabels).toEqual([{ subLabel: 'Eurasian magpie', subLabelScore: 1 }]);
+    expect(await visits()).toMatchObject([{ id: visit!.id, detections: ['a', 'b'] }]);
   });
 
-  it('laisse une autre espèce sûre ouvrir sa propre visite', async () => {
+  it('names the birds left without species', async () => {
+    ingestDetection(detection('b', 5, 12));
+    useDrizzle().update(detectionTable).set({ identifiedAt: new Date() }).where(eq(detectionTable.id, 'b')).run();
     const [visit] = await visits();
-    await reviewVisit(visit!.id, idOf('Geai des chênes'));
 
-    ingestDetection(detection('b', 20, 30));
-    identify('b', 'Pie bavarde', 0.95);
-    ingestDetection(detection('b', 20, 30));
+    expect(await reviewVisit(visit!.id, null, idOf('Geai des chênes'))).toBe(true);
 
-    expect(await visits()).toMatchObject([{ species: 'Geai des chênes' }, { species: 'Pie bavarde' }]);
+    expect(stored('a').reviewedAt).toBeNull();
+    expect(await visits()).toMatchObject([{ species: ['Pie bavarde', 'Geai des chênes'] }]);
   });
 
-  it('compte l’espèce confirmée comme sûre dans le carnet', async () => {
+  it('counts the confirmed species as sure in the notebook', async () => {
     expect(listSeenSpecies(undefined, undefined, 'fr')).toMatchObject([{ sure: false }]);
 
     const [visit] = await visits();
-    await reviewVisit(visit!.id, idOf('Pie bavarde'));
+    await reviewVisit(visit!.id, magpie(), magpie());
 
     expect(listSeenSpecies(undefined, undefined, 'fr')).toMatchObject([
       { name: 'Pie bavarde', sure: true, coverId: 'a' },
     ]);
     expect(listSeenSpecies(undefined, undefined, 'en')).toMatchObject([{ name: 'Eurasian magpie' }]);
-    expect(await visits()).toMatchObject([{ score: 0.55 }]);
+    // A confirmation keeps the model's score.
+    expect(stored('a').speciesScore).toBe(0.55);
   });
 
-  it('laisse de côté un oiseau que le modèle voyait d’une autre espèce', async () => {
-    // Two hesitant birds at the same time: together, for lack of better.
-    ingestDetection(detection('b', 5, 12));
-    identify('b', 'Geai des chênes', 0.5);
-    ingestDetection(detection('b', 5, 12));
+  it('refuses an unknown visit or species, or birds that are not there', async () => {
     const [visit] = await visits();
-    expect(visit).toMatchObject({ species: 'Pie bavarde', detections: ['a', 'b'] });
-
-    await reviewVisit(visit!.id, idOf('Pie bavarde'));
-
-    expect(stored('b')).toMatchObject({ speciesId: idOf('Geai des chênes'), reviewedAt: null });
-    expect(subLabels).toEqual([{ subLabel: 'Eurasian magpie', subLabelScore: 1 }]);
-    expect(await visits()).toMatchObject([
-      { id: visit!.id, species: 'Pie bavarde', detections: ['a'] },
-      { species: 'Geai des chênes', detections: ['b'] },
-    ]);
-  });
-
-  it('vaut aussi pour le même oiseau suivi à nouveau par Frigate, pris pour une autre espèce', async () => {
-    // The magpie was lost by Frigate then tracked again: the model hesitated on the first part, magpie among its guesses.
-    ingestDetection(detection('b', -20, 3));
-    useDrizzle()
-      .update(detectionTable)
-      .set({
-        speciesId: idOf('Choucas des tours'),
-        speciesScore: 0.51,
-        alternatives: [
-          { speciesId: idOf('Choucas des tours'), score: 0.51 },
-          { speciesId: idOf('Pie bavarde'), score: 0.34 },
-        ],
-      })
-      .where(eq(detectionTable.id, 'b'))
-      .run();
-    identify('a', 'Pie bavarde', 0.9);
-    ingestDetection(detection('b', -20, 3));
-    const [visit] = await visits();
-    expect(visit).toMatchObject({ species: 'Pie bavarde', detections: ['b', 'a'] });
-
-    await reviewVisit(visit!.id, idOf('Pie bavarde'));
-
-    expect(stored('b')).toMatchObject({ speciesId: idOf('Pie bavarde'), speciesScore: null });
-    expect(await visits()).toMatchObject([{ id: visit!.id, species: 'Pie bavarde', detections: ['b', 'a'] }]);
-  });
-
-  it('refuse une visite ou une espèce inconnue', async () => {
-    expect(await reviewVisit(999, idOf('Pie bavarde'))).toBe(false);
-    expect(await reviewVisit((await visits())[0]!.id, 999_999)).toBe(false);
+    expect(await reviewVisit(999, magpie(), magpie())).toBe(false);
+    expect(await reviewVisit(visit!.id, magpie(), 999_999)).toBe(false);
+    expect(await reviewVisit(visit!.id, idOf('Geai des chênes'), magpie())).toBe(false);
   });
 });
 
-describe('correction d’un oiseau', () => {
-  it('l’envoie dans la visite de son espèce, et l’écrit dans Frigate', async () => {
+describe('reviewing one bird', () => {
+  it('sets its species in its visit, and writes it in Frigate', async () => {
     ingestDetection(detection('b', 5, 12));
     ingestDetection(detection('b', 5, 12));
     const [visit] = await visits();
@@ -167,68 +126,53 @@ describe('correction d’un oiseau', () => {
 
     const moved = await reviewDetection('b', idOf('Geai des chênes'));
 
-    const after = await visits();
-    expect(after).toMatchObject([
-      { species: 'Pie bavarde', detections: ['a'] },
-      { species: 'Geai des chênes', detections: ['b'] },
+    expect(await visits()).toMatchObject([
+      { id: visit!.id, species: ['Pie bavarde', 'Geai des chênes'], detections: ['a', 'b'] },
     ]);
-    expect(moved).toEqual({ visitId: after[1]!.id });
+    expect(moved).toEqual({ visitId: visit!.id });
     expect(stored('b')).toMatchObject({ speciesId: idOf('Geai des chênes'), speciesScore: null });
     expect(subLabels).toEqual([{ subLabel: 'Eurasian jay', subLabelScore: 1 }]);
   });
 
-  it('le sort d’une visite revue d’une autre espèce', async () => {
-    ingestDetection(detection('b', 5, 12));
-    ingestDetection(detection('b', 5, 12));
-    const [visit] = await visits();
-    await reviewVisit(visit!.id, idOf('Pie bavarde'));
-
-    await reviewDetection('b', idOf('Geai des chênes'));
-
-    expect(await visits()).toMatchObject([
-      { id: visit!.id, species: 'Pie bavarde', detections: ['a'] },
-      { species: 'Geai des chênes', detections: ['b'] },
-    ]);
-  });
-
-  it('refuse une détection ou une espèce inconnue', async () => {
-    expect(await reviewDetection('z', idOf('Pie bavarde'))).toBeUndefined();
+  it('refuses an unknown detection or species', async () => {
+    expect(await reviewDetection('z', magpie())).toBeUndefined();
     expect(await reviewDetection('a', 999_999)).toBeUndefined();
   });
 });
 
-describe('file « à vérifier »', () => {
-  it('propose les visites incertaines, plus celles une fois revues', async () => {
-    expect((await findVisits({ toReview: true }, 'fr')).map(visit => visit.species)).toEqual(['Pie bavarde']);
+describe('the “to review” queue', () => {
+  it('offers the visits with a hesitant species, until it is confirmed', async () => {
+    const queue = async () => (await findVisits({ toReview: true }, 'fr')).map(visit => visit.species);
+    expect(await queue()).toMatchObject([[{ name: 'Pie bavarde', toReview: true }]]);
 
     const [visit] = await visits();
-    await reviewVisit(visit!.id, idOf('Pie bavarde'));
-    expect(await findVisits({ toReview: true }, 'fr')).toEqual([]);
+    await reviewVisit(visit!.id, magpie(), magpie());
+    expect(await queue()).toEqual([]);
   });
 
-  it('laisse de côté les visites sûres ou sans espèce', async () => {
+  it('leaves out sure species, and birds still being identified', async () => {
     ingestDetection(detection('b', 300, 310));
     identify('b', 'Geai des chênes', 0.9);
     ingestDetection(detection('b', 300, 310));
     ingestDetection(detection('c', 600, 610));
 
     const toReview = await findVisits({ toReview: true }, 'fr');
-    expect(toReview.map(visit => visit.species)).toEqual(['Pie bavarde']);
-    expect(toReview[0]!.toReview).toBe(true);
+    expect(toReview.map(visit => visit.species.map(item => item.name))).toEqual([['Pie bavarde']]);
     expect(await findVisits(undefined, 'fr')).toHaveLength(3);
   });
 
-  it('ajoute les visites restées sans espèce une fois l’identification passée', async () => {
+  it('adds the birds left without species once identification is over', async () => {
     ingestDetection(detection('c', 600, 610));
     useDrizzle().update(detectionTable).set({ identifiedAt: new Date() }).where(eq(detectionTable.id, 'c')).run();
     ingestDetection(detection('c', 600, 610));
 
-    expect((await findVisits({ toReview: true }, 'fr')).map(visit => visit.species)).toEqual([null, 'Pie bavarde']);
+    const toReview = await findVisits({ toReview: true }, 'fr');
+    expect(toReview.map(visit => visit.species.map(item => item.name))).toEqual([[null], ['Pie bavarde']]);
   });
 });
 
-describe('espèces proposées pour corriger', () => {
-  it('reprend celles des détections, puis les habituées du site, sans l’espèce actuelle', async () => {
+describe('species suggested to correct', () => {
+  it('takes the regulars of the site, without the current one', async () => {
     ingestDetection(detection('b', 12, 20));
     identify('b', 'Geai des chênes', 0.3);
     ingestDetection(detection('b', 12, 20));
@@ -237,14 +181,26 @@ describe('espèces proposées pour corriger', () => {
     ingestDetection(detection('c', 300, 310));
 
     const [visit] = await visits();
-    expect((await suggestSpecies(visit!.id, 4, 'fr'))?.map(item => item.name)).toEqual([
+    // The magpie's bird had no other guess: the regulars of the site.
+    expect((await suggestSpecies(visit!.id, magpie(), 4, 'fr'))?.map(item => item.name).sort()).toEqual([
       'Geai des chênes',
       'Mésange charbonnière',
     ]);
-    expect(await suggestSpecies(999)).toBeUndefined();
+    expect(await suggestSpecies(999, null)).toBeUndefined();
   });
 
-  it('classe d’abord les autres propositions du modèle, avec leur meilleur score', async () => {
+  it('only looks at the birds of the species reviewed', async () => {
+    ingestDetection(detection('b', 12, 20));
+    identify('b', 'Geai des chênes', 0.3);
+    ingestDetection(detection('b', 12, 20));
+
+    const [visit] = await visits();
+    expect((await suggestSpecies(visit!.id, idOf('Geai des chênes'), 4, 'fr'))?.map(item => item.name)).toEqual([
+      'Pie bavarde',
+    ]);
+  });
+
+  it('ranks the model’s other guesses first, with their best score', async () => {
     ingestDetection(detection('b', 12, 20));
     identify('b', 'Pie bavarde', 0.6);
     useDrizzle()
@@ -261,7 +217,7 @@ describe('espèces proposées pour corriger', () => {
     ingestDetection(detection('b', 12, 20));
 
     const [visit] = await visits();
-    const suggestions = await suggestSpecies(visit!.id, 4, 'fr');
+    const suggestions = await suggestSpecies(visit!.id, magpie(), 4, 'fr');
     expect(suggestions?.slice(0, 2)).toEqual([
       { id: idOf('Geai des chênes'), name: 'Geai des chênes', score: 0.25 },
       { id: idOf('Corneille noire'), name: 'Corneille noire', score: 0.1 },

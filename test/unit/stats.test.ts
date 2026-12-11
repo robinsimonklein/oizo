@@ -22,7 +22,7 @@ import { plain } from '../helpers';
 const visit = (start: string, seconds: number | null = 60, speciesId: number | null = null, birds = 1) => {
   const startedAt = new Date(start);
   return {
-    speciesId,
+    species: speciesId === null ? [] : [{ id: speciesId, birds }],
     startedAt: startedAt.toISOString(),
     endedAt: seconds === null ? null : new Date(startedAt.getTime() + seconds * 1000).toISOString(),
     birds,

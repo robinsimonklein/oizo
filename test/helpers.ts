@@ -16,8 +16,11 @@ import {
   speciesTable,
   visitTable,
   shareTable,
+  visitSpeciesTable,
 } from '../server/database/schema';
+import { eq } from 'drizzle-orm';
 import { useDrizzle } from '../server/utils/drizzle';
+import { regroupVisits } from '../server/utils/visits';
 import type { Detection } from '../server/utils/frigate';
 
 /** Text with the narrow and no-break spaces of the Intl formats replaced by plain spaces. */
@@ -64,6 +67,7 @@ export const emptyDatabase = () => {
     speciesInfoTable,
     siteSpeciesTable,
     detectionTable,
+    visitSpeciesTable,
     visitTable,
     cameraTable,
     siteTable,
@@ -72,18 +76,39 @@ export const emptyDatabase = () => {
     db.delete(table).run();
 };
 
-/** The visits in order, with their detections and their species name. */
+/** The visits in order, with their detections and the French names of their species, the most seen first. */
 export const visits = async () => {
   const rows = await useDrizzle().query.visitTable.findMany({
     orderBy: { startedAt: 'asc' },
-    with: { species: true, detections: { orderBy: { startedAt: 'asc' } } },
+    with: { species: { with: { species: true } }, detections: { orderBy: { startedAt: 'asc' } } },
   });
   return rows.map(visit => ({
     id: visit.id,
-    species: visit.species?.frenchName ?? null,
-    score: visit.speciesScore,
+    species: [...visit.species]
+      .sort(
+        (a, b) =>
+          b.detections - a.detections ||
+          (b.score ?? 0) - (a.score ?? 0) ||
+          a.species.frenchName.localeCompare(b.species.frenchName),
+      )
+      .map(item => item.species.frenchName),
     startedAt: visit.startedAt,
     endedAt: visit.endedAt,
     detections: visit.detections.map(item => item.id),
   }));
 };
+
+/** Sets a detection's species, as the identification would, and recomputes its visit. */
+export const identifyAs = (
+  id: string,
+  speciesId: number,
+  speciesScore: number,
+  rest: Partial<typeof detectionTable.$inferInsert> = {},
+) =>
+  useDrizzle().transaction(tx => {
+    tx.update(detectionTable)
+      .set({ speciesId, speciesScore, identifiedAt: new Date(), ...rest })
+      .where(eq(detectionTable.id, id))
+      .run();
+    regroupVisits(tx, id);
+  });

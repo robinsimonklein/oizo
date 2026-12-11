@@ -1,8 +1,9 @@
 import { and, eq, inArray, isNotNull, min } from 'drizzle-orm';
 import { defineHandler, getQuery } from 'nitro/h3';
 import type { StatsData } from '../../shared/utils/stats';
-import { visitBirds } from '../../shared/utils/visit';
-import { siteTable, speciesTable, visitTable } from '../database/schema';
+import { maxSimultaneous } from '../../shared/utils/visit';
+import { siteTable, speciesTable, visitSpeciesTable, visitTable } from '../database/schema';
+import { presenceEnd } from '../utils/grouping';
 import { speciesName } from '../utils/species';
 import { weatherBetween } from '../utils/weather';
 
@@ -21,24 +22,38 @@ export default defineHandler(async (event): Promise<StatsData> => {
     ...(Object.keys(where).length && { where }),
     orderBy: { startedAt: 'asc' },
     with: {
-      species: true,
+      species: { with: { species: true } },
       detections: {
-        columns: { id: true, startedAt: true, endedAt: true, speciesId: true, speciesScore: true, hasSnapshot: true },
+        columns: {
+          id: true,
+          startedAt: true,
+          endedAt: true,
+          lastSeenAt: true,
+          speciesId: true,
+          speciesScore: true,
+          hasSnapshot: true,
+        },
       },
     },
   });
 
   const locale = requestLocale(event);
-  const species = new Map(rows.flatMap(({ species }) => (species ? [[species.id, speciesName(species, locale)]] : [])));
+  const species = new Map(
+    rows.flatMap(visit => visit.species.map(({ species }) => [species.id, speciesName(species, locale)] as const)),
+  );
   // The very first visit of each species, to spot those arriving for the first time.
   const firstSeen = new Map(
     db
-      .select({ speciesId: visitTable.speciesId, at: min(visitTable.startedAt) })
-      .from(visitTable)
+      .select({ speciesId: visitSpeciesTable.speciesId, at: min(visitTable.startedAt) })
+      .from(visitSpeciesTable)
+      .innerJoin(visitTable, eq(visitSpeciesTable.visitId, visitTable.id))
       .where(
-        and(inArray(visitTable.speciesId, [...species.keys()]), siteId ? eq(visitTable.siteId, siteId) : undefined),
+        and(
+          inArray(visitSpeciesTable.speciesId, [...species.keys()]),
+          siteId ? eq(visitTable.siteId, siteId) : undefined,
+        ),
       )
-      .groupBy(visitTable.speciesId)
+      .groupBy(visitSpeciesTable.speciesId)
       .all()
       .map(({ speciesId, at }) => [speciesId!, at!]),
   );
@@ -55,10 +70,10 @@ export default defineHandler(async (event): Promise<StatsData> => {
 
   // The best image of each species over the period: the best recognized detection that has an image.
   const covers = new Map<number, { id: string; score: number }>();
-  for (const { speciesId, detections } of rows) {
-    if (speciesId === null) continue;
+  for (const { detections } of rows) {
     for (const detection of detections) {
-      if (!detection.hasSnapshot || detection.speciesId !== speciesId) continue;
+      const { speciesId } = detection;
+      if (!detection.hasSnapshot || speciesId === null) continue;
       const score = detection.speciesScore ?? 0;
       if (score > (covers.get(speciesId)?.score ?? -1)) covers.set(speciesId, { id: detection.id, score });
     }
@@ -92,10 +107,10 @@ export default defineHandler(async (event): Promise<StatsData> => {
     })),
     visits: rows.map(visit => ({
       siteId: visit.siteId,
-      speciesId: visit.speciesId,
+      species: visit.species.map(({ speciesId, birds }) => ({ id: speciesId, birds })),
       startedAt: visit.startedAt.toISOString(),
       endedAt: visit.endedAt?.toISOString() ?? null,
-      birds: visitBirds(visit),
+      birds: maxSimultaneous(visit.detections.map(item => ({ startedAt: item.startedAt, endedAt: presenceEnd(item) }))),
     })),
   };
 });

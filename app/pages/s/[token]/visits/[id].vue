@@ -32,6 +32,7 @@
 definePageMeta({ auth: false, layout: 'public' });
 
 const t = useTranslate();
+const { formatList } = useFormat();
 const route = useRoute();
 const token = String(route.params.token);
 const base = `/api/public/${token}`;
@@ -43,7 +44,11 @@ const [{ data: page }, { data: visit, error }] = await Promise.all([
 const site = computed(() => (page.value?.kind === 'site' ? page.value.site : null));
 
 const origin = useRequestURL({ xForwardedHost: true, xForwardedProto: true }).origin;
-const title = computed(() => visit.value?.species ?? t('public.notFoundTitle'));
+const title = computed(() =>
+  visit.value
+    ? visitSpeciesLabel(t, formatList, { species: visit.value.species, identifying: false })
+    : t('public.notFoundTitle'),
+);
 useSeoMeta({
   title: () => `${title.value} · Oizo`,
   ogTitle: () => title.value,

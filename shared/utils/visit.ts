@@ -2,18 +2,36 @@ import type { Translate } from './locale';
 import type { SunMoment } from './sun';
 import type { Weather } from './weather';
 
+/** One species seen during a visit, or its birds left without species (`id` empty). */
+export type VisitSpecies = {
+  id: number | null;
+  /** Name in the language of the request, empty for birds without species. */
+  name: string | null;
+  scientificName: string | null;
+  /** Birds of the species seen at the same time, at most. */
+  birds: number;
+  detections: number;
+  /** The model's best confidence for the species. */
+  score: number | null;
+  /** Set by hand, or the model was sure at least once. */
+  sure: boolean;
+  /** Every bird of the species set by hand. */
+  reviewed: boolean;
+  /** Suggested without enough confidence, or not identified: to confirm or correct, once the visit is over. */
+  toReview: boolean;
+  /** Its best image. */
+  coverId: string | null;
+  coverBox: Box | null;
+};
+
+/** A moment of activity on a site: birds of any species, until none has been seen for a while. */
 export type Visit = {
   id: number;
-  speciesId: number | null;
-  /** Name in the language of the request, empty as long as the species is not recognized. */
-  species: string | null;
-  scientificName: string | null;
-  speciesScore: number | null;
+  /** The species seen, the most seen first; birds without species last. */
+  species: VisitSpecies[];
   /** Detections are still waiting to be identified. */
   identifying: boolean;
-  /** Species confirmed or corrected by hand. */
-  reviewed: boolean;
-  /** Species suggested without enough confidence, to confirm or correct. */
+  /** One of its species is to confirm or correct. */
   toReview: boolean;
   favorite: boolean;
   /** Merged or split by hand. */
@@ -24,7 +42,7 @@ export type Visit = {
   startedAt: string;
   /** Empty while the visit is in progress. */
   endedAt: string | null;
-  /** Number of birds seen at the same time, at most. */
+  /** Number of birds seen at the same time, at most, all species together. */
   birds: number;
   /** Detection whose image represents the visit. */
   coverId: string | null;
@@ -58,8 +76,6 @@ export type VisitDetail = Visit & {
   clip: boolean;
   /** Frigate recordings that make up the video, in milliseconds. */
   recordings: Recording[];
-  /** The other visits of the same site at the same time: other species seen alongside. */
-  companions: Visit[];
   /** Neighboring visits of the same site, to merge with. */
   previousId: number | null;
   nextId: number | null;
@@ -71,12 +87,25 @@ export const speciesLabel = (
   { species, identifying }: { species: string | null; identifying: boolean },
 ) => species ?? t(identifying ? 'visit.identifying' : 'visit.unknownSpecies');
 
+/**
+ * A visit's species in words, the most seen first: "Great tit ×3 and Blue tit". Birds without species count as one
+ * more item. `list` joins the items in the reader's language (`formatList`).
+ */
+export const visitSpeciesLabel = (
+  t: Translate,
+  list: (_items: string[]) => string,
+  { species, identifying }: { species: { name: string | null; birds: number }[]; identifying: boolean },
+) => {
+  if (!species.length) return speciesLabel(t, { species: null, identifying });
+  return list(species.map(({ name, birds }) => `${name ?? t('visit.unknownSpecies')}${birds > 1 ? ` ×${birds}` : ''}`));
+};
+
 export type Recording = { start: number; end: number };
 
 /** Margin of the video before and after the visit, in seconds. */
 export const VIDEO_PADDING = 2;
 
-/** A visit's headcount: the largest number of simultaneous detections. */
+/** A headcount: the largest number of simultaneous detections. */
 export const maxSimultaneous = (detections: { startedAt: Date; endedAt: Date | null }[]) => {
   const changes = detections
     .flatMap(({ startedAt, endedAt }) => [
@@ -88,23 +117,6 @@ export const maxSimultaneous = (detections: { startedAt: Date; endedAt: Date | n
 
   let present = 0;
   return changes.reduce((max, { delta }) => Math.max(max, (present += delta)), 0);
-};
-
-/**
- * A visit's headcount, counted on the detections of its species only: an unidentified bird, or one taken for another
- * species, present at the same time may well be another species, which has (or will have) its own visit. A species
- * set by hand on the visit is also set on its detections. A visit without species, or without any detection of its
- * species, counts all of them.
- */
-export const visitBirds = ({
-  speciesId,
-  detections,
-}: {
-  speciesId: number | null;
-  detections: { startedAt: Date; endedAt: Date | null; speciesId: number | null }[];
-}) => {
-  const own = detections.filter(detection => detection.speciesId === speciesId);
-  return maxSimultaneous(speciesId === null || !own.length ? detections : own);
 };
 
 /**

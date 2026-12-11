@@ -5,12 +5,20 @@ import { type Precipitation, precipitationOf, TEMPERATURE_BANDS, temperatureBand
 
 export type StatsVisit = {
   siteId: number;
-  speciesId: number | null;
+  /** The species named during the visit, with their birds seen at the same time, at most. */
+  species: { id: number; birds: number }[];
   startedAt: string;
   endedAt: string | null;
-  /** Birds seen at the same time, at most. */
+  /** Birds seen at the same time, at most, all species together. */
   birds: number;
 };
+
+/** The keys a visit counts in, for the stacked charts: one per species, `other` beyond the colored ones or without. */
+const keysOf = ({ species }: StatsVisit, colored: Map<number, string>) =>
+  species.length ? [...new Set(species.map(({ id }) => keyOf(id, colored)))] : ['other'];
+
+/** Does a species appear in a visit? */
+const has = (visit: StatsVisit, speciesId: number) => visit.species.some(({ id }) => id === speciesId);
 
 export type StatsSpecies = {
   id: number;
@@ -47,9 +55,9 @@ export const stackedPerDay = (visits: StatsVisit[], from: Date, colored: Map<num
     row: { day: date.toDateString() } as Record<string, number | string>,
   }));
   const byDay = new Map(rows.map(({ date, row }) => [date.toDateString(), row]));
-  for (const { startedAt, speciesId } of visits) {
-    const row = byDay.get(new Date(startedAt).toDateString());
-    if (row) countInto(row, keyOf(speciesId, colored));
+  for (const visit of visits) {
+    const row = byDay.get(new Date(visit.startedAt).toDateString());
+    if (row) for (const key of keysOf(visit, colored)) countInto(row, key);
   }
   return rows;
 };
@@ -57,8 +65,8 @@ export const stackedPerDay = (visits: StatsVisit[], from: Date, colored: Map<num
 /** Visits per arrival hour (24 rows), split between the colored species and the others. */
 export const stackedPerHour = (visits: StatsVisit[], colored: Map<number, string>) => {
   const rows = Array.from({ length: 24 }, (_, hour) => ({ hour }) as Record<string, number | string>);
-  for (const { startedAt, speciesId } of visits)
-    countInto(rows[new Date(startedAt).getHours()]!, keyOf(speciesId, colored));
+  for (const visit of visits)
+    for (const key of keysOf(visit, colored)) countInto(rows[new Date(visit.startedAt).getHours()]!, key);
   return rows;
 };
 
@@ -135,13 +143,16 @@ export const weekHourGrid = (visits: { startedAt: string }[]) => {
 export const topSpecies = ({ species, visits }: StatsData) =>
   species
     .map(({ id, name }) => {
-      const own = visits.filter(visit => visit.speciesId === id);
+      const own = visits.filter(visit => has(visit, id));
       return {
         id,
         name,
         visits: own.length,
         presence: presence(own),
-        birds: own.reduce((max, visit) => Math.max(max, visit.birds), 0),
+        birds: own.reduce(
+          (max, visit) => Math.max(max, ...visit.species.flatMap(item => (item.id === id ? [item.birds] : []))),
+          0,
+        ),
       };
     })
     .filter(item => item.visits)
@@ -150,17 +161,16 @@ export const topSpecies = ({ species, visits }: StatsData) =>
 /** Number of different species seen each day, days without visits included. */
 export const speciesPerDay = (visits: StatsVisit[], from: Date, now = new Date()) => {
   const species = new Map<string, Set<number>>();
-  for (const { startedAt, speciesId } of visits) {
-    if (speciesId === null) continue;
-    const day = new Date(startedAt).toDateString();
-    species.set(day, (species.get(day) ?? new Set()).add(speciesId));
+  for (const visit of visits) {
+    const day = new Date(visit.startedAt).toDateString();
+    for (const { id } of visit.species) species.set(day, (species.get(day) ?? new Set()).add(id));
   }
   return visitsPerDay([], from, now).map(({ date }) => ({ date, value: species.get(date.toDateString())?.size ?? 0 }));
 };
 
 /** For each species, its visits hour by hour (24 counts), in the given order. */
 export const speciesPerHour = (visits: StatsVisit[], speciesIds: number[]) =>
-  speciesIds.map(id => visitsPerHour(visits.filter(visit => visit.speciesId === id)));
+  speciesIds.map(id => visitsPerHour(visits.filter(visit => has(visit, id))));
 
 /**
  * Arrivals: the first visit of each species over the period, from most recent to oldest.
@@ -168,9 +178,8 @@ export const speciesPerHour = (visits: StatsVisit[], speciesIds: number[]) =>
  */
 export const arrivals = ({ species, visits }: StatsData) => {
   const first = new Map<number, string>();
-  for (const { speciesId, startedAt } of visits) {
-    if (speciesId !== null && (!first.has(speciesId) || startedAt < first.get(speciesId)!))
-      first.set(speciesId, startedAt);
+  for (const { species, startedAt } of visits) {
+    for (const { id } of species) if (!first.has(id) || startedAt < first.get(id)!) first.set(id, startedAt);
   }
   return species
     .flatMap(({ id, name, firstSeenAt }) => {
@@ -181,9 +190,8 @@ export const arrivals = ({ species, visits }: StatsData) => {
 };
 
 /**
- * The most birds present at once on a site: the headcounts of its visits that overlap in time add up, since several
- * species at the feeder at the same time each have their own visit (3 blue tits and 2 great tits: 5). Each visit
- * brings its own largest headcount, so this may slightly overestimate a crowd whose peaks did not coincide.
+ * The most birds present at once on a site: each visit's headcount, all species together. Visits of a site only
+ * overlap once merged or split by hand: their headcounts then add up.
  */
 export const maxTogether = (visits: StatsVisit[]) => {
   const bySite = new Map<number, StatsVisit[]>();
@@ -206,8 +214,8 @@ export const maxTogether = (visits: StatsVisit[]) => {
 /** The largest number of birds seen together: over the period (all species together), and per species. */
 export const maxBirds = (visits: StatsVisit[]) => {
   const bySpecies = new Map<number, number>();
-  for (const { speciesId, birds } of visits) {
-    if (speciesId !== null) bySpecies.set(speciesId, Math.max(bySpecies.get(speciesId) ?? 0, birds));
+  for (const { species } of visits) {
+    for (const { id, birds } of species) bySpecies.set(id, Math.max(bySpecies.get(id) ?? 0, birds));
   }
   return { overall: maxTogether(visits), bySpecies };
 };

@@ -27,15 +27,17 @@ test('follows a bird from Frigate to a corrected visit', async ({ page, goto, pu
   await expect(page).toHaveURL(/\/visits\/\d+/);
   await expect(page.getByRole('heading', { name: STUB_SPECIES })).toBeVisible();
   await expect(page.getByText('Parus major')).toBeVisible();
+  // The model was sure: nothing to review.
+  await expect(page.getByText(text('review.which'))).toBeHidden();
   // The image comes from Frigate, through the application.
   const poster = await page.locator('video').getAttribute('poster');
   expect(poster).toBeTruthy();
   expect((await page.request.get(poster!)).ok()).toBe(true);
 
-  // One gesture to correct it.
-  await page.getByRole('button', { name: text('review.other') }).click();
+  // Corrected all the same.
+  await page.getByRole('button', { name: text('visit.changeSpecies') }).click();
   await page.getByPlaceholder(text('review.search')).fill('Periparus ater');
   await page.getByRole('option', { name: /Coal tit/ }).click();
   await expect(page.getByRole('heading', { name: 'Coal tit' })).toBeVisible();
-  await expect(page.getByText(text('visit.confirmed'))).toBeVisible();
+  await expect(page.getByLabel(text('visit.confirmed'))).toBeVisible();
 });

@@ -1,4 +1,4 @@
-import { and, eq, gte, isNotNull, isNull, lt, lte, ne, or } from 'drizzle-orm';
+import { and, eq, gte, isNotNull, lt, lte, ne, or } from 'drizzle-orm';
 import {
   RARE_OCCURRENCES,
   REVIEW_REMINDER_THRESHOLD,
@@ -8,7 +8,7 @@ import {
   type NotificationType,
 } from '../../shared/utils/notification';
 import type { Locale } from '../../shared/utils/locale';
-import { siteSpeciesTable, siteTable, speciesTable, visitTable } from '../database/schema';
+import { siteSpeciesTable, siteTable, speciesTable, visitSpeciesTable, visitTable } from '../database/schema';
 import { useDrizzle } from './drizzle';
 import { translator } from './i18n';
 import { getSettings } from './settings';
@@ -30,8 +30,9 @@ export type NotificationDraft = {
   render: (_locale: Locale) => NotificationText;
 };
 
-/** A species kept to judge novelty: the model is sure of it, or someone confirmed it. */
-const trusted = (sureScore: number) => or(isNotNull(visitTable.reviewedAt), gte(visitTable.speciesScore, sureScore));
+/** A species kept to judge novelty: the model is sure of it, or someone set it by hand. */
+const trusted = (sureScore: number) =>
+  or(eq(visitSpeciesTable.reviewed, true), gte(visitSpeciesTable.score, sureScore));
 
 /**
  * The notifications that recent, settled visits deserve: no more detections will change them. Each
@@ -44,8 +45,9 @@ export const visitDrafts = (now: Date): NotificationDraft[] => {
 
   const candidates = db
     .select({ visit: visitTable, species: speciesTable, site: siteTable })
-    .from(visitTable)
-    .innerJoin(speciesTable, eq(visitTable.speciesId, speciesTable.id))
+    .from(visitSpeciesTable)
+    .innerJoin(visitTable, eq(visitSpeciesTable.visitId, visitTable.id))
+    .innerJoin(speciesTable, eq(visitSpeciesTable.speciesId, speciesTable.id))
     .innerJoin(siteTable, eq(visitTable.siteId, siteTable.id))
     .where(
       and(
@@ -64,11 +66,12 @@ export const visitDrafts = (now: Date): NotificationDraft[] => {
     // The last earlier visit of the same species on this site.
     const previous = db
       .select({ endedAt: visitTable.endedAt, startedAt: visitTable.startedAt })
-      .from(visitTable)
+      .from(visitSpeciesTable)
+      .innerJoin(visitTable, eq(visitSpeciesTable.visitId, visitTable.id))
       .where(
         and(
           eq(visitTable.siteId, site.id),
-          eq(visitTable.speciesId, species.id),
+          eq(visitSpeciesTable.speciesId, species.id),
           lt(visitTable.startedAt, visit.startedAt),
           ne(visitTable.id, visit.id),
           trusted(sureSpeciesScore),
@@ -152,17 +155,21 @@ export const visitDrafts = (now: Date): NotificationDraft[] => {
   return drafts;
 };
 
-/** The reminder of visits to review, once a day, when they pile up. */
+/** The reminder of visits to review, once a day, when they pile up: species suggested without enough confidence. */
 export const reviewDraft = async (now: Date): Promise<NotificationDraft | null> => {
-  const count = await useDrizzle().$count(
-    visitTable,
-    and(
-      isNull(visitTable.reviewedAt),
-      isNotNull(visitTable.speciesScore),
-      lt(visitTable.speciesScore, getSettings().sureSpeciesScore),
-      gte(visitTable.startedAt, new Date(now.getTime() - 14 * DAY)),
-    ),
-  );
+  const count = useDrizzle()
+    .selectDistinct({ id: visitTable.id })
+    .from(visitSpeciesTable)
+    .innerJoin(visitTable, eq(visitSpeciesTable.visitId, visitTable.id))
+    .where(
+      and(
+        eq(visitSpeciesTable.reviewed, false),
+        isNotNull(visitSpeciesTable.score),
+        lt(visitSpeciesTable.score, getSettings().sureSpeciesScore),
+        gte(visitTable.startedAt, new Date(now.getTime() - 14 * DAY)),
+      ),
+    )
+    .all().length;
   if (count < REVIEW_REMINDER_THRESHOLD) return null;
   return {
     type: 'to_review',

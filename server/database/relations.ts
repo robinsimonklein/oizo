@@ -8,7 +8,11 @@ export const relations = defineRelations(schema, r => ({
   visitTable: {
     site: r.one.siteTable({ from: r.visitTable.siteId, to: r.siteTable.id, optional: false }),
     detections: r.many.detectionTable(),
-    species: r.one.speciesTable({ from: r.visitTable.speciesId, to: r.speciesTable.id }),
+    species: r.many.visitSpeciesTable(),
+  },
+  visitSpeciesTable: {
+    visit: r.one.visitTable({ from: r.visitSpeciesTable.visitId, to: r.visitTable.id, optional: false }),
+    species: r.one.speciesTable({ from: r.visitSpeciesTable.speciesId, to: r.speciesTable.id, optional: false }),
   },
   detectionTable: {
     visit: r.one.visitTable({ from: r.detectionTable.visitId, to: r.visitTable.id }),

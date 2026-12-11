@@ -2,7 +2,7 @@
   <section class="border-default overflow-hidden rounded-lg border">
     <header class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 px-4 py-3">
       <h3 class="text-highlighted font-semibold">{{ t('review.which') }}</h3>
-      <p class="text-muted text-sm">{{ t('review.whichHint') }}</p>
+      <p class="text-muted text-sm">{{ hint }}</p>
     </header>
 
     <!-- The model's choices, the likeliest first: one click (or one key) confirms or corrects. -->
@@ -69,9 +69,9 @@
     </ol>
 
     <footer class="border-default flex items-center justify-between gap-2 border-t px-2 py-1.5">
-      <SpeciesPicker v-model:open="open" :site-id="visit.siteId" @select="save">
+      <SpeciesPicker v-model:open="open" :site-id="siteId" :description="hint" @select="save">
         <UButton
-          :label="visit.species ? t('review.other') : t('review.name')"
+          :label="group.id ? t('review.other') : t('review.name')"
           icon="i-lucide-search"
           color="neutral"
           variant="ghost"
@@ -94,31 +94,39 @@
 </template>
 
 <script setup lang="ts">
-// Confirm or correct a visit's species in one gesture: the model's species, one of its other guesses, or the search.
-// With `shortcuts`, the keyboard is enough (Enter, the number of a choice, /).
-const props = defineProps<{ visit: Visit; shortcuts?: boolean; dismissable?: boolean }>();
+// Confirm or correct in one gesture the species of a visit's birds that the model suggested as one species (or could
+// not name): the model's species, one of its other guesses, or the search. With `shortcuts`, the keyboard is enough
+// (Enter, the number of a choice, /).
+const props = defineProps<{
+  visitId: number;
+  siteId: number;
+  /** The birds to name: those suggested as this species, or left unnamed. */
+  group: VisitSpecies;
+  shortcuts?: boolean;
+  dismissable?: boolean;
+}>();
 const emit = defineEmits<{ reviewed: []; dismiss: [] }>();
 
 const t = useTranslate();
 const toast = useToast();
 const { formatPercent } = useFormat();
 const open = ref(false);
+const hint = computed(() =>
+  props.group.name ? t('review.whichHintSpecies', { species: props.group.name }) : t('review.whichHintUnnamed'),
+);
 const saving = ref<number>();
 
 const { data: suggestions } = useFetch<{ id: number; name: string; score: number | null }[]>(
-  () => `/api/visits/${props.visit.id}/suggestions`,
-  { server: false, default: () => [] },
+  () => `/api/visits/${props.visitId}/suggestions`,
+  { query: computed(() => (props.group.id ? { from: props.group.id } : {})), server: false, default: () => [] },
 );
 
 // Three choices at most, the model's species included.
 const CHOICES = 3;
 
 const choices = computed(() => {
-  const { speciesId, species, speciesScore, reviewed } = props.visit;
-  const current =
-    speciesId && species && !reviewed
-      ? [{ id: speciesId, name: species, score: speciesScore, current: true, key: 'enter' }]
-      : [];
+  const { id, name, score, reviewed } = props.group;
+  const current = id && name && !reviewed ? [{ id, name, score, current: true, key: 'enter' }] : [];
   const others = suggestions.value.slice(0, CHOICES - current.length).map((suggestion, index) => ({
     ...suggestion,
     current: false,
@@ -131,7 +139,10 @@ const save = async (speciesId: number) => {
   if (saving.value) return;
   saving.value = speciesId;
   try {
-    await $fetch(`/api/visits/${props.visit.id}/species`, { method: 'PUT', body: { speciesId } });
+    await $fetch(`/api/visits/${props.visitId}/species`, {
+      method: 'PUT',
+      body: { speciesId, from: props.group.id },
+    });
     open.value = false;
     emit('reviewed');
   } catch {
@@ -144,7 +155,7 @@ const save = async (speciesId: number) => {
 const shortcutKeys = computed(() =>
   props.shortcuts && !open.value
     ? {
-        enter: () => props.visit.speciesId && !props.visit.reviewed && save(props.visit.speciesId),
+        enter: () => props.group.id && !props.group.reviewed && save(props.group.id),
         '/': () => (open.value = true),
         ...Object.fromEntries(
           choices.value.filter(choice => !choice.current).map(choice => [choice.key, () => save(choice.id)]),
