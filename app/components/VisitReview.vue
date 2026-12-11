@@ -1,134 +1,141 @@
 <template>
-  <section class="flex flex-wrap items-center gap-x-2.5 gap-y-2 px-3 py-2.5" :aria-label="t('review.which')">
-    <!-- One of several species to review: which one, and the way to the others. -->
-    <nav v-if="count && count > 1" class="flex shrink-0 items-center" :aria-label="t('visits.toReview')">
-      <UButton
-        icon="i-lucide-chevron-left"
-        color="neutral"
-        variant="ghost"
-        size="xs"
-        :aria-label="t('review.previous')"
-        @click="emit('go', -1)"
-      />
-      <span class="text-muted px-0.5 text-xs tabular-nums">
-        <span class="text-highlighted font-medium">{{ position }}</span> / {{ count }}
-      </span>
-      <UButton
-        icon="i-lucide-chevron-right"
-        color="neutral"
-        variant="ghost"
-        size="xs"
-        :aria-label="t('review.next')"
-        @click="emit('go', 1)"
-      />
-    </nav>
-
-    <!-- The birds to name, as the model saw them: a click plays the video from the bird's arrival. -->
-    <ul v-if="birds.length" class="flex shrink-0 gap-1">
-      <li v-for="bird in birds.slice(0, SHOWN)" :key="bird.id">
-        <button
-          type="button"
-          class="hover:ring-accented block cursor-pointer rounded-md ring-2 ring-transparent"
-          :aria-label="t('visit.playBird')"
-          @click="emit('play', bird.at)"
-        >
-          <VisitThumbnail :detection-id="bird.hasSnapshot ? bird.id : null" class="size-10!" />
-        </button>
-      </li>
-      <li v-if="birds.length > SHOWN" class="text-muted self-center text-xs tabular-nums">
-        +{{ birds.length - SHOWN }}
-      </li>
-    </ul>
-
-    <!-- The model's species, with a picture to compare the birds with (larger when hovered). -->
-    <div class="flex min-w-0 grow basis-40 items-center gap-2">
-      <template v-if="current">
-        <SpeciesReference
-          :species-id="current.id"
-          :name="current.name"
-          :detection-id="data.referenceId"
-          class="size-10!"
-        />
-      </template>
-      <p class="min-w-0 leading-tight">
-        <span class="text-highlighted line-clamp-2 font-medium">
-          {{ current ? `${current.name} ?` : t('review.which') }}
-        </span>
-        <span class="text-muted block truncate text-xs tabular-nums">
-          {{ t('review.birds', { count: birds.length }) }}
-          <template v-if="current?.score"> · {{ formatPercent(current.score) }}</template>
-        </span>
-      </p>
-    </div>
-
-    <div class="flex flex-wrap items-center gap-1.5">
-      <UButton
-        v-if="current"
-        :label="t('review.confirm')"
-        icon="i-lucide-check"
-        size="sm"
-        class="h-8"
-        :loading="saving === current.id"
-        :disabled="saving !== undefined"
-        @click="save(current.id)"
-      >
-        <template v-if="shortcuts" #trailing><UKbd value="enter" size="sm" /></template>
-      </UButton>
-
-      <!-- Everything else it may be: the model's other guesses, any species, or no bird at all. -->
-      <UPopover v-model:open="more" :content="{ align: 'end' }">
+  <section class="@container" :aria-label="t('review.which')">
+    <div class="flex flex-wrap items-center gap-x-2.5 gap-y-2 px-3 py-2.5">
+      <!-- One of several species to review: which one, and the way to the others. -->
+      <nav v-if="count && count > 1" class="flex shrink-0 items-center" :aria-label="t('visits.toReview')">
         <UButton
-          :label="current ? t('review.other') : t('review.name')"
-          trailing-icon="i-lucide-chevron-down"
-          :color="current ? 'neutral' : 'primary'"
-          :variant="current ? 'subtle' : 'solid'"
-          size="sm"
-          class="h-8"
+          icon="i-lucide-chevron-left"
+          color="neutral"
+          variant="ghost"
+          size="xs"
+          :aria-label="t('review.previous')"
+          @click="emit('go', -1)"
         />
-        <template #content>
-          <div class="w-72 max-w-[calc(100vw-2rem)] p-1">
-            <button
-              v-for="choice in others"
-              :key="choice.id"
-              type="button"
-              class="hover:bg-elevated flex w-full cursor-pointer items-center gap-2.5 rounded-md p-1.5 text-start text-sm disabled:cursor-default"
-              :disabled="saving !== undefined"
-              @click="save(choice.id)"
-            >
-              <SpeciesReference
-                :species-id="choice.id"
-                :name="choice.name"
-                :detection-id="choice.referenceId"
-                class="size-10!"
-              />
-              <span class="min-w-0 grow">
-                <span class="block truncate">{{ choice.name }}</span>
-                <span v-if="choice.score !== null" class="text-muted text-xs tabular-nums">
-                  {{ formatPercent(choice.score) }}
-                </span>
-              </span>
-              <UIcon v-if="saving === choice.id" name="i-lucide-loader-circle" class="text-muted size-4 animate-spin" />
-              <UKbd v-else-if="shortcuts" :value="choice.key" size="sm" />
-            </button>
-            <USeparator v-if="others.length" class="my-1" />
-            <button type="button" :class="ITEM" @click="search">
-              <UIcon name="i-lucide-search" class="text-dimmed size-4" />
-              <span class="grow">{{ t('review.search') }}</span>
-              <UKbd v-if="shortcuts" value="/" size="sm" />
-            </button>
-            <button type="button" :class="ITEM" @click="dismiss">
-              <UIcon name="i-lucide-ban" class="text-dimmed size-4" />
-              <span class="grow">{{ t('visit.notABird') }}</span>
-              <UKbd v-if="shortcuts" value="x" size="sm" />
-            </button>
-          </div>
-        </template>
-      </UPopover>
-      <!-- What the page adds: skipping. -->
-      <slot />
-    </div>
+        <span class="text-muted px-0.5 text-xs tabular-nums">
+          <span class="text-highlighted font-medium">{{ position }}</span> / {{ count }}
+        </span>
+        <UButton
+          icon="i-lucide-chevron-right"
+          color="neutral"
+          variant="ghost"
+          size="xs"
+          :aria-label="t('review.next')"
+          @click="emit('go', 1)"
+        />
+      </nav>
 
-    <SpeciesPicker v-model:open="open" :site-id="siteId" :description="hint" @select="save" />
+      <!-- The birds to name, as the model saw them: a click plays the video from the bird's arrival. -->
+      <ul v-if="birds.length" class="flex shrink-0 gap-1">
+        <li v-for="bird in birds.slice(0, SHOWN)" :key="bird.id">
+          <button
+            type="button"
+            class="hover:ring-accented block cursor-pointer rounded-md ring-2 ring-transparent"
+            :aria-label="t('visit.playBird')"
+            @click="emit('play', bird.at)"
+          >
+            <VisitThumbnail :detection-id="bird.hasSnapshot ? bird.id : null" class="size-10!" />
+          </button>
+        </li>
+        <li v-if="birds.length > SHOWN" class="text-muted self-center text-xs tabular-nums">
+          +{{ birds.length - SHOWN }}
+        </li>
+      </ul>
+
+      <!-- The model's species, with a picture to compare the birds with (larger when hovered). -->
+      <div class="flex min-w-0 grow basis-40 items-center gap-2">
+        <template v-if="current">
+          <SpeciesReference
+            :species-id="current.id"
+            :name="current.name"
+            :detection-id="data.referenceId"
+            class="size-10!"
+          />
+        </template>
+        <p class="min-w-0 leading-tight">
+          <span class="text-highlighted line-clamp-2 font-medium">
+            {{ current ? `${current.name}\u00A0?` : t('review.which') }}
+          </span>
+          <span class="text-muted block truncate text-xs tabular-nums">
+            {{ t('review.birds', { count: birds.length }) }}
+            <template v-if="current?.score"> · {{ formatPercent(current.score) }}</template>
+          </span>
+        </p>
+      </div>
+
+      <!-- Where the line is narrow (a phone), the buttons take the line under, sharing its width. -->
+      <div class="flex flex-wrap items-center gap-1.5 @max-lg:w-full">
+        <UButton
+          v-if="current"
+          :label="t('review.confirm')"
+          icon="i-lucide-check"
+          size="sm"
+          class="h-8 @max-lg:flex-1 @max-lg:justify-center"
+          :loading="saving === current.id"
+          :disabled="saving !== undefined"
+          @click="save(current.id)"
+        >
+          <template v-if="shortcuts" #trailing><UKbd value="enter" size="sm" /></template>
+        </UButton>
+
+        <!-- Everything else it may be: the model's other guesses, any species, or no bird at all. -->
+        <UPopover v-model:open="more" :content="{ align: 'end' }">
+          <UButton
+            :label="current ? t('review.other') : t('review.name')"
+            trailing-icon="i-lucide-chevron-down"
+            :color="current ? 'neutral' : 'primary'"
+            :variant="current ? 'subtle' : 'solid'"
+            size="sm"
+            class="h-8 @max-lg:flex-1 @max-lg:justify-center"
+          />
+          <template #content>
+            <div class="w-72 max-w-[calc(100vw-2rem)] p-1">
+              <button
+                v-for="choice in others"
+                :key="choice.id"
+                type="button"
+                class="hover:bg-elevated flex w-full cursor-pointer items-center gap-2.5 rounded-md p-1.5 text-start text-sm disabled:cursor-default"
+                :disabled="saving !== undefined"
+                @click="save(choice.id)"
+              >
+                <SpeciesReference
+                  :species-id="choice.id"
+                  :name="choice.name"
+                  :detection-id="choice.referenceId"
+                  class="size-10!"
+                />
+                <span class="min-w-0 grow">
+                  <span class="block truncate">{{ choice.name }}</span>
+                  <span v-if="choice.score !== null" class="text-muted text-xs tabular-nums">
+                    {{ formatPercent(choice.score) }}
+                  </span>
+                </span>
+                <UIcon
+                  v-if="saving === choice.id"
+                  name="i-lucide-loader-circle"
+                  class="text-muted size-4 animate-spin"
+                />
+                <UKbd v-else-if="shortcuts" :value="choice.key" size="sm" />
+              </button>
+              <USeparator v-if="others.length" class="my-1" />
+              <button type="button" :class="ITEM" @click="search">
+                <UIcon name="i-lucide-search" class="text-dimmed size-4" />
+                <span class="grow">{{ t('review.search') }}</span>
+                <UKbd v-if="shortcuts" value="/" size="sm" />
+              </button>
+              <button type="button" :class="ITEM" @click="dismiss">
+                <UIcon name="i-lucide-ban" class="text-dimmed size-4" />
+                <span class="grow">{{ t('visit.notABird') }}</span>
+                <UKbd v-if="shortcuts" value="x" size="sm" />
+              </button>
+            </div>
+          </template>
+        </UPopover>
+        <!-- What the page adds: skipping. -->
+        <slot />
+      </div>
+
+      <SpeciesPicker v-model:open="open" :site-id="siteId" :description="hint" @select="save" />
+    </div>
   </section>
 </template>
 
