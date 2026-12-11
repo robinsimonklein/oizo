@@ -18,6 +18,12 @@ export const brokerStatus = (): BrokerStatus => ({ ...status });
 
 const message = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
+/**
+ * Wait before trying Frigate's history again after the `attempt`-th failure (from 1): Frigate often starts with the
+ * application (same compose, host reboot) and takes a while to answer. 5 s, doubled each time, 5 min at most.
+ */
+export const backfillRetryDelay = (attempt: number) => Math.min(5_000 * 2 ** (attempt - 1), 5 * 60_000);
+
 /** The settings the connection depends on: any other change does not restart it. */
 export const brokerKey = ({ mqttUrl, mqttUsername, mqttPassword, mqttTopicPrefix, frigateUrl }: Settings) =>
   JSON.stringify([mqttUrl, mqttUsername, mqttPassword, mqttTopicPrefix, frigateUrl]);
@@ -49,20 +55,30 @@ export const startIngestion = async () => {
   // Events from a client replaced in the meantime are ignored.
   const isCurrent = () => client === current;
 
-  // What happened while the application was not listening is caught up on every connection.
+  // What happened while the application was not listening is caught up on every connection, and tried again until
+  // Frigate answers.
   let backfilling = false;
+  let failures = 0;
+  let retry: ReturnType<typeof setTimeout> | undefined;
   const backfill = async () => {
-    if (!frigateUrl || backfilling) return;
+    clearTimeout(retry);
+    if (!frigateUrl || backfilling || !isCurrent()) return;
     backfilling = true;
     try {
       const count = await backfillDetections(frigateUrl);
+      failures = 0;
       logger.info(`Frigate history replayed (${count} detections)`);
     } catch (error) {
-      logger.warn(`Could not read Frigate history: ${message(error)}`);
+      failures++;
+      const delay = backfillRetryDelay(failures);
+      logger.warn(`Could not read Frigate history: ${message(error)}. New attempt in ${delay / 1000} s`);
+      retry = setTimeout(() => void backfill(), delay);
+      retry.unref?.();
     } finally {
       backfilling = false;
     }
   };
+  current.on('end', () => clearTimeout(retry));
 
   current.on('connect', () => {
     if (!isCurrent()) return;
