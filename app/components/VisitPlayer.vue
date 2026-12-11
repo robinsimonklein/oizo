@@ -7,7 +7,7 @@
     <div
       ref="stage"
       tabindex="0"
-      class="relative bg-black outline-none"
+      class="@container relative bg-black outline-none"
       :class="isFullscreen ? 'h-full' : 'aspect-video max-h-[max(14rem,calc(100dvh-16rem))] w-full'"
       @keydown="onKey"
       @pointermove="wake"
@@ -83,6 +83,7 @@
           moves the video; hovering says who is there at that moment.
         -->
         <div
+          ref="slider"
           role="slider"
           class="group/bar relative cursor-pointer touch-none py-1.5"
           :aria-label="t('player.position')"
@@ -119,16 +120,25 @@
             :style="{ left: `${progress}%` }"
           />
 
+          <!-- Kept inside the bar's width, whatever its own. -->
           <div
             v-if="hover !== null && total"
-            class="pointer-events-none absolute bottom-full mb-1 flex -translate-x-1/2 flex-col items-center gap-1.5 rounded-lg bg-black/80 p-1.5 text-xs backdrop-blur-sm"
-            :style="{ left: `${Math.min(Math.max(hover * 100, 14), 86)}%` }"
+            ref="bubble"
+            class="pointer-events-none absolute bottom-full mb-1 flex -translate-x-1/2 flex-col items-center gap-1.5 rounded-lg bg-black/80 p-1.5 text-xs backdrop-blur-sm @max-lg:gap-1"
+            :style="{ left: `${bubbleLeft}px` }"
           >
-            <!-- One line per bird: its image, then its name in full. -->
-            <ul v-if="hovered.length" class="space-y-1 self-stretch">
-              <li v-for="item in hovered" :key="item.id" class="flex items-center gap-2 pe-1.5">
-                <VisitThumbnail :base="base" :detection-id="item.hasSnapshot ? item.id : null" class="size-10!" />
-                <span class="flex items-center gap-1.5 text-sm font-medium whitespace-nowrap">
+            <!--
+              One line per bird: its image, then its name in full. In a small player (a phone) the names alone, so
+              that they fit over the image.
+            -->
+            <ul v-if="hovered.length" class="space-y-1 self-stretch @max-lg:space-y-0.5">
+              <li v-for="item in hovered" :key="item.id" class="flex items-center gap-2 pe-1.5 @max-lg:ps-1">
+                <VisitThumbnail
+                  :base="base"
+                  :detection-id="item.hasSnapshot ? item.id : null"
+                  class="size-10! @max-lg:hidden"
+                />
+                <span class="flex items-center gap-1.5 text-sm font-medium whitespace-nowrap @max-lg:text-xs">
                   <span class="size-2 shrink-0 rounded-full" :style="{ background: item.color }" />
                   {{ item.species ?? t(item.identifying ? 'visit.identifying' : 'visit.unknownSpecies') }}
                 </span>
@@ -375,6 +385,14 @@ const ratioOf = (event: PointerEvent) => {
 };
 const hover = ref<number | null>(null);
 const bar = useScrub(ratio => moveTo(ratio * total.value));
+// Where the bubble naming the birds is centered: over the pointer, without going past the bar's ends.
+const { width: sliderWidth } = useElementSize(useTemplateRef('slider'));
+const { width: bubbleWidth } = useElementSize(useTemplateRef('bubble'), undefined, { box: 'border-box' });
+const bubbleLeft = computed(() => {
+  const half = bubbleWidth.value / 2;
+  const at = (hover.value ?? 0) * sliderWidth.value;
+  return Math.max(Math.min(at, sliderWidth.value - half), half);
+});
 
 const rates = computed(() =>
   [0.25, 0.5, 1, 2].map(value => ({
