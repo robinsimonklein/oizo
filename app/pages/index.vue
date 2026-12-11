@@ -80,7 +80,10 @@ const latest = computed(() => visits.value.slice(0, 6));
 
 const counters = computed(() => [
   { label: t('nav.visits'), value: today.value?.length },
-  { label: t('nav.species'), value: today.value && new Set(today.value.flatMap(visit => visit.species.flatMap(item => item.id ?? []))).size },
+  {
+    label: t('nav.species'),
+    value: today.value && new Set(today.value.flatMap(visit => visit.species.flatMap(item => item.id ?? []))).size,
+  },
   { label: t('visits.toReview'), value: today.value?.filter(visit => visit.toReview).length, to: '/visits/review' },
 ]);
 

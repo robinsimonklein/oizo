@@ -1,4 +1,4 @@
-import { and, eq, gte, inArray, isNotNull, isNull, lte, or } from 'drizzle-orm';
+import { and, eq, gte, inArray, isNull, lte, or } from 'drizzle-orm';
 import { cameraTable, detectionTable, visitSpeciesTable, visitTable } from '../database/schema';
 import type { useDrizzle } from './drizzle';
 import { endOf, groupSightings, MAX_OPEN, presencesOf } from './grouping';
@@ -161,27 +161,4 @@ export const refreshVisit = (tx: Transaction, visitId: number) => {
 
   tx.update(visitTable).set(timesOf(detections)).where(eq(visitTable.id, visitId)).run();
   writeSpecies(tx, visitId, detections);
-};
-
-/**
- * Regroups every detection of every site, oldest first: after a change of what a visit is. Visits merged or split by
- * hand keep their detections, and only have their species recomputed.
- */
-export const regroupAllVisits = (tx: Transaction) => {
-  for (const { id } of tx.select({ id: visitTable.id }).from(visitTable).where(isNotNull(visitTable.lockedAt)).all())
-    refreshVisit(tx, id);
-
-  const { visitGapSeconds } = getSettings();
-  const gap = visitGapSeconds * 1000;
-  let end = -Infinity;
-  for (const detection of tx
-    .select()
-    .from(detectionTable)
-    .where(isNull(detectionTable.dismissedAt))
-    .orderBy(detectionTable.cameraId, detectionTable.startedAt)
-    .all()) {
-    // One regrouping covers the whole presence around a detection: the next ones within it have nothing to change.
-    if (detection.startedAt.getTime() - end > gap) regroupVisits(tx, detection.id);
-    end = Math.max(end, endOf(detection));
-  }
 };
