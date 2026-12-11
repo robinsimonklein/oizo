@@ -837,5 +837,15 @@
     "visitDescription": "{species} bei {site}",
     "siteDescription": "Die bei {site} beobachteten Vögel",
     "allVisits": "Zurück zu {site}"
+  },
+  "player": {
+    "play": "Abspielen",
+    "pause": "Pause",
+    "mute": "Ton aus",
+    "unmute": "Ton an",
+    "fullscreen": "Vollbild",
+    "exitFullscreen": "Vollbild beenden",
+    "speed": "Wiedergabegeschwindigkeit",
+    "position": "Position im Video"
   }
 }

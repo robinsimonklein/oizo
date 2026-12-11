@@ -1,27 +1,132 @@
 <template>
-  <div class="bg-muted border-default relative aspect-video shrink-0 overflow-hidden rounded-lg border">
-    <video
-      ref="video"
-      :poster="poster"
-      controls
-      playsinline
-      muted
-      preload="metadata"
-      class="size-full"
-      @play="started = true"
-      @durationchange="duration = video?.duration ?? 0"
-      @loadedmetadata="start !== undefined && seek(start)"
-      @timeupdate="current = video?.currentTime ?? 0"
-    />
-    <!-- On the poster only: the video moves on. -->
-    <BirdFrame v-if="frame && poster && !started" :box="frame" />
-    <UBadge
-      v-if="unavailable"
-      :label="t('visit.videoUnavailable')"
-      color="neutral"
-      variant="solid"
-      class="absolute inset-s-2 top-2"
-    />
+  <div class="border-default overflow-hidden rounded-lg border">
+    <!-- The video with its own controls: this part goes full screen. -->
+    <div
+      ref="stage"
+      tabindex="0"
+      class="bg-default flex flex-col outline-none"
+      :class="isFullscreen ? 'h-full' : ''"
+      @keydown="onKey"
+    >
+      <div class="relative bg-black" :class="isFullscreen ? 'min-h-0 grow' : 'aspect-video'">
+        <video
+          ref="video"
+          :poster="poster"
+          playsinline
+          muted
+          preload="metadata"
+          class="size-full cursor-pointer object-contain"
+          @click="toggle"
+          @play="
+            started = true;
+            playing = true;
+          "
+          @pause="playing = false"
+          @waiting="waiting = true"
+          @playing="waiting = false"
+          @canplay="waiting = false"
+          @durationchange="duration = video?.duration ?? 0"
+          @loadedmetadata="start !== undefined && seek(start)"
+          @timeupdate="sync"
+          @seeked="sync"
+          @volumechange="muted = video?.muted ?? true"
+          @ratechange="rate = video?.playbackRate ?? 1"
+        />
+        <!-- On the poster only: the video moves on. -->
+        <BirdFrame v-if="frame && poster && !started" :box="frame" />
+        <button
+          v-if="!started && !unavailable"
+          type="button"
+          class="absolute top-1/2 left-1/2 flex size-14 -translate-1/2 cursor-pointer items-center justify-center rounded-full bg-black/60 text-white backdrop-blur-sm hover:bg-black/75"
+          :aria-label="t('player.play')"
+          @click="toggle"
+        >
+          <UIcon name="i-lucide-play" class="ms-0.5 size-6" />
+        </button>
+        <UIcon
+          v-else-if="waiting && playing"
+          name="i-lucide-loader-circle"
+          class="pointer-events-none absolute top-1/2 left-1/2 size-8 -translate-1/2 animate-spin text-white"
+        />
+        <UBadge
+          v-if="unavailable"
+          :label="t('visit.videoUnavailable')"
+          color="neutral"
+          variant="solid"
+          class="absolute inset-s-2 top-2"
+        />
+      </div>
+
+      <!-- Where the video is, edge to edge like the rows drawn under it: a press or a drag moves it. -->
+      <div
+        role="slider"
+        class="group/bar relative h-3 cursor-pointer touch-none"
+        :aria-label="t('player.position')"
+        :aria-valuemin="0"
+        :aria-valuemax="Math.round(total)"
+        :aria-valuenow="Math.round(current)"
+        :aria-valuetext="clock(current)"
+        v-on="bar.handlers"
+        @pointermove="hover = ratioOf($event)"
+        @pointerleave="hover = null"
+      >
+        <div class="bg-accented absolute inset-x-0 top-0 h-1 group-hover/bar:h-1.5">
+          <div class="bg-primary h-full" :style="{ width: `${progress}%` }" />
+        </div>
+        <span
+          v-if="hover !== null && total"
+          class="bg-inverted text-inverted pointer-events-none absolute bottom-full mb-1 -translate-x-1/2 rounded px-1.5 py-0.5 text-xs tabular-nums"
+          :style="{ left: `${Math.min(Math.max(hover * 100, 4), 96)}%` }"
+        >
+          {{ clock(hover * total) }}
+        </span>
+      </div>
+
+      <div class="flex items-center gap-1 px-1.5 pb-1.5">
+        <UButton
+          :icon="playing ? 'i-lucide-pause' : 'i-lucide-play'"
+          color="neutral"
+          variant="ghost"
+          size="sm"
+          :disabled="unavailable"
+          :aria-label="t(playing ? 'player.pause' : 'player.play')"
+          @click="toggle"
+        />
+        <span class="text-muted px-1 text-sm tabular-nums">
+          <span class="text-highlighted">{{ clock(current) }}</span> / {{ clock(total) }}
+        </span>
+        <span class="grow" />
+        <UDropdownMenu :items="rates" :content="{ align: 'end' }">
+          <UButton
+            :label="`${rate}×`"
+            color="neutral"
+            variant="ghost"
+            size="sm"
+            class="tabular-nums"
+            :aria-label="t('player.speed')"
+          />
+        </UDropdownMenu>
+        <UButton
+          :icon="muted ? 'i-lucide-volume-x' : 'i-lucide-volume-2'"
+          color="neutral"
+          variant="ghost"
+          size="sm"
+          :aria-label="t(muted ? 'player.unmute' : 'player.mute')"
+          @click="video && (video.muted = !video.muted)"
+        />
+        <UButton
+          :icon="isFullscreen ? 'i-lucide-minimize' : 'i-lucide-maximize'"
+          color="neutral"
+          variant="ghost"
+          size="sm"
+          :aria-label="t(isFullscreen ? 'player.exitFullscreen' : 'player.fullscreen')"
+          @click="fullscreen"
+        />
+      </div>
+    </div>
+
+    <!-- What is drawn along the video (see `VisitTimeline`), as wide as it. -->
+    <slot />
   </div>
 </template>
 
@@ -47,10 +152,27 @@ const playback = defineModel<Playback>('playback');
 const t = useTranslate();
 
 const video = useTemplateRef('video');
+const stage = useTemplateRef('stage');
 const unavailable = ref(false);
 const started = ref(false);
+const playing = ref(false);
+const waiting = ref(false);
+const muted = ref(true);
+const rate = ref(1);
 const duration = ref(0);
 const current = ref(0);
+
+const total = computed(() => (duration.value && Number.isFinite(duration.value) ? duration.value : 0));
+const progress = computed(() => (total.value ? Math.min(100, (current.value / total.value) * 100) : 0));
+const clock = (seconds: number) => {
+  const whole = Math.max(0, Math.floor(seconds));
+  return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, '0')}`;
+};
+
+// The browser only says where the video is a few times a second: while it plays, every frame asks.
+const sync = () => (current.value = video.value?.currentTime ?? 0);
+const { pause: stopFollowing, resume: follow } = useRafFn(sync, { immediate: false });
+watch(playing, value => (value ? follow() : stopFollowing()));
 
 // Seconds Frigate added before the asked start: the video ends where asked, so its extra length is all at its start.
 const lead = computed(() => {
@@ -102,12 +224,72 @@ onBeforeUnmount(() => {
   hls?.destroy();
 });
 
-/** Plays the video from this moment, in seconds from the asked start (see `videoPosition`). */
-const seek = (seconds: number) => {
-  if (!video.value) return;
-  video.value.currentTime = Math.max(0, seconds + lead.value);
-  video.value.play().catch(() => {});
+const toggle = () => {
+  if (!video.value || unavailable.value) return;
+  if (video.value.paused) video.value.play().catch(() => {});
+  else video.value.pause();
 };
 
-defineExpose({ seek });
+/** Moves the video to a moment of its own, in seconds, without starting or stopping it. */
+const moveTo = (seconds: number) => {
+  if (!video.value) return;
+  video.value.currentTime = Math.min(Math.max(seconds, 0), total.value || Infinity);
+  sync();
+};
+
+/** Moves the video to this moment, in seconds from the asked start (see `videoPosition`), as it is: playing or not. */
+const scrub = (seconds: number) => moveTo(seconds + lead.value);
+
+/** Plays the video from this moment, in seconds from the asked start. */
+const seek = (seconds: number) => {
+  scrub(seconds);
+  video.value?.play().catch(() => {});
+};
+
+const ratioOf = (event: PointerEvent) => {
+  const bounds = (event.currentTarget as HTMLElement).getBoundingClientRect();
+  return bounds.width ? Math.min(Math.max((event.clientX - bounds.left) / bounds.width, 0), 1) : null;
+};
+const hover = ref<number | null>(null);
+const bar = useScrub(ratio => moveTo(ratio * total.value));
+
+const rates = computed(() =>
+  [0.25, 0.5, 1, 2].map(value => ({
+    label: `${value}×`,
+    type: 'checkbox' as const,
+    checked: rate.value === value,
+    onSelect: () => video.value && (video.value.playbackRate = value),
+  })),
+);
+
+// The video with its controls goes full screen; on an iPhone only the video itself can, with the system's controls.
+const { isFullscreen, isSupported, toggle: toggleFullscreen } = useFullscreen(stage);
+const fullscreen = () => {
+  if (isSupported.value) return toggleFullscreen();
+  (video.value as (HTMLVideoElement & { webkitEnterFullscreen?: () => void }) | null)?.webkitEnterFullscreen?.();
+};
+
+// One frame at a time, to look at a bird: detection streams and recordings rarely go beyond 30 images a second.
+const FRAME = 1 / 30;
+const onKey = (event: KeyboardEvent) => {
+  if (event.metaKey || event.ctrlKey || event.altKey || (event.target as HTMLElement).closest('button, [role=menu]'))
+    return;
+  const actions: Record<string, () => void> = {
+    ' ': toggle,
+    k: toggle,
+    ArrowLeft: () => moveTo(current.value - 5),
+    ArrowRight: () => moveTo(current.value + 5),
+    ',': () => moveTo(current.value - FRAME),
+    '.': () => moveTo(current.value + FRAME),
+    m: () => video.value && (video.value.muted = !video.value.muted),
+    f: fullscreen,
+  };
+  const action = actions[event.key];
+  if (!action) return;
+  event.preventDefault();
+  event.stopPropagation();
+  action();
+};
+
+defineExpose({ seek, scrub });
 </script>

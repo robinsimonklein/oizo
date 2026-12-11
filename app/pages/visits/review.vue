@@ -37,25 +37,26 @@
         </div>
 
         <!-- The visit as on its page: its video, played from the first of the birds to name, and who was there when. -->
-        <div v-if="detail" class="space-y-3">
-          <VisitPlayer
-            ref="player"
-            v-model:playback="playback"
-            :src="`/api/visits/${detail.id}/video/${detail.clip ? 'clip.mp4' : 'index.m3u8'}`"
-            :poster="
-              group!.coverId
-                ? img(`/api/detections/${group!.coverId}/snapshot.jpg`, { width: 960, format: 'webp' })
-                : undefined
-            "
-            :frame="group!.coverBox"
-            :length="length"
-            :start="start"
-          />
+        <VisitPlayer
+          v-if="detail"
+          ref="player"
+          v-model:playback="playback"
+          :src="`/api/visits/${detail.id}/video/${detail.clip ? 'clip.mp4' : 'index.m3u8'}`"
+          :poster="
+            group!.coverId
+              ? img(`/api/detections/${group!.coverId}/snapshot.jpg`, { width: 960, format: 'webp' })
+              : undefined
+          "
+          :frame="group!.coverBox"
+          :length="length"
+          :start="start"
+        >
           <VisitTimeline
             :visit="detail"
             :playback="playback"
             :reviewing="String(group!.id ?? 'unknown')"
             @seek="seconds => player?.seek(seconds)"
+            @scrub="seconds => player?.scrub(seconds)"
           >
             <template #review="{ birds, play }">
               <VisitReview
@@ -86,7 +87,7 @@
               </VisitReview>
             </template>
           </VisitTimeline>
-        </div>
+        </VisitPlayer>
         <USkeleton v-else class="aspect-video rounded-lg" />
 
         <UButton :label="t('review.seePage')" :to="`/visits/${current.id}`" color="neutral" variant="link" size="sm" />

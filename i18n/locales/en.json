@@ -837,5 +837,15 @@
     "visitDescription": "{species} at {site}",
     "siteDescription": "The birds seen at {site}",
     "allVisits": "Back to {site}"
+  },
+  "player": {
+    "play": "Play",
+    "pause": "Pause",
+    "mute": "Mute",
+    "unmute": "Unmute",
+    "fullscreen": "Full screen",
+    "exitFullscreen": "Exit full screen",
+    "speed": "Playback speed",
+    "position": "Position in the video"
   }
 }

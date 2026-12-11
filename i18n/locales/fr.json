@@ -837,5 +837,15 @@
     "visitDescription": "{species} à {site}",
     "siteDescription": "Les oiseaux observés à {site}",
     "allVisits": "Retour à {site}"
+  },
+  "player": {
+    "play": "Lire",
+    "pause": "Pause",
+    "mute": "Couper le son",
+    "unmute": "Activer le son",
+    "fullscreen": "Plein écran",
+    "exitFullscreen": "Quitter le plein écran",
+    "speed": "Vitesse de lecture",
+    "position": "Position dans la vidéo"
   }
 }

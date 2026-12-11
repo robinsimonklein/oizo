@@ -45,20 +45,19 @@
           </p>
         </section>
 
-        <!-- The video and, right under it, who was there when. -->
-        <div class="space-y-3">
-          <VisitPlayer
-            ref="player"
-            v-model:playback="playback"
-            :src="`/api/visits/${visit.id}/video/${visit.clip ? 'clip.mp4' : 'index.m3u8'}`"
-            :poster="
-              visit.coverId
-                ? img(`/api/detections/${visit.coverId}/snapshot.jpg`, { width: 960, format: 'webp' })
-                : undefined
-            "
-            :frame="visit.coverBox"
-            :length="length"
-          />
+        <!-- The video and, in the same block and as wide as it, who was there when. -->
+        <VisitPlayer
+          ref="player"
+          v-model:playback="playback"
+          :src="`/api/visits/${visit.id}/video/${visit.clip ? 'clip.mp4' : 'index.m3u8'}`"
+          :poster="
+            visit.coverId
+              ? img(`/api/detections/${visit.coverId}/snapshot.jpg`, { width: 960, format: 'webp' })
+              : undefined
+          "
+          :frame="visit.coverBox"
+          :length="length"
+        >
           <VisitTimeline
             v-model:selected="selected"
             v-model:reviewing="reviewing"
@@ -66,6 +65,7 @@
             :playback="playback"
             editable
             @seek="seconds => player?.seek(seconds)"
+            @scrub="seconds => player?.scrub(seconds)"
             @change="group => (changing = group)"
             @correct="id => (correcting = id)"
             @split="split"
@@ -90,7 +90,7 @@
               </VisitReview>
             </template>
           </VisitTimeline>
-        </div>
+        </VisitPlayer>
 
         <VisitFacts
           :started-at="visit.startedAt"

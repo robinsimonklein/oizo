@@ -69,7 +69,7 @@ describe('visit timeline', () => {
     expect(timeline.text()).toContain('Unknown species');
     expect(timeline.findAll('button[aria-pressed]')).toHaveLength(4);
     // Only the unnamed bird is to review; the sure species can be changed.
-    expect(timeline.text().match(/To review/g)).toHaveLength(1);
+    expect(timeline.findAll('button[aria-expanded]').map(button => button.text())).toEqual(['Review']);
     expect(timeline.findAll('button[aria-label="Change the species"]')).toHaveLength(2);
   });
 
@@ -105,6 +105,9 @@ describe('visit timeline', () => {
     });
     expect(shared.find('a').exists()).toBe(false);
     expect(shared.text()).toContain('Great tit');
+    // Nothing to open: the species to review is only said to be.
+    expect(shared.find('button[aria-expanded]').exists()).toBe(false);
+    expect(shared.text().match(/To review/g)).toHaveLength(1);
     expect(shared.text()).not.toMatch(/\d{2}:\d{2}:\d{2}/);
   });
 

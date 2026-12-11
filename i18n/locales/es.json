@@ -837,5 +837,15 @@
     "visitDescription": "{species} en {site}",
     "siteDescription": "Las aves observadas en {site}",
     "allVisits": "Volver a {site}"
+  },
+  "player": {
+    "play": "Reproducir",
+    "pause": "Pausa",
+    "mute": "Silenciar",
+    "unmute": "Activar el sonido",
+    "fullscreen": "Pantalla completa",
+    "exitFullscreen": "Salir de pantalla completa",
+    "speed": "Velocidad de reproducción",
+    "position": "Posición en el vídeo"
   }
 }

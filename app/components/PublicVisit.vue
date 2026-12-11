@@ -8,21 +8,23 @@
       :poster="poster"
       :frame="visit.coverBox"
       :length="length"
-    />
+    >
+      <!-- Who was there when, as on the visit's own page, without anything to change. -->
+      <VisitTimeline
+        v-if="visit.timeline.detections.length"
+        v-model:selected="selected"
+        :visit="visit.timeline"
+        :playback="playback"
+        :base="base"
+        :hide-times="!showTimes"
+        @seek="seconds => player?.seek(seconds)"
+        @scrub="seconds => player?.scrub(seconds)"
+      />
+    </VisitPlayer>
     <div v-else-if="poster" class="bg-muted border-default relative aspect-video overflow-hidden rounded-lg border">
       <img :src="poster" alt="" class="size-full object-cover" />
       <BirdFrame v-if="visit.coverBox" :box="visit.coverBox" />
     </div>
-    <!-- Who was there when, as on the visit's own page, without anything to change. -->
-    <VisitTimeline
-      v-if="visit.video && visit.timeline.detections.length"
-      v-model:selected="selected"
-      :visit="visit.timeline"
-      :playback="playback"
-      :base="base"
-      :hide-times="!showTimes"
-      @seek="seconds => player?.seek(seconds)"
-    />
 
     <div>
       <h1 class="text-highlighted text-2xl font-semibold">
