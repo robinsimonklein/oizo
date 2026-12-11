@@ -10,7 +10,17 @@ const sighting = (
   to: number | null,
   speciesId: number | null = null,
   score: number | null = null,
-) => ({ id, startedAt: at(from), endedAt: to === null ? null : at(to), speciesId, speciesScore: score });
+  alternatives: { speciesId: number; score: number }[] | null = null,
+  box: [number, number, number, number] | null = null,
+) => ({
+  id,
+  startedAt: at(from),
+  endedAt: to === null ? null : at(to),
+  speciesId,
+  speciesScore: score,
+  alternatives,
+  box,
+});
 
 // "ab:1": detections a and b form a visit of species 1.
 const group = (sightings: ReturnType<typeof sighting>[]) =>
@@ -65,6 +75,54 @@ describe('regroupement en visites', () => {
 
   it('n’étire pas une visite avec une longue détection sans espèce', () => {
     expect(group([sighting('a', 0, 10, 1, 0.9), sighting('b', 5, 3600)])).toEqual(['a:1', 'b:null']);
+  });
+
+  it('rattache le même oiseau suivi à nouveau par Frigate, pris pour une autre espèce', () => {
+    // Frigate lost the bird and tracked it again: the first detection ends a few seconds after the second starts.
+    const list = [
+      sighting('a', 0, 104, 2, 0.51, [
+        { speciesId: 2, score: 0.51 },
+        { speciesId: 1, score: 0.34 },
+      ]),
+      sighting('b', 100, 111, 1, 0.8),
+    ];
+    expect(group(list)).toEqual(['ab:1']);
+  });
+
+  it('garde à part un oiseau d’une autre espèce présent en même temps, même si le modèle hésitait', () => {
+    const list = [
+      sighting('a', 0, 30, 2, 0.55, [
+        { speciesId: 2, score: 0.55 },
+        { speciesId: 1, score: 0.3 },
+      ]),
+      sighting('b', 5, 30, 1, 0.9),
+    ];
+    expect(group(list)).toEqual(['a:2', 'b:1']);
+  });
+
+  it('ne rattache pas un oiseau qui se pose ailleurs dans l’image quand un autre s’en va', () => {
+    const guesses = [
+      { speciesId: 2, score: 0.51 },
+      { speciesId: 1, score: 0.34 },
+    ];
+    const first = (box: [number, number, number, number]) => sighting('a', 0, 104, 2, 0.51, guesses, box);
+    const second = sighting('b', 100, 111, 1, 0.8, null, [0.4, 0.4, 0.1, 0.2]);
+
+    // A hop away: the same bird.
+    expect(group([first([0.5, 0.45, 0.1, 0.2]), second])).toEqual(['ab:1']);
+    // The other side of the feeder: another one.
+    expect(group([first([0.8, 0.4, 0.1, 0.2]), second])).toEqual(['a:2', 'b:1']);
+  });
+
+  it('ne rattache pas à une autre espèce que le modèle n’envisageait pas', () => {
+    const list = [
+      sighting('a', 0, 104, 2, 0.51, [
+        { speciesId: 2, score: 0.51 },
+        { speciesId: 3, score: 0.3 },
+      ]),
+      sighting('b', 100, 111, 1, 0.8),
+    ];
+    expect(group(list)).toEqual(['a:2', 'b:1']);
   });
 
   it('réunit les détections hésitantes quand aucune n’est sûre', () => {

@@ -1,6 +1,6 @@
 import sharp from 'sharp';
 import { describe, expect, it } from 'vitest';
-import { cropToBox, squareAround } from '../../server/utils/crop';
+import { cropToBox, likeness, squareAround } from '../../server/utils/crop';
 
 describe('recadrage sur l’oiseau', () => {
   it('garde un carré serré autour de la boîte, avec une marge', () => {
@@ -28,5 +28,28 @@ describe('recadrage sur l’oiseau', () => {
     const crop = await cropToBox(image, [0.5, 0.5, 0.1, 0.1]);
     expect(await sharp(crop).metadata()).toMatchObject({ format: 'jpeg', width: 83, height: 83 });
     expect(await sharp(await cropToBox(image, [0.5, 0.5, 0.1, 0.1], 40)).metadata()).toMatchObject({ height: 40 });
+  });
+});
+
+describe('ressemblance de deux images autour de l’oiseau', () => {
+  const frame = (left: number, scale = 1) =>
+    sharp({ create: { width: 640 * scale, height: 360 * scale, channels: 3, background: '#808080' } })
+      .composite([
+        {
+          input: { create: { width: 60 * scale, height: 60 * scale, channels: 3, background: '#203040' } },
+          left: left * scale,
+          top: 150 * scale,
+        },
+      ])
+      .jpeg()
+      .toBuffer();
+  const box: [number, number, number, number] = [100 / 640, 150 / 360, 60 / 640, 60 / 360];
+
+  it('reconnaît la même image à une autre résolution', async () => {
+    expect(await likeness(await frame(100), await frame(100, 2), box)).toBeGreaterThan(0.95);
+  });
+
+  it('voit que l’oiseau a bougé', async () => {
+    expect(await likeness(await frame(100), await frame(130, 2), box)).toBeLessThan(0.95);
   });
 });

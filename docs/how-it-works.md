@@ -30,7 +30,12 @@ application is stopped, as long as Frigate keeps the event. An unknown camera cr
 Detections are grouped into visits: same site, same species, less than 60 s apart by default. A detection that still has
 no species joins the visit in progress; a hesitant identification only joins a visit of the same species, so that two
 different birds present together do not get mixed up. Several species at the feeder at the same time therefore give
-one visit each, and a visit's page lists the others present alongside. A visit's headcount (the most birds of its
+one visit each, and a visit's page lists the others present alongside. Frigate sometimes loses a bird and tracks it
+again as a new detection, the first ending a few seconds after the second starts: a hesitant identification that
+follows a visit of another species this way, at the same spot in the image (their boxes within a box and a half of
+each other), and for which the model considered that species (15 % or more), is taken for the same bird and joins that
+visit. Two birds side by side overlap for longer, a bird that lands elsewhere is not at the same spot, and each keeps
+its own visit. A visit's headcount (the most birds of its
 species seen at the same time) only counts the detections of its species. Lists show each bird cropped on its own box,
 and the main image of a visit frames its bird.
 
@@ -45,10 +50,13 @@ Every minute, finished detections are identified, each on a crop of its own bird
 species" ("Identification in progress…" while it waits its turn); below 70 % it is "to review" (adjustable
 thresholds). The crop is made by the application from a full frame and the bird's box (`data.box` of the event, the box
 at the snapshot's frame, kept in `detection.box`): Frigate's own crop is at least 300 pixels wide, half of a 640×360
-detection frame, so birds side by side would all be identified on the same picture. The frame is, in that order: the
-recording at the snapshot's time (`data.snapshot_frame_time`, Frigate 0.17 and later, kept in `detection.snapshot_at`;
-`/api/{camera}/recordings/{time}/snapshot.jpg`, at the record stream's resolution, with a wider margin), the clean
-snapshot (`snapshot-clean.webp` since Frigate 0.17, `snapshot-clean.png` before), then the snapshot without overlays.
+detection frame, so birds side by side would all be identified on the same picture. The frame is the clean snapshot
+(`snapshot-clean.webp` since Frigate 0.17, `snapshot-clean.png` before, then the snapshot without overlays), or better,
+the same frame taken from the recording, at the record stream's resolution
+(`/api/{camera}/recordings/{time}/snapshot.jpg`) when Frigate gives the snapshot's time (`data.snapshot_frame_time`,
+Frigate 0.17 and later, kept in `detection.snapshot_at`). The recording's clock is not quite the detection stream's
+(often half a second late), enough for a bird to have left its box: the frames around that time are compared with the
+snapshot around the bird, and one is only used if it matches. The shift found is remembered per camera and tried first.
 Without a box, Frigate's crop is used. The English (IOC) name and the score are written as a sub-label in Frigate, whatever the language of the
 interface.
 
@@ -76,8 +84,9 @@ Species names: [IOC World Bird List](https://worldbirdnames.org) 15.2, CC BY 3.0
 
 On a visit, "That's right" confirms the species; the suggested species (those of the detections, then the most frequent
 on the site) correct it in one gesture, and the palette lets you pick another. The species set by hand goes to the
-visit's detections without species or of its former species (`detection.reviewed_at`), and to their sub-label in
-Frigate: a bird the model saw as another species, present at the same time, is left as it is. A confirmed or corrected
+visit's detections without species or of its former species, and to the same bird tracked again by Frigate
+(`detection.reviewed_at`), and to their sub-label in Frigate: a bird the model saw as another species, present at the
+same time, is left as it is. A confirmed or corrected
 visit is no longer recomputed. The pencil on a detection corrects that bird alone: it then joins the visit of its
 species, or opens one.
 
