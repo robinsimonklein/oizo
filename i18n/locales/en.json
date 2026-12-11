@@ -713,12 +713,13 @@
     "allDone": "Everything is checked",
     "allDoneHint": "No visit is waiting for confirmation.",
     "backToVisits": "Back to the visits",
-    "imageAlt": "Visit image: {species}",
     "modelProposes": "The model suggests",
     "modelUnsure": "The model did not recognize the species",
     "skip": "Skip",
     "seePage": "See the page",
-    "dismissFailed": "The visit could not be removed."
+    "dismissFailed": "The visit could not be removed.",
+    "open": "Review",
+    "birds": "This bird | These {count} birds"
   },
   "visits": {
     "favorite": "Favorite",

@@ -61,6 +61,7 @@
           />
           <VisitTimeline
             v-model:selected="selected"
+            v-model:reviewing="reviewing"
             :visit="visit"
             :playback="playback"
             editable
@@ -68,24 +69,28 @@
             @change="group => (changing = group)"
             @correct="id => (correcting = id)"
             @split="split"
-          />
+          >
+            <template #review="{ group, birds, play }">
+              <VisitReview
+                :visit-id="visit.id"
+                :site-id="visit.siteId"
+                :group="group"
+                :birds="birds"
+                @reviewed="onReviewed"
+                @play="play"
+              >
+                <UButton
+                  :label="t('visit.notABird')"
+                  icon="i-lucide-ban"
+                  color="neutral"
+                  variant="ghost"
+                  size="sm"
+                  @click="dismissGroup(group.id)"
+                />
+              </VisitReview>
+            </template>
+          </VisitTimeline>
         </div>
-
-        <!-- The species to review can be confirmed or corrected here. -->
-        <section v-if="visit.species.some(item => item.toReview)" class="space-y-3">
-          <template v-if="!visit.identifying">
-            <VisitReview
-              v-for="group in visit.species.filter(item => item.toReview)"
-              :key="group.id ?? 'unknown'"
-              :visit-id="visit.id"
-              :site-id="visit.siteId"
-              :group="group"
-              dismissable
-              @reviewed="onReviewed"
-              @dismiss="dismissGroup(group.id)"
-            />
-          </template>
-        </section>
 
         <VisitFacts
           :started-at="visit.startedAt"
@@ -137,6 +142,19 @@ useHead({ title: () => `${t('visit.title')} · Oizo` });
 const { data: visit, error, refresh } = useFetch<VisitDetail>(`/api/visits/${route.params.id}`, { server: false });
 // While a detection waits for its identification, the detail view updates itself.
 useRefresh(() => visit.value?.detections.some(detection => detection.identifying) && refresh(), 5000);
+
+// The species being reviewed in the timeline: the first one to review, then the next one once it is settled.
+const reviewing = ref<string>();
+const reviewKey = (group: VisitSpecies) => String(group.id ?? 'unknown');
+watch(
+  () => visit.value?.species.filter(group => group.toReview).map(reviewKey),
+  (keys, previous) => {
+    if (!keys) return;
+    // Closed by hand: it stays closed.
+    if (previous && reviewing.value === undefined) return;
+    if (!reviewing.value || !keys.includes(reviewing.value)) reviewing.value = keys[0];
+  },
+);
 
 // The list alongside must follow the correction.
 const onReviewed = async () => {

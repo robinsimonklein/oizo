@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { detectionTable, speciesTable } from '../../server/database/schema';
 import { useDrizzle } from '../../server/utils/drizzle';
 import { ingestDetection } from '../../server/utils/ingest';
-import { reviewDetection, reviewVisit, suggestSpecies } from '../../server/utils/review';
+import { referenceOf, reviewDetection, reviewVisit, suggestSpecies } from '../../server/utils/review';
 import { listSeenSpecies } from '../../server/utils/seen-species';
 import { findVisits } from '../../server/utils/visit';
 import { seedSpecies } from '../../server/utils/species';
@@ -222,5 +222,30 @@ describe('species suggested to correct', () => {
       { id: idOf('Geai des chênes'), name: 'Geai des chênes', score: 0.25 },
       { id: idOf('Corneille noire'), name: 'Corneille noire', score: 0.1 },
     ]);
+  });
+});
+
+describe('a picture of a species to compare with', () => {
+  const withSnapshot = (id: string) =>
+    useDrizzle().update(detectionTable).set({ hasSnapshot: true }).where(eq(detectionTable.id, id)).run();
+
+  it('is a bird of the species that is certain, outside the visit reviewed', async () => {
+    withSnapshot('a');
+    const [visit] = await visits();
+    // The only magpie is the hesitant one being reviewed.
+    expect(referenceOf(magpie(), visit!.id)).toBeNull();
+
+    ingestDetection(detection('c', 300, 310));
+    identify('c', 'Pie bavarde', 0.5);
+    withSnapshot('c');
+    ingestDetection(detection('d', 600, 610));
+    identify('d', 'Pie bavarde', 0.9);
+    withSnapshot('d');
+    // Another hesitant one does not count, the one the model was sure of does.
+    expect(referenceOf(magpie(), visit!.id)).toBe('d');
+
+    await reviewDetection('c', magpie());
+    // Set by hand comes first.
+    expect(referenceOf(magpie(), visit!.id)).toBe('c');
   });
 });

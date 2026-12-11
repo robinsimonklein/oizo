@@ -4,115 +4,133 @@
       <div
         v-for="row in rows"
         :key="row.key"
-        class="grid items-center gap-x-4 gap-y-2 px-3 py-2.5 sm:grid-cols-[minmax(0,14rem)_minmax(0,1fr)]"
-        :class="row.passages.some(passage => passage.playing) ? 'bg-elevated/50' : ''"
+        :class="
+          row.key === opened ? 'bg-muted/50' : row.passages.some(passage => passage.playing) ? 'bg-elevated/50' : ''
+        "
       >
-        <div class="flex min-w-0 items-center gap-2.5">
-          <VisitThumbnail :detection-id="row.coverId" class="size-9!" />
-          <div class="min-w-0 grow">
-            <p class="flex min-w-0 items-center gap-1.5 text-sm font-medium">
-              <span class="size-2 shrink-0 rounded-full" :style="{ background: row.color }" />
-              <ULink v-if="row.group?.id" :to="`/species/${row.group.id}`" class="text-highlighted truncate">
-                {{ row.group.name }}
-              </ULink>
-              <span v-else class="truncate" :class="row.group ? 'text-muted' : 'shimmer'">
-                {{ t(row.group ? 'visit.unknownSpecies' : 'visit.identifying') }}
-              </span>
-              <span v-if="row.group && row.group.birds > 1" class="text-muted shrink-0">×{{ row.group.birds }}</span>
-            </p>
-            <p class="text-muted truncate text-xs tabular-nums">
-              <span v-if="row.group?.toReview" class="text-warning font-medium">{{ t('visits.toReview') }}</span>
-              <template v-else>{{ t('visit.passageCount', { count: row.passages.length }) }}</template>
-              <template v-if="row.group?.score"> · {{ formatPercent(row.group.score) }}</template>
-            </p>
-          </div>
-          <template v-if="row.group?.id && !row.group.toReview">
-            <UIcon
-              v-if="row.group.reviewed"
-              name="i-lucide-check"
-              class="text-success size-4 shrink-0"
-              :aria-label="t('visit.confirmed')"
-            />
+        <div class="grid items-center gap-x-4 gap-y-2 px-3 py-2.5 sm:grid-cols-[minmax(0,16rem)_minmax(0,1fr)]">
+          <div class="flex min-w-0 items-center gap-2.5">
+            <VisitThumbnail :detection-id="row.coverId" class="size-9!" />
+            <div class="min-w-0 grow">
+              <p class="flex min-w-0 items-center gap-1.5 text-sm font-medium">
+                <span class="size-2 shrink-0 rounded-full" :style="{ background: row.color }" />
+                <ULink v-if="row.group?.id" :to="`/species/${row.group.id}`" class="text-highlighted truncate">
+                  {{ row.group.name }}
+                </ULink>
+                <span v-else class="truncate" :class="row.group ? 'text-muted' : 'shimmer'">
+                  {{ t(row.group ? 'visit.unknownSpecies' : 'visit.identifying') }}
+                </span>
+                <span v-if="row.group && row.group.birds > 1" class="text-muted shrink-0">×{{ row.group.birds }}</span>
+              </p>
+              <p class="text-muted truncate text-xs tabular-nums">
+                <span v-if="row.group?.toReview" class="text-warning font-medium">{{ t('visits.toReview') }}</span>
+                <template v-else>{{ t('visit.passageCount', { count: row.passages.length }) }}</template>
+                <template v-if="row.group?.score"> · {{ formatPercent(row.group.score) }}</template>
+              </p>
+            </div>
             <UButton
-              v-if="editable"
-              icon="i-lucide-pencil"
-              color="neutral"
-              variant="ghost"
+              v-if="row.group?.toReview && editable && !visit.identifying"
+              :label="t('review.open')"
+              :trailing-icon="row.key === opened ? 'i-lucide-chevron-up' : 'i-lucide-chevron-down'"
+              color="warning"
+              variant="subtle"
               size="xs"
-              :aria-label="t('visit.changeSpecies')"
-              @click="emit('change', row.group)"
+              :aria-expanded="row.key === opened"
+              @click="toggle(row)"
             />
-          </template>
+            <template v-else-if="row.group?.id && !row.group.toReview">
+              <UIcon
+                v-if="row.group.reviewed"
+                name="i-lucide-check"
+                class="text-success size-4 shrink-0"
+                :aria-label="t('visit.confirmed')"
+              />
+              <UButton
+                v-if="editable"
+                icon="i-lucide-pencil"
+                color="neutral"
+                variant="ghost"
+                size="xs"
+                :aria-label="t('visit.changeSpecies')"
+                @click="emit('change', row.group)"
+              />
+            </template>
+          </div>
+
+          <!-- The species' birds along the video: those there at the same time, one under the other. -->
+          <div
+            class="relative cursor-pointer"
+            :style="{ height: `${row.lanes * LANE - GAP}rem` }"
+            @click="seekAt($event)"
+          >
+            <div
+              v-for="lane in row.lanes"
+              :key="lane"
+              class="bg-accented/60 absolute inset-x-0 rounded-full"
+              :style="{ top: `${(lane - 1) * LANE}rem`, height: `${LANE - GAP}rem` }"
+            />
+            <UPopover
+              v-for="passage in row.passages"
+              :key="passage.id"
+              mode="hover"
+              :open-delay="80"
+              :close-delay="0"
+              :content="{ side: 'top', sideOffset: 6 }"
+            >
+              <button
+                type="button"
+                class="absolute min-w-2 cursor-pointer rounded-full outline-offset-2 transition-opacity hover:opacity-100"
+                :class="[
+                  passage.playing || passage.id === selected ? 'opacity-100' : 'opacity-70',
+                  passage.id === selected ? 'outline-inverted outline-2' : '',
+                ]"
+                :style="{
+                  insetInlineStart: `${passage.left}%`,
+                  width: `${passage.width}%`,
+                  top: `${passage.lane * LANE}rem`,
+                  height: `${LANE - GAP}rem`,
+                  background: row.group?.toReview ? hatched(row.color) : row.color,
+                }"
+                :aria-label="t('visit.playBird')"
+                :aria-pressed="passage.id === selected"
+                @click.stop="pick(passage)"
+              />
+              <template #content>
+                <div class="flex items-center gap-3 p-2 pe-3">
+                  <VisitThumbnail :detection-id="passage.hasSnapshot ? passage.id : null" class="size-20!" />
+                  <div class="text-sm">
+                    <p class="font-medium">
+                      <SpeciesName :species="passage.species" :identifying="passage.identifying" />
+                    </p>
+                    <p class="text-muted tabular-nums">
+                      <TimeOfDay :at="passage.startedAt" seconds />
+                      <template v-if="passage.leftAt">
+                        · {{ formatDuration(passage.startedAt, passage.leftAt) }}</template
+                      >
+                    </p>
+                    <p v-if="passage.speciesScore" class="text-muted tabular-nums">
+                      {{ formatPercent(passage.speciesScore) }}
+                    </p>
+                  </div>
+                </div>
+              </template>
+            </UPopover>
+            <div
+              v-if="playhead !== null"
+              class="bg-primary pointer-events-none absolute -inset-y-1 w-0.5 rounded-full transition-[inset-inline-start] duration-200 ease-linear"
+              :style="{ insetInlineStart: `${playhead}%` }"
+            />
+          </div>
         </div>
 
-        <!-- The species' birds along the video: those there at the same time, one under the other. -->
-        <div
-          class="relative cursor-pointer"
-          :style="{ height: `${row.lanes * LANE - GAP}rem` }"
-          @click="seekAt($event)"
-        >
-          <div
-            v-for="lane in row.lanes"
-            :key="lane"
-            class="bg-accented/60 absolute inset-x-0 rounded-full"
-            :style="{ top: `${(lane - 1) * LANE}rem`, height: `${LANE - GAP}rem` }"
-          />
-          <UPopover
-            v-for="passage in row.passages"
-            :key="passage.id"
-            mode="hover"
-            :open-delay="80"
-            :close-delay="0"
-            :content="{ side: 'top', sideOffset: 6 }"
-          >
-            <button
-              type="button"
-              class="absolute min-w-2 cursor-pointer rounded-full outline-offset-2 transition-opacity hover:opacity-100"
-              :class="[
-                passage.playing || passage.id === selected ? 'opacity-100' : 'opacity-70',
-                passage.id === selected ? 'outline-inverted outline-2' : '',
-              ]"
-              :style="{
-                insetInlineStart: `${passage.left}%`,
-                width: `${passage.width}%`,
-                top: `${passage.lane * LANE}rem`,
-                height: `${LANE - GAP}rem`,
-                background: row.group?.toReview ? hatched(row.color) : row.color,
-              }"
-              :aria-label="t('visit.playBird')"
-              :aria-pressed="passage.id === selected"
-              @click.stop="pick(passage)"
-            />
-            <template #content>
-              <div class="flex items-center gap-3 p-2 pe-3">
-                <VisitThumbnail :detection-id="passage.hasSnapshot ? passage.id : null" class="size-20!" />
-                <div class="text-sm">
-                  <p class="font-medium">
-                    <SpeciesName :species="passage.species" :identifying="passage.identifying" />
-                  </p>
-                  <p class="text-muted tabular-nums">
-                    <TimeOfDay :at="passage.startedAt" seconds />
-                    <template v-if="passage.leftAt">
-                      · {{ formatDuration(passage.startedAt, passage.leftAt) }}</template
-                    >
-                  </p>
-                  <p v-if="passage.speciesScore" class="text-muted tabular-nums">
-                    {{ formatPercent(passage.speciesScore) }}
-                  </p>
-                </div>
-              </div>
-            </template>
-          </UPopover>
-          <div
-            v-if="playhead !== null"
-            class="bg-primary pointer-events-none absolute -inset-y-1 w-0.5 rounded-full transition-[inset-inline-start] duration-200 ease-linear"
-            :style="{ insetInlineStart: `${playhead}%` }"
-          />
+        <!-- Reviewing the species right where it is shown: its birds, and the species they may be. -->
+        <div v-if="row.key === opened && row.group" class="px-3 pt-1 pb-3">
+          <slot name="review" :group="row.group" :birds="row.passages" :play="pick" />
         </div>
       </div>
 
       <div
-        class="text-muted grid gap-x-4 px-3 py-1.5 text-xs tabular-nums sm:grid-cols-[minmax(0,14rem)_minmax(0,1fr)]"
+        class="text-muted grid gap-x-4 px-3 py-1.5 text-xs tabular-nums sm:grid-cols-[minmax(0,16rem)_minmax(0,1fr)]"
       >
         <span class="max-sm:hidden" />
         <span class="flex justify-between">
@@ -195,6 +213,8 @@ const emit = defineEmits<{
 }>();
 /** The chosen bird: a detection's id. */
 const selected = defineModel<string>('selected');
+/** The species being reviewed, among those to review: its id as text, `unknown` for the birds left unnamed. */
+const reviewing = defineModel<string>('reviewing');
 
 const t = useTranslate();
 const { formatDuration, formatPercent, lowercase } = useFormat();
@@ -268,6 +288,18 @@ const rows = computed(() => {
   if (waiting.length) result.push(build('identifying', null, OTHER_COLOR, waiting));
   return result.filter(row => row.passages.length);
 });
+
+// Only a species still to review can be open.
+const opened = computed(() =>
+  props.visit.identifying ? undefined : rows.value.find(row => row.key === reviewing.value && row.group?.toReview)?.key,
+);
+
+// Opening a species shows its first bird in the video.
+const toggle = (row: { key: string; passages: { id: string; at: number }[] }) => {
+  if (row.key === opened.value) return (reviewing.value = undefined);
+  reviewing.value = row.key;
+  if (row.passages[0]) emit('seek', row.passages[0].at);
+};
 
 const playhead = computed(() =>
   props.playback?.duration ? Math.min(100, (props.playback.current / props.playback.duration) * 100) : null,

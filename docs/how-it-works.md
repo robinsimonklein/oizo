@@ -82,16 +82,18 @@ Species names: [IOC World Bird List](https://worldbirdnames.org) 15.2, CC BY 3.0
 
 ## Correcting and sorting
 
-On a visit, "That's right" confirms the species; the suggested species (those of the detections, then the most frequent
-on the site) correct it in one gesture, and the palette lets you pick another. The species set by hand goes to the
-visit's detections without species or of its former species, and to the same bird tracked again by Frigate
+On a visit, a species to review opens in its row of the timeline: the birds concerned as the model saw them, then the
+model's species ("That's right" confirms it), its other guesses and the most frequent species on the site, which correct
+it in one gesture, and the palette to pick another. Each species comes with a picture to compare with: one of its birds
+seen here that is certain (set by hand, or the model was sure), otherwise Wikipedia's. The species set by hand goes to
+the visit's detections without species or of its former species, and to the same bird tracked again by Frigate
 (`detection.reviewed_at`), and to their sub-label in Frigate: a bird the model saw as another species, present at the
-same time, is left as it is. A confirmed or corrected
-visit is no longer recomputed. Under the video, each species has its row and each bird a bar from its arrival to its departure; a click on a bar
-plays from there and selects the bird. "Correct this bird's species" then corrects that bird alone: it then joins the visit of its
-species, or opens one.
+same time, is left as it is. A confirmed or corrected visit is no longer recomputed. Under the video, each species has
+its row and each bird a bar from its arrival to its departure; a click on a bar plays from there and selects the bird.
+"Correct this bird's species" then corrects that bird alone: it then joins the visit of its species, or opens one.
 
-The "To review" queue (`/visits/review`) runs through uncertain visits with the keyboard: Enter confirms, `1` to `4`
+The "To review" queue (`/visits/review`) runs through the species to review, each with its visit's video played from
+its first bird and the same timeline, with the keyboard: Enter confirms, `1` to `4`
 pick a suggested species, `/` opens the palette, → skips, `x` removes ("Not a bird").
 
 From a visit's page: the star makes it a favorite (for the whole household); the "…" menu merges it with the previous or

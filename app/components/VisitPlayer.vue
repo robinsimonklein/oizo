@@ -10,6 +10,7 @@
       class="size-full"
       @play="started = true"
       @durationchange="duration = video?.duration ?? 0"
+      @loadedmetadata="start !== undefined && seek(start)"
       @timeupdate="current = video?.currentTime ?? 0"
     />
     <!-- On the poster only: the video moves on. -->
@@ -37,6 +38,8 @@ const props = defineProps<{
    * has beyond it was added at its start by Frigate.
    */
   length?: number;
+  /** Plays by itself from this moment, in seconds from the asked start (see `videoPosition`). */
+  start?: number;
 }>();
 // Followed by the timeline drawn under the video.
 const playback = defineModel<Playback>('playback');

@@ -81,6 +81,14 @@ export type VisitDetail = Visit & {
   nextId: number | null;
 };
 
+/** What is offered to review a visit's birds suggested as one species, or left unnamed. */
+export type ReviewChoices = {
+  /** A picture of the suggested species taken here (a detection), to compare with. */
+  referenceId: string | null;
+  /** The other species to offer, the likeliest first; `score` is the model's, empty for a species only frequent here. */
+  suggestions: { id: number; name: string; score: number | null; referenceId: string | null }[];
+};
+
 /** Name displayed in place of the species: being identified, or never recognized. */
 export const speciesLabel = (
   t: Translate,

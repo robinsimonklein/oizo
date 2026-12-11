@@ -713,12 +713,13 @@
     "allDone": "Tout est vérifié",
     "allDoneHint": "Aucune visite n’attend de confirmation.",
     "backToVisits": "Retour aux visites",
-    "imageAlt": "Image de la visite : {species}",
     "modelProposes": "Le modèle propose",
     "modelUnsure": "Le modèle n’a pas reconnu l’espèce",
     "skip": "Passer",
     "seePage": "Voir la fiche",
-    "dismissFailed": "La visite n’a pas pu être retirée."
+    "dismissFailed": "La visite n’a pas pu être retirée.",
+    "open": "Vérifier",
+    "birds": "Cet oiseau | Ces {count} oiseaux"
   },
   "visits": {
     "favorite": "Favori",

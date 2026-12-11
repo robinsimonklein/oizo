@@ -1,4 +1,4 @@
-import { and, count, desc, eq, gte, inArray } from 'drizzle-orm';
+import { and, count, desc, eq, gte, inArray, isNotNull, isNull, ne, or, sql } from 'drizzle-orm';
 import { DEFAULT_LOCALE, type Locale } from '../../shared/utils/locale';
 import { awaitsIdentification } from '../../shared/utils/visit';
 import { detectionTable, speciesTable, visitSpeciesTable, visitTable } from '../database/schema';
@@ -124,4 +124,39 @@ export const suggestSpecies = async (
       .map(row => [row.id, row.name]),
   );
   return ids.flatMap(id => (names.has(id) ? [{ id, name: names.get(id)!, score: scores.get(id) || null }] : []));
+};
+
+/**
+ * A picture of a species taken here, to compare a bird with: the image picked for the species, otherwise its best bird
+ * among those that are certain (set by hand, or the model was sure), outside the visit being reviewed.
+ */
+export const referenceOf = (speciesId: number, exceptVisitId: number) => {
+  const db = useDrizzle();
+  const usable = and(eq(detectionTable.hasSnapshot, true), isNull(detectionTable.dismissedAt));
+  const pinned = db
+    .select({ id: detectionTable.id })
+    .from(speciesTable)
+    .innerJoin(detectionTable, eq(detectionTable.id, speciesTable.coverDetectionId))
+    .where(and(eq(speciesTable.id, speciesId), usable))
+    .get();
+  if (pinned) return pinned.id;
+
+  const best = db
+    .select({ id: detectionTable.id })
+    .from(detectionTable)
+    .where(
+      and(
+        eq(detectionTable.speciesId, speciesId),
+        usable,
+        ne(detectionTable.visitId, exceptVisitId),
+        or(isNotNull(detectionTable.reviewedAt), gte(detectionTable.speciesScore, getSettings().sureSpeciesScore)),
+      ),
+    )
+    .orderBy(
+      desc(sql`${detectionTable.reviewedAt} is not null`),
+      desc(detectionTable.speciesScore),
+      desc(detectionTable.score),
+    )
+    .get();
+  return best?.id ?? null;
 };

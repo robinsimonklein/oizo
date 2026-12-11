@@ -82,6 +82,23 @@ describe('visit timeline', () => {
     expect(timeline.emitted('update:selected')).toEqual([['c']]);
   });
 
+  it('opens the review of a species to review in its row, with its birds', async () => {
+    const slots = { review: ({ birds }: { birds: { id: string }[] }) => `review of ${birds.map(bird => bird.id)}` };
+    const closed = await mountSuspended(VisitTimeline, { props: { visit, editable: true }, slots });
+    expect(closed.text()).not.toContain('review of');
+
+    await closed.find('button[aria-expanded]').trigger('click');
+    expect(closed.emitted('update:reviewing')).toEqual([['unknown']]);
+    // The video shows the bird: it arrived 26 s into the visit.
+    expect(closed.emitted('seek')).toEqual([[28]]);
+
+    const opened = await mountSuspended(VisitTimeline, { props: { visit, reviewing: 'unknown' }, slots });
+    expect(opened.text()).toContain('review of d');
+    // A species that is sure has nothing to review.
+    const sure = await mountSuspended(VisitTimeline, { props: { visit, reviewing: '1' }, slots });
+    expect(sure.text()).not.toContain('review of');
+  });
+
   it('offers to correct the chosen bird, and to split the visit before it unless it is the first', async () => {
     const first = await mountSuspended(VisitTimeline, { props: { visit, editable: true, selected: 'a' } });
     expect(first.text()).toContain('Correct this bird’s species');

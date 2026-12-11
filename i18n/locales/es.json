@@ -713,12 +713,13 @@
     "allDone": "Todo está revisado",
     "allDoneHint": "Ninguna visita espera confirmación.",
     "backToVisits": "Volver a las visitas",
-    "imageAlt": "Imagen de la visita: {species}",
     "modelProposes": "El modelo propone",
     "modelUnsure": "El modelo no ha reconocido la especie",
     "skip": "Omitir",
     "seePage": "Ver la página",
-    "dismissFailed": "No se ha podido quitar la visita."
+    "dismissFailed": "No se ha podido quitar la visita.",
+    "open": "Revisar",
+    "birds": "Esta ave | Estas {count} aves"
   },
   "visits": {
     "favorite": "Favorita",
