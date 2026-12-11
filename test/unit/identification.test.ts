@@ -41,7 +41,7 @@ beforeEach(() => {
   gone.clear();
   fakeFrigate.mockClear();
   vi.stubGlobal('fetch', fakeFrigate);
-  vi.mocked(classifyBird).mockImplementation(async image => predictions.get(image.toString())!);
+  vi.mocked(classifyBird).mockImplementation(async image => [predictions.get(image.toString())!]);
 });
 
 afterEach(() => vi.unstubAllGlobals());
@@ -115,7 +115,7 @@ describe('identification', () => {
     // The fake model tells the birds apart by the dominant color of what it is shown.
     vi.mocked(classifyBird).mockImplementation(async image => {
       const { dominant } = await sharp(image).stats();
-      return { index: classOf(dominant.b > dominant.r ? 'Mésange bleue' : 'Mésange charbonnière'), score: 0.9 };
+      return [{ index: classOf(dominant.b > dominant.r ? 'Mésange bleue' : 'Mésange charbonnière'), score: 0.9 }];
     });
 
     ingestDetection(detection('bleu', 0, 30));
@@ -168,10 +168,12 @@ describe('identification', () => {
     vi.mocked(classifyBird).mockImplementation(async picture => {
       const { channels } = await sharp(picture).stats();
       sizes.push((await sharp(picture).metadata()).width!);
-      return {
-        index: classOf(channels[2]!.mean > channels[0]!.mean ? 'Mésange bleue' : 'Mésange charbonnière'),
-        score: 0.9,
-      };
+      return [
+        {
+          index: classOf(channels[2]!.mean > channels[0]!.mean ? 'Mésange bleue' : 'Mésange charbonnière'),
+          score: 0.9,
+        },
+      ];
     });
 
     ingestDetection(detection('a', 0, 10));
@@ -197,6 +199,27 @@ describe('identification', () => {
     expect(await visits()).toMatchObject([{ species: null, score: null }]);
     expect(stored()[0]!.identifiedAt).not.toBeNull();
     expect(subLabels).toEqual([]);
+  });
+
+  it('garde les meilleures propositions du modèle, même sous le seuil', async () => {
+    ingestDetection(detection('a', 0, 10));
+    vi.mocked(classifyBird).mockResolvedValueOnce([
+      { index: classOf('Pie bavarde'), score: 0.35 },
+      { index: classOf('Geai des chênes'), score: 0.3 },
+      { index: species.findIndex(label => label.en === 'Unknown'), score: 0.2 },
+      { index: classOf('Corneille noire'), score: 0.01 },
+    ]);
+    await identifyPending();
+
+    const speciesId = (name: string) =>
+      useDrizzle().select().from(speciesTable).where(eq(speciesTable.frenchName, name)).get()!.id;
+    expect(stored()[0]).toMatchObject({
+      speciesId: null,
+      alternatives: [
+        { speciesId: speciesId('Pie bavarde'), score: 0.35 },
+        { speciesId: speciesId('Geai des chênes'), score: 0.3 },
+      ],
+    });
   });
 
   it('ignore la classe « Unknown » du modèle', async () => {

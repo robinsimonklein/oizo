@@ -175,10 +175,8 @@
     "loadFailed": "Could not load this visit.",
     "confirmed": "Confirmed",
     "wind": "wind {speed}",
-    "detections": "Detections ({count})",
     "companions": "Also there at the same time",
     "splitHere": "Split the visit here",
-    "splitBefore": "Split the visit before this detection",
     "notABirdTitle": "Not a bird?",
     "notABirdHint": "The visit disappears from the lists and the statistics. Frigate will not bring it back.",
     "remove": "Remove the visit",
@@ -189,7 +187,19 @@
     "humidity": "{value} humidity",
     "correctBird": "Correct this bird’s species",
     "birdMoved": "This bird moved to the visit of its species.",
-    "birdFrame": "The bird of this visit"
+    "birdFrame": "The bird of this visit",
+    "facts": {
+      "time": "Time",
+      "duration": "Duration",
+      "weather": "Weather",
+      "sun": "Sun"
+    },
+    "birds": "Bird of the visit · {count} | Birds of the visit · {count}",
+    "birdActions": "Actions on this bird",
+    "playBird": "Play from this bird’s arrival",
+    "passages": "When each bird was there",
+    "speciesPage": "Species page",
+    "changeSpecies": "Change the species"
   },
   "notifications": {
     "types": {
@@ -368,7 +378,8 @@
       "season": "This season: first visit {first}, last {last}.",
       "temperature": "Comes between {min} and {max} ({average} on average){wet}.",
       "wet": ", {share} of visits in rain or snow"
-    }
+    },
+    "about": "About"
   },
   "language": {
     "label": "Language"
@@ -696,8 +707,6 @@
     "other": "Another species",
     "name": "Name the species",
     "search": "Search a common or scientific name",
-    "rather": "Rather",
-    "maybe": "Maybe",
     "saveFailed": "The species could not be saved.",
     "onSite": "On this site",
     "otherSpecies": "Other species",

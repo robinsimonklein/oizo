@@ -175,10 +175,8 @@
     "loadFailed": "No se ha podido cargar esta visita.",
     "confirmed": "Confirmada",
     "wind": "viento {speed}",
-    "detections": "Detecciones ({count})",
     "companions": "Presentes al mismo tiempo",
     "splitHere": "Dividir la visita aquí",
-    "splitBefore": "Dividir la visita antes de esta detección",
     "notABirdTitle": "¿No es un ave?",
     "notABirdHint": "La visita desaparece de las listas y de las estadísticas. Frigate no la volverá a traer.",
     "remove": "Quitar la visita",
@@ -189,7 +187,19 @@
     "humidity": "{value} de humedad",
     "correctBird": "Corregir la especie de este pájaro",
     "birdMoved": "Este pájaro pasó a la visita de su especie.",
-    "birdFrame": "El pájaro de esta visita"
+    "birdFrame": "El pájaro de esta visita",
+    "facts": {
+      "time": "Hora",
+      "duration": "Duración",
+      "weather": "Tiempo",
+      "sun": "Sol"
+    },
+    "birds": "Ave de la visita · {count} | Aves de la visita · {count}",
+    "birdActions": "Acciones sobre esta ave",
+    "playBird": "Reproducir desde la llegada de esta ave",
+    "passages": "Cuándo estuvo cada ave",
+    "speciesPage": "Ficha de la especie",
+    "changeSpecies": "Cambiar la especie"
   },
   "notifications": {
     "types": {
@@ -368,7 +378,8 @@
       "season": "Esta temporada: primera visita {first}, última {last}.",
       "temperature": "Viene entre {min} y {max} ({average} de media){wet}.",
       "wet": ", {share} de las visitas con lluvia o nieve"
-    }
+    },
+    "about": "Acerca de"
   },
   "language": {
     "label": "Idioma"
@@ -696,8 +707,6 @@
     "other": "Otra especie",
     "name": "Nombrar la especie",
     "search": "Buscar un nombre común o científico",
-    "rather": "Más bien",
-    "maybe": "Quizás",
     "saveFailed": "No se ha podido guardar la especie.",
     "onSite": "En este lugar",
     "otherSpecies": "Otras especies",

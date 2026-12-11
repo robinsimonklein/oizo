@@ -22,7 +22,12 @@ type Outcome =
   | { status: 'offline' }
   | { status: 'gone' }
   | { status: 'failed'; error: unknown }
-  | { status: 'done'; match?: { speciesId: number; score: number }; frame: Frame | null };
+  | { status: 'done'; match?: Match; alternatives: Match[]; frame: Frame | null };
+
+type Match = { speciesId: number; score: number };
+
+// Below this, a species is not worth offering as an alternative.
+const MIN_ALTERNATIVE_SCORE = 0.03;
 
 /**
  * Identifies one detection on its own bird's crop, and writes the species as a sub-label in Frigate. `offline` when
@@ -42,27 +47,45 @@ const recognize = async (frigateUrl: string, detection: Detection, minSpeciesSco
   try {
     if (!response.ok) throw new Error(`Frigate answered ${response.status}`);
     const camera = db.select().from(cameraTable).where(eq(cameraTable.id, detection.cameraId)).get();
-    const { index, score } = await classifyBird(
+    const [best, ...others] = await classifyBird(
       Buffer.from(await response.arrayBuffer()),
       camera ? allowedClasses(camera.siteId) : undefined,
     );
-    const label = species[index];
-    if (!label?.fr || score < minSpeciesScore) return { status: 'done', frame };
+    // The model's best species, known in the reference, kept to offer them when reviewing.
+    const known = (index: number) => {
+      const label = species[index];
+      return label?.fr ? db.select().from(speciesTable).where(eq(speciesTable.englishName, label.en)).get() : undefined;
+    };
+    const alternatives = [best!, ...others]
+      .filter(({ score }) => score >= MIN_ALTERNATIVE_SCORE)
+      .flatMap(({ index, score }) => {
+        const row = known(index);
+        return row ? [{ speciesId: row.id, score }] : [];
+      });
 
-    const known = db.select().from(speciesTable).where(eq(speciesTable.englishName, label.en)).get();
-    if (!known) throw new Error(`Species missing from the reference: ${label.en}`);
-    await writeSubLabel(frigateUrl, detection.id, subLabelName(known), score);
-    return { status: 'done', match: { speciesId: known.id, score }, frame };
+    const { index, score } = best!;
+    const label = species[index];
+    if (!label?.fr || score < minSpeciesScore) return { status: 'done', alternatives, frame };
+
+    const match = known(index);
+    if (!match) throw new Error(`Species missing from the reference: ${label.en}`);
+    await writeSubLabel(frigateUrl, detection.id, subLabelName(match), score);
+    return { status: 'done', match: { speciesId: match.id, score }, alternatives, frame };
   } catch (error) {
     return { status: 'failed', error };
   }
 };
 
 /** Stores a detection's species, unless set by hand meanwhile, then lets it change visit. */
-const storeSpecies = (detectionId: string, match?: { speciesId: number; score: number }) =>
+const storeSpecies = (detectionId: string, match: Match | undefined, alternatives: Match[]) =>
   useDrizzle().transaction(tx => {
     tx.update(detectionTable)
-      .set({ identifiedAt: new Date(), speciesId: match?.speciesId ?? null, speciesScore: match?.score ?? null })
+      .set({
+        identifiedAt: new Date(),
+        speciesId: match?.speciesId ?? null,
+        speciesScore: match?.score ?? null,
+        alternatives,
+      })
       // A species set by hand meanwhile takes precedence.
       .where(and(eq(detectionTable.id, detectionId), isNull(detectionTable.reviewedAt)))
       .run();
@@ -118,7 +141,8 @@ export const identifyPending = async () => {
     }
 
     try {
-      storeSpecies(detection.id, outcome.status === 'done' ? outcome.match : undefined);
+      if (outcome.status === 'done') storeSpecies(detection.id, outcome.match, outcome.alternatives);
+      else storeSpecies(detection.id, undefined, []);
     } catch (error) {
       // Counted as an attempt: one detection that cannot be stored must not hold back the queue.
       fail(error);
@@ -175,7 +199,7 @@ export const reidentifySince = (since: Date) => {
       if (outcome.status !== 'done') continue;
 
       try {
-        storeSpecies(detection.id, outcome.match);
+        storeSpecies(detection.id, outcome.match, outcome.alternatives);
         await recopyCrop(frigateUrl, detection, outcome.frame);
         done++;
       } catch (error) {

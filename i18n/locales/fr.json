@@ -175,10 +175,8 @@
     "loadFailed": "Impossible de charger cette visite.",
     "confirmed": "Confirmée",
     "wind": "vent {speed}",
-    "detections": "Détections ({count})",
     "companions": "Présents en même temps",
     "splitHere": "Couper la visite ici",
-    "splitBefore": "Couper la visite avant cette détection",
     "notABirdTitle": "Pas un oiseau ?",
     "notABirdHint": "La visite disparaît des listes et des statistiques. Frigate ne la fera pas revenir.",
     "remove": "Retirer la visite",
@@ -189,7 +187,19 @@
     "humidity": "{value} d’humidité",
     "correctBird": "Corriger l’espèce de cet oiseau",
     "birdMoved": "Cet oiseau a rejoint la visite de son espèce.",
-    "birdFrame": "L’oiseau de cette visite"
+    "birdFrame": "L’oiseau de cette visite",
+    "facts": {
+      "time": "Heure",
+      "duration": "Durée",
+      "weather": "Météo",
+      "sun": "Soleil"
+    },
+    "birds": "Oiseau de la visite · {count} | Oiseaux de la visite · {count}",
+    "birdActions": "Actions sur cet oiseau",
+    "playBird": "Lire depuis l’arrivée de cet oiseau",
+    "passages": "Le passage de chaque oiseau",
+    "speciesPage": "Fiche espèce",
+    "changeSpecies": "Changer l’espèce"
   },
   "notifications": {
     "types": {
@@ -368,7 +378,8 @@
       "season": "Cette saison : première visite {first}, dernière {last}.",
       "temperature": "Vient entre {min} et {max} ({average} en moyenne){wet}.",
       "wet": ", {share} des visites sous la pluie ou la neige"
-    }
+    },
+    "about": "À propos"
   },
   "language": {
     "label": "Langue"
@@ -696,8 +707,6 @@
     "other": "Autre espèce",
     "name": "Nommer l’espèce",
     "search": "Chercher un nom français ou latin",
-    "rather": "Plutôt",
-    "maybe": "Peut-être",
     "saveFailed": "L’espèce n’a pas pu être enregistrée.",
     "onSite": "Sur ce site",
     "otherSpecies": "Autres espèces",

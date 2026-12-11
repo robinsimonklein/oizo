@@ -301,6 +301,9 @@ export const detectionTable = snakeCase.table(
     // Time of the frame the snapshot and its box come from (Frigate 0.17 and later): the bird is then cropped from the
     // recording at that time, at the record stream's resolution.
     snapshotAt: integer({ mode: 'timestamp_ms' }),
+    // The model's best species for this bird, best first, with their probabilities (its own species among them):
+    // offered to confirm or correct the visit.
+    alternatives: text({ mode: 'json' }).$type<{ speciesId: number; score: number }[]>(),
   },
   t => [index('detection_visit_id_idx').on(t.visitId)],
 );
