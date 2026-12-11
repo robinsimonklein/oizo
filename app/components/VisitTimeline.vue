@@ -35,13 +35,11 @@
         <UButton
           v-if="row.group?.toReview && editable && !visit.identifying"
           :label="t('review.open')"
-          :trailing-icon="
-            $slots.review ? (row.key === opened ? 'i-lucide-chevron-up' : 'i-lucide-chevron-down') : undefined
-          "
           color="warning"
           variant="subtle"
           size="xs"
-          :aria-expanded="row.key === opened"
+          data-review
+          :aria-pressed="row.key === opened"
           @click="toggle(row)"
         />
         <UBadge
@@ -135,11 +133,6 @@
           class="bg-primary pointer-events-none absolute -inset-y-1 w-0.5 -translate-x-1/2"
           :style="{ left: `${playhead}%` }"
         />
-      </div>
-
-      <!-- Reviewing the species right where it is shown: its birds, and the species they may be. -->
-      <div v-if="$slots.review && row.key === opened && row.group" class="px-3 pt-1 pb-3">
-        <slot name="review" :group="row.group" :birds="row.passages" :play="pick" />
       </div>
     </div>
 
@@ -248,7 +241,7 @@ const { rows, total, lead } = useVisitTracks(
   () => props.playback,
 );
 
-// Only a species still to review can be open.
+// The species asked about under the video (see `VisitReview`): only one still to review.
 const opened = computed(() =>
   props.visit.identifying ? undefined : rows.value.find(row => row.key === reviewing.value && row.group?.toReview)?.key,
 );

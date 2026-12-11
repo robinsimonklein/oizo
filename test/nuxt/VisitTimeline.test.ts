@@ -67,9 +67,9 @@ describe('visit timeline', () => {
     expect(timeline.text()).toContain('×2');
     expect(timeline.text()).toContain('Blue tit');
     expect(timeline.text()).toContain('Unknown species');
-    expect(timeline.findAll('button[aria-pressed]')).toHaveLength(4);
+    expect(timeline.findAll('button[aria-pressed]:not([data-review])')).toHaveLength(4);
     // Only the unnamed bird is to review; the sure species can be changed.
-    expect(timeline.findAll('button[aria-expanded]').map(button => button.text())).toEqual(['Review']);
+    expect(timeline.findAll('button[data-review]').map(button => button.text())).toEqual(['Review']);
     expect(timeline.findAll('button[aria-label="Change the species"]')).toHaveLength(2);
   });
 
@@ -77,26 +77,26 @@ describe('visit timeline', () => {
     const timeline = await mountSuspended(VisitTimeline, { props: { visit, editable: true } });
 
     // The blue tit arrived 8 s into the visit, and the video starts 2 s before the visit.
-    await timeline.findAll('button[aria-pressed]')[2]!.trigger('click');
+    await timeline.findAll('button[aria-pressed]:not([data-review])')[2]!.trigger('click');
     expect(timeline.emitted('seek')).toEqual([[10]]);
     expect(timeline.emitted('update:selected')).toEqual([['c']]);
   });
 
-  it('opens the review of a species to review in its row, with its birds', async () => {
-    const slots = { review: ({ birds }: { birds: { id: string }[] }) => `review of ${birds.map(bird => bird.id)}` };
-    const closed = await mountSuspended(VisitTimeline, { props: { visit, editable: true }, slots });
-    expect(closed.text()).not.toContain('review of');
+  it('asks for the review of a species to review from its row', async () => {
+    const closed = await mountSuspended(VisitTimeline, { props: { visit, editable: true } });
+    const button = closed.find('button[data-review]');
+    expect(button.attributes('aria-pressed')).toBe('false');
 
-    await closed.find('button[aria-expanded]').trigger('click');
+    await button.trigger('click');
     expect(closed.emitted('update:reviewing')).toEqual([['unknown']]);
     // The video shows the bird: it arrived 26 s into the visit.
     expect(closed.emitted('seek')).toEqual([[28]]);
 
-    const opened = await mountSuspended(VisitTimeline, { props: { visit, reviewing: 'unknown' }, slots });
-    expect(opened.text()).toContain('review of d');
+    const opened = await mountSuspended(VisitTimeline, { props: { visit, editable: true, reviewing: 'unknown' } });
+    expect(opened.find('button[data-review]').attributes('aria-pressed')).toBe('true');
     // A species that is sure has nothing to review.
-    const sure = await mountSuspended(VisitTimeline, { props: { visit, reviewing: '1' }, slots });
-    expect(sure.text()).not.toContain('review of');
+    const sure = await mountSuspended(VisitTimeline, { props: { visit, editable: true, reviewing: '1' } });
+    expect(sure.find('button[data-review]').attributes('aria-pressed')).toBe('false');
   });
 
   it('through a shared link, asks the link for its images, leads nowhere and can leave times out', async () => {
@@ -106,7 +106,7 @@ describe('visit timeline', () => {
     expect(shared.find('a').exists()).toBe(false);
     expect(shared.text()).toContain('Great tit');
     // Nothing to open: the species to review is only said to be.
-    expect(shared.find('button[aria-expanded]').exists()).toBe(false);
+    expect(shared.find('button[data-review]').exists()).toBe(false);
     expect(shared.text().match(/To review/g)).toHaveLength(1);
     expect(shared.text()).not.toMatch(/\d{2}:\d{2}:\d{2}/);
   });
