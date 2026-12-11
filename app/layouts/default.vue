@@ -20,7 +20,7 @@
               class="min-w-0 grow"
             />
           </UDropdownMenu>
-          <UColorModeButton />
+          <ColorModeMenu />
         </div>
       </template>
     </UDashboardSidebar>
