@@ -1,5 +1,5 @@
 import { consola } from 'consola';
-import mqtt, { type MqttClient } from 'mqtt';
+import mqtt, { type IClientOptions, type MqttClient } from 'mqtt';
 import { backfillDetections } from './backfill';
 import { parseDetection } from './frigate';
 import { ingestDetection } from './ingest';
@@ -15,6 +15,23 @@ let client: MqttClient | undefined;
 const status: BrokerStatus = { state: 'off', error: null, lastMessageAt: null };
 
 export const brokerStatus = (): BrokerStatus => ({ ...status });
+
+/**
+ * A broker address as connection options. mqtt.js would parse it with `url.parse()`, which Node reports as deprecated
+ * (DEP0169) on every start: the WHATWG URL does the same here.
+ */
+export const brokerOptions = (address: string): IClientOptions => {
+  const url = new URL(address);
+  const protocol = url.protocol.slice(0, -1) as IClientOptions['protocol'];
+  return {
+    protocol,
+    host: url.hostname.replace(/^\[(.*)\]$/, '$1'),
+    ...(url.port ? { port: Number(url.port) } : {}),
+    ...(protocol?.startsWith('ws') ? { path: `${url.pathname}${url.search}` } : {}),
+    ...(url.username ? { username: decodeURIComponent(url.username) } : {}),
+    ...(url.password ? { password: decodeURIComponent(url.password) } : {}),
+  };
+};
 
 const message = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
@@ -44,9 +61,10 @@ export const startIngestion = async () => {
   if (!mqttUrl) return;
 
   const topic = `${mqttTopicPrefix}/events`;
-  const current = mqtt.connect(mqttUrl, {
-    username: mqttUsername || undefined,
-    password: mqttPassword || undefined,
+  const current = mqtt.connect({
+    ...brokerOptions(mqttUrl),
+    ...(mqttUsername ? { username: mqttUsername } : {}),
+    ...(mqttPassword ? { password: mqttPassword } : {}),
     reconnectPeriod: 5000,
   });
   client = current;
@@ -119,9 +137,10 @@ export const startIngestion = async () => {
 /** Tries a broker without saving anything: `null` if the connection succeeds, otherwise the error message. */
 export const testBroker = (url: string, username: string, password: string, t: Translate = translator()) =>
   new Promise<string | null>(resolve => {
-    const probe = mqtt.connect(url, {
-      username: username || undefined,
-      password: password || undefined,
+    const probe = mqtt.connect({
+      ...brokerOptions(url),
+      ...(username ? { username } : {}),
+      ...(password ? { password } : {}),
       reconnectPeriod: 0,
       connectTimeout: 5000,
     });

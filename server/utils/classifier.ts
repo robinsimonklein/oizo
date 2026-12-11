@@ -9,6 +9,11 @@ import type { ModelTier } from '../../shared/utils/model';
 import { defaultSpec, type ModelSpec, modelSpec, selectedTier } from './model-catalog';
 import { topClasses } from './prediction';
 
+// ONNX Runtime sends usage telemetry to Microsoft (and keeps a device identifier) unless told not to: nothing of the
+// sort leaves a feeder. It reads the variable when it starts, at the first model loaded, so after this module is.
+// Setting it to 0 turns telemetry back on.
+process.env.ORT_DISABLE_TELEMETRY ??= '1';
+
 /**
  * `OIZO_MODEL_PATH` if given (for the chosen model), otherwise the file of the model in the cache folder (see
  * `dirs.ts`): `birds.onnx` for the default model, `birds-<tier>.onnx` for the others. The default one may also be in the
