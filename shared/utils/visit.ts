@@ -13,7 +13,7 @@ export type VisitSpecies = {
   detections: number;
   /** The model's best confidence for the species. */
   score: number | null;
-  /** Set by hand, or the model was sure at least once. */
+  /** Every bird set by hand, or the model was sure at least once. */
   sure: boolean;
   /** Every bird of the species set by hand. */
   reviewed: boolean;

@@ -42,7 +42,7 @@ fade while the video plays untouched; under the progress bar, a thin line per sp
 arrival to departure (hatched while the species is to review). Pointing at the bar names the birds there at that moment,
 each with its image, and the species on screen at the moment played are named in a corner. A button in the controls
 opens the detailed timeline under the video: one row per species, each bird a bar, birds of the same species there
-together one under the other. Hovering a bar shows the bird, a click plays from its arrival and selects it (to correct
+together one under the other. Hovering a bar shows the bird, a click selects it and moves the video to its arrival, without playing it (to correct
 that bird alone or split the visit there), and a press or a drag beside the bars moves the video.
 
 The same address serves images, live view (go2rtc's H.264 stream over MSE, relayed by websocket, cut after 5 min;
@@ -92,8 +92,11 @@ to compare with: one
 of its birds seen here that is certain (set by hand, or the model was sure), otherwise Wikipedia's. The species set by
 hand goes to the visit's birds the model suggested as that species (or left unnamed) and that were not set by hand yet
 (`detection.reviewed_at`), and to their sub-label in Frigate: the visit's other species are left as they are. A species
-set by hand is no longer changed by the model. "Correct this bird's species", on a bird selected in the timeline,
-corrects that bird alone.
+set by hand is no longer changed by the model. Birds taken for the same species may not all be: among several, a click
+on one of them keeps the answer to that bird alone, and the others stay to review. A bird set by hand does not vouch
+for the others of its species: the species stays to review until each of its birds is set by hand, or the model was
+sure of one. "Correct this bird's species", on a bird selected in the timeline, corrects that bird alone; the pencil
+of a settled species changes all its birds, those set by hand too, or one of them when it has several.
 
 The "To review" queue (`/visits/review`) runs through the species to review, each with its visit's video played from
 its first bird and the same line under it, with the keyboard: Enter confirms, `1` to `3` pick another suggested

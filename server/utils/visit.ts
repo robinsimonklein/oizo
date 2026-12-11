@@ -48,11 +48,11 @@ export const toVisit = (visit: VisitRow, locale: Locale = DEFAULT_LOCALE): Visit
   const over = endedAt !== null;
 
   const identified: VisitSpecies[] = visit.species.map(row => {
-    const cover = coverOf(
-      detections.filter(detection => detection.speciesId === row.speciesId),
-      row.speciesId,
-    );
-    const sure = isSure(row, sureSpeciesScore);
+    const own = detections.filter(detection => detection.speciesId === row.speciesId);
+    const cover = coverOf(own, row.speciesId);
+    // A bird set by hand does not vouch for the others of its species: they may be another one.
+    const reviewed = own.length > 0 && own.every(detection => detection.reviewedAt !== null);
+    const sure = isSure({ score: row.score, reviewed }, sureSpeciesScore);
     return {
       id: row.speciesId,
       name: speciesName(row.species, locale),
@@ -61,7 +61,7 @@ export const toVisit = (visit: VisitRow, locale: Locale = DEFAULT_LOCALE): Visit
       detections: row.detections,
       score: row.score,
       sure,
-      reviewed: row.reviewed,
+      reviewed,
       toReview: over && !sure,
       coverId: cover?.id ?? null,
       coverBox: cover?.box ?? null,

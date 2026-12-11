@@ -73,12 +73,13 @@ describe('visit timeline', () => {
     expect(timeline.findAll('button[aria-label="Change the species"]')).toHaveLength(2);
   });
 
-  it('plays from a bird’s arrival and selects it', async () => {
+  it('selects a bird and moves the video to its arrival, without playing it', async () => {
     const timeline = await mountSuspended(VisitTimeline, { props: { visit, editable: true } });
 
     // The blue tit arrived 8 s into the visit, and the video starts 2 s before the visit.
     await timeline.findAll('button[aria-pressed]:not([data-review])')[2]!.trigger('click');
-    expect(timeline.emitted('seek')).toEqual([[10]]);
+    expect(timeline.emitted('scrub')).toEqual([[10]]);
+    expect(timeline.emitted('seek')).toBeUndefined();
     expect(timeline.emitted('update:selected')).toEqual([['c']]);
   });
 

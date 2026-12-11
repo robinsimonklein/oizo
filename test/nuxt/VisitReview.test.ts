@@ -51,6 +51,8 @@ registerEndpoint('/api/visits/7/suggestions', () => ({
   ],
 }));
 registerEndpoint('/api/visits/7/species', { method: 'PUT', handler: () => (saved(), { ok: true }) });
+const savedOne = vi.fn();
+registerEndpoint('/api/detections/b/species', { method: 'PUT', handler: () => (savedOne(), { visitId: 7 }) });
 
 const mount = async (props = {}) => {
   const review = await mountSuspended(VisitReview, { props: { visit, group: blueTit, ...props } });
@@ -58,7 +60,7 @@ const mount = async (props = {}) => {
   return review;
 };
 
-beforeEach(() => saved.mockClear());
+beforeEach(() => (saved.mockClear(), savedOne.mockClear()));
 
 describe('visit review', () => {
   it('asks whether the birds are the species the model suggested, with a picture to compare with', async () => {
@@ -67,9 +69,8 @@ describe('visit review', () => {
     expect(review.text()).toContain('Blue tit ?');
     expect(review.text()).toContain('These 2 birds');
     expect(review.text()).toContain('55');
-    // One bird shown, the other counted.
-    expect(review.findAll('button[aria-label="Play from this bird’s arrival"]')).toHaveLength(1);
-    expect(review.text()).toContain('+1');
+    // Each bird shown, to tell them apart.
+    expect(review.findAll('button[aria-label="Play from this bird’s arrival"]')).toHaveLength(2);
     // The picture of the species, taken here.
     expect(review.find('img[src="/api/detections/reference/crop.jpg"]').exists()).toBe(true);
     // Alone to review: nothing to go through.
@@ -83,8 +84,29 @@ describe('visit review', () => {
       .findAll('button')
       .find(button => button.text().includes('That’s right'))!
       .trigger('click');
-    await vi.waitFor(() => expect(review.emitted('reviewed')).toHaveLength(1));
+    await vi.waitFor(() => expect(review.emitted('reviewed')).toEqual([[false]]));
     expect(saved).toHaveBeenCalledTimes(1);
+  });
+
+  it('answers for one bird alone once it is picked among several', async () => {
+    const review = await mount();
+    const second = review.findAll('button[aria-label="Play from this bird’s arrival"]')[1]!;
+    expect(second.attributes('aria-pressed')).toBe('false');
+
+    await second.trigger('click');
+    expect(second.attributes('aria-pressed')).toBe('true');
+    expect(review.text()).toContain('This bird alone');
+    // The second blue tit arrives 12 s into the visit.
+    expect(review.emitted('play')).toEqual([[14]]);
+
+    await review
+      .findAll('button')
+      .find(button => button.text().includes('That’s right'))!
+      .trigger('click');
+    // The other bird is still to name.
+    await vi.waitFor(() => expect(review.emitted('reviewed')).toEqual([[true]]));
+    expect(savedOne).toHaveBeenCalledTimes(1);
+    expect(saved).not.toHaveBeenCalled();
   });
 
   it('plays the video from the bird shown', async () => {

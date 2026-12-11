@@ -28,15 +28,16 @@ const inGroup = (detection: Detection, from: number | null) =>
 
 /**
  * Sets by hand the species of a visit's birds that the model suggested as `from` (unnamed birds for `null`): the same
- * species to confirm, another to correct. Birds already set by hand keep theirs.
+ * species to confirm, another to correct. Birds already set by hand keep theirs, unless `all` of the species' birds
+ * are asked for: a species that is settled, changed as a whole.
  */
-export const reviewVisit = async (visitId: number, from: number | null, speciesId: number) => {
+export const reviewVisit = async (visitId: number, from: number | null, speciesId: number, all = false) => {
   const db = useDrizzle();
   const species = db.select().from(speciesTable).where(eq(speciesTable.id, speciesId)).get();
   const visit = await db.query.visitTable.findFirst({ where: { id: visitId }, with: { detections: true } });
   if (!species || !visit) return false;
 
-  const concerned = visit.detections.filter(detection => !detection.reviewedAt && inGroup(detection, from));
+  const concerned = visit.detections.filter(detection => (all || !detection.reviewedAt) && inGroup(detection, from));
   if (!concerned.length) return false;
 
   const now = new Date();
@@ -93,7 +94,10 @@ export const suggestSpecies = async (
 
   const scores = new Map<number, number>();
   const keep = (speciesId: number, score: number) => scores.set(speciesId, Math.max(scores.get(speciesId) ?? 0, score));
-  for (const detection of visit.detections.filter(item => inGroup(item, from))) {
+  // The birds still to name; those of a settled species otherwise.
+  const group = visit.detections.filter(item => inGroup(item, from));
+  const open = group.filter(item => !item.reviewedAt);
+  for (const detection of open.length ? open : group) {
     for (const alternative of detection.alternatives ?? []) keep(alternative.speciesId, alternative.score);
     if (detection.speciesId !== null) keep(detection.speciesId, detection.speciesScore ?? 0);
   }
