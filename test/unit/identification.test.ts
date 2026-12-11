@@ -43,7 +43,7 @@ beforeEach(() => {
   gone.clear();
   fakeFrigate.mockClear();
   vi.stubGlobal('fetch', fakeFrigate);
-  vi.mocked(classifyBird).mockImplementation(async ([image]) => [predictions.get(image!.toString())!]);
+  vi.mocked(classifyBird).mockImplementation(async image => [predictions.get(image.toString())!]);
 });
 
 afterEach(() => vi.unstubAllGlobals());
@@ -115,7 +115,7 @@ describe('identification', () => {
       }),
     );
     // The fake model tells the birds apart by the dominant color of what it is shown.
-    vi.mocked(classifyBird).mockImplementation(async ([image]) => {
+    vi.mocked(classifyBird).mockImplementation(async image => {
       const { dominant } = await sharp(image).stats();
       return [{ index: classOf(dominant.b > dominant.r ? 'Mésange bleue' : 'Mésange charbonnière'), score: 0.9 }];
     });
@@ -157,10 +157,8 @@ describe('identification', () => {
         if (init?.method === 'POST') return new Response('{}');
         const path = input.pathname + input.search;
         requested.push(path);
-        if (/^\/api\/events\/[abcd]$/.test(path))
-          return Response.json({
-            data: { box, snapshot_frame_time: 1_765_000_000.5, path_data: [[[0.18, 0.58], at(300).getTime() / 1000]] },
-          });
+        if (/^\/api\/events\/[abc]$/.test(path))
+          return Response.json({ data: { box, snapshot_frame_time: 1_765_000_000.5 } });
         if (path.startsWith('/api/mangeoire/recordings/')) {
           if (!recordings) return new Response('', { status: 404 });
           return new Response(new Uint8Array(path.includes('/1765000000/') ? matching : late));
@@ -171,7 +169,7 @@ describe('identification', () => {
       }),
     );
     const sizes: number[] = [];
-    vi.mocked(classifyBird).mockImplementation(async ([picture]) => {
+    vi.mocked(classifyBird).mockImplementation(async picture => {
       sizes.push((await sharp(picture).metadata()).width!);
       return [{ index: classOf('Mésange bleue'), score: 0.9 }];
     });
@@ -191,14 +189,6 @@ describe('identification', () => {
     expect(requested.filter(path => path.includes('/recordings/'))).toEqual([
       '/api/mangeoire/recordings/1765000000/snapshot.jpg',
     ]);
-
-    // A longer detection is also identified on other frames of its track, from the recording.
-    requested.length = 0;
-    vi.mocked(classifyBird).mockClear();
-    ingestDetection(detection('d', 300, 320));
-    await identifyPending();
-    expect(vi.mocked(classifyBird).mock.calls[0]![0]).toHaveLength(4);
-    expect(requested.filter(path => path.includes('/recordings/'))).toHaveLength(4);
 
     // Without recordings, the clean copy.
     recordings = false;

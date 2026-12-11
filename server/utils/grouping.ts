@@ -13,6 +13,8 @@ export type Sighting = {
   speciesScore: number | null;
   /** The model's best species for this bird, best first, with their probabilities. */
   alternatives?: { speciesId: number; score: number }[] | null;
+  /** The bird's box in its snapshot, relative to the image (x, y, width, height). */
+  box?: [number, number, number, number] | null;
 };
 
 /**
@@ -23,14 +25,31 @@ const SAME_BIRD_GAP = 10_000;
 const SAME_BIRD_OVERLAP = 6_000;
 /** Below this, the model did not really consider the other species for this bird. */
 const SAME_BIRD_SCORE = 0.15;
+/**
+ * How far apart two boxes of the same bird can be, in box sizes from center to center: each box is the one of its own
+ * snapshot, seconds apart, and a bird hops around a feeder. A bird elsewhere in the image is another one.
+ */
+const SAME_BIRD_REACH = 1.5;
+
+/** Whether two detections were at the same spot. Without both boxes, nothing says they were not. */
+const sameSpot = (a: Sighting, b: Sighting) => {
+  if (!a.box || !b.box) return true;
+  const [ax, ay, aw, ah] = a.box;
+  const [bx, by, bw, bh] = b.box;
+  return (
+    Math.abs(ax + aw / 2 - (bx + bw / 2)) <= SAME_BIRD_REACH * Math.max(aw, bw) &&
+    Math.abs(ay + ah / 2 - (by + bh / 2)) <= SAME_BIRD_REACH * Math.max(ah, bh)
+  );
+};
 
 const overlap = (a: Sighting, b: Sighting) =>
   Math.max(0, Math.min(endOf(a), endOf(b)) - Math.max(a.startedAt.getTime(), b.startedAt.getTime()));
 
 /**
  * Whether a hesitant identification is most likely the same bird as detections of another species, tracked again by
- * Frigate: they follow each other with no more than Frigate's own overlap, and the model considered that species for
- * it. Two birds side by side overlap for longer: each keeps its own species.
+ * Frigate: they follow each other with no more than Frigate's own overlap, at the same spot, and the model considered
+ * that species for it. Two birds side by side overlap for longer, and a bird that lands elsewhere when another leaves
+ * is not at the same spot: each keeps its own species.
  */
 export const sameBird = (sighting: Sighting, others: Sighting[], speciesId: number, sureScore: number) => {
   if ((sighting.speciesScore ?? 0) >= sureScore || sighting.speciesId === speciesId || !others.length) return false;
@@ -38,7 +57,10 @@ export const sameBird = (sighting: Sighting, others: Sighting[], speciesId: numb
 
   const start = sighting.startedAt.getTime();
   const end = endOf(sighting);
-  const close = others.some(other => Math.max(other.startedAt.getTime() - end, start - endOf(other)) <= SAME_BIRD_GAP);
+  const close = others.some(
+    other =>
+      Math.max(other.startedAt.getTime() - end, start - endOf(other)) <= SAME_BIRD_GAP && sameSpot(sighting, other),
+  );
   return close && others.reduce((total, other) => total + overlap(sighting, other), 0) <= SAME_BIRD_OVERLAP;
 };
 
@@ -112,32 +134,14 @@ export const groupSightings = <T extends Sighting>(sightings: T[], sureScore: nu
   return [...groups, ...chain(alone, null, gap)].map(group => group.sightings);
 };
 
-/**
- * A visit's species: among the sure identifications if there are any, the one with the most accumulated confidence.
- * Without one, the hesitant ones add up the probabilities the model gave each species for each bird (its best guesses),
- * among the species they were named: several images that hesitate between the same two species settle it better than
- * the best of them alone. The score is the best one a detection named that species with.
- */
+/** A visit's species: among the sure identifications if there are any, the one with the most accumulated confidence. */
 export const speciesOf = (sightings: Sighting[], sureScore: number) => {
-  const isSure = (sighting: Sighting) => sighting.speciesId !== null && (sighting.speciesScore ?? 0) >= sureScore;
-  const sure = sightings.filter(isSure);
-  const voters = sure.length ? sure : sightings;
-  const named = new Set(voters.flatMap(sighting => (sighting.speciesScore === null ? [] : (sighting.speciesId ?? []))));
-
+  const sure = sightings.filter(sighting => (sighting.speciesScore ?? 0) >= sureScore);
   const votes = new Map<number, { total: number; best: number }>();
-  for (const sighting of voters) {
-    const scores = new Map<number, number>();
-    // A sure identification, or one set by hand, votes for its species alone.
-    if (!isSure(sighting)) for (const { speciesId, score } of sighting.alternatives ?? []) scores.set(speciesId, score);
-    if (sighting.speciesId !== null && sighting.speciesScore !== null)
-      scores.set(sighting.speciesId, sighting.speciesScore);
-
-    for (const [speciesId, score] of scores) {
-      if (!named.has(speciesId)) continue;
-      const vote = votes.get(speciesId) ?? { total: 0, best: 0 };
-      const own = sighting.speciesId === speciesId ? score : 0;
-      votes.set(speciesId, { total: vote.total + score, best: Math.max(vote.best, own) });
-    }
+  for (const { speciesId, speciesScore } of sure.length ? sure : sightings) {
+    if (speciesId === null || speciesScore === null) continue;
+    const vote = votes.get(speciesId) ?? { total: 0, best: 0 };
+    votes.set(speciesId, { total: vote.total + speciesScore, best: Math.max(vote.best, speciesScore) });
   }
   const winner = [...votes].sort(([, a], [, b]) => b.total - a.total)[0];
 

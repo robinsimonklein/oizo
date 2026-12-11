@@ -107,9 +107,7 @@ const RECORDING_MARGIN = 0.3;
  * stream's are not quite the same: the frame Frigate gives at the snapshot's time is often half a second later, enough
  * for a bird to have moved out of its box.
  */
-const SHIFTS = [0, -500, -1000, -250, -750, 500];
-/** Recording frames fetched at most to find the snapshot's: the shift found last for the camera is tried first. */
-const MAX_SHIFT_TRIES = 3;
+const SHIFTS = [0, -500, -1000];
 /** Likeness of the bird's surroundings in the recording and in the snapshot above which they are the same frame. */
 const SAME_FRAME = 0.95;
 /** Above this, no need to try another shift. */
@@ -117,8 +115,6 @@ const CLEARLY_SAME = 0.98;
 
 // The shift found last for each camera, in milliseconds.
 const recordingShifts = new Map<number, number>();
-/** The shift between a camera's recording and its detection stream, once it has been measured. */
-export const recordingShift = (cameraId: number) => recordingShifts.get(cameraId);
 export const resetRecordingShifts = () => recordingShifts.clear();
 
 // The square around the bird, in grey, brought to a small size and normalized: two frames are compared on it.
@@ -158,7 +154,8 @@ const matchingRecording = async (
   timeout: number,
 ) => {
   const known = recordingShifts.get(camera.id);
-  const shifts = [...new Set([...(known === undefined ? [] : [known]), ...SHIFTS])].slice(0, MAX_SHIFT_TRIES);
+  // The shift found last for the camera first: it usually still holds, and one frame is enough.
+  const shifts = [...new Set([...(known === undefined ? [] : [known]), ...SHIFTS])];
   let best: { shift: number; image: Buffer; score: number } | undefined;
   for (const shift of shifts) {
     // Extracting a frame from a recording can take a while: without it, the snapshot will do.
@@ -168,7 +165,8 @@ const matchingRecording = async (
         signal: AbortSignal.timeout(Math.min(timeout, 15_000)),
       },
     ).catch(() => null);
-    if (!response?.ok) return undefined;
+    // A frame that cannot be had ends the search: one found before still counts.
+    if (!response?.ok) break;
     const image = Buffer.from(await response.arrayBuffer());
     const score = await likeness(snapshot, image, box).catch(() => -1);
     if (!best || score > best.score) best = { shift, image, score };
@@ -247,110 +245,4 @@ export const fetchBirdImage = async (
     if (response?.ok) return crop(Buffer.from(await response.arrayBuffer()), RECORDING_MARGIN);
   }
   return failure;
-};
-
-/** A point of a bird's track: the bottom middle of its box, relative to the image, and when it was there. */
-export type PathPoint = { x: number; y: number; at: number };
-
-/** Below this length, a detection is identified on its snapshot alone: the other frames would show the same pose. */
-const MIN_TRACK = 4_000;
-/** Other frames of the track identified alongside the snapshot. */
-const EXTRA_VIEWS = 3;
-/** An extra frame this close to the snapshot would add nothing. */
-const NEAR_SNAPSHOT = 1_500;
-
-/**
- * Other moments of a detection, with where its bird was, to identify it on several images rather than one: evenly
- * spread over the track, away from the snapshot. Frigate only adds a point to the track when the bird moves, so the
- * bird is where it was last seen: at the latest of the track's points and the snapshot before that moment. The box
- * keeps the snapshot's size, set on that position. Without a track, the bird may have moved anywhere: no extra frame.
- */
-export const extraMoments = (
-  box: Box,
-  snapshotAt: number,
-  path: PathPoint[],
-  start: number,
-  end: number,
-  count = EXTRA_VIEWS,
-) => {
-  if (end - start < MIN_TRACK || !path.length) return [];
-  const [, , width, height] = box;
-  const clamp = (value: number, max: number) => Math.min(Math.max(value, 0), Math.max(max, 0));
-
-  return Array.from({ length: count }, (_, index) => start + ((end - start) * (index + 1)) / (count + 1))
-    .filter(at => Math.abs(at - snapshotAt) >= NEAR_SNAPSHOT)
-    .flatMap(at => {
-      const point = path.filter(item => item.at <= at).at(-1);
-      if (!point) return [];
-      if (point.at <= snapshotAt && snapshotAt <= at) return [{ at, box }];
-      return [
-        {
-          at,
-          box: [clamp(point.x - width / 2, 1 - width), clamp(point.y - height, 1 - height), width, height] as Box,
-        },
-      ];
-    });
-};
-
-const trackSchema = z.object({
-  data: z
-    .object({
-      // Since Frigate 0.14: `[[x, y], time]`, the bottom middle of the box relative to the image, time in seconds.
-      path_data: z.array(z.tuple([z.tuple([z.number(), z.number()]), z.number()])).nullish(),
-    })
-    .nullish(),
-});
-
-/** A detection's track, read from Frigate. Empty when Frigate does not give it. */
-const fetchPath = async (frigateUrl: string, id: string): Promise<PathPoint[]> => {
-  const url = frigateEndpoint(frigateUrl, `api/events/${encodeURIComponent(id)}`);
-  const response = await fetch(url, { signal: AbortSignal.timeout(10_000) }).catch(() => null);
-  if (!response?.ok) return [];
-  const event = trackSchema.safeParse(await response.json().catch(() => null));
-  return (event.success ? (event.data.data?.path_data ?? []) : []).map(([[x, y], time]) => ({
-    x,
-    y,
-    at: time * 1000,
-  }));
-};
-
-/**
- * The bird cropped from the recording at other moments of its detection (see `extraMoments`), to identify it on several
- * images. Needs the snapshot's time (Frigate 0.17 and later), recordings, and the shift between the recording and the
- * detection stream measured on the camera (see `fetchBirdImage`): without it, the bird could be beside its box. A frame
- * that cannot be had is left out.
- */
-export const extraViews = async (
-  frigateUrl: string,
-  detection: { id: string; cameraId: number; startedAt: Date; endedAt: Date | null },
-  frame: Frame | null,
-) => {
-  const shift = recordingShift(detection.cameraId);
-  if (!frame?.snapshotAt || !detection.endedAt || shift === undefined) return [];
-  const start = detection.startedAt.getTime();
-  const end = detection.endedAt.getTime();
-  if (end - start < MIN_TRACK) return [];
-  const camera = useDrizzle().select().from(cameraTable).where(eq(cameraTable.id, detection.cameraId)).get();
-  if (!camera) return [];
-
-  const moments = extraMoments(
-    frame.box,
-    frame.snapshotAt.getTime(),
-    await fetchPath(frigateUrl, detection.id),
-    start,
-    end,
-  );
-  const views: Buffer[] = [];
-  for (const { at, box } of moments) {
-    const response = await fetch(frigateEndpoint(frigateUrl, recordingPath(camera.frigateName, at + shift)), {
-      signal: AbortSignal.timeout(15_000),
-    }).catch(() => null);
-    if (!response?.ok) continue;
-    try {
-      views.push(await cropToBox(Buffer.from(await response.arrayBuffer()), box, undefined, RECORDING_MARGIN));
-    } catch {
-      // An unreadable frame: the others will do.
-    }
-  }
-  return views;
 };

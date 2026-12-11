@@ -11,7 +11,16 @@ const sighting = (
   speciesId: number | null = null,
   score: number | null = null,
   alternatives: { speciesId: number; score: number }[] | null = null,
-) => ({ id, startedAt: at(from), endedAt: to === null ? null : at(to), speciesId, speciesScore: score, alternatives });
+  box: [number, number, number, number] | null = null,
+) => ({
+  id,
+  startedAt: at(from),
+  endedAt: to === null ? null : at(to),
+  speciesId,
+  speciesScore: score,
+  alternatives,
+  box,
+});
 
 // "ab:1": detections a and b form a visit of species 1.
 const group = (sightings: ReturnType<typeof sighting>[]) =>
@@ -91,6 +100,20 @@ describe('regroupement en visites', () => {
     expect(group(list)).toEqual(['a:2', 'b:1']);
   });
 
+  it('ne rattache pas un oiseau qui se pose ailleurs dans l’image quand un autre s’en va', () => {
+    const guesses = [
+      { speciesId: 2, score: 0.51 },
+      { speciesId: 1, score: 0.34 },
+    ];
+    const first = (box: [number, number, number, number]) => sighting('a', 0, 104, 2, 0.51, guesses, box);
+    const second = sighting('b', 100, 111, 1, 0.8, null, [0.4, 0.4, 0.1, 0.2]);
+
+    // A hop away: the same bird.
+    expect(group([first([0.5, 0.45, 0.1, 0.2]), second])).toEqual(['ab:1']);
+    // The other side of the feeder: another one.
+    expect(group([first([0.8, 0.4, 0.1, 0.2]), second])).toEqual(['a:2', 'b:1']);
+  });
+
   it('ne rattache pas à une autre espèce que le modèle n’envisageait pas', () => {
     const list = [
       sighting('a', 0, 104, 2, 0.51, [
@@ -112,35 +135,6 @@ describe('espèce d’une visite', () => {
   it('préfère une identification sûre à plusieurs hésitantes', () => {
     const list = [sighting('a', 0, 1, 1, 0.75), sighting('b', 2, 3, 2, 0.69), sighting('c', 4, 5, 2, 0.69)];
     expect(speciesOf(list, SURE)).toEqual({ speciesId: 1, speciesScore: 0.75 });
-  });
-
-  it('additionne les hésitations du modèle sur plusieurs images', () => {
-    // One image leans towards species 1, the other clearly says 2, and the first one did not rule it out.
-    const list = [
-      sighting('a', 0, 1, 1, 0.55, [
-        { speciesId: 1, score: 0.55 },
-        { speciesId: 2, score: 0.4 },
-      ]),
-      sighting('b', 2, 3, 2, 0.5, [
-        { speciesId: 2, score: 0.5 },
-        { speciesId: 1, score: 0.1 },
-      ]),
-    ];
-    expect(speciesOf(list, SURE)).toEqual({ speciesId: 2, speciesScore: 0.5 });
-  });
-
-  it('ne retient pas une espèce qu’aucune détection n’a nommée', () => {
-    const list = [
-      sighting('a', 0, 1, 1, 0.5, [
-        { speciesId: 1, score: 0.5 },
-        { speciesId: 3, score: 0.45 },
-      ]),
-      sighting('b', 2, 3, 1, 0.45, [
-        { speciesId: 1, score: 0.45 },
-        { speciesId: 3, score: 0.44 },
-      ]),
-    ];
-    expect(speciesOf(list, SURE).speciesId).toBe(1);
   });
 
   it('reste vide sans identification', () => {

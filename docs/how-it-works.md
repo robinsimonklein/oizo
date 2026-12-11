@@ -32,8 +32,10 @@ no species joins the visit in progress; a hesitant identification only joins a v
 different birds present together do not get mixed up. Several species at the feeder at the same time therefore give
 one visit each, and a visit's page lists the others present alongside. Frigate sometimes loses a bird and tracks it
 again as a new detection, the first ending a few seconds after the second starts: a hesitant identification that
-follows a visit of another species this way, and for which the model considered that species (15 % or more), is taken
-for the same bird and joins that visit. Two birds side by side overlap for longer, and each keeps its own visit. A visit's headcount (the most birds of its
+follows a visit of another species this way, at the same spot in the image (their boxes within a box and a half of
+each other), and for which the model considered that species (15 % or more), is taken for the same bird and joins that
+visit. Two birds side by side overlap for longer, a bird that lands elsewhere is not at the same spot, and each keeps
+its own visit. A visit's headcount (the most birds of its
 species seen at the same time) only counts the detections of its species. Lists show each bird cropped on its own box,
 and the main image of a visit frames its bird.
 
@@ -55,9 +57,6 @@ the same frame taken from the recording, at the record stream's resolution
 Frigate 0.17 and later, kept in `detection.snapshot_at`). The recording's clock is not quite the detection stream's
 (often half a second late), enough for a bird to have left its box: the frames around that time are compared with the
 snapshot around the bird, and one is only used if it matches. The shift found is remembered per camera and tried first.
-A detection of 4 s or more is also identified on three other frames of its track, taken from the recording with that
-shift, the bird placed where Frigate last saw it (`data.path_data`): the model's probabilities are averaged over the
-images. A visit whose identifications all hesitate adds up the probabilities of its detections.
 Without a box, Frigate's crop is used. The English (IOC) name and the score are written as a sub-label in Frigate, whatever the language of the
 interface.
 
