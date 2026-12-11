@@ -104,35 +104,41 @@
           @pointermove="hover = ratioOf($event)"
           @pointerleave="hover = null"
         >
-          <!-- What is played, over what is already loaded. -->
-          <div class="relative h-1 overflow-hidden rounded-full bg-white/20">
+          <!--
+            One box for the whole video, holding a line per species: it fills as the video goes, over what is already
+            loaded. Without birds to draw it is a plain bar.
+          -->
+          <div
+            class="relative space-y-0.5 overflow-hidden rounded-md bg-black/45 py-1 ring-1 ring-white/15"
+            :class="tracks.length ? '' : 'h-1.5 py-0!'"
+          >
             <span
               v-for="(part, index) in loaded"
               :key="index"
-              class="absolute inset-y-0 bg-white/35"
+              class="absolute inset-y-0 bg-white/8"
               :style="{ left: `${part.left}%`, width: `${part.width}%` }"
             />
-            <div class="relative h-full rounded-full bg-white" :style="{ width: `${progress}%` }" />
-          </div>
-          <div
-            v-for="row in tracks"
-            :key="row.key"
-            class="relative mt-0.5 h-1 rounded-full bg-white/10 transition-opacity group-hover/bar:h-1.5"
-            :class="highlight && row.key !== highlight ? 'opacity-35' : ''"
-          >
-            <span
-              v-for="passage in row.passages"
-              :key="passage.id"
-              class="absolute inset-y-0 min-w-1 rounded-full"
-              :style="{
-                left: `${passage.left}%`,
-                width: `${passage.width}%`,
-                background: row.group?.toReview ? hatched(row.color) : row.color,
-              }"
-            />
+            <span class="absolute inset-y-0 left-0 bg-white/25" :style="{ width: `${progress}%` }" />
+            <div
+              v-for="row in tracks"
+              :key="row.key"
+              class="relative h-1 transition-opacity group-hover/bar:h-1.5"
+              :class="highlight && row.key !== highlight ? 'opacity-35' : ''"
+            >
+              <span
+                v-for="passage in row.passages"
+                :key="passage.id"
+                class="absolute inset-y-0 min-w-1 rounded-full"
+                :style="{
+                  left: `${passage.left}%`,
+                  width: `${passage.width}%`,
+                  background: row.group?.toReview ? hatched(row.color) : row.color,
+                }"
+              />
+            </div>
           </div>
           <span
-            class="pointer-events-none absolute inset-y-0.5 w-0.5 -translate-x-1/2 rounded-full bg-white"
+            class="pointer-events-none absolute inset-y-1 w-0.5 -translate-x-1/2 rounded-full bg-white"
             :style="{ left: `${progress}%` }"
           />
 
