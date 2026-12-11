@@ -92,8 +92,11 @@ to compare with: one
 of its birds seen here that is certain (set by hand, or the model was sure), otherwise Wikipedia's. The species set by
 hand goes to the visit's birds the model suggested as that species (or left unnamed) and that were not set by hand yet
 (`detection.reviewed_at`), and to their sub-label in Frigate: the visit's other species are left as they are. A species
-set by hand is no longer changed by the model. "Correct this bird's species", on a bird selected in the timeline,
-corrects that bird alone.
+set by hand is no longer changed by the model. Birds taken for the same species may not all be: among several, a click
+on one of them keeps the answer to that bird alone, and the others stay to review. A bird set by hand does not vouch
+for the others of its species: the species stays to review until each of its birds is set by hand, or the model was
+sure of one. "Correct this bird's species", on a bird selected in the timeline, corrects that bird alone; the pencil
+of a settled species changes all its birds, those set by hand too, or one of them when it has several.
 
 The "To review" queue (`/visits/review`) runs through the species to review, each with its visit's video played from
 its first bird and the same line under it, with the keyboard: Enter confirms, `1` to `3` pick another suggested

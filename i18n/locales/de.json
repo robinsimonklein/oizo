@@ -185,7 +185,9 @@
     "passages": "Wann jeder Vogel da war",
     "together": "{count} Vögel gleichzeitig",
     "changeSpecies": "Art ändern",
-    "passageCount": "{count} Aufenthalt | {count} Aufenthalte"
+    "passageCount": "{count} Aufenthalt | {count} Aufenthalte",
+    "changeAll": "Alle {count} Vögel",
+    "changeOne": "Nur ein Vogel"
   },
   "notifications": {
     "types": {
@@ -700,7 +702,8 @@
     "open": "Prüfen",
     "birds": "Dieser Vogel | Diese {count} Vögel",
     "previous": "Vorherige zu prüfende Art",
-    "next": "Nächste zu prüfende Art"
+    "next": "Nächste zu prüfende Art",
+    "oneBird": "Nur dieser Vogel"
   },
   "visits": {
     "favorite": "Favorit",

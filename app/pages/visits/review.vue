@@ -141,7 +141,10 @@ const length = computed(() => {
 const start = computed(() => {
   const value = detail.value;
   const first = value?.detections.find(
-    detection => detection.speciesId === group.value?.id && (detection.speciesId !== null || !detection.identifying),
+    detection =>
+      detection.speciesId === group.value?.id &&
+      !detection.reviewed &&
+      (detection.speciesId !== null || !detection.identifying),
   );
   if (!value || !first) return undefined;
   return videoPosition(value.recordings, Date.parse(value.startedAt), Date.parse(first.startedAt));
@@ -171,7 +174,15 @@ const dismiss = async () => {
 
 defineShortcuts({ arrowright: skip });
 
-const done = () => {
+// One bird answered for alone: the others of its species are still to name, on the same video.
+const done = async (remaining = false) => {
+  if (remaining) {
+    const id = current.value?.id;
+    const visit = id === undefined ? undefined : await $fetch<VisitDetail>(`/api/visits/${id}`).catch(() => undefined);
+    if (visit && current.value?.id === id) loaded.value = visit;
+    refreshNuxtData('visits');
+    return;
+  }
   queue.value.splice(index.value, 1);
   if (index.value >= queue.value.length) index.value = 0;
   // The visit list will show the new species.

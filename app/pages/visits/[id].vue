@@ -265,7 +265,7 @@ const changeSpecies = async (speciesId: number) => {
   try {
     await $fetch(`/api/visits/${visit.value!.id}/species`, {
       method: 'PUT',
-      body: { speciesId, from: changing.value!.id },
+      body: { speciesId, from: changing.value!.id, all: true },
     });
     changing.value = undefined;
     await onReviewed();

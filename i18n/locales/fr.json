@@ -185,7 +185,9 @@
     "passages": "Le passage de chaque oiseau",
     "together": "{count} oiseaux en même temps",
     "changeSpecies": "Changer l’espèce",
-    "passageCount": "{count} passage | {count} passages"
+    "passageCount": "{count} passage | {count} passages",
+    "changeAll": "Les {count} oiseaux",
+    "changeOne": "Un seul oiseau"
   },
   "notifications": {
     "types": {
@@ -700,7 +702,8 @@
     "open": "Vérifier",
     "birds": "Cet oiseau | Ces {count} oiseaux",
     "previous": "Espèce à vérifier précédente",
-    "next": "Espèce à vérifier suivante"
+    "next": "Espèce à vérifier suivante",
+    "oneBird": "Cet oiseau seul"
   },
   "visits": {
     "favorite": "Favori",

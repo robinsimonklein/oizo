@@ -56,15 +56,53 @@
             class="text-success size-4 shrink-0"
             :aria-label="t('visit.confirmed')"
           />
-          <UButton
-            v-if="editable"
-            icon="i-lucide-pencil"
-            color="neutral"
-            variant="ghost"
-            size="xs"
-            :aria-label="t('visit.changeSpecies')"
-            @click="emit('change', row.group)"
-          />
+          <template v-if="editable">
+            <UButton
+              v-if="row.passages.length < 2"
+              icon="i-lucide-pencil"
+              color="neutral"
+              variant="ghost"
+              size="xs"
+              :aria-label="t('visit.changeSpecies')"
+              @click="emit('change', row.group)"
+            />
+            <!-- Several birds: all of them, or the one that is in fact another species. -->
+            <UPopover v-else :content="{ align: 'end' }">
+              <UButton
+                icon="i-lucide-pencil"
+                color="neutral"
+                variant="ghost"
+                size="xs"
+                :aria-label="t('visit.changeSpecies')"
+              />
+              <template #content="{ close }">
+                <div class="w-64 max-w-[calc(100vw-2rem)] p-1">
+                  <button type="button" :class="CHOICE" @click="(close(), emit('change', row.group))">
+                    <UIcon name="i-lucide-pencil" class="text-dimmed mx-2 size-4" />
+                    {{ t('visit.changeAll', { count: row.passages.length }) }}
+                  </button>
+                  <USeparator class="my-1" />
+                  <p class="text-muted px-1.5 py-1 text-xs">{{ t('visit.changeOne') }}</p>
+                  <button
+                    v-for="passage in row.passages"
+                    :key="passage.id"
+                    type="button"
+                    :class="CHOICE"
+                    data-bird
+                    @click="(close(), pick(passage), emit('correct', passage.id))"
+                  >
+                    <VisitThumbnail :detection-id="passage.hasSnapshot ? passage.id : null" class="size-8!" />
+                    <span class="tabular-nums">
+                      <TimeOfDay :at="passage.startedAt" seconds />
+                      <template v-if="passage.leftAt">
+                        <span class="text-muted"> · {{ formatDuration(passage.startedAt, passage.leftAt) }}</span>
+                      </template>
+                    </span>
+                  </button>
+                </div>
+              </template>
+            </UPopover>
+          </template>
         </template>
       </div>
 
@@ -232,6 +270,8 @@ const { formatDuration, formatPercent, lowercase } = useFormat();
 // Height of a lane and the gap under it, in rem.
 const LANE = 1;
 const GAP = 0.25;
+
+const CHOICE = 'hover:bg-elevated flex w-full cursor-pointer items-center gap-2 rounded-md p-1.5 text-start text-sm';
 
 const hatched = (color: string) =>
   `repeating-linear-gradient(135deg, ${color} 0 4px, color-mix(in oklab, ${color} 45%, transparent) 4px 8px)`;

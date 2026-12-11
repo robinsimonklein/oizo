@@ -24,14 +24,19 @@
         />
       </nav>
 
-      <!-- The birds to name, as the model saw them: a click plays the video from the bird's arrival. -->
+      <!--
+        The birds to name, as the model saw them: a click plays the video from the bird's arrival and, among several,
+        keeps the answer to that bird alone (a second click gives it back to all of them).
+      -->
       <ul v-if="birds.length" class="flex shrink-0 gap-1">
         <li v-for="bird in birds.slice(0, SHOWN)" :key="bird.id">
           <button
             type="button"
-            class="hover:ring-accented block cursor-pointer rounded-md ring-2 ring-transparent"
+            class="block cursor-pointer rounded-md ring-2"
+            :class="bird.id === picked?.id ? 'ring-primary' : 'hover:ring-accented ring-transparent'"
             :aria-label="t('visit.playBird')"
-            @click="emit('play', bird.at)"
+            :aria-pressed="birds.length > 1 ? bird.id === picked?.id : undefined"
+            @click="pick(bird)"
           >
             <VisitThumbnail :detection-id="bird.hasSnapshot ? bird.id : null" class="size-10!" />
           </button>
@@ -56,8 +61,10 @@
             {{ current ? `${current.name}\u00A0?` : t('review.which') }}
           </span>
           <span class="text-muted block truncate text-xs tabular-nums">
-            {{ t('review.birds', { count: birds.length }) }}
-            <template v-if="current?.score"> · {{ formatPercent(current.score) }}</template>
+            {{ picked ? t('review.oneBird') : t('review.birds', { count: birds.length }) }}
+            <template v-if="picked ? picked.score : current?.score">
+              · {{ formatPercent((picked ? picked.score : current?.score) ?? 0) }}
+            </template>
           </span>
         </p>
       </div>
@@ -122,7 +129,8 @@
                 <span class="grow">{{ t('review.search') }}</span>
                 <UKbd v-if="shortcuts" value="/" size="sm" />
               </button>
-              <button type="button" :class="ITEM" @click="dismiss">
+              <!-- Removing is for all of them. -->
+              <button v-if="!picked" type="button" :class="ITEM" @click="dismiss">
                 <UIcon name="i-lucide-ban" class="text-dimmed size-4" />
                 <span class="grow">{{ t('visit.notABird') }}</span>
                 <UKbd v-if="shortcuts" value="x" size="sm" />
@@ -142,8 +150,9 @@
 <script setup lang="ts">
 // Confirm or correct in one gesture the species of a visit's birds that the model suggested as one species (or could
 // not name), in one line under the video so that it stays in view: the birds, the model's species with a picture to
-// compare with and its confirmation; the other guesses, the search and "not a bird" wait in a menu. With `shortcuts`,
-// the keyboard is enough (Enter, the number of another guess, /, x).
+// compare with and its confirmation; the other guesses, the search and "not a bird" wait in a menu. Among several
+// birds, one can be answered for alone: taken for the same species, they may not all be. With `shortcuts`, the
+// keyboard is enough (Enter, the number of another guess, /, x).
 const props = defineProps<{
   /** The visit: its id and site, and its detections to find the birds in. */
   visit: Pick<VisitDetail, 'id' | 'siteId' | 'startedAt' | 'detections' | 'recordings'>;
@@ -155,7 +164,8 @@ const props = defineProps<{
   count?: number;
 }>();
 const emit = defineEmits<{
-  reviewed: [];
+  /** Answered; `remaining` when it was for one bird and the others are still to name. */
+  reviewed: [remaining: boolean];
   /** Play from this moment, in seconds from the video's asked start (see `videoPosition`). */
   play: [seconds: number];
   /** To the previous (-1) or the next (1) species to review. */
@@ -171,7 +181,7 @@ const { formatPercent } = useFormat();
 const ITEM =
   'hover:bg-elevated flex w-full cursor-pointer items-center gap-2.5 rounded-md px-2 py-1.5 text-start text-sm';
 // Birds shown; the others are counted.
-const SHOWN = 1;
+const SHOWN = 4;
 // The model's other guesses offered.
 const GUESSES = 3;
 
@@ -179,7 +189,11 @@ const siteId = computed(() => props.visit.siteId);
 const more = ref(false);
 const open = ref(false);
 const hint = computed(() =>
-  props.group.name ? t('review.whichHintSpecies', { species: props.group.name }) : t('review.whichHintUnnamed'),
+  picked.value
+    ? t('visit.correctBird')
+    : props.group.name
+      ? t('review.whichHintSpecies', { species: props.group.name })
+      : t('review.whichHintUnnamed'),
 );
 const saving = ref<number>();
 
@@ -187,13 +201,27 @@ const birds = computed(() => {
   const { visit, group } = props;
   const start = Date.parse(visit.startedAt);
   return visit.detections
-    .filter(detection => detection.speciesId === group.id && (group.id !== null || !detection.identifying))
+    .filter(
+      detection =>
+        detection.speciesId === group.id && !detection.reviewed && (group.id !== null || !detection.identifying),
+    )
     .map(detection => ({
       id: detection.id,
       hasSnapshot: detection.hasSnapshot,
+      score: detection.speciesScore,
       at: videoPosition(visit.recordings, start, Date.parse(detection.startedAt)),
     }));
 });
+
+// The bird answered for alone, among several.
+const pickedId = ref<string>();
+const picked = computed(() =>
+  birds.value.length > 1 ? birds.value.find(bird => bird.id === pickedId.value) : undefined,
+);
+const pick = (bird: { id: string; at: number }) => {
+  emit('play', bird.at);
+  pickedId.value = pickedId.value === bird.id ? undefined : bird.id;
+};
 
 const { data } = useFetch<ReviewChoices>(() => `/api/visits/${props.visit.id}/suggestions`, {
   query: computed(() => (props.group.id ? { from: props.group.id } : {})),
@@ -214,13 +242,17 @@ const save = async (speciesId: number) => {
   if (saving.value) return;
   saving.value = speciesId;
   try {
-    await $fetch(`/api/visits/${props.visit.id}/species`, {
-      method: 'PUT',
-      body: { speciesId, from: props.group.id },
-    });
+    const one = picked.value;
+    if (one) await $fetch(`/api/detections/${one.id}/species`, { method: 'PUT', body: { speciesId } });
+    else
+      await $fetch(`/api/visits/${props.visit.id}/species`, {
+        method: 'PUT',
+        body: { speciesId, from: props.group.id },
+      });
     open.value = false;
     more.value = false;
-    emit('reviewed');
+    pickedId.value = undefined;
+    emit('reviewed', one !== undefined);
   } catch {
     toast.add({ title: t('review.saveFailed'), color: 'error' });
   } finally {
@@ -242,7 +274,7 @@ const shortcutKeys = computed(() =>
     ? {
         enter: () => current.value && save(current.value.id),
         '/': search,
-        x: dismiss,
+        ...(!picked.value && { x: dismiss }),
         ...Object.fromEntries(others.value.map(choice => [choice.key, () => save(choice.id)])),
       }
     : {},

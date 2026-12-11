@@ -185,7 +185,9 @@
     "passages": "When each bird was there",
     "together": "{count} birds at the same time",
     "changeSpecies": "Change the species",
-    "passageCount": "{count} passage | {count} passages"
+    "passageCount": "{count} passage | {count} passages",
+    "changeAll": "All {count} birds",
+    "changeOne": "Only one bird"
   },
   "notifications": {
     "types": {
@@ -700,7 +702,8 @@
     "open": "Review",
     "birds": "This bird | These {count} birds",
     "previous": "Previous species to review",
-    "next": "Next species to review"
+    "next": "Next species to review",
+    "oneBird": "This bird alone"
   },
   "visits": {
     "favorite": "Favorite",

@@ -109,6 +109,16 @@ describe('reviewing the birds of a species in a visit', () => {
     expect(stored('a').speciesScore).toBe(0.55);
   });
 
+  it('changes the birds already set by hand too, when all of a settled species are asked for', async () => {
+    const [visit] = await visits();
+    await reviewVisit(visit!.id, magpie(), magpie());
+    // Set by hand, they keep their species from a review…
+    expect(await reviewVisit(visit!.id, magpie(), idOf('Geai des chênes'))).toBe(false);
+    // … but not from a change of the whole species.
+    expect(await reviewVisit(visit!.id, magpie(), idOf('Geai des chênes'), true)).toBe(true);
+    expect(stored('a')).toMatchObject({ speciesId: idOf('Geai des chênes'), speciesScore: null });
+  });
+
   it('refuses an unknown visit or species, or birds that are not there', async () => {
     const [visit] = await visits();
     expect(await reviewVisit(999, magpie(), magpie())).toBe(false);
@@ -132,6 +142,30 @@ describe('reviewing one bird', () => {
     expect(moved).toEqual({ visitId: visit!.id });
     expect(stored('b')).toMatchObject({ speciesId: idOf('Geai des chênes'), speciesScore: null });
     expect(subLabels).toEqual([{ subLabel: 'Eurasian jay', subLabelScore: 1 }]);
+  });
+
+  it('leaves the other birds taken for the same species to review', async () => {
+    ingestDetection(detection('b', 5, 12));
+    identify('b', 'Pie bavarde', 0.5);
+    ingestDetection(detection('b', 5, 12));
+    const toReview = async () => (await findVisits({}, 'fr'))[0]!.species.map(group => [group.name, group.toReview]);
+
+    // One of the two was a jay: the other is still to review.
+    await reviewDetection('b', idOf('Geai des chênes'));
+    expect(Object.fromEntries(await toReview())).toEqual({ 'Pie bavarde': true, 'Geai des chênes': false });
+    expect(stored('a').reviewedAt).toBeNull();
+  });
+
+  it('does not vouch for the other birds of the species it confirms', async () => {
+    ingestDetection(detection('b', 5, 12));
+    identify('b', 'Pie bavarde', 0.5);
+    ingestDetection(detection('b', 5, 12));
+    const magpies = async () => (await findVisits({}, 'fr'))[0]!.species[0];
+
+    await reviewDetection('a', magpie());
+    expect(await magpies()).toMatchObject({ toReview: true, reviewed: false });
+    await reviewDetection('b', magpie());
+    expect(await magpies()).toMatchObject({ toReview: false, reviewed: true });
   });
 
   it('refuses an unknown detection or species', async () => {

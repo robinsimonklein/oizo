@@ -185,7 +185,9 @@
     "passages": "Cuándo estuvo cada ave",
     "together": "{count} aves a la vez",
     "changeSpecies": "Cambiar la especie",
-    "passageCount": "{count} aparición | {count} apariciones"
+    "passageCount": "{count} aparición | {count} apariciones",
+    "changeAll": "Las {count} aves",
+    "changeOne": "Una sola ave"
   },
   "notifications": {
     "types": {
@@ -700,7 +702,8 @@
     "open": "Revisar",
     "birds": "Esta ave | Estas {count} aves",
     "previous": "Especie por revisar anterior",
-    "next": "Especie por revisar siguiente"
+    "next": "Especie por revisar siguiente",
+    "oneBird": "Solo esta ave"
   },
   "visits": {
     "favorite": "Favorita",
