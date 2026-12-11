@@ -103,7 +103,11 @@
               v-for="passage in row.passages"
               :key="passage.id"
               class="absolute inset-y-0 min-w-1 rounded-full"
-              :style="{ left: `${passage.left}%`, width: `${passage.width}%`, background: row.color }"
+              :style="{
+                left: `${passage.left}%`,
+                width: `${passage.width}%`,
+                background: row.group?.toReview ? hatched(row.color) : row.color,
+              }"
             />
           </div>
           <span
@@ -257,6 +261,10 @@ watchEffect(() => {
     lead: lead.value,
   };
 });
+
+// A species still to review is drawn hatched, as in the detailed timeline; finer here, the lines being thin.
+const hatched = (color: string) =>
+  `repeating-linear-gradient(135deg, ${color} 0 3px, color-mix(in oklab, ${color} 30%, transparent) 3px 6px)`;
 
 // The visit's birds along the bar.
 const EMPTY: TimelineVisit = {
