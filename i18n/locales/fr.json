@@ -192,12 +192,11 @@
       "weather": "Météo",
       "sun": "Soleil"
     },
-    "birds": "Oiseau de la visite · {count} | Oiseaux de la visite · {count}",
-    "birdActions": "Actions sur cet oiseau",
     "playBird": "Lire depuis l’arrivée de cet oiseau",
     "passages": "Le passage de chaque oiseau",
     "together": "{count} oiseaux en même temps",
-    "changeSpecies": "Changer l’espèce"
+    "changeSpecies": "Changer l’espèce",
+    "passageCount": "{count} passage | {count} passages"
   },
   "notifications": {
     "types": {

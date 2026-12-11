@@ -192,12 +192,11 @@
       "weather": "Weather",
       "sun": "Sun"
     },
-    "birds": "Bird of the visit · {count} | Birds of the visit · {count}",
-    "birdActions": "Actions on this bird",
     "playBird": "Play from this bird’s arrival",
     "passages": "When each bird was there",
     "together": "{count} birds at the same time",
-    "changeSpecies": "Change the species"
+    "changeSpecies": "Change the species",
+    "passageCount": "{count} passage | {count} passages"
   },
   "notifications": {
     "types": {

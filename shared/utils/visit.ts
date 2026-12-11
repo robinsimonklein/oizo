@@ -142,6 +142,27 @@ export const videoLength = (recordings: Recording[], visitStart: number, visitEn
   videoPosition(recordings, visitStart, visitEnd + VIDEO_PADDING * 1000);
 
 /**
+ * A lane for each interval, so that those that overlap are drawn one under the other: the first lane that is free when
+ * the interval starts. Returned in the order given.
+ */
+export const packLanes = (intervals: { start: number; end: number }[]) => {
+  const ends: number[] = [];
+  const lanes = intervals.map(() => 0);
+  const order = intervals.map((_, index) => index).sort((a, b) => intervals[a]!.start - intervals[b]!.start);
+  for (const index of order) {
+    const { start, end } = intervals[index]!;
+    const free = ends.findIndex(busy => busy <= start);
+    const lane = free < 0 ? ends.length : free;
+    ends[lane] = end;
+    lanes[index] = lane;
+  }
+  return lanes;
+};
+
+/** Where a video is: seconds played, its length, and what Frigate added before the asked start (see `videoLength`). */
+export type Playback = { current: number; duration: number; lead: number };
+
+/**
  * Is a detection still waiting for identification? It needs an image (Frigate gives it at the end), and giving up comes
  * after a few failures.
  */

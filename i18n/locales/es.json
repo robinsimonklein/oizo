@@ -192,12 +192,11 @@
       "weather": "Tiempo",
       "sun": "Sol"
     },
-    "birds": "Ave de la visita · {count} | Aves de la visita · {count}",
-    "birdActions": "Acciones sobre esta ave",
     "playBird": "Reproducir desde la llegada de esta ave",
     "passages": "Cuándo estuvo cada ave",
     "together": "{count} aves a la vez",
-    "changeSpecies": "Cambiar la especie"
+    "changeSpecies": "Cambiar la especie",
+    "passageCount": "{count} aparición | {count} apariciones"
   },
   "notifications": {
     "types": {

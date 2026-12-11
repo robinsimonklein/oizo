@@ -87,14 +87,15 @@ on the site) correct it in one gesture, and the palette lets you pick another. T
 visit's detections without species or of its former species, and to the same bird tracked again by Frigate
 (`detection.reviewed_at`), and to their sub-label in Frigate: a bird the model saw as another species, present at the
 same time, is left as it is. A confirmed or corrected
-visit is no longer recomputed. The pencil on a detection corrects that bird alone: it then joins the visit of its
+visit is no longer recomputed. Under the video, each species has its row and each bird a bar from its arrival to its departure; a click on a bar
+plays from there and selects the bird. "Correct this bird's species" then corrects that bird alone: it then joins the visit of its
 species, or opens one.
 
 The "To review" queue (`/visits/review`) runs through uncertain visits with the keyboard: Enter confirms, `1` to `4`
 pick a suggested species, `/` opens the palette, → skips, `x` removes ("Not a bird").
 
 From a visit's page: the star makes it a favorite (for the whole household); the "…" menu merges it with the previous or
-next visit of the same site, or removes it; a detection's scissors split the visit right before it. A merged or split
+next visit of the same site, or removes it; "Split the visit here" on a selected bird splits the visit right before it. A merged or split
 visit is no longer grouped automatically (`visit.locked_at`). Removed detections stay in the database
 (`detection.dismissed_at`) so that Frigate does not bring them back, and follow retention.
 
