@@ -37,10 +37,13 @@ could not name are listed apart. Lists show one bird of each species, cropped on
 visit frames its bird.
 
 A visit's page shows its video in the application's own player (play, speed down to a quarter, sound, full screen; with
-the keyboard: space, the arrows for 5 s, `,` and `.` for one frame) and, in the same block and as wide as the video, a
-timeline: one row per species, each bird a bar from its arrival to its departure, birds of the same species there
-together one under the other. Hovering a bar shows the bird, a click plays from its arrival and selects it, and a press
-or a drag beside the bars moves the video, as on the player's own bar.
+the keyboard: space, the arrows for 5 s, `,` and `.` for one frame). Its controls lie over the bottom of the image and
+fade while the video plays untouched; under the progress bar, a thin line per species shows its birds in its color, from
+arrival to departure (hatched while the species is to review). Pointing at the bar names the birds there at that moment,
+each with its image, and the species on screen at the moment played are named in a corner. A button in the controls
+opens the detailed timeline under the video: one row per species, each bird a bar, birds of the same species there
+together one under the other. Hovering a bar shows the bird, a click plays from its arrival and selects it (to correct
+that bird alone or split the visit there), and a press or a drag beside the bars moves the video.
 
 The same address serves images, live view (go2rtc's H.264 stream over MSE, relayed by websocket, cut after 5 min;
 iOS 17.1 or later on iPhone) and videos (HLS), relayed by the application to signed-in accounts: the browser does not

@@ -1,11 +1,14 @@
 <template>
   <div class="border-default overflow-hidden rounded-lg border">
-    <!-- The video with its controls laid over it: this part goes full screen. -->
+    <!--
+      The video with its controls laid over it: this part goes full screen. In a low window it is no taller than what
+      leaves room for the line under it.
+    -->
     <div
       ref="stage"
       tabindex="0"
       class="relative bg-black outline-none"
-      :class="isFullscreen ? 'h-full' : 'aspect-video'"
+      :class="isFullscreen ? 'h-full' : 'aspect-video max-h-[max(14rem,calc(100dvh-16rem))] w-full'"
       @keydown="onKey"
       @pointermove="wake"
       @pointerleave="idle = true"

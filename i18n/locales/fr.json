@@ -713,8 +713,6 @@
     "allDone": "Tout est vérifié",
     "allDoneHint": "Aucune visite n’attend de confirmation.",
     "backToVisits": "Retour aux visites",
-    "modelProposes": "Le modèle propose",
-    "modelUnsure": "Le modèle n’a pas reconnu l’espèce",
     "skip": "Passer",
     "seePage": "Voir la fiche",
     "dismissFailed": "La visite n’a pas pu être retirée.",

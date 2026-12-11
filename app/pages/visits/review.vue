@@ -18,22 +18,21 @@
         class="flex-1"
       />
 
-      <div v-else-if="current" :key="`${current.id}:${group!.id}`" class="mx-auto w-full max-w-3xl space-y-4">
-        <div>
+      <div v-else-if="current" :key="`${current.id}:${group!.id}`" class="mx-auto w-full max-w-3xl space-y-2">
+        <!-- One line above the video: when and where. The question itself is asked under it. -->
+        <div class="flex flex-wrap items-center justify-between gap-x-3">
           <p class="text-muted text-sm">
-            {{ t(group!.id ? 'review.modelProposes' : 'review.modelUnsure') }}
+            <DayLabel :at="current.startedAt" />, <TimeOfDay :at="current.startedAt" /> · {{ current.site }}
+            <i v-if="group!.scientificName"> · {{ group!.scientificName }}</i>
           </p>
-          <h2 class="text-xl font-semibold">
-            <SpeciesName :species="group!.name" :identifying="false" />
-            <span v-if="group!.birds > 1" class="ms-1">×{{ group!.birds }}</span>
-            <span v-if="group!.score" class="text-muted ms-1 text-base font-normal tabular-nums">
-              {{ formatPercent(group!.score) }}
-            </span>
-          </h2>
-          <p class="text-muted text-sm">
-            <i v-if="group!.scientificName">{{ group!.scientificName }} · </i><DayLabel :at="current.startedAt" />,
-            <TimeOfDay :at="current.startedAt" /> · {{ current.site }}
-          </p>
+          <UButton
+            :label="t('review.seePage')"
+            :to="`/visits/${current.id}`"
+            color="neutral"
+            variant="link"
+            size="sm"
+            class="px-0"
+          />
         </div>
 
         <!-- The visit as on its page: its video, played from the first of the birds to name, and who was there when. -->
@@ -75,8 +74,6 @@
           </template>
         </VisitPlayer>
         <USkeleton v-else class="aspect-video rounded-lg" />
-
-        <UButton :label="t('review.seePage')" :to="`/visits/${current.id}`" color="neutral" variant="link" size="sm" />
       </div>
     </template>
   </UDashboardPanel>
@@ -84,7 +81,6 @@
 
 <script setup lang="ts">
 const t = useTranslate();
-const { formatPercent } = useFormat();
 const img = useImage();
 useHead({ title: () => `${t('review.title')} · Oizo` });
 

@@ -713,8 +713,6 @@
     "allDone": "Alles ist geprüft",
     "allDoneHint": "Kein Besuch wartet auf eine Bestätigung.",
     "backToVisits": "Zurück zu den Besuchen",
-    "modelProposes": "Das Modell schlägt vor",
-    "modelUnsure": "Das Modell hat die Art nicht erkannt",
     "skip": "Überspringen",
     "seePage": "Seite ansehen",
     "dismissFailed": "Der Besuch konnte nicht entfernt werden.",

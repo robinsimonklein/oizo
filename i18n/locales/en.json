@@ -713,8 +713,6 @@
     "allDone": "Everything is checked",
     "allDoneHint": "No visit is waiting for confirmation.",
     "backToVisits": "Back to the visits",
-    "modelProposes": "The model suggests",
-    "modelUnsure": "The model did not recognize the species",
     "skip": "Skip",
     "seePage": "See the page",
     "dismissFailed": "The visit could not be removed.",
