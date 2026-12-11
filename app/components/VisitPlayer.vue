@@ -145,7 +145,7 @@
             :aria-label="t(playing ? 'player.pause' : 'player.play')"
             @click="toggle"
           />
-          <span class="px-1 text-sm text-white/70 tabular-nums">
+          <span class="px-1 text-sm whitespace-nowrap text-white/70 tabular-nums">
             <span class="text-white">{{ clock(current) }}</span> / {{ clock(total) }}
           </span>
           <span class="grow" />
