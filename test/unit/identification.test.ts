@@ -4,6 +4,7 @@ import species from '../../server/database/species.json';
 import { detectionTable, speciesTable } from '../../server/database/schema';
 import { classifyBird } from '../../server/utils/classifier';
 import { eq } from 'drizzle-orm';
+import { resetRecordingShifts } from '../../server/utils/crop';
 import { useDrizzle } from '../../server/utils/drizzle';
 import { identifyPending, reidentifySince } from '../../server/utils/identification';
 import { ingestDetection } from '../../server/utils/ingest';
@@ -35,13 +36,14 @@ const stored = () => useDrizzle().select().from(detectionTable).all();
 
 beforeEach(() => {
   emptyDatabase();
+  resetRecordingShifts();
   predictions.clear();
   subLabels.length = 0;
   snapshotStatus = 200;
   gone.clear();
   fakeFrigate.mockClear();
   vi.stubGlobal('fetch', fakeFrigate);
-  vi.mocked(classifyBird).mockImplementation(async image => [predictions.get(image.toString())!]);
+  vi.mocked(classifyBird).mockImplementation(async ([image]) => [predictions.get(image!.toString())!]);
 });
 
 afterEach(() => vi.unstubAllGlobals());
@@ -113,7 +115,7 @@ describe('identification', () => {
       }),
     );
     // The fake model tells the birds apart by the dominant color of what it is shown.
-    vi.mocked(classifyBird).mockImplementation(async image => {
+    vi.mocked(classifyBird).mockImplementation(async ([image]) => {
       const { dominant } = await sharp(image).stats();
       return [{ index: classOf(dominant.b > dominant.r ? 'Mésange bleue' : 'Mésange charbonnière'), score: 0.9 }];
     });
@@ -131,20 +133,21 @@ describe('identification', () => {
     expect(requested).toContain('/api/events/bleu/snapshot-clean.webp');
   });
 
-  it('recadre sur l’enregistrement quand Frigate donne l’instant de l’instantané, sinon sur sa copie propre', async () => {
-    // The recording is at twice the detection stream's resolution: a blue bird where the box is.
-    const image = (scale: number, color: string) =>
+  it('recadre sur l’image de l’enregistrement qui correspond à l’instantané, sinon sur sa copie propre', async () => {
+    // A bird on a gray background, at a scale of the detection stream's 640×360.
+    const image = (scale: number, left: number) =>
       sharp({ create: { width: 640 * scale, height: 360 * scale, channels: 3, background: '#808080' } })
         .composite([
           {
-            input: { create: { width: 60 * scale, height: 60 * scale, channels: 3, background: color } },
-            left: 100 * scale,
+            input: { create: { width: 60 * scale, height: 60 * scale, channels: 3, background: '#0000ff' } },
+            left: left * scale,
             top: 150 * scale,
           },
         ])
         .jpeg()
         .toBuffer();
-    const [recording, clean] = await Promise.all([image(2, '#0000ff'), image(1, '#ffff00')]);
+    // The recording runs half a second late: at the snapshot's time, the bird has already moved on.
+    const [clean, late, matching] = await Promise.all([image(1, 100), image(2, 400), image(2, 100)]);
     const box = [100 / 640, 150 / 360, 60 / 640, 60 / 360];
     const requested: string[] = [];
     let recordings = true;
@@ -154,41 +157,55 @@ describe('identification', () => {
         if (init?.method === 'POST') return new Response('{}');
         const path = input.pathname + input.search;
         requested.push(path);
-        if (/^\/api\/events\/[ab]$/.test(path))
-          return Response.json({ data: { box, snapshot_frame_time: 1_765_000_000.5 } });
-        if (path.startsWith('/api/mangeoire/recordings/1765000000.5/'))
-          return recordings ? new Response(new Uint8Array(recording)) : new Response('', { status: 404 });
+        if (/^\/api\/events\/[abcd]$/.test(path))
+          return Response.json({
+            data: { box, snapshot_frame_time: 1_765_000_000.5, path_data: [[[0.18, 0.58], at(300).getTime() / 1000]] },
+          });
+        if (path.startsWith('/api/mangeoire/recordings/')) {
+          if (!recordings) return new Response('', { status: 404 });
+          return new Response(new Uint8Array(path.includes('/1765000000/') ? matching : late));
+        }
         // Frigate 0.16: only the PNG clean copy.
         if (path.endsWith('snapshot-clean.png')) return new Response(new Uint8Array(clean));
         return new Response('', { status: 404 });
       }),
     );
     const sizes: number[] = [];
-    // Mostly background with the wider margin: the average color tells the birds apart.
-    vi.mocked(classifyBird).mockImplementation(async picture => {
-      const { channels } = await sharp(picture).stats();
+    vi.mocked(classifyBird).mockImplementation(async ([picture]) => {
       sizes.push((await sharp(picture).metadata()).width!);
-      return [
-        {
-          index: classOf(channels[2]!.mean > channels[0]!.mean ? 'Mésange bleue' : 'Mésange charbonnière'),
-          score: 0.9,
-        },
-      ];
+      return [{ index: classOf('Mésange bleue'), score: 0.9 }];
     });
 
-    ingestDetection(detection('a', 0, 10));
+    ingestDetection(detection('a', 0, 2));
     await identifyPending();
-    expect(await visits()).toMatchObject([{ species: 'Mésange bleue' }]);
     expect(stored()[0]!.snapshotAt).toEqual(new Date(1_765_000_000_500));
-    // At the recording's resolution, with a wider margin.
-    expect(sizes[0]).toBe(Math.round(120 * 1.6));
+    // The recording's frame half a second earlier is the snapshot's: cropped at its resolution.
+    expect(requested).toContain('/api/mangeoire/recordings/1765000000.5/snapshot.jpg');
+    expect(requested).toContain('/api/mangeoire/recordings/1765000000/snapshot.jpg');
+    expect(sizes[0]).toBe(Math.round(120 * 1.3));
+
+    // The shift found is tried first for the next bird.
+    requested.length = 0;
+    ingestDetection(detection('b', 100, 102));
+    await identifyPending();
+    expect(requested.filter(path => path.includes('/recordings/'))).toEqual([
+      '/api/mangeoire/recordings/1765000000/snapshot.jpg',
+    ]);
+
+    // A longer detection is also identified on other frames of its track, from the recording.
+    requested.length = 0;
+    vi.mocked(classifyBird).mockClear();
+    ingestDetection(detection('d', 300, 320));
+    await identifyPending();
+    expect(vi.mocked(classifyBird).mock.calls[0]![0]).toHaveLength(4);
+    expect(requested.filter(path => path.includes('/recordings/'))).toHaveLength(4);
 
     // Without recordings, the clean copy.
     recordings = false;
-    ingestDetection(detection('b', 100, 110));
+    ingestDetection(detection('c', 200, 202));
     await identifyPending();
-    expect(await visits()).toMatchObject([{ species: 'Mésange bleue' }, { species: 'Mésange charbonnière' }]);
-    expect(requested).toContain('/api/events/b/snapshot-clean.png');
+    expect(sizes.at(-1)).toBe(Math.round(60 * 1.3));
+    expect(requested).toContain('/api/events/c/snapshot-clean.png');
   });
 
   it('ne retient pas une espèce sous le seuil de 40 %', async () => {

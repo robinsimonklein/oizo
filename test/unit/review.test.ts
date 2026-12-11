@@ -126,6 +126,32 @@ describe('correction d’une visite', () => {
     ]);
   });
 
+  it('vaut aussi pour le même oiseau suivi à nouveau par Frigate, pris pour une autre espèce', async () => {
+    // The magpie was lost by Frigate then tracked again: the model hesitated on the first part, magpie among its guesses.
+    ingestDetection(detection('b', -20, 3));
+    useDrizzle()
+      .update(detectionTable)
+      .set({
+        speciesId: idOf('Choucas des tours'),
+        speciesScore: 0.51,
+        alternatives: [
+          { speciesId: idOf('Choucas des tours'), score: 0.51 },
+          { speciesId: idOf('Pie bavarde'), score: 0.34 },
+        ],
+      })
+      .where(eq(detectionTable.id, 'b'))
+      .run();
+    identify('a', 'Pie bavarde', 0.9);
+    ingestDetection(detection('b', -20, 3));
+    const [visit] = await visits();
+    expect(visit).toMatchObject({ species: 'Pie bavarde', detections: ['b', 'a'] });
+
+    await reviewVisit(visit!.id, idOf('Pie bavarde'));
+
+    expect(stored('b')).toMatchObject({ speciesId: idOf('Pie bavarde'), speciesScore: null });
+    expect(await visits()).toMatchObject([{ id: visit!.id, species: 'Pie bavarde', detections: ['b', 'a'] }]);
+  });
+
   it('refuse une visite ou une espèce inconnue', async () => {
     expect(await reviewVisit(999, idOf('Pie bavarde'))).toBe(false);
     expect(await reviewVisit((await visits())[0]!.id, 999_999)).toBe(false);

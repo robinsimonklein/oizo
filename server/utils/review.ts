@@ -2,6 +2,7 @@ import { and, count, desc, eq, gte, inArray, isNotNull } from 'drizzle-orm';
 import { DEFAULT_LOCALE, type Locale } from '../../shared/utils/locale';
 import { detectionTable, speciesTable, visitTable } from '../database/schema';
 import { useDrizzle } from './drizzle';
+import { sameBird } from './grouping';
 import { getSettings } from './settings';
 import { nameColumn, subLabelName } from './species';
 import { writeSubLabel } from './sub-label';
@@ -20,7 +21,8 @@ const handSet = (detection: Detection, speciesId: number, now: Date) => ({
 
 /**
  * Sets a visit's species by hand: the same to confirm, another to correct. It only applies to the detections without
- * species or of the visit's species: a bird the model took for another species may be one, present at the same time.
+ * species or of the visit's species, and to the same bird tracked again by Frigate (see `sameBird`): a bird the model
+ * took for another species may be one, present at the same time.
  */
 export const reviewVisit = async (visitId: number, speciesId: number) => {
   const db = useDrizzle();
@@ -28,8 +30,16 @@ export const reviewVisit = async (visitId: number, speciesId: number) => {
   const visit = await db.query.visitTable.findFirst({ where: { id: visitId }, with: { detections: true } });
   if (!species || !visit) return false;
 
+  // The same bird tracked again by Frigate, which the model took for another species, is part of it too.
+  const own = visit.detections.filter(detection => detection.speciesId === visit.speciesId);
+  const { sureSpeciesScore } = getSettings();
   const concerned = visit.detections.filter(
-    detection => detection.speciesId === null || detection.speciesId === visit.speciesId,
+    detection =>
+      detection.speciesId === null ||
+      detection.speciesId === visit.speciesId ||
+      (!detection.reviewedAt &&
+        visit.speciesId !== null &&
+        sameBird(detection, own, visit.speciesId, sureSpeciesScore)),
   );
   const now = new Date();
   db.transaction(tx => {

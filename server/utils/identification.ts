@@ -3,7 +3,7 @@ import { consola } from 'consola';
 import { cameraTable, detectionTable, speciesTable } from '../database/schema';
 import species from '../database/species.json';
 import { classifyBird } from './classifier';
-import { detectionFrame, fetchBirdImage, type Frame } from './crop';
+import { detectionFrame, extraViews, fetchBirdImage, type Frame } from './crop';
 import { recopyCrop } from './media-copy';
 import { useDrizzle } from './drizzle';
 import { getSettings } from './settings';
@@ -30,7 +30,8 @@ type Match = { speciesId: number; score: number };
 const MIN_ALTERNATIVE_SCORE = 0.03;
 
 /**
- * Identifies one detection on its own bird's crop, and writes the species as a sub-label in Frigate. `offline` when
+ * Identifies one detection on its own bird's crop (from its snapshot, and from the recording at other moments of its
+ * track when Frigate has them), and writes the species as a sub-label in Frigate. `offline` when
  * Frigate cannot be reached, `gone` when it no longer has the images.
  */
 const recognize = async (frigateUrl: string, detection: Detection, minSpeciesScore: number): Promise<Outcome> => {
@@ -47,10 +48,9 @@ const recognize = async (frigateUrl: string, detection: Detection, minSpeciesSco
   try {
     if (!response.ok) throw new Error(`Frigate answered ${response.status}`);
     const camera = db.select().from(cameraTable).where(eq(cameraTable.id, detection.cameraId)).get();
-    const [best, ...others] = await classifyBird(
-      Buffer.from(await response.arrayBuffer()),
-      camera ? allowedClasses(camera.siteId) : undefined,
-    );
+    // The snapshot, then the bird at other moments of its detection: the probabilities are averaged over them.
+    const images = [Buffer.from(await response.arrayBuffer()), ...(await extraViews(frigateUrl, detection, frame))];
+    const [best, ...others] = await classifyBird(images, camera ? allowedClasses(camera.siteId) : undefined);
     // The model's best species, known in the reference, kept to offer them when reviewing.
     const known = (index: number) => {
       const label = species[index];
