@@ -10,8 +10,8 @@
       class="@container relative bg-black outline-none"
       :class="isFullscreen ? 'h-full' : 'aspect-video max-h-[max(14rem,calc(100dvh-16rem))] w-full'"
       @keydown="onKey"
-      @pointermove="wake"
-      @pointerleave="idle = true"
+      @pointermove="$event.pointerType !== 'touch' && wake()"
+      @pointerleave="$event.pointerType !== 'touch' && (idle = true)"
     >
       <video
         ref="video"
@@ -20,7 +20,8 @@
         muted
         preload="metadata"
         class="size-full cursor-pointer object-contain"
-        @click="toggle"
+        @pointerdown="touched = $event.pointerType === 'touch'"
+        @click="tap"
         @play="
           started = true;
           playing = true;
@@ -84,6 +85,7 @@
       <div
         class="dark absolute inset-x-0 bottom-0 bg-linear-to-t from-black/80 to-transparent px-3 pt-10 pb-1.5 text-white transition-opacity duration-200"
         :class="shown ? '' : 'pointer-events-none opacity-0'"
+        @pointerdown="wake"
       >
         <!--
           Where the video is and, under it, a thin line per species with its birds in its color. A press or a drag
@@ -343,6 +345,15 @@ const wake = () => {
   idle.value = false;
   clearTimeout(idling);
   idling = setTimeout(() => (idle.value = true), 2500);
+};
+// With a finger there is no pointing without pressing: on a video that plays, a tap on the image shows the controls
+// (and the birds along the bar) or puts them away, and the button is what stops it.
+const touched = ref(false);
+const tap = () => {
+  if (!touched.value || !playing.value) return toggle();
+  if (idle.value) return wake();
+  clearTimeout(idling);
+  idle.value = true;
 };
 const shown = computed(() => !playing.value || !idle.value || bar.scrubbing.value || hover.value !== null);
 onBeforeUnmount(() => clearTimeout(idling));
