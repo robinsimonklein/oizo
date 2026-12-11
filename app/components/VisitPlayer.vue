@@ -117,9 +117,9 @@
             :style="{ left: `${Math.min(Math.max(hover * 100, 14), 86)}%` }"
           >
             <!-- One line per bird: its image, then its name in full. -->
-            <ul v-if="hovered.length" class="space-y-1.5 self-stretch">
+            <ul v-if="hovered.length" class="space-y-1 self-stretch">
               <li v-for="item in hovered" :key="item.id" class="flex items-center gap-2 pe-1.5">
-                <VisitThumbnail :base="base" :detection-id="item.hasSnapshot ? item.id : null" class="size-14!" />
+                <VisitThumbnail :base="base" :detection-id="item.hasSnapshot ? item.id : null" class="size-10!" />
                 <span class="flex items-center gap-1.5 text-sm font-medium whitespace-nowrap">
                   <span class="size-2 shrink-0 rounded-full" :style="{ background: item.color }" />
                   {{ item.species ?? t(item.identifying ? 'visit.identifying' : 'visit.unknownSpecies') }}
