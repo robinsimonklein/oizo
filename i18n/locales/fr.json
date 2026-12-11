@@ -846,6 +846,7 @@
     "fullscreen": "Plein écran",
     "exitFullscreen": "Quitter le plein écran",
     "speed": "Vitesse de lecture",
-    "position": "Position dans la vidéo"
+    "position": "Position dans la vidéo",
+    "details": "Timeline détaillée"
   }
 }

@@ -41,6 +41,8 @@
           v-if="detail"
           ref="player"
           v-model:playback="playback"
+          :visit="detail"
+          detailed
           :src="`/api/visits/${detail.id}/video/${detail.clip ? 'clip.mp4' : 'index.m3u8'}`"
           :poster="
             group!.coverId

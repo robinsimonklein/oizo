@@ -65,18 +65,18 @@
       </div>
 
       <!--
-        The species' birds along the video, edge to edge like the player's own bar: those there at the same time, one
+        The species' birds along the video, between the same edges as the player's own bar: those there at the same time, one
         under the other. A press or a drag beside the bars moves the video.
       -->
       <div
-        class="relative mt-2 mb-2.5 cursor-pointer touch-pan-y"
+        class="relative mx-3 mt-2 mb-2.5 cursor-pointer touch-pan-y"
         :style="{ height: `${row.lanes * LANE - GAP}rem` }"
         v-on="lanes.handlers"
       >
         <div
           v-for="lane in row.lanes"
           :key="lane"
-          class="bg-accented/60 absolute inset-x-0"
+          class="bg-accented/60 absolute inset-x-0 rounded-sm"
           :style="{ top: `${(lane - 1) * LANE}rem`, height: `${LANE - GAP}rem` }"
         />
         <UPopover
@@ -237,68 +237,10 @@ const GAP = 0.25;
 const hatched = (color: string) =>
   `repeating-linear-gradient(135deg, ${color} 0 4px, color-mix(in oklab, ${color} 45%, transparent) 4px 8px)`;
 
-const lead = computed(() => props.playback?.lead ?? 0);
-const visitStart = computed(() => Date.parse(props.visit.startedAt));
-const position = (at: string) => videoPosition(props.visit.recordings, visitStart.value, Date.parse(at));
-
-// When each bird left: Frigate ends a detection seconds after it last saw the bird.
-const leftAt = (detection: TimelineVisit['detections'][number]) => detection.lastSeenAt ?? detection.endedAt;
-
-/** The video's length in seconds; before it is known, the length it should have. */
-const total = computed(() => {
-  if (props.playback?.duration) return props.playback.duration;
-  const { visit } = props;
-  const last = Math.max(...visit.detections.map(detection => Date.parse(leftAt(detection) ?? detection.startedAt)));
-  const end = visit.endedAt ? Date.parse(visit.endedAt) : Math.max(last, visitStart.value);
-  return Math.max(videoLength(visit.recordings, visitStart.value, end), 1);
-});
-
-const rows = computed(() => {
-  const { visit } = props;
-  const current = props.playback?.duration ? props.playback.current : null;
-
-  const build = (key: string, group: VisitSpecies | null, color: string, own: TimelineVisit['detections']) => {
-    const spans = own.map(detection => {
-      const start = Math.min(Math.max(position(detection.startedAt) + lead.value, 0), total.value);
-      const left = leftAt(detection);
-      const end = Math.min(Math.max(left ? position(left) + lead.value : total.value, start), total.value);
-      return { start, end };
-    });
-    const lanes = packLanes(spans);
-    return {
-      key,
-      group,
-      color,
-      coverId: group ? group.coverId : (own.find(detection => detection.hasSnapshot)?.id ?? null),
-      lanes: Math.max(...lanes, 0) + 1,
-      passages: own.map((detection, index) => ({
-        ...detection,
-        leftAt: detection.endedAt && leftAt(detection),
-        lane: lanes[index]!,
-        // Seconds from the asked start, as `seek` counts them.
-        at: position(detection.startedAt),
-        left: (spans[index]!.start / total.value) * 100,
-        width: ((spans[index]!.end - spans[index]!.start) / total.value) * 100,
-        playing: current !== null && current >= spans[index]!.start && current <= spans[index]!.end,
-      })),
-    };
-  };
-
-  const named = visit.species.filter(group => group.id !== null);
-  const result = visit.species.map(group =>
-    build(
-      String(group.id ?? 'unknown'),
-      group,
-      group.id === null ? OTHER_COLOR : (SPECIES_COLORS[named.indexOf(group)] ?? OTHER_COLOR),
-      visit.detections.filter(
-        detection => detection.speciesId === group.id && (group.id !== null || !detection.identifying),
-      ),
-    ),
-  );
-  const waiting = visit.detections.filter(detection => detection.speciesId === null && detection.identifying);
-  if (waiting.length) result.push(build('identifying', null, OTHER_COLOR, waiting));
-  return result.filter(row => row.passages.length);
-});
+const { rows, total, lead } = useVisitTracks(
+  () => props.visit,
+  () => props.playback,
+);
 
 // Only a species still to review can be open.
 const opened = computed(() =>

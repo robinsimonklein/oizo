@@ -846,6 +846,7 @@
     "fullscreen": "Pantalla completa",
     "exitFullscreen": "Salir de pantalla completa",
     "speed": "Velocidad de reproducción",
-    "position": "Posición en el vídeo"
+    "position": "Posición en el vídeo",
+    "details": "Línea de tiempo detallada"
   }
 }

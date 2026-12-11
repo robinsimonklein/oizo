@@ -37,7 +37,17 @@
             <h2 class="text-highlighted text-2xl font-semibold tracking-tight">
               <VisitSpeciesNames :species="visit.species" :identifying="visit.identifying" />
             </h2>
-            <UBadge v-if="visit.toReview" :label="t('visits.toReview')" color="warning" variant="subtle" />
+            <!-- To review: opens the detailed timeline on the first species concerned. -->
+            <UButton
+              v-if="visit.toReview && !visit.identifying"
+              :label="t('review.open')"
+              icon="i-lucide-circle-help"
+              color="warning"
+              variant="subtle"
+              size="sm"
+              @click="review"
+            />
+            <UBadge v-else-if="visit.toReview" :label="t('visits.toReview')" color="warning" variant="subtle" />
           </div>
           <p class="text-muted text-sm">
             {{ visit.site }}
@@ -48,7 +58,9 @@
         <!-- The video and, in the same block and as wide as it, who was there when. -->
         <VisitPlayer
           ref="player"
+          v-model:detailed="detailed"
           v-model:playback="playback"
+          :visit="visit"
           :src="`/api/visits/${visit.id}/video/${visit.clip ? 'clip.mp4' : 'index.m3u8'}`"
           :poster="
             visit.coverId
@@ -145,6 +157,13 @@ useRefresh(() => visit.value?.detections.some(detection => detection.identifying
 
 // The species being reviewed in the timeline, opened by hand: the page shows the visit first.
 const reviewing = ref<string>();
+// The detailed timeline under the video, closed until asked for: the bar over the video says the essential.
+const detailed = ref(false);
+const review = () => {
+  const first = visit.value?.species.find(group => group.toReview);
+  reviewing.value = first && String(first.id ?? 'unknown');
+  detailed.value = true;
+};
 // One species settled, the next one to review opens.
 const onSpeciesReviewed = async () => {
   await onReviewed();

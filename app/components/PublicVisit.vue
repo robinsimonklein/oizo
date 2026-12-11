@@ -4,6 +4,8 @@
       v-if="visit.video"
       ref="player"
       v-model:playback="playback"
+      :visit="visit.timeline"
+      :base="base"
       :src="`${base}/visits/${visit.id}/video/${visit.video}`"
       :poster="poster"
       :frame="visit.coverBox"
