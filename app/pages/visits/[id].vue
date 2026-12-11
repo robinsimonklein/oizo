@@ -37,17 +37,7 @@
             <h2 class="text-highlighted text-2xl font-semibold tracking-tight">
               <VisitSpeciesNames :species="visit.species" :identifying="visit.identifying" />
             </h2>
-            <!-- To review: opens the detailed timeline on the first species concerned. -->
-            <UButton
-              v-if="visit.toReview && !visit.identifying"
-              :label="t('review.open')"
-              icon="i-lucide-circle-help"
-              color="warning"
-              variant="subtle"
-              size="sm"
-              @click="review"
-            />
-            <UBadge v-else-if="visit.toReview" :label="t('visits.toReview')" color="warning" variant="subtle" />
+            <UBadge v-if="visit.toReview" :label="t('visits.toReview')" color="warning" variant="subtle" />
           </div>
           <p class="text-muted text-sm">
             {{ visit.site }}
@@ -81,27 +71,18 @@
             @change="group => (changing = group)"
             @correct="id => (correcting = id)"
             @split="split"
-          >
-            <template #review="{ group, birds, play }">
-              <VisitReview
-                :visit-id="visit.id"
-                :site-id="visit.siteId"
-                :group="group"
-                :birds="birds"
-                @reviewed="onSpeciesReviewed"
-                @play="play"
-              >
-                <UButton
-                  :label="t('visit.notABird')"
-                  icon="i-lucide-ban"
-                  color="neutral"
-                  variant="ghost"
-                  size="sm"
-                  @click="dismissGroup(group.id)"
-                />
-              </VisitReview>
-            </template>
-          </VisitTimeline>
+          />
+          <!-- The species to review, one at a time, in one line under the image. -->
+          <template v-if="toReview" #review>
+            <VisitReview
+              :key="String(toReview.id)"
+              :visit="visit"
+              :group="toReview"
+              @reviewed="onSpeciesReviewed"
+              @play="seconds => player?.seek(seconds)"
+              @dismiss="dismissGroup(toReview.id)"
+            />
+          </template>
         </VisitPlayer>
 
         <VisitFacts
@@ -155,20 +136,20 @@ const { data: visit, error, refresh } = useFetch<VisitDetail>(`/api/visits/${rou
 // While a detection waits for its identification, the detail view updates itself.
 useRefresh(() => visit.value?.detections.some(detection => detection.identifying) && refresh(), 5000);
 
-// The species being reviewed in the timeline, opened by hand: the page shows the visit first.
-const reviewing = ref<string>();
 // The detailed timeline under the video, closed until asked for: the bar over the video says the essential.
 const detailed = ref(false);
-const review = () => {
-  const first = visit.value?.species.find(group => group.toReview);
-  reviewing.value = first && String(first.id ?? 'unknown');
-  detailed.value = true;
-};
-// One species settled, the next one to review opens.
+// The species asked about under the video: the one chosen in the timeline, else the first one to review.
+const reviewing = ref<string>();
+const toReview = computed(() => {
+  const value = visit.value;
+  if (!value || value.identifying) return undefined;
+  const pending = value.species.filter(group => group.toReview);
+  return pending.find(group => String(group.id ?? 'unknown') === reviewing.value) ?? pending[0];
+});
+// One species settled, the next one to review takes its place.
 const onSpeciesReviewed = async () => {
   await onReviewed();
-  const next = visit.value?.species.find(group => group.toReview);
-  reviewing.value = next && String(next.id ?? 'unknown');
+  reviewing.value = undefined;
 };
 
 // The list alongside must follow the correction.

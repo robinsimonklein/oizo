@@ -42,7 +42,6 @@
           ref="player"
           v-model:playback="playback"
           :visit="detail"
-          detailed
           :src="`/api/visits/${detail.id}/video/${detail.clip ? 'clip.mp4' : 'index.m3u8'}`"
           :poster="
             group!.coverId
@@ -59,36 +58,21 @@
             :reviewing="String(group!.id ?? 'unknown')"
             @seek="seconds => player?.seek(seconds)"
             @scrub="seconds => player?.scrub(seconds)"
-          >
-            <template #review="{ birds, play }">
-              <VisitReview
-                :visit-id="current.id"
-                :site-id="current.siteId"
-                :group="group!"
-                :birds="birds"
-                shortcuts
-                @reviewed="done"
-                @play="play"
-              >
-                <div class="flex flex-wrap items-center gap-1">
-                  <UButton
-                    :label="t('visit.notABird')"
-                    icon="i-lucide-ban"
-                    color="neutral"
-                    variant="ghost"
-                    size="sm"
-                    :loading="dismissing"
-                    @click="dismiss"
-                  >
-                    <template #trailing><UKbd value="x" size="sm" /></template>
-                  </UButton>
-                  <UButton :label="t('review.skip')" color="neutral" variant="ghost" size="sm" @click="skip">
-                    <template #trailing><UKbd value="arrowright" size="sm" /></template>
-                  </UButton>
-                </div>
-              </VisitReview>
-            </template>
-          </VisitTimeline>
+          />
+          <template #review>
+            <VisitReview
+              :visit="detail"
+              :group="group!"
+              shortcuts
+              @reviewed="done"
+              @play="seconds => player?.seek(seconds)"
+              @dismiss="dismiss"
+            >
+              <UButton :label="t('review.skip')" color="neutral" variant="ghost" size="sm" @click="skip">
+                <template #trailing><UKbd value="arrowright" size="sm" /></template>
+              </UButton>
+            </VisitReview>
+          </template>
         </VisitPlayer>
         <USkeleton v-else class="aspect-video rounded-lg" />
 
@@ -181,7 +165,7 @@ const dismiss = async () => {
   }
 };
 
-defineShortcuts({ arrowright: skip, x: dismiss });
+defineShortcuts({ arrowright: skip });
 
 const done = () => {
   queue.value.splice(index.value, 1);

@@ -85,9 +85,11 @@ Species names: [IOC World Bird List](https://worldbirdnames.org) 15.2, CC BY 3.0
 
 ## Correcting and sorting
 
-On a visit, "Review" opens a species to review in its row of the timeline: the birds concerned as the model saw them,
-then the model's species ("That's right" confirms it), its other guesses and the most frequent species on the site,
-which correct it in one gesture, and the palette to pick another. Each species comes with a picture to compare with: one
+A visit with a species to review asks about it in one line under its video, one species at a time, so that the video
+stays in view: the birds concerned as the model saw them (a click plays the video from the bird's arrival), then the
+model's species, which "That's right" confirms. A menu holds its other guesses and the most frequent species on the
+site, which correct it in one gesture, the palette to pick another, and "Not a bird". Each species comes with a picture
+to compare with: one
 of its birds seen here that is certain (set by hand, or the model was sure), otherwise Wikipedia's. The species set by
 hand goes to the visit's birds the model suggested as that species (or left unnamed) and that were not set by hand yet
 (`detection.reviewed_at`), and to their sub-label in Frigate: the visit's other species are left as they are. A species
@@ -95,8 +97,8 @@ set by hand is no longer changed by the model. "Correct this bird's species", on
 corrects that bird alone.
 
 The "To review" queue (`/visits/review`) runs through the species to review, each with its visit's video played from
-its first bird and the same timeline, with the keyboard: Enter confirms, `1` to `4`
-pick a suggested species, `/` opens the palette, → skips, `x` removes ("Not a bird").
+its first bird and the same line under it, with the keyboard: Enter confirms, `1` to `3` pick another suggested
+species, `/` opens the palette, → skips, `x` removes ("Not a bird").
 
 From a visit's page: the star makes it a favorite (for the whole household); the "…" menu merges it with the previous or
 next visit of the same site, or removes it; "Split the visit here" on a selected bird splits the visit right before it. A merged or split

@@ -31,7 +31,9 @@
         <UButton
           v-if="row.group?.toReview && editable && !visit.identifying"
           :label="t('review.open')"
-          :trailing-icon="row.key === opened ? 'i-lucide-chevron-up' : 'i-lucide-chevron-down'"
+          :trailing-icon="
+            $slots.review ? (row.key === opened ? 'i-lucide-chevron-up' : 'i-lucide-chevron-down') : undefined
+          "
           color="warning"
           variant="subtle"
           size="xs"
@@ -132,7 +134,7 @@
       </div>
 
       <!-- Reviewing the species right where it is shown: its birds, and the species they may be. -->
-      <div v-if="row.key === opened && row.group" class="px-3 pt-1 pb-3">
+      <div v-if="$slots.review && row.key === opened && row.group" class="px-3 pt-1 pb-3">
         <slot name="review" :group="row.group" :birds="row.passages" :play="pick" />
       </div>
     </div>

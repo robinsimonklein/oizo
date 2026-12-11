@@ -184,6 +184,9 @@
       </div>
     </div>
 
+    <!-- Right under the image, so that both are seen together: what is asked about the visit (see `VisitReview`). -->
+    <div v-if="$slots.review" class="border-default border-b last:border-b-0"><slot name="review" /></div>
+
     <!-- The detailed timeline (see `VisitTimeline`), opened from the controls. -->
     <div v-if="$slots.default" v-show="detailed"><slot /></div>
   </div>
