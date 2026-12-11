@@ -10,7 +10,7 @@
         <UTabs v-model="filter" :items="filters" :content="false" size="sm" class="shrink-0" />
         <UButton
           v-if="speciesId"
-          :label="t('visits.speciesFilter', { species: visits[0]?.species ?? '…' })"
+          :label="t('visits.speciesFilter', { species: speciesName ?? '…' })"
           trailing-icon="i-lucide-x"
           to="/visits"
           color="neutral"
@@ -58,6 +58,7 @@ const speciesId = computed(() => Number(route.query.species) || undefined);
 const {
   data: visits,
   error,
+  status,
   refresh,
 } = useFetch<Visit[]>('/api/visits', {
   key: 'visits',
@@ -72,6 +73,19 @@ const {
 });
 
 useRefresh(refresh, 30_000);
+
+// The filtered species' name, read from a visit of the list: each one has it among its species.
+const speciesName = computed(
+  () => visits.value.flatMap(visit => visit.species).find(item => item.id === speciesId.value)?.name,
+);
+
+// Where the detail view sits next to the list, the latest visit opens by itself rather than leaving that side empty.
+const wide = useMediaQuery('(min-width: 68.75rem)');
+watchEffect(() => {
+  const latest = visits.value[0];
+  if (!wide.value || inDetail.value || status.value !== 'success' || !latest) return;
+  navigateTo({ path: `/visits/${latest.id}`, query: route.query }, { replace: true });
+});
 
 const days = computed(() => {
   const groups: { key: string; visits: Visit[] }[] = [];

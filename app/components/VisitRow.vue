@@ -1,7 +1,7 @@
 <template>
   <ULink
     :to="{ path: `/visits/${visit.id}`, query }"
-    class="hover:bg-muted flex items-center gap-3 p-3"
+    class="hover:bg-muted flex items-center gap-3 rounded-none p-3 -outline-offset-3"
     active-class="bg-elevated"
   >
     <VisitThumbnails :covers="visit.species.map(item => item.coverId)" :fallback="visit.coverId" />

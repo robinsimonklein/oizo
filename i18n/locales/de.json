@@ -13,20 +13,11 @@
     "delete": "Löschen",
     "close": "Schließen",
     "back": "Zurück",
-    "retry": "Erneut versuchen",
-    "confirm": "Bestätigen",
-    "loading": "Wird geladen …",
-    "yes": "Ja",
     "no": "Nein",
     "none": "Keine",
-    "all": "Alle",
-    "edit": "Bearbeiten",
     "add": "Hinzufügen",
-    "remove": "Entfernen",
     "refresh": "Aktualisieren",
-    "search": "Suchen",
-    "error": "Etwas ist schiefgelaufen",
-    "unknown": "Unbekannt"
+    "error": "Etwas ist schiefgelaufen"
   },
   "format": {
     "onDay": "am {day}",
@@ -82,8 +73,6 @@
     "stationUnavailable": "Diese Wetterstation ist nicht verfügbar.",
     "stationNotConnected": "Der Dienst dieser Wetterstation ist nicht verbunden.",
     "detectionOrSpeciesNotFound": "Erkennung oder Art nicht gefunden.",
-    "daysInvalid": "Wähle eine Anzahl von Tagen zwischen 1 und 30.",
-    "reidentifyRunning": "Eine erneute Bestimmung läuft bereits.",
     "shareNotFound": "Dieser Link existiert nicht oder ist nicht mehr gültig."
   },
   "validation": {
@@ -345,9 +334,8 @@
     "referencePhoto": "Referenzfoto: {species}",
     "readMore": "Mehr auf Wikipedia lesen",
     "athome": "Bei dir",
-    "landmarksTitle": "Kennzahlen",
     "atFeeder": "An der Futterstelle",
-    "feedingNote": "Allgemeiner Rat für die Ernährung, nicht artspezifisch. Niemals Brot oder Milch.",
+    "feedingNote": "Niemals Brot oder Milch.",
     "favoriteHours": "Lieblingszeiten",
     "gallery": "Galerie",
     "seeVisit": "Besuch ansehen",
@@ -502,14 +490,7 @@
       "sureScoreHint": "Darunter wird die Art als „zu prüfen“ vorgeschlagen. Darüber kann sie einen eigenen Besuch eröffnen.",
       "gap": "Abstand zwischen zwei Besuchen",
       "gapHint": "Nach einer längeren Abwesenheit eröffnet ein zurückkehrender Vogel einen neuen Besuch.",
-      "note": "Diese Einstellungen gelten für kommende Erkennungen und die Besuche, die sie betreffen: Vergangene Besuche werden nicht neu berechnet.",
-      "reidentify": "Erneut bestimmen",
-      "reidentifyHint": "Erkennungen, die bestimmt wurden, bevor jeder Vogel auf seinen eigenen Rahmen zugeschnitten wurde, wurden auf einem größeren Bild bestimmt, auf dem mehrere Vögel zu sehen sein konnten. Die der letzten Tage werden erneut bestimmt, solange Frigate ihre Bilder noch hat; von Hand gesetzte Arten bleiben unverändert.",
-      "reidentifyDays": "In den letzten",
-      "reidentifyCount": "Keine Erkennung erneut zu bestimmen | 1 Erkennung erneut zu bestimmen | {count} Erkennungen erneut zu bestimmen",
-      "reidentifyButton": "Erneut bestimmen",
-      "reidentifyStarted": "Erneute Bestimmung gestartet: Die Besuche werden in den nächsten Minuten aktualisiert.",
-      "reidentifyRunning": "Erneute Bestimmung läuft…"
+      "note": "Diese Einstellungen gelten für kommende Erkennungen und die Besuche, die sie betreffen: Vergangene Besuche werden nicht neu berechnet."
     },
     "storage": {
       "title": "Aufbewahrung und Speicher",
@@ -816,7 +797,6 @@
     "revoke": "Link widerrufen",
     "revoked": "Link widerrufen",
     "links": "Links",
-    "none": "Noch kein Link.",
     "views": "Keine Aufrufe | {count} Aufruf | {count} Aufrufe",
     "expires": "bis {date}",
     "expired": "Abgelaufen",

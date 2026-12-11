@@ -7,5 +7,7 @@ export default defineAppConfig({
     // Below 768 px the panels share the height with the tab bar.
     dashboardPanel: { slots: { root: 'min-h-0 shrink md:min-h-0 md:not-last:border-e md:not-last:border-default' } },
     dashboardNavbar: { slots: { root: 'px-4 sm:px-4' } },
+    // In a panel's scrolling column, an alert keeps its height instead of being squeezed and clipped.
+    alert: { slots: { root: 'shrink-0' } },
   },
 });

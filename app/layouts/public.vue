@@ -5,7 +5,7 @@
       <span class="text-highlighted font-semibold tracking-tight">Oizo</span>
       <span class="grow" />
       <LocaleSwitcher size="sm" />
-      <UColorModeButton />
+      <ColorModeMenu />
     </header>
     <main class="mx-auto w-full max-w-3xl grow px-4 py-6">
       <slot />

@@ -13,20 +13,11 @@
     "delete": "Supprimer",
     "close": "Fermer",
     "back": "Retour",
-    "retry": "Réessayer",
-    "confirm": "Confirmer",
-    "loading": "Chargement…",
-    "yes": "Oui",
     "no": "Non",
     "none": "Aucun",
-    "all": "Tous",
-    "edit": "Modifier",
     "add": "Ajouter",
-    "remove": "Retirer",
     "refresh": "Actualiser",
-    "search": "Rechercher",
-    "error": "Une erreur est survenue",
-    "unknown": "Inconnu"
+    "error": "Une erreur est survenue"
   },
   "format": {
     "onDay": "le {day}",
@@ -82,8 +73,6 @@
     "stationUnavailable": "Cette station météo n’est pas disponible.",
     "stationNotConnected": "Le service de cette station météo n’est pas connecté.",
     "detectionOrSpeciesNotFound": "Détection ou espèce introuvable.",
-    "daysInvalid": "Choisissez un nombre de jours entre 1 et 30.",
-    "reidentifyRunning": "Une nouvelle identification est déjà en cours.",
     "shareNotFound": "Ce lien n’existe pas ou n’est plus valide."
   },
   "validation": {
@@ -345,9 +334,8 @@
     "referencePhoto": "Photo de référence : {species}",
     "readMore": "Lire la suite sur Wikipédia",
     "athome": "Chez toi",
-    "landmarksTitle": "Repères",
     "atFeeder": "À la mangeoire",
-    "feedingNote": "Conseil général pour son régime, pas propre à l’espèce. Jamais de pain ni de lait.",
+    "feedingNote": "Jamais de pain ni de lait.",
     "favoriteHours": "Horaires favoris",
     "gallery": "Galerie",
     "seeVisit": "Voir la visite",
@@ -502,14 +490,7 @@
       "sureScoreHint": "En dessous, l’espèce est proposée « à vérifier ». Au-dessus, elle peut ouvrir sa propre visite.",
       "gap": "Écart entre deux visites",
       "gapHint": "Au-delà de cette absence, un oiseau qui revient ouvre une nouvelle visite.",
-      "note": "Ces réglages valent pour les détections à venir et pour les visites qu’elles touchent : les visites passées ne sont pas recalculées.",
-      "reidentify": "Identifier à nouveau",
-      "reidentifyHint": "Les détections identifiées avant que chaque oiseau soit recadré sur sa propre boîte l’ont été sur une image plus large, où plusieurs oiseaux pouvaient se voir. Celles des derniers jours sont identifiées à nouveau, tant que Frigate a encore leurs images ; les espèces choisies à la main ne changent pas.",
-      "reidentifyDays": "Sur les derniers",
-      "reidentifyCount": "Aucune détection à identifier à nouveau | 1 détection à identifier à nouveau | {count} détections à identifier à nouveau",
-      "reidentifyButton": "Identifier à nouveau",
-      "reidentifyStarted": "Nouvelle identification lancée : les visites se mettront à jour dans les prochaines minutes.",
-      "reidentifyRunning": "Nouvelle identification en cours…"
+      "note": "Ces réglages valent pour les détections à venir et pour les visites qu’elles touchent : les visites passées ne sont pas recalculées."
     },
     "storage": {
       "title": "Rétention et stockage",
@@ -816,7 +797,6 @@
     "revoke": "Révoquer le lien",
     "revoked": "Lien révoqué",
     "links": "Liens",
-    "none": "Aucun lien pour l’instant.",
     "views": "Aucune vue | {count} vue | {count} vues",
     "expires": "jusqu’au {date}",
     "expired": "Expiré",

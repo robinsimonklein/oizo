@@ -13,20 +13,11 @@
     "delete": "Delete",
     "close": "Close",
     "back": "Back",
-    "retry": "Try again",
-    "confirm": "Confirm",
-    "loading": "Loading…",
-    "yes": "Yes",
     "no": "No",
     "none": "None",
-    "all": "All",
-    "edit": "Edit",
     "add": "Add",
-    "remove": "Remove",
     "refresh": "Refresh",
-    "search": "Search",
-    "error": "Something went wrong",
-    "unknown": "Unknown"
+    "error": "Something went wrong"
   },
   "format": {
     "onDay": "on {day}",
@@ -82,8 +73,6 @@
     "stationUnavailable": "This weather station is not available.",
     "stationNotConnected": "The service of this weather station is not connected.",
     "detectionOrSpeciesNotFound": "Detection or species not found.",
-    "daysInvalid": "Choose a number of days between 1 and 30.",
-    "reidentifyRunning": "A re-identification is already running.",
     "shareNotFound": "This link does not exist or is no longer valid."
   },
   "validation": {
@@ -345,9 +334,8 @@
     "referencePhoto": "Reference photo: {species}",
     "readMore": "Read more on Wikipedia",
     "athome": "At your place",
-    "landmarksTitle": "Key facts",
     "atFeeder": "At the feeder",
-    "feedingNote": "General advice for its diet, not specific to the species. Never bread or milk.",
+    "feedingNote": "Never bread or milk.",
     "favoriteHours": "Favorite hours",
     "gallery": "Gallery",
     "seeVisit": "See the visit",
@@ -502,14 +490,7 @@
       "sureScoreHint": "Below this, the species is suggested as “to review”. Above, it can open its own visit.",
       "gap": "Gap between two visits",
       "gapHint": "Beyond this absence, a returning bird opens a new visit.",
-      "note": "These settings apply to upcoming detections and to the visits they touch: past visits are not recomputed.",
-      "reidentify": "Identify again",
-      "reidentifyHint": "Detections identified before each bird was cropped on its own box were identified on a wider image, where several birds could be seen. Those of the last days are identified again, as long as Frigate still has their images; species set by hand are not touched.",
-      "reidentifyDays": "Over the last",
-      "reidentifyCount": "No detection to identify again | 1 detection to identify again | {count} detections to identify again",
-      "reidentifyButton": "Identify again",
-      "reidentifyStarted": "Re-identification started: visits will update over the next minutes.",
-      "reidentifyRunning": "Re-identification in progress…"
+      "note": "These settings apply to upcoming detections and to the visits they touch: past visits are not recomputed."
     },
     "storage": {
       "title": "Retention and storage",
@@ -816,7 +797,6 @@
     "revoke": "Revoke the link",
     "revoked": "Link revoked",
     "links": "Links",
-    "none": "No link yet.",
     "views": "No views | {count} view | {count} views",
     "expires": "until {date}",
     "expired": "Expired",

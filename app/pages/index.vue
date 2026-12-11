@@ -5,7 +5,7 @@
     </template>
 
     <template #body>
-      <div class="detail:grid-cols-[2fr_1fr] grid items-start gap-4 sm:gap-6">
+      <div class="detail:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] grid items-start gap-4 sm:gap-6">
         <div class="space-y-4">
           <UAlert
             v-if="unconfigured"
