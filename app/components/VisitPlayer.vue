@@ -58,6 +58,11 @@ const props = defineProps<{
   frame?: Box | null;
   /** Each bird's presence in the video, in seconds, drawn under it. */
   marks?: { start: number; end: number; label: string }[];
+  /**
+   * The length the marks expect, in seconds (see `videoLength`), once the visit is over: what the video has beyond it
+   * was added at its start by Frigate, and moves the marks.
+   */
+  length?: number;
 }>();
 
 const t = useTranslate();
@@ -68,12 +73,19 @@ const started = ref(false);
 const duration = ref(0);
 const current = ref(0);
 
+// Seconds Frigate added before the asked start: the video ends where asked, so its extra length is all at its start.
+const lead = computed(() => {
+  const total = duration.value;
+  if (props.length === undefined || !total || !Number.isFinite(total)) return 0;
+  return Math.max(0, total - props.length);
+});
+
 const segments = computed(() => {
   const total = duration.value;
   if (!total || !Number.isFinite(total) || unavailable.value) return [];
   return (props.marks ?? []).map(mark => {
-    const start = Math.min(Math.max(mark.start, 0), total);
-    const end = Math.min(Math.max(mark.end, start), total);
+    const start = Math.min(Math.max(mark.start + lead.value, 0), total);
+    const end = Math.min(Math.max(mark.end + lead.value, start), total);
     return { ...mark, left: (start / total) * 100, width: ((end - start) / total) * 100 };
   });
 });
@@ -111,10 +123,10 @@ onBeforeUnmount(() => {
   hls?.destroy();
 });
 
-/** Plays the video from this moment, in seconds. */
+/** Plays the video from this moment, in seconds as the marks count them. */
 const seek = (seconds: number) => {
   if (!video.value) return;
-  video.value.currentTime = Math.max(0, seconds);
+  video.value.currentTime = Math.max(0, seconds + lead.value);
   video.value.play().catch(() => {});
 };
 

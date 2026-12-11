@@ -42,6 +42,7 @@
           "
           :frame="visit.coverBox"
           :marks="marks"
+          :length="length"
         />
 
         <section class="space-y-1">
@@ -121,7 +122,7 @@
                   <span class="text-muted block truncate text-sm">
                     <SpeciesName :species="detection.species" :identifying="detection.identifying" />
                     <template v-if="detection.endedAt">
-                      · {{ formatDuration(detection.startedAt, detection.endedAt) }}
+                      · {{ formatDuration(detection.startedAt, detection.lastSeenAt ?? detection.endedAt) }}
                     </template>
                   </span>
                 </span>
@@ -321,13 +322,22 @@ const marks = computed(() => {
   const start = Date.parse(value.startedAt);
   return value.detections.map(detection => {
     const from = Date.parse(detection.startedAt);
-    const to = detection.endedAt ? Date.parse(detection.endedAt) : from;
+    // Frigate ends a detection seconds after the bird left: the last time it saw it, when known, is when it left.
+    const left = detection.lastSeenAt ?? detection.endedAt;
+    const to = left ? Date.parse(left) : from;
     return {
       start: videoPosition(value.recordings, start, from),
       end: videoPosition(value.recordings, start, to),
       label: detection.species ?? t('visit.unknownSpecies'),
     };
   });
+});
+
+// Once the visit is over, the length its video should have: Frigate adds to its start, and the marks follow.
+const length = computed(() => {
+  const value = visit.value;
+  if (!value?.endedAt) return undefined;
+  return videoLength(value.recordings, Date.parse(value.startedAt), Date.parse(value.endedAt));
 });
 
 const play = (startedAt: string) =>

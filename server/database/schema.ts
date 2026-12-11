@@ -304,6 +304,9 @@ export const detectionTable = snakeCase.table(
     // The model's best species for this bird, best first, with their probabilities (its own species among them):
     // offered to confirm or correct the visit.
     alternatives: text({ mode: 'json' }).$type<{ speciesId: number; score: number }[]>(),
+    // The last frame the bird was detected on (MQTT only): Frigate ends a detection only after missing the bird on
+    // several frames, so `endedAt` comes seconds after it left.
+    lastSeenAt: integer({ mode: 'timestamp_ms' }),
   },
   t => [index('detection_visit_id_idx').on(t.visitId)],
 );

@@ -16,6 +16,7 @@ const message = (after: Record<string, unknown> = {}) =>
       top_score: 0.84,
       start_time: T + 0.5,
       end_time: T + 10,
+      frame_time: T + 6,
       has_snapshot: true,
       has_clip: true,
       ...after,
@@ -31,6 +32,7 @@ describe('messages MQTT', () => {
       camera: 'mangeoire',
       startedAt: new Date((T + 0.5) * 1000),
       endedAt: new Date((T + 10) * 1000),
+      lastSeenAt: new Date((T + 6) * 1000),
       score: 0.84,
       hasSnapshot: true,
       hasClip: true,
@@ -39,6 +41,14 @@ describe('messages MQTT', () => {
 
   it('laisse la fin vide tant que l’oiseau est suivi', () => {
     expect(parseDetection(message({ end_time: null }))?.endedAt).toBeNull();
+  });
+
+  it.each([
+    ['before the start', { frame_time: T }],
+    ['after the end', { frame_time: T + 11 }],
+    ['missing', { frame_time: null }],
+  ])('ignores a last frame %s', (_, after) => {
+    expect(parseDetection(message(after))?.lastSeenAt).toBeNull();
   });
 
   it.each([

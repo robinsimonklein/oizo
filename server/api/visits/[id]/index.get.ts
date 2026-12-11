@@ -52,6 +52,7 @@ export default defineHandler(async (event): Promise<VisitDetail> => {
       id: detection.id,
       startedAt: detection.startedAt.toISOString(),
       endedAt: detection.endedAt?.toISOString() ?? null,
+      lastSeenAt: detection.lastSeenAt?.toISOString() ?? null,
       species: detection.species ? speciesName(detection.species, locale) : null,
       speciesScore: detection.speciesScore,
       speciesId: detection.speciesId,

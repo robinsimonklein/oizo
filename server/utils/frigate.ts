@@ -15,6 +15,9 @@ const eventMessageSchema = z.object({
     false_positive: z.boolean().nullish(),
     // Seconds since the Unix epoch.
     start_time: z.number(),
+    // The last frame the bird was detected on. `end_time` comes later: Frigate only lets a bird go after it has
+    // missed it on several frames (`max_disappeared`, fewer for a bird tracked briefly).
+    frame_time: z.number().nullish(),
     end_time: z.number().nullish(),
     has_snapshot: z.boolean(),
     has_clip: z.boolean(),
@@ -28,6 +31,11 @@ export type Detection = {
   startedAt: Date;
   /** Absent while the bird is being tracked. */
   endedAt: Date | null;
+  /**
+   * The last time the bird was actually detected, only given by MQTT messages: Frigate's API does not keep it. Left
+   * out, a known value is kept.
+   */
+  lastSeenAt?: Date | null;
   score: number | null;
   hasSnapshot: boolean;
   hasClip: boolean;
@@ -81,6 +89,13 @@ export const parseDetection = (payload: string): Detection | null => {
     camera: event.camera,
     startedAt: toDate(event.start_time),
     endedAt: event.end_time ? toDate(event.end_time) : null,
+    // Only within the detection: anything else is not a frame of it.
+    lastSeenAt:
+      event.frame_time &&
+      event.frame_time >= event.start_time &&
+      (!event.end_time || event.frame_time <= event.end_time)
+        ? toDate(event.frame_time)
+        : null,
     score: event.top_score ?? null,
     hasSnapshot: event.has_snapshot,
     hasClip: event.has_clip,
