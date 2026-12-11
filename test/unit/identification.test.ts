@@ -6,10 +6,10 @@ import { classifyBird } from '../../server/utils/classifier';
 import { eq } from 'drizzle-orm';
 import { resetRecordingShifts } from '../../server/utils/crop';
 import { useDrizzle } from '../../server/utils/drizzle';
-import { identifyPending, reidentifySince } from '../../server/utils/identification';
+import { identifyPending } from '../../server/utils/identification';
 import { ingestDetection } from '../../server/utils/ingest';
 import { resetSettingsCache, saveSettings } from '../../server/utils/settings';
-import { at, classOf, detection, emptyDatabase, visits } from '../helpers';
+import { classOf, detection, emptyDatabase, visits } from '../helpers';
 
 vi.mock('../../server/utils/classifier', () => ({ classifyBird: vi.fn() }));
 
@@ -287,33 +287,5 @@ describe('identification', () => {
     // Three attempts, each reading the event (for its box) then its image.
     expect(fakeFrigate).toHaveBeenCalledTimes(6);
     expect(stored()[0]!.identificationAttempts).toBe(3);
-  });
-
-  it('identifie à nouveau les détections récentes, sauf celles revues à la main ou que Frigate n’a plus', async () => {
-    for (const id of ['a', 'b', 'c']) ingestDetection(detection(id, 0, 10));
-    predict('a', 'Pie bavarde', 0.9);
-    predict('b', 'Pie bavarde', 0.9);
-    predict('c', 'Pie bavarde', 0.9);
-    await identifyPending();
-    useDrizzle().update(detectionTable).set({ reviewedAt: new Date() }).where(eq(detectionTable.id, 'b')).run();
-
-    // The model now sees a jay; Frigate no longer has the images of `c`.
-    predict('a', 'Geai des chênes', 0.95);
-    predict('b', 'Geai des chênes', 0.95);
-    gone.add('c');
-
-    expect(await reidentifySince(at(-60))).toBe(1);
-    const names = new Map(
-      useDrizzle()
-        .select()
-        .from(speciesTable)
-        .all()
-        .map(item => [item.id, item.frenchName]),
-    );
-    expect(Object.fromEntries(stored().map(item => [item.id, names.get(item.speciesId!)]))).toEqual({
-      a: 'Geai des chênes',
-      b: 'Pie bavarde',
-      c: 'Pie bavarde',
-    });
   });
 });

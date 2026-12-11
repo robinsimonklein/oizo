@@ -1,10 +1,9 @@
-import { and, asc, count, eq, gte, isNotNull, isNull, lt, sql } from 'drizzle-orm';
+import { and, asc, eq, isNotNull, isNull, lt, sql } from 'drizzle-orm';
 import { consola } from 'consola';
 import { cameraTable, detectionTable, speciesTable } from '../database/schema';
 import species from '../database/species.json';
 import { classifyBird } from './classifier';
 import { detectionFrame, fetchBirdImage, type Frame } from './crop';
-import { recopyCrop } from './media-copy';
 import { useDrizzle } from './drizzle';
 import { getSettings } from './settings';
 import { allowedClasses } from './site-species';
@@ -153,61 +152,4 @@ export const identifyPending = async () => {
 
   if (done) logger.info(`${done} detection(s) processed`);
   return done;
-};
-
-/** Detections that can be identified again: finished, with an image, and whose species nobody set by hand. */
-const reidentifiable = (since: Date) =>
-  and(
-    gte(detectionTable.startedAt, since),
-    isNull(detectionTable.dismissedAt),
-    isNull(detectionTable.reviewedAt),
-    isNotNull(detectionTable.endedAt),
-    isNotNull(detectionTable.identifiedAt),
-    eq(detectionTable.hasSnapshot, true),
-  );
-
-/** How many detections since that date a re-identification would go over. */
-export const countReidentifiable = (since: Date) =>
-  useDrizzle().select({ total: count() }).from(detectionTable).where(reidentifiable(since)).get()?.total ?? 0;
-
-let reidentifying: Promise<number> | undefined;
-/** Whether a re-identification is running. */
-export const isReidentifying = () => reidentifying !== undefined;
-
-/**
- * Identifies again, each on its own bird's crop, detections since a date that were identified before it existed
- * (on Frigate's wider crop), as long as Frigate still has their images: a detection it no longer has keeps its
- * species. Visits are regrouped, and the copied crop (`crop.jpg`) is made again. Runs once at a time; returns the
- * number of detections identified again.
- */
-export const reidentifySince = (since: Date) => {
-  reidentifying ??= (async () => {
-    const { frigateUrl, minSpeciesScore } = getSettings();
-    if (!frigateUrl) return 0;
-    seedIfEmpty();
-
-    const candidates = useDrizzle()
-      .select()
-      .from(detectionTable)
-      .where(reidentifiable(since))
-      .orderBy(asc(detectionTable.startedAt))
-      .all();
-    let done = 0;
-    for (const detection of candidates) {
-      const outcome = await recognize(frigateUrl, detection, minSpeciesScore);
-      if (outcome.status === 'offline') break;
-      if (outcome.status !== 'done') continue;
-
-      try {
-        storeSpecies(detection.id, outcome.match, outcome.alternatives);
-        await recopyCrop(frigateUrl, detection, outcome.frame);
-        done++;
-      } catch (error) {
-        logger.warn(`Re-identification failed (${detection.id}): ${error instanceof Error ? error.message : error}`);
-      }
-    }
-    logger.info(`${done} detection(s) identified again`);
-    return done;
-  })().finally(() => (reidentifying = undefined));
-  return reidentifying;
 };

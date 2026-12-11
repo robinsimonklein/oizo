@@ -82,8 +82,6 @@
     "stationUnavailable": "This weather station is not available.",
     "stationNotConnected": "The service of this weather station is not connected.",
     "detectionOrSpeciesNotFound": "Detection or species not found.",
-    "daysInvalid": "Choose a number of days between 1 and 30.",
-    "reidentifyRunning": "A re-identification is already running.",
     "shareNotFound": "This link does not exist or is no longer valid."
   },
   "validation": {
@@ -502,14 +500,7 @@
       "sureScoreHint": "Below this, the species is suggested as “to review”. Above, it can open its own visit.",
       "gap": "Gap between two visits",
       "gapHint": "Beyond this absence, a returning bird opens a new visit.",
-      "note": "These settings apply to upcoming detections and to the visits they touch: past visits are not recomputed.",
-      "reidentify": "Identify again",
-      "reidentifyHint": "Detections identified before each bird was cropped on its own box were identified on a wider image, where several birds could be seen. Those of the last days are identified again, as long as Frigate still has their images; species set by hand are not touched.",
-      "reidentifyDays": "Over the last",
-      "reidentifyCount": "No detection to identify again | 1 detection to identify again | {count} detections to identify again",
-      "reidentifyButton": "Identify again",
-      "reidentifyStarted": "Re-identification started: visits will update over the next minutes.",
-      "reidentifyRunning": "Re-identification in progress…"
+      "note": "These settings apply to upcoming detections and to the visits they touch: past visits are not recomputed."
     },
     "storage": {
       "title": "Retention and storage",

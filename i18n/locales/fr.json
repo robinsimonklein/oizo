@@ -82,8 +82,6 @@
     "stationUnavailable": "Cette station météo n’est pas disponible.",
     "stationNotConnected": "Le service de cette station météo n’est pas connecté.",
     "detectionOrSpeciesNotFound": "Détection ou espèce introuvable.",
-    "daysInvalid": "Choisissez un nombre de jours entre 1 et 30.",
-    "reidentifyRunning": "Une nouvelle identification est déjà en cours.",
     "shareNotFound": "Ce lien n’existe pas ou n’est plus valide."
   },
   "validation": {
@@ -502,14 +500,7 @@
       "sureScoreHint": "En dessous, l’espèce est proposée « à vérifier ». Au-dessus, elle peut ouvrir sa propre visite.",
       "gap": "Écart entre deux visites",
       "gapHint": "Au-delà de cette absence, un oiseau qui revient ouvre une nouvelle visite.",
-      "note": "Ces réglages valent pour les détections à venir et pour les visites qu’elles touchent : les visites passées ne sont pas recalculées.",
-      "reidentify": "Identifier à nouveau",
-      "reidentifyHint": "Les détections identifiées avant que chaque oiseau soit recadré sur sa propre boîte l’ont été sur une image plus large, où plusieurs oiseaux pouvaient se voir. Celles des derniers jours sont identifiées à nouveau, tant que Frigate a encore leurs images ; les espèces choisies à la main ne changent pas.",
-      "reidentifyDays": "Sur les derniers",
-      "reidentifyCount": "Aucune détection à identifier à nouveau | 1 détection à identifier à nouveau | {count} détections à identifier à nouveau",
-      "reidentifyButton": "Identifier à nouveau",
-      "reidentifyStarted": "Nouvelle identification lancée : les visites se mettront à jour dans les prochaines minutes.",
-      "reidentifyRunning": "Nouvelle identification en cours…"
+      "note": "Ces réglages valent pour les détections à venir et pour les visites qu’elles touchent : les visites passées ne sont pas recalculées."
     },
     "storage": {
       "title": "Rétention et stockage",

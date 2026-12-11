@@ -66,10 +66,6 @@ snapshot around the bird, and one is only used if it matches. The shift found is
 Without a box, Frigate's crop is used. The English (IOC) name and the score are written as a sub-label in Frigate, whatever the language of the
 interface.
 
-**Identify again** (Settings > Identification and visits, administrators) goes back over the detections of the last
-days (7 by default, 30 at most) that were identified on Frigate's wider crop, as long as Frigate still has their images:
-species set by hand are not touched, visits are regrouped and the copied crop is made again.
-
 **The model** is downloaded from the wizard or Settings > Identification and visits (114 MB), into `models/birds.onnx`
 of the cache folder (next to the database by default, see "Storage"). Its source, SHA-256 and version are in
 `server/database/models.json`: the file comes from the releases of the Oizo repository (see `scripts/model/README.md`).
