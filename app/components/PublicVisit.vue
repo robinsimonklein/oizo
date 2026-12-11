@@ -2,14 +2,27 @@
   <article class="space-y-4">
     <VisitPlayer
       v-if="visit.video"
+      ref="player"
+      v-model:playback="playback"
       :src="`${base}/visits/${visit.id}/video/${visit.video}`"
       :poster="poster"
       :frame="visit.coverBox"
+      :length="length"
     />
     <div v-else-if="poster" class="bg-muted border-default relative aspect-video overflow-hidden rounded-lg border">
       <img :src="poster" alt="" class="size-full object-cover" />
       <BirdFrame v-if="visit.coverBox" :box="visit.coverBox" />
     </div>
+    <!-- Who was there when, as on the visit's own page, without anything to change. -->
+    <VisitTimeline
+      v-if="visit.video && visit.timeline.detections.length"
+      v-model:selected="selected"
+      :visit="visit.timeline"
+      :playback="playback"
+      :base="base"
+      :hide-times="!showTimes"
+      @seek="seconds => player?.seek(seconds)"
+    />
 
     <div>
       <h1 class="text-highlighted text-2xl font-semibold">
@@ -68,6 +81,15 @@ const poster = computed(() =>
     ? img(`${props.base}/detections/${props.visit.coverId}/snapshot.jpg`, { width: 960, format: 'webp' })
     : undefined,
 );
+const player = useTemplateRef('player');
+const playback = ref<Playback>();
+const selected = ref<string>();
+// Once the visit is over, the length its video should have (see `videoLength`).
+const length = computed(() => {
+  const { startedAt, endedAt, recordings } = props.visit.timeline;
+  return endedAt ? videoLength(recordings, Date.parse(startedAt), Date.parse(endedAt)) : undefined;
+});
+
 const sky = computed(() => skyOf(props.visit.weather?.weatherCode ?? null));
 const scientificNames = computed(() =>
   props.visit.species.flatMap(({ scientificName }) => (scientificName ? [scientificName] : [])).join(', '),

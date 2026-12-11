@@ -99,6 +99,15 @@ describe('visit timeline', () => {
     expect(sure.text()).not.toContain('review of');
   });
 
+  it('through a shared link, asks the link for its images, leads nowhere and can leave times out', async () => {
+    const shared = await mountSuspended(VisitTimeline, {
+      props: { visit, base: '/api/public/token', hideTimes: true, selected: 'a' },
+    });
+    expect(shared.find('a').exists()).toBe(false);
+    expect(shared.text()).toContain('Great tit');
+    expect(shared.text()).not.toMatch(/\d{2}:\d{2}:\d{2}/);
+  });
+
   it('offers to correct the chosen bird, and to split the visit before it unless it is the first', async () => {
     const first = await mountSuspended(VisitTimeline, { props: { visit, editable: true, selected: 'a' } });
     expect(first.text()).toContain('Correct this bird’s species');

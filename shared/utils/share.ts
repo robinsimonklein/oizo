@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import type { SiteType } from './site';
 import type { SunMoment } from './sun';
-import type { Box } from './visit';
+import type { Box, TimelineVisit } from './visit';
 import type { Weather } from './weather';
 
 /** How long a new link lasts; the label of each choice is `share.expiries.<value>`. */
@@ -61,7 +61,7 @@ export const sharePath = (token: string) => `/s/${token}`;
 export type PublicVisit = {
   id: number;
   /** The species named during the visit, the most seen first. */
-  species: { name: string; scientificName: string | null; birds: number }[];
+  species: { name: string; scientificName: string | null; birds: number; coverId: string | null }[];
   birds: number;
   startedAt: string;
   endedAt: string | null;
@@ -77,6 +77,11 @@ export type PublicVisitDetail = PublicVisit & {
   sun: SunMoment | null;
   /** Video file to ask for, if any: `clip.mp4` copied into the application, or Frigate's HLS. */
   video: 'clip.mp4' | 'index.m3u8' | null;
+  /**
+   * Who was there when, for the species named only. Without times, its moments are moved to noon like `startedAt`:
+   * only how long after the start each bird came is left.
+   */
+  timeline: TimelineVisit;
 };
 
 export type PublicSpecies = {

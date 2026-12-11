@@ -10,13 +10,14 @@
       >
         <div class="grid items-center gap-x-4 gap-y-2 px-3 py-2.5 sm:grid-cols-[minmax(0,16rem)_minmax(0,1fr)]">
           <div class="flex min-w-0 items-center gap-2.5">
-            <VisitThumbnail :detection-id="row.coverId" class="size-9!" />
+            <VisitThumbnail :base="base" :detection-id="row.coverId" class="size-9!" />
             <div class="min-w-0 grow">
               <p class="flex min-w-0 items-center gap-1.5 text-sm font-medium">
                 <span class="size-2 shrink-0 rounded-full" :style="{ background: row.color }" />
-                <ULink v-if="row.group?.id" :to="`/species/${row.group.id}`" class="text-highlighted truncate">
+                <ULink v-if="row.group?.id && !base" :to="`/species/${row.group.id}`" class="text-highlighted truncate">
                   {{ row.group.name }}
                 </ULink>
+                <span v-else-if="row.group?.name" class="text-highlighted truncate">{{ row.group.name }}</span>
                 <span v-else class="truncate" :class="row.group ? 'text-muted' : 'shimmer'">
                   {{ t(row.group ? 'visit.unknownSpecies' : 'visit.identifying') }}
                 </span>
@@ -97,16 +98,18 @@
               />
               <template #content>
                 <div class="flex items-center gap-3 p-2 pe-3">
-                  <VisitThumbnail :detection-id="passage.hasSnapshot ? passage.id : null" class="size-20!" />
+                  <VisitThumbnail
+                    :base="base"
+                    :detection-id="passage.hasSnapshot ? passage.id : null"
+                    class="size-20!"
+                  />
                   <div class="text-sm">
                     <p class="font-medium">
                       <SpeciesName :species="passage.species" :identifying="passage.identifying" />
                     </p>
                     <p class="text-muted tabular-nums">
-                      <TimeOfDay :at="passage.startedAt" seconds />
-                      <template v-if="passage.leftAt">
-                        · {{ formatDuration(passage.startedAt, passage.leftAt) }}</template
-                      >
+                      <template v-if="!hideTimes"><TimeOfDay :at="passage.startedAt" seconds /> · </template>
+                      <template v-if="passage.leftAt">{{ formatDuration(passage.startedAt, passage.leftAt) }}</template>
                     </p>
                     <p v-if="passage.speciesScore" class="text-muted tabular-nums">
                       {{ formatPercent(passage.speciesScore) }}
@@ -130,6 +133,7 @@
       </div>
 
       <div
+        v-if="!hideTimes"
         class="text-muted grid gap-x-4 px-3 py-1.5 text-xs tabular-nums sm:grid-cols-[minmax(0,16rem)_minmax(0,1fr)]"
       >
         <span class="max-sm:hidden" />
@@ -143,7 +147,7 @@
 
     <!-- The chosen bird, with what can be done about it alone. -->
     <div v-if="chosen" class="border-default flex items-center gap-3 rounded-lg border p-3">
-      <VisitThumbnail :detection-id="chosen.hasSnapshot ? chosen.id : null" class="size-20!" />
+      <VisitThumbnail :base="base" :detection-id="chosen.hasSnapshot ? chosen.id : null" class="size-20!" />
       <div class="min-w-0 grow space-y-1.5">
         <div>
           <p class="truncate font-medium">
@@ -156,8 +160,8 @@
             />
           </p>
           <p class="text-muted text-sm tabular-nums">
-            <TimeOfDay :at="chosen.startedAt" seconds />
-            <template v-if="chosen.leftAt"> · {{ formatDuration(chosen.startedAt, chosen.leftAt) }}</template>
+            <template v-if="!hideTimes"><TimeOfDay :at="chosen.startedAt" seconds /> · </template>
+            <template v-if="chosen.leftAt">{{ formatDuration(chosen.startedAt, chosen.leftAt) }}</template>
             <template v-if="chosen.speciesScore"> · {{ formatPercent(chosen.speciesScore) }}</template>
           </p>
         </div>
@@ -198,11 +202,18 @@
 // A visit along its video: one row per species, each bird a bar from its arrival to its departure. Hovering a bar shows
 // the bird, a click plays from its arrival and selects it.
 const props = defineProps<{
-  visit: VisitDetail;
+  visit: TimelineVisit;
   /** Where the video is; without a video the bars follow the visit's own times. */
   playback?: Playback;
   /** Species and birds can be corrected, the visit split. */
   editable?: boolean;
+  /**
+   * Shown through a shared link: where its images are asked for (`/api/public/<token>`), and no way into the
+   * application.
+   */
+  base?: string;
+  /** Times of day are left out (a shared link may hide them): only durations are shown. */
+  hideTimes?: boolean;
 }>();
 const emit = defineEmits<{
   /** Play from this moment, in seconds from the video's asked start (see `videoPosition`). */
@@ -231,7 +242,7 @@ const visitStart = computed(() => Date.parse(props.visit.startedAt));
 const position = (at: string) => videoPosition(props.visit.recordings, visitStart.value, Date.parse(at));
 
 // When each bird left: Frigate ends a detection seconds after it last saw the bird.
-const leftAt = (detection: VisitDetail['detections'][number]) => detection.lastSeenAt ?? detection.endedAt;
+const leftAt = (detection: TimelineVisit['detections'][number]) => detection.lastSeenAt ?? detection.endedAt;
 
 /** The video's length in seconds; before it is known, the length it should have. */
 const total = computed(() => {
@@ -246,7 +257,7 @@ const rows = computed(() => {
   const { visit } = props;
   const current = props.playback?.duration ? props.playback.current : null;
 
-  const build = (key: string, group: VisitSpecies | null, color: string, own: VisitDetail['detections']) => {
+  const build = (key: string, group: VisitSpecies | null, color: string, own: TimelineVisit['detections']) => {
     const spans = own.map(detection => {
       const start = Math.min(Math.max(position(detection.startedAt) + lead.value, 0), total.value);
       const left = leftAt(detection);

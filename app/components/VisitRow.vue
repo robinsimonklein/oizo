@@ -4,7 +4,7 @@
     class="hover:bg-muted flex items-center gap-3 p-3"
     active-class="bg-elevated"
   >
-    <VisitThumbnail :detection-id="visit.coverId" />
+    <VisitThumbnails :covers="visit.species.map(item => item.coverId)" :fallback="visit.coverId" />
     <div class="min-w-0 grow">
       <p class="text-highlighted truncate text-sm font-medium">
         <VisitSpeciesNames :species="visit.species" :identifying="visit.identifying" />

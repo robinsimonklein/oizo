@@ -76,7 +76,7 @@
                 :site-id="visit.siteId"
                 :group="group"
                 :birds="birds"
-                @reviewed="onReviewed"
+                @reviewed="onSpeciesReviewed"
                 @play="play"
               >
                 <UButton
@@ -143,18 +143,14 @@ const { data: visit, error, refresh } = useFetch<VisitDetail>(`/api/visits/${rou
 // While a detection waits for its identification, the detail view updates itself.
 useRefresh(() => visit.value?.detections.some(detection => detection.identifying) && refresh(), 5000);
 
-// The species being reviewed in the timeline: the first one to review, then the next one once it is settled.
+// The species being reviewed in the timeline, opened by hand: the page shows the visit first.
 const reviewing = ref<string>();
-const reviewKey = (group: VisitSpecies) => String(group.id ?? 'unknown');
-watch(
-  () => visit.value?.species.filter(group => group.toReview).map(reviewKey),
-  (keys, previous) => {
-    if (!keys) return;
-    // Closed by hand: it stays closed.
-    if (previous && reviewing.value === undefined) return;
-    if (!reviewing.value || !keys.includes(reviewing.value)) reviewing.value = keys[0];
-  },
-);
+// One species settled, the next one to review opens.
+const onSpeciesReviewed = async () => {
+  await onReviewed();
+  const next = visit.value?.species.find(group => group.toReview);
+  reviewing.value = next && String(next.id ?? 'unknown');
+};
 
 // The list alongside must follow the correction.
 const onReviewed = async () => {

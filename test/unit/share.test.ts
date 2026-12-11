@@ -74,6 +74,26 @@ describe('lien vers une visite', () => {
     expect(page.visit.duration).toBe(10);
   });
 
+  it('gives the timeline of the species named, moved to noon with the visit when times are hidden', async () => {
+    // An unnamed bird in the same visit: none of it is shown.
+    ingestDetection(detection('z', 4, 8));
+    const shown = await publicShare((await createShare({ visitId: visitOf('a') }, null))!, 'fr');
+    if (shown?.kind !== 'visit') throw new Error('visit expected');
+    expect(shown.visit.timeline).toMatchObject({
+      startedAt: at(0).toISOString(),
+      species: [{ name: 'Pie bavarde', score: null, toReview: false }],
+      detections: [{ id: 'a', startedAt: at(0).toISOString(), endedAt: at(10).toISOString(), speciesScore: null }],
+    });
+
+    const hidden = await publicShare((await createShare({ visitId: visitOf('a'), showTimes: false }, null))!, 'fr');
+    if (hidden?.kind !== 'visit') throw new Error('visit expected');
+    const { timeline } = hidden.visit;
+    expect(timeline.startedAt).toBe(hidden.visit.startedAt);
+    expect(JSON.stringify(timeline)).not.toContain(at(0).toISOString().slice(0, 16));
+    // How long the bird stayed is all that is left.
+    expect(Date.parse(timeline.detections[0]!.endedAt!) - Date.parse(timeline.detections[0]!.startedAt)).toBe(10_000);
+  });
+
   it('refuse un jeton inconnu, mal formé, expiré ou révoqué', async () => {
     expect(await findActiveShare('../../etc/passwd')).toBeUndefined();
     expect(await findActiveShare('x'.repeat(32))).toBeUndefined();

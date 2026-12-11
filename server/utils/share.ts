@@ -19,7 +19,7 @@ import { clipPath, fileExists } from './media-store';
 import { listSeenSpecies, speciesImages } from './seen-species';
 import { getSettings } from './settings';
 import { speciesName } from './species';
-import { findVisits, toVisit, visitWith } from './visit';
+import { findVisits, toVisit, toVisitDetections, visitRecordings, visitWith } from './visit';
 import { weatherAt } from './weather';
 
 type ShareRow = typeof shareTable.$inferSelect;
@@ -125,8 +125,8 @@ const toPublicVisit = (visit: Visit, showTimes: boolean): PublicVisit => {
   const endedAt = visit.endedAt ? new Date(visit.endedAt) : null;
   return {
     id: visit.id,
-    species: visit.species.flatMap(({ name, scientificName, birds }) =>
-      name === null ? [] : [{ name, scientificName, birds }],
+    species: visit.species.flatMap(({ name, scientificName, birds, coverId }) =>
+      name === null ? [] : [{ name, scientificName, birds, coverId }],
     ),
     birds: visit.birds,
     startedAt: (showTimes ? startedAt : dayOf(startedAt)).toISOString(),
@@ -142,7 +142,7 @@ const toPublicVisit = (visit: Visit, showTimes: boolean): PublicVisit => {
 export const shareVisit = async (share: ShareRow, visitId: number) => {
   const visit = await useDrizzle().query.visitTable.findFirst({
     where: { id: visitId },
-    with: { ...visitWith, detections: { with: { camera: true } } },
+    with: { ...visitWith, detections: { with: { camera: true, species: true } } },
   });
   if (!visit || (share.visitId !== null ? visit.id !== share.visitId : visit.siteId !== share.siteId)) return;
   // A visit left without a species is often not a bird: it stays private, unless it is the shared visit itself.
@@ -166,8 +166,34 @@ export const publicVisitDetail = async (
         ? 'index.m3u8'
         : null;
 
+  const full = toVisit(visit, locale);
+  // Without times, every moment is moved by as much as the visit's start is.
+  const shift = share.showTimes ? 0 : dayOf(visit.startedAt).getTime() - visit.startedAt.getTime();
+  const moved = (at: string | null) => at && new Date(Date.parse(at) + shift).toISOString();
+
   return {
-    ...toPublicVisit(toVisit(visit, locale), share.showTimes),
+    ...toPublicVisit(full, share.showTimes),
+    // Only the species named, and nothing of what the model or a review made of them.
+    timeline: {
+      startedAt: moved(full.startedAt)!,
+      endedAt: moved(full.endedAt),
+      identifying: false,
+      species: full.species
+        .filter(item => item.id !== null)
+        .map(item => ({ ...item, score: null, sure: true, reviewed: false, toReview: false })),
+      detections: toVisitDetections(visit.detections, locale)
+        .filter(detection => detection.speciesId !== null)
+        .map(detection => ({
+          ...detection,
+          startedAt: moved(detection.startedAt)!,
+          endedAt: moved(detection.endedAt),
+          lastSeenAt: moved(detection.lastSeenAt),
+          speciesScore: null,
+          reviewed: false,
+          identifying: false,
+        })),
+      recordings: (await visitRecordings(visit)).map(({ start, end }) => ({ start: start + shift, end: end + shift })),
+    },
     weather: weather && {
       temperature: weather.temperature,
       humidity: weather.humidity,

@@ -81,6 +81,12 @@ export type VisitDetail = Visit & {
   nextId: number | null;
 };
 
+/** What the timeline of a visit draws: its species, and each bird's presence along its video. */
+export type TimelineVisit = Pick<
+  VisitDetail,
+  'startedAt' | 'endedAt' | 'identifying' | 'species' | 'detections' | 'recordings'
+>;
+
 /** What is offered to review a visit's birds suggested as one species, or left unnamed. */
 export type ReviewChoices = {
   /** A picture of the suggested species taken here (a detection), to compare with. */

@@ -1,10 +1,8 @@
 import { clipPath, fileExists } from '../../../utils/media-store';
 import { defineHandler, getRouterParam } from 'nitro/h3';
 import { sunMoment } from '../../../../shared/utils/sun';
-import { awaitsIdentification, VIDEO_PADDING, type VisitDetail } from '../../../../shared/utils/visit';
-import { fetchRecordings } from '../../../utils/frigate';
-import { MAX_ATTEMPTS } from '../../../utils/identification';
-import { neighbours, visitWith } from '../../../utils/visit';
+import type { VisitDetail } from '../../../../shared/utils/visit';
+import { neighbours, toVisitDetections, visitRecordings, visitWith } from '../../../utils/visit';
 import { weatherAt } from '../../../utils/weather';
 
 export default defineHandler(async (event): Promise<VisitDetail> => {
@@ -20,20 +18,6 @@ export default defineHandler(async (event): Promise<VisitDetail> => {
   });
   if (!visit) throw httpError(event, 404, 'errors.visitNotFound');
 
-  // Without them the detail view stays readable, only jumping to a detection is less precise.
-  const { frigateUrl } = getSettings();
-  const camera = visit.detections[0]?.camera.frigateName;
-  const padding = VIDEO_PADDING * 1000;
-  const recordings =
-    frigateUrl && camera
-      ? await fetchRecordings(
-          frigateUrl,
-          camera,
-          new Date(visit.startedAt.getTime() - padding),
-          new Date((visit.endedAt?.getTime() ?? Date.now()) + padding),
-        ).catch(() => [])
-      : [];
-
   const { latitude, longitude } = visit.site;
   const placed = latitude !== null && longitude !== null;
   const weather = placed ? weatherAt(visit.siteId, visit.startedAt) : null;
@@ -43,20 +27,9 @@ export default defineHandler(async (event): Promise<VisitDetail> => {
     weather: weather && { ...weather, time: weather.time.toISOString() },
     sun: placed ? sunMoment(visit.startedAt, latitude, longitude) : null,
     ...(await neighbours(visit)),
-    recordings,
+    recordings: await visitRecordings(visit),
     // The video is copied into the application: it no longer depends on Frigate's retention.
     clip: !!visit.clipSavedAt && fileExists(clipPath(visit.id)),
-    detections: visit.detections.map(detection => ({
-      id: detection.id,
-      startedAt: detection.startedAt.toISOString(),
-      endedAt: detection.endedAt?.toISOString() ?? null,
-      lastSeenAt: detection.lastSeenAt?.toISOString() ?? null,
-      species: detection.species ? speciesName(detection.species, locale) : null,
-      speciesScore: detection.speciesScore,
-      speciesId: detection.speciesId,
-      reviewed: detection.reviewedAt !== null,
-      identifying: awaitsIdentification(detection, MAX_ATTEMPTS),
-      hasSnapshot: detection.hasSnapshot,
-    })),
+    detections: toVisitDetections(visit.detections, locale),
   };
 });
