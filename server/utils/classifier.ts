@@ -7,7 +7,7 @@ import { dataDir, modelsDir } from './dirs';
 import { TranslatedError } from './i18n';
 import type { ModelTier } from '../../shared/utils/model';
 import { defaultSpec, type ModelSpec, modelSpec, selectedTier } from './model-catalog';
-import { bestClass } from './prediction';
+import { topClasses } from './prediction';
 
 /**
  * `OIZO_MODEL_PATH` if given (for the chosen model), otherwise the file of the model in the cache folder (see
@@ -91,7 +91,7 @@ const toTensor = async (image: Buffer, { input: SIZE, mean: MEAN, std: STD }: Mo
   return new ort.Tensor('float32', data, [1, 3, SIZE, SIZE]);
 };
 
-/** The most probable allowed species for a cropped bird image, and its probability. */
+/** The most probable allowed species for a cropped bird image, best first, with their probabilities. */
 export const classifyBird = async (image: Buffer, allowed?: number[]) => {
   const tier = selectedTier();
   const spec = modelSpec(tier) ?? defaultSpec();
@@ -99,5 +99,5 @@ export const classifyBird = async (image: Buffer, allowed?: number[]) => {
   // The input is called `image` in our conversion and `input` in other exports: we take the only one there is.
   const { output } = await model.run({ [model.inputNames[0]!]: await toTensor(image, spec) });
 
-  return bestClass(output!.data as Float32Array, allowed);
+  return topClasses(output!.data as Float32Array, allowed, 3);
 };

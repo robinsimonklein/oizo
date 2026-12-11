@@ -46,11 +46,26 @@ const SPECIES = [
   { name: 'Common chaffinch', weight: 6, size: 1.05, colors: ['#8a6650', '#d49a86', '#6f84a0', '#d49a86', '#8a8a8a'] },
   { name: 'Common blackbird', weight: 4, size: 1.4, colors: ['#1a1a1a', '#262626', '#1a1a1a', '#1a1a1a', '#f0a020'] },
   { name: 'Eurasian nuthatch', weight: 3, size: 1, colors: ['#6f8ba6', '#e0a46a', '#6f8ba6', '#f2efe8', '#333'] },
-  { name: 'European greenfinch', weight: 3, size: 1.05, colors: ['#6f8a3a', '#b9c45a', '#7a8f45', '#b9c45a', '#d8b8a0'] },
+  {
+    name: 'European greenfinch',
+    weight: 3,
+    size: 1.05,
+    colors: ['#6f8a3a', '#b9c45a', '#7a8f45', '#b9c45a', '#d8b8a0'],
+  },
   { name: 'European goldfinch', weight: 2, size: 0.9, colors: ['#b08a5a', '#efe6d6', '#c8202a', '#f5f5f0', '#e8d8c0'] },
   { name: 'Common wood pigeon', weight: 2, size: 2, colors: ['#8a8f9c', '#b49aa8', '#7c8494', '#f2f2f2', '#e8b060'] },
-  { name: 'Eurasian collared dove', weight: 2, size: 1.7, colors: ['#c9b49c', '#ddcdbd', '#cbbcad', '#ddcdbd', '#333'] },
-  { name: 'Great spotted woodpecker', weight: 1.5, size: 1.4, colors: ['#1a1a1a', '#efece4', '#1a1a1a', '#f5f5f0', '#333'] },
+  {
+    name: 'Eurasian collared dove',
+    weight: 2,
+    size: 1.7,
+    colors: ['#c9b49c', '#ddcdbd', '#cbbcad', '#ddcdbd', '#333'],
+  },
+  {
+    name: 'Great spotted woodpecker',
+    weight: 1.5,
+    size: 1.4,
+    colors: ['#1a1a1a', '#efece4', '#1a1a1a', '#f5f5f0', '#333'],
+  },
   { name: 'Coal tit', weight: 2, size: 0.8, colors: ['#6f747a', '#d8cbb6', '#141414', '#f5f5f0', '#222'] },
   { name: 'Eurasian magpie', weight: 1, size: 2, colors: ['#141414', '#f5f5f5', '#141414', '#141414', '#141414'] },
   { name: 'Eurasian jay', weight: 1, size: 1.8, colors: ['#b49488', '#c9a89c', '#e8dcd4', '#1a1a1a', '#222'] },
@@ -128,12 +143,9 @@ const bird = ({ size, colors: [back, belly, head, cheek, beak] }, x, y, facing) 
       <line x1="${x + s * 0.25}" y1="${y - s * 0.1}" x2="${x + s * 0.25}" y2="${y + s * 0.15}" stroke="#4a3a2a" stroke-width="${s * 0.08}"/>
     </g>`,
     // The box around it, relative to the image: x, y, width, height.
-    box: [
-      (x - s * 2) / WIDTH,
-      (y - s * 1.95) / HEIGHT,
-      (s * 3.85) / WIDTH,
-      (s * 2.15) / HEIGHT,
-    ].map(value => Math.round(Math.min(Math.max(value, 0), 1) * 1000) / 1000),
+    box: [(x - s * 2) / WIDTH, (y - s * 1.95) / HEIGHT, (s * 3.85) / WIDTH, (s * 2.15) / HEIGHT].map(
+      value => Math.round(Math.min(Math.max(value, 0), 1) * 1000) / 1000,
+    ),
   };
 };
 
@@ -170,31 +182,52 @@ const writeImages = async (id, item) => {
 };
 
 // Birds come more in the morning and late in the afternoon.
-const hourOfVisit = () => weighted([
-  { weight: 3, hours: [7.6, 10] },
-  { weight: 1.5, hours: [10, 14] },
-  { weight: 2.5, hours: [14, 17.2] },
-]).hours;
+const hourOfVisit = () =>
+  weighted([
+    { weight: 3, hours: [7.6, 10] },
+    { weight: 1.5, hours: [10, 14] },
+    { weight: 2.5, hours: [14, 17.2] },
+  ]).hours;
 
 const insertVisit = db.prepare(`
   INSERT INTO visit (site_id, started_at, ended_at, species_id, species_score, reviewed_at, favorite_at, clip_attempts)
   VALUES (?, ?, ?, ?, ?, ?, ?, 5)`);
 const insertDetection = db.prepare(`
   INSERT INTO detection (id, camera_id, visit_id, started_at, ended_at, score, species_id, species_score, identified_at,
-    identification_attempts, has_snapshot, has_clip, media_saved_at, box, reviewed_at, snapshot_at)
-  VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 1, 1, 0, ?, ?, ?, ?)`);
+    identification_attempts, has_snapshot, has_clip, media_saved_at, box, reviewed_at, snapshot_at, alternatives)
+  VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 1, 1, 0, ?, ?, ?, ?, ?)`);
+
+// The model's other guesses: the bird's species first, then two others sharing what is left.
+const alternativesOf = (item, score) => {
+  const first = score ?? between(0.2, 0.38);
+  const others = species.filter(candidate => candidate.id !== item.id);
+  const second = pick(others);
+  const third = pick(others.filter(candidate => candidate.id !== second.id));
+  const rest = 1 - first;
+  const secondScore = rest * between(0.45, 0.75);
+  return JSON.stringify([
+    ...(score === null ? [] : [{ speciesId: item.id, score: first }]),
+    { speciesId: second.id, score: Math.round(secondScore * 1000) / 1000 },
+    { speciesId: third.id, score: Math.round((rest - secondScore) * between(0.3, 0.7) * 1000) / 1000 },
+  ]);
+};
 
 const detectionId = (at, index) =>
-  `${(at / 1000).toFixed(6)}-${Math.floor(random() * 36 ** 3).toString(36).padStart(3, '0')}${index}-demo`;
+  `${(at / 1000).toFixed(6)}-${Math.floor(random() * 36 ** 3)
+    .toString(36)
+    .padStart(3, '0')}${index}-demo`;
 
 // One visit: one species, one to three birds whose presences overlap, sometimes an unsure or unknown species.
 const seedVisit = async (start, now, except) => {
   const item = weighted(species.filter(candidate => candidate.id !== except));
-  const birds = item.size >= 1.7 ? 1 + Math.floor(random() * 2) : weighted([
-    { weight: 6, n: 1 },
-    { weight: 3, n: 2 },
-    { weight: 1, n: 3 },
-  ]).n;
+  const birds =
+    item.size >= 1.7
+      ? 1 + Math.floor(random() * 2)
+      : weighted([
+          { weight: 6, n: 1 },
+          { weight: 3, n: 2 },
+          { weight: 1, n: 3 },
+        ]).n;
   const roll = random();
   const unknown = roll < 0.04;
   const unsure = !unknown && roll < 0.2;
@@ -241,6 +274,7 @@ const seedVisit = async (start, now, except) => {
       JSON.stringify(box),
       reviewed,
       Math.round(detection.start + (detection.end - detection.start) / 2),
+      alternativesOf(item, detection.score),
     );
   }
   return { start, end, birds, speciesId: item.id };
@@ -281,6 +315,6 @@ try {
   throw error;
 }
 
-console.log(
-  `${removed ? `Removed ${removed} seeded detections. ` : ''}Seeded ${visits} visits (${birds} detections) over ${days} days on site ${site.id}.`,
+process.stdout.write(
+  `${removed ? `Removed ${removed} seeded detections. ` : ''}Seeded ${visits} visits (${birds} detections) over ${days} days on site ${site.id}.\n`,
 );

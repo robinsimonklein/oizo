@@ -83,18 +83,22 @@ export const reviewDetection = async (detectionId: string, speciesId: number) =>
 };
 
 /**
- * Species to suggest in one gesture to correct a visit: those the model saw in its detections, then the
- * most frequent on the site in the last 30 days. The visit's current species is not among them.
+ * Species to suggest in one gesture to correct a visit: those the model saw in its detections (its best guesses for
+ * each bird, with the best probability it gave them), then the most frequent on the site in the last 30 days, without
+ * a score. The visit's current species is not among them.
  */
 export const suggestSpecies = async (visitId: number, limit = 4, locale: Locale = DEFAULT_LOCALE) => {
   const db = useDrizzle();
   const visit = await db.query.visitTable.findFirst({ where: { id: visitId }, with: { detections: true } });
   if (!visit) return undefined;
 
-  const fromDetections = visit.detections
-    .filter(detection => detection.speciesId !== null)
-    .sort((a, b) => (b.speciesScore ?? 0) - (a.speciesScore ?? 0))
-    .map(detection => detection.speciesId!);
+  const scores = new Map<number, number>();
+  const keep = (speciesId: number, score: number) => scores.set(speciesId, Math.max(scores.get(speciesId) ?? 0, score));
+  for (const detection of visit.detections) {
+    for (const alternative of detection.alternatives ?? []) keep(alternative.speciesId, alternative.score);
+    if (detection.speciesId !== null) keep(detection.speciesId, detection.speciesScore ?? 0);
+  }
+  const fromDetections = [...scores].sort((a, b) => b[1] - a[1]).map(([speciesId]) => speciesId);
 
   const frequent = db
     .select({ speciesId: visitTable.speciesId, total: count() })
@@ -123,5 +127,5 @@ export const suggestSpecies = async (visitId: number, limit = 4, locale: Locale 
       .all()
       .map(row => [row.id, row.name]),
   );
-  return ids.flatMap(id => (names.has(id) ? [{ id, name: names.get(id)! }] : []));
+  return ids.flatMap(id => (names.has(id) ? [{ id, name: names.get(id)!, score: scores.get(id) || null }] : []));
 };

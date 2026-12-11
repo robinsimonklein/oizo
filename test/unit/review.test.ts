@@ -217,4 +217,28 @@ describe('espèces proposées pour corriger', () => {
     ]);
     expect(await suggestSpecies(999)).toBeUndefined();
   });
+
+  it('classe d’abord les autres propositions du modèle, avec leur meilleur score', async () => {
+    ingestDetection(detection('b', 12, 20));
+    identify('b', 'Pie bavarde', 0.6);
+    useDrizzle()
+      .update(detectionTable)
+      .set({
+        alternatives: [
+          { speciesId: idOf('Pie bavarde'), score: 0.6 },
+          { speciesId: idOf('Geai des chênes'), score: 0.25 },
+          { speciesId: idOf('Corneille noire'), score: 0.1 },
+        ],
+      })
+      .where(eq(detectionTable.id, 'b'))
+      .run();
+    ingestDetection(detection('b', 12, 20));
+
+    const [visit] = await visits();
+    const suggestions = await suggestSpecies(visit!.id, 4, 'fr');
+    expect(suggestions?.slice(0, 2)).toEqual([
+      { id: idOf('Geai des chênes'), name: 'Geai des chênes', score: 0.25 },
+      { id: idOf('Corneille noire'), name: 'Corneille noire', score: 0.1 },
+    ]);
+  });
 });
