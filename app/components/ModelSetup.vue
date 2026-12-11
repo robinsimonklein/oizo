@@ -8,6 +8,7 @@
       :items="items"
       variant="card"
       value-key="tier"
+      :ui="{ item: 'has-data-[state=checked]:border-primary has-data-[state=checked]:bg-transparent' }"
       @update:model-value="choose"
     >
       <template #description="{ item }">
