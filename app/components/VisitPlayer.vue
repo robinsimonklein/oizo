@@ -150,7 +150,7 @@
           </span>
           <span class="grow" />
           <UButton
-            v-if="$slots.default"
+            v-if="$slots.default && !isFullscreen"
             icon="i-lucide-list-tree"
             color="neutral"
             :variant="detailed ? 'soft' : 'ghost'"
