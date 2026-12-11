@@ -58,6 +58,7 @@ const speciesId = computed(() => Number(route.query.species) || undefined);
 const {
   data: visits,
   error,
+  status,
   refresh,
 } = useFetch<Visit[]>('/api/visits', {
   key: 'visits',
@@ -72,6 +73,14 @@ const {
 });
 
 useRefresh(refresh, 30_000);
+
+// Where the detail view sits next to the list, the latest visit opens by itself rather than leaving that side empty.
+const wide = useMediaQuery('(min-width: 68.75rem)');
+watchEffect(() => {
+  const latest = visits.value[0];
+  if (!wide.value || inDetail.value || status.value !== 'success' || !latest) return;
+  navigateTo({ path: `/visits/${latest.id}`, query: route.query }, { replace: true });
+});
 
 const days = computed(() => {
   const groups: { key: string; visits: Visit[] }[] = [];
