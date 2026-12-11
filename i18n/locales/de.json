@@ -175,10 +175,8 @@
     "loadFailed": "Dieser Besuch konnte nicht geladen werden.",
     "confirmed": "Bestätigt",
     "wind": "Wind {speed}",
-    "detections": "Erkennungen ({count})",
     "companions": "Gleichzeitig da",
     "splitHere": "Besuch hier teilen",
-    "splitBefore": "Besuch vor dieser Erkennung teilen",
     "notABirdTitle": "Kein Vogel?",
     "notABirdHint": "Der Besuch verschwindet aus den Listen und der Statistik. Frigate bringt ihn nicht zurück.",
     "remove": "Besuch entfernen",
@@ -189,7 +187,19 @@
     "humidity": "{value} Luftfeuchtigkeit",
     "correctBird": "Art dieses Vogels korrigieren",
     "birdMoved": "Dieser Vogel wurde dem Besuch seiner Art zugeordnet.",
-    "birdFrame": "Der Vogel dieses Besuchs"
+    "birdFrame": "Der Vogel dieses Besuchs",
+    "facts": {
+      "time": "Uhrzeit",
+      "duration": "Dauer",
+      "weather": "Wetter",
+      "sun": "Sonne"
+    },
+    "birds": "Vogel des Besuchs · {count} | Vögel des Besuchs · {count}",
+    "birdActions": "Aktionen für diesen Vogel",
+    "playBird": "Ab der Ankunft dieses Vogels abspielen",
+    "passages": "Wann jeder Vogel da war",
+    "speciesPage": "Artenseite",
+    "changeSpecies": "Art ändern"
   },
   "notifications": {
     "types": {
@@ -368,7 +378,8 @@
       "season": "Diese Saison: erster Besuch {first}, letzter {last}.",
       "temperature": "Kommt bei {min} bis {max} ({average} im Durchschnitt){wet}.",
       "wet": ", {share} der Besuche bei Regen oder Schnee"
-    }
+    },
+    "about": "Über die Art"
   },
   "language": {
     "label": "Sprache"
@@ -696,8 +707,6 @@
     "other": "Eine andere Art",
     "name": "Art benennen",
     "search": "Nach einem gebräuchlichen oder wissenschaftlichen Namen suchen",
-    "rather": "Eher",
-    "maybe": "Vielleicht",
     "saveFailed": "Die Art konnte nicht gespeichert werden.",
     "onSite": "An dieser Stelle",
     "otherSpecies": "Andere Arten",

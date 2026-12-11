@@ -31,7 +31,7 @@
     <template #body>
       <UAlert v-if="error" color="error" variant="subtle" :title="t('visit.loadFailed')" />
 
-      <div v-else-if="visit" class="mx-auto w-full max-w-3xl space-y-4">
+      <div v-else-if="visit" class="mx-auto w-full max-w-3xl space-y-6">
         <VisitPlayer
           ref="player"
           :src="`/api/visits/${visit.id}/video/${visit.clip ? 'clip.mp4' : 'index.m3u8'}`"
@@ -41,16 +41,15 @@
               : undefined
           "
           :frame="visit.coverBox"
+          :marks="marks"
         />
 
-        <div>
-          <h2 class="text-highlighted text-xl font-semibold">
-            <SpeciesName :species="visit.species" :identifying="visit.identifying" />
-            <span v-if="visit.birds > 1">×{{ visit.birds }}</span>
-          </h2>
-          <p v-if="visit.species" class="text-muted flex items-center gap-2 text-sm">
-            <i>{{ visit.scientificName }}</i>
-            <span v-if="visit.speciesScore" class="tabular-nums">{{ formatPercent(visit.speciesScore) }}</span>
+        <section class="space-y-1">
+          <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <h2 class="text-highlighted text-2xl font-semibold tracking-tight">
+              <SpeciesName :species="visit.species" :identifying="visit.identifying" />
+              <span v-if="visit.birds > 1" class="text-muted font-medium"> ×{{ visit.birds }}</span>
+            </h2>
             <UBadge
               v-if="visit.reviewed"
               :label="t('visit.confirmed')"
@@ -59,99 +58,106 @@
               variant="subtle"
             />
             <UBadge v-else-if="visit.toReview" :label="t('visits.toReview')" color="warning" variant="subtle" />
-          </p>
-          <p class="text-muted text-sm tabular-nums">
-            <TimeOfDay :at="visit.startedAt" />
-            <template v-if="visit.endedAt">
-              → <TimeOfDay :at="visit.endedAt" /> · {{ formatDuration(visit.startedAt, visit.endedAt) }}
+          </div>
+          <p class="text-muted flex flex-wrap items-center gap-x-2 text-sm">
+            <i v-if="visit.scientificName">{{ visit.scientificName }}</i>
+            <span v-if="visit.scientificName" aria-hidden="true">·</span>
+            <span>{{ visit.site }}</span>
+            <template v-if="visit.speciesId">
+              <span aria-hidden="true">·</span>
+              <ULink
+                :to="`/species/${visit.speciesId}`"
+                class="text-highlighted inline-flex items-center font-medium hover:underline"
+              >
+                {{ t('visit.speciesPage') }}<UIcon name="i-lucide-chevron-right" class="size-4" />
+              </ULink>
             </template>
-            <template v-else> · {{ lowercase(t('visits.inProgress')) }}</template>
-            · {{ visit.site }}
           </p>
-          <p v-if="visit.weather || visit.sun" class="text-muted flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
-            <span v-if="visit.weather" class="flex items-center gap-1.5">
-              <UIcon v-if="sky" :name="sky.icon" class="size-4" />
-              <span v-if="visit.weather.temperature !== null" class="tabular-nums">
-                {{ formatTemperature(visit.weather.temperature) }}
-              </span>
-              <span v-if="sky">{{ lowercase(t(`weather.sky.${sky.kind}`)) }}</span>
-              <span v-if="(visit.weather.windSpeed ?? 0) >= 30"
-                >, {{ t('visit.wind', { speed: formatWind(visit.weather.windSpeed!) }) }}</span
-              >
-              <span v-if="visit.weather.humidity !== null" class="tabular-nums"
-                >· {{ t('visit.humidity', { value: formatPercent(visit.weather.humidity / 100) }) }}</span
-              >
-              <UTooltip v-if="stationSource" :text="stationSource.detail">
-                <span class="text-dimmed text-xs">{{ t('weather.via', { source: stationSource.label }) }}</span>
-              </UTooltip>
-            </span>
-            <span v-if="visit.sun" class="flex items-center gap-1.5">
-              <UIcon :name="visit.sun.event === 'sunset' ? 'i-lucide-sunset' : 'i-lucide-sunrise'" class="size-4" />
-              {{ sunMomentLabel(visit.sun) }}
-            </span>
-          </p>
-          <VisitReview :visit="visit" class="mt-3" @reviewed="onReviewed" />
-        </div>
-
-        <section v-if="visit.companions.length" class="space-y-2">
-          <h3 class="text-muted text-xs font-medium">{{ t('visit.companions') }}</h3>
-          <ul class="divide-default border-default divide-y overflow-hidden rounded-lg border">
-            <li v-for="companion in visit.companions" :key="companion.id">
-              <VisitRow :visit="companion" />
-            </li>
-          </ul>
+          <UButton
+            v-if="visit.reviewed"
+            :label="t('visit.changeSpecies')"
+            color="neutral"
+            variant="link"
+            size="sm"
+            class="text-muted -ms-2.5"
+            @click="changing = true"
+          />
         </section>
 
+        <VisitReview
+          v-if="!visit.reviewed && !visit.identifying"
+          :visit="visit"
+          dismissable
+          @reviewed="onReviewed"
+          @dismiss="dismissOpen = true"
+        />
+
+        <VisitFacts
+          :started-at="visit.startedAt"
+          :ended-at="visit.endedAt"
+          :duration="visit.endedAt ? formatDuration(visit.startedAt, visit.endedAt) : null"
+          :weather="visit.weather"
+          :sun="visit.sun"
+          times
+        />
+
         <section class="space-y-2">
-          <h3 class="text-muted text-xs font-medium">
-            {{ t('visit.detections', { count: visit.detections.length }) }}
+          <h3 class="text-muted text-sm font-medium">
+            {{ t('visit.birds', { count: visit.detections.length }) }}
           </h3>
-          <ul class="divide-default border-default divide-y overflow-hidden rounded-lg border">
-            <li v-for="(detection, index) in visit.detections" :key="detection.id" class="flex items-center">
+          <ol class="divide-default border-default divide-y overflow-hidden rounded-lg border">
+            <li v-for="(detection, index) in visit.detections" :key="detection.id" class="flex items-center pe-1">
               <button
                 type="button"
-                class="hover:bg-muted flex w-full cursor-pointer items-center gap-3 p-3 text-start"
+                class="hover:bg-muted flex min-w-0 grow cursor-pointer items-center gap-3 py-2.5 ps-3 text-start"
+                :aria-label="t('visit.playBird')"
                 @click="play(detection.startedAt)"
               >
-                <VisitThumbnail :detection-id="detection.hasSnapshot ? detection.id : null" />
+                <VisitThumbnail :detection-id="detection.hasSnapshot ? detection.id : null" class="size-11!" />
                 <span class="min-w-0 grow">
-                  <SpeciesName
-                    class="block truncate text-sm"
-                    :species="detection.species"
-                    :identifying="detection.identifying"
-                  />
-                  <span class="text-muted block text-sm tabular-nums">
+                  <span class="text-highlighted block font-medium tabular-nums">
                     <TimeOfDay :at="detection.startedAt" seconds />
+                  </span>
+                  <span class="text-muted block truncate text-sm">
+                    <SpeciesName :species="detection.species" :identifying="detection.identifying" />
                     <template v-if="detection.endedAt">
                       · {{ formatDuration(detection.startedAt, detection.endedAt) }}
                     </template>
                   </span>
                 </span>
-                <span v-if="detection.speciesScore" class="text-muted text-sm tabular-nums">
+                <span v-if="detection.speciesScore" class="text-muted pe-2 text-sm tabular-nums">
                   {{ formatPercent(detection.speciesScore) }}
                 </span>
               </button>
-              <UTooltip :text="t('visit.correctBird')">
+              <UDropdownMenu :items="birdMenu(detection.id, index)" :content="{ align: 'end' }">
                 <UButton
-                  icon="i-lucide-pencil"
+                  icon="i-lucide-ellipsis"
                   color="neutral"
                   variant="ghost"
-                  :aria-label="t('visit.correctBird')"
+                  :aria-label="t('visit.birdActions')"
                   :loading="correcting === detection.id && saving"
-                  @click="correcting = detection.id"
                 />
-              </UTooltip>
-              <UTooltip v-if="index > 0" :text="t('visit.splitHere')">
-                <UButton
-                  icon="i-lucide-scissors"
-                  color="neutral"
-                  variant="ghost"
-                  class="me-2"
-                  :aria-label="t('visit.splitBefore')"
-                  loading-auto
-                  @click="split(detection.id)"
-                />
-              </UTooltip>
+              </UDropdownMenu>
+            </li>
+          </ol>
+        </section>
+
+        <section v-if="visit.companions.length" class="space-y-2">
+          <h3 class="text-muted text-sm font-medium">{{ t('visit.companions') }}</h3>
+          <ul class="flex flex-wrap gap-2">
+            <li v-for="companion in visit.companions" :key="companion.id">
+              <ULink
+                :to="`/visits/${companion.id}`"
+                class="border-default hover:bg-muted flex items-center gap-2 rounded-full border py-1 ps-1 pe-3"
+              >
+                <span class="size-7 shrink-0 overflow-hidden rounded-full">
+                  <VisitThumbnail :detection-id="companion.coverId" fill />
+                </span>
+                <span class="text-highlighted text-sm font-medium">
+                  <SpeciesName :species="companion.species" :identifying="companion.identifying" />
+                </span>
+                <span class="text-muted text-sm tabular-nums"><TimeOfDay :at="companion.startedAt" /></span>
+              </ULink>
             </li>
           </ul>
         </section>
@@ -160,6 +166,7 @@
       <ShareModal v-if="visit" v-model:open="shareOpen" :target="{ visitId: visit.id }" />
 
       <SpeciesPicker v-if="visit" v-model:open="picking" :site-id="visit.siteId" @select="correct" />
+      <SpeciesPicker v-if="visit" v-model:open="changing" :site-id="visit.siteId" @select="changeSpecies" />
 
       <UModal v-model:open="dismissOpen" :title="t('visit.notABirdTitle')" :description="t('visit.notABirdHint')">
         <template #footer>
@@ -176,8 +183,7 @@ import type { DropdownMenuItem } from '@nuxt/ui';
 const img = useImage();
 
 const t = useTranslate();
-const { formatDuration, formatList, formatPercent, formatTemperature, formatWind, lowercase, sunMomentLabel } =
-  useFormat();
+const { formatDuration, formatPercent } = useFormat();
 const route = useRoute();
 
 useHead({ title: () => `${t('visit.title')} · Oizo` });
@@ -307,16 +313,43 @@ const menu = computed<DropdownMenuItem[][]>(() => {
 });
 
 const player = useTemplateRef('player');
-const sky = computed(() => skyOf(visit.value?.weather?.weatherCode ?? null));
-// The site's station replaced some of Open-Meteo's values: a discreet mention, the fields in the tooltip.
-const stationSource = computed(() => {
-  const sources = Object.entries(visit.value?.weather?.sources ?? {});
-  if (!sources.length) return null;
-  const label = weatherSourceLabel(sources[0]![1]);
-  const fields = formatList(sources.map(([field]) => t(`weather.fields.${field}`)));
-  return { label, detail: t('weather.sourceDetail', { fields, source: label }) };
+
+// Each bird's presence in the video, which joins the recordings end to end.
+const marks = computed(() => {
+  const value = visit.value;
+  if (!value) return [];
+  const start = Date.parse(value.startedAt);
+  return value.detections.map(detection => {
+    const from = Date.parse(detection.startedAt);
+    const to = detection.endedAt ? Date.parse(detection.endedAt) : from;
+    return {
+      start: videoPosition(value.recordings, start, from),
+      end: videoPosition(value.recordings, start, to),
+      label: detection.species ?? t('visit.unknownSpecies'),
+    };
+  });
 });
 
 const play = (startedAt: string) =>
   player.value?.seek(videoPosition(visit.value!.recordings, Date.parse(visit.value!.startedAt), Date.parse(startedAt)));
+
+// A bird's own actions: its species when it is not the visit's, and splitting the visit before it.
+const birdMenu = (detectionId: string, index: number): DropdownMenuItem[] => [
+  { label: t('visit.correctBird'), icon: 'i-lucide-pencil', onSelect: () => (correcting.value = detectionId) },
+  ...(index > 0
+    ? [{ label: t('visit.splitHere'), icon: 'i-lucide-scissors', onSelect: () => void split(detectionId) }]
+    : []),
+];
+
+// Another species for a visit already confirmed.
+const changing = ref(false);
+const changeSpecies = async (speciesId: number) => {
+  try {
+    await $fetch(`/api/visits/${visit.value!.id}/species`, { method: 'PUT', body: { speciesId } });
+    changing.value = false;
+    await onReviewed();
+  } catch {
+    toast.add({ title: t('review.saveFailed'), color: 'error' });
+  }
+};
 </script>

@@ -1,7 +1,7 @@
 <template>
   <UDashboardPanel id="species-detail" class="detail:w-[30rem] detail:flex-none">
     <template #header>
-      <AppNavbar :title="species?.name ?? t('species.title')" back="/species" back-until="detail">
+      <AppNavbar :title="t('species.title')" back="/species" back-until="detail">
         <UButton
           to="/species"
           icon="i-lucide-x"
@@ -16,62 +16,57 @@
     <template #body>
       <UAlert v-if="error" color="error" variant="subtle" :title="t('species.detailLoadFailed')" />
 
-      <template v-else-if="species">
-        <div class="flex items-center gap-3">
-          <div class="w-20 shrink-0">
-            <VisitThumbnail :detection-id="species.coverId" fill />
-          </div>
-          <div class="min-w-0">
-            <p class="text-muted text-sm italic">{{ species.scientificName }}</p>
-            <i18n-t keypath="species.firstSeen" scope="global" tag="p" class="text-muted text-sm">
-              <template #day><DayLabel :at="species.firstSeen" /></template>
-            </i18n-t>
-            <i18n-t keypath="species.lastSeen" scope="global" tag="p" class="text-muted text-sm">
-              <template #day><DayLabel :at="species.lastSeen" /></template>
-            </i18n-t>
-            <UBadge v-if="!species.sure" :label="t('visits.toReview')" color="warning" variant="subtle" class="mt-1" />
-          </div>
-        </div>
-
-        <div v-if="extras?.info?.iucnStatus || migration" class="flex flex-wrap gap-2">
-          <UBadge
-            v-if="iucn"
-            :label="t('species.redList', { status: iucn.label })"
-            :color="iucn.color"
-            variant="subtle"
-            icon="i-lucide-shield"
-          />
-          <UBadge v-if="migration" :label="migration" color="neutral" variant="subtle" icon="i-lucide-plane" />
-        </div>
-
-        <section v-if="extras?.info?.extract" class="space-y-2">
-          <div class="flex gap-3">
+      <div v-else-if="species" class="space-y-6">
+        <section class="space-y-3">
+          <div v-if="species.coverId" class="bg-elevated aspect-video overflow-hidden rounded-lg">
             <img
-              v-if="extras.info.imageUrl"
-              :src="extras.info.imageUrl"
-              :alt="t('species.referencePhoto', { species: species.name })"
-              referrerpolicy="no-referrer"
-              class="h-24 w-24 shrink-0 rounded-md object-cover"
+              :src="`/api/detections/${species.coverId}/crop.jpg`"
+              :alt="species.name"
+              class="size-full object-cover"
             />
-            <p class="text-default line-clamp-6 text-sm">{{ extras.info.extract }}</p>
           </div>
-          <ULink
-            v-if="extras.info.wikipediaUrl"
-            :to="extras.info.wikipediaUrl"
-            target="_blank"
-            class="text-muted text-xs underline"
-          >
-            {{ t('species.readMore') }}
-          </ULink>
+          <div>
+            <h2 class="text-highlighted text-2xl font-semibold tracking-tight">{{ species.name }}</h2>
+            <p class="text-muted italic">{{ species.scientificName }}</p>
+          </div>
+          <div v-if="!species.sure || iucn || migration" class="flex flex-wrap gap-1.5">
+            <UBadge v-if="!species.sure" :label="t('visits.toReview')" color="warning" variant="subtle" />
+            <UBadge
+              v-if="iucn"
+              :label="t('species.redList', { status: iucn.label })"
+              :color="iucn.color"
+              variant="subtle"
+            />
+            <UBadge v-if="migration" :label="migration" color="neutral" variant="subtle" />
+          </div>
         </section>
-        <USkeleton v-else-if="extrasPending" class="h-24 w-full" />
 
-        <StatTiles :tiles="tiles" />
+        <section class="space-y-2">
+          <StatTiles :tiles="tiles" />
+          <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-sm">
+            <p class="text-muted">
+              <i18n-t keypath="species.firstSeen" scope="global" tag="span">
+                <template #day><DayLabel :at="species.firstSeen" /></template>
+              </i18n-t>
+              ·
+              <i18n-t keypath="species.lastSeen" scope="global" tag="span">
+                <template #day><DayLabel :at="species.lastSeen" /></template>
+              </i18n-t>
+            </p>
+            <ULink
+              :to="{ path: '/visits', query: { species: species.id } }"
+              class="text-highlighted inline-flex items-center font-medium hover:underline"
+            >
+              {{ t('species.seeVisits', { count: species.visits })
+              }}<UIcon name="i-lucide-chevron-right" class="size-4" />
+            </ULink>
+          </div>
+        </section>
 
         <section v-if="habits.length" class="space-y-2">
-          <h2 class="text-highlighted text-sm font-medium">{{ t('species.athome') }}</h2>
-          <ul class="text-default space-y-1 text-sm">
-            <li v-for="habit in habits" :key="habit.icon" class="flex items-start gap-2">
+          <h3 class="text-highlighted font-semibold">{{ t('species.athome') }}</h3>
+          <ul class="text-default space-y-2 text-sm">
+            <li v-for="habit in habits" :key="habit.icon" class="flex items-start gap-2.5">
               <UIcon :name="habit.icon" class="text-muted mt-0.5 size-4 shrink-0" />
               <span v-if="habit.season">
                 <i18n-t v-if="habit.season.single" keypath="species.habits.oneDay" scope="global" tag="span">
@@ -87,13 +82,42 @@
           </ul>
         </section>
 
-        <section v-if="landmarks.length || diet" class="space-y-2">
-          <h2 class="text-highlighted text-sm font-medium">{{ t('species.landmarksTitle') }}</h2>
-          <dl v-if="landmarks.length" class="grid grid-cols-2 gap-x-4 gap-y-1 text-sm">
-            <template v-for="item in landmarks" :key="item.label">
-              <dt class="text-muted">{{ item.label }}</dt>
-              <dd class="text-default">{{ item.value }}</dd>
-            </template>
+        <section class="space-y-2">
+          <h3 class="text-highlighted font-semibold">{{ t('species.favoriteHours') }}</h3>
+          <WeekHourGrid :grid="weekHourGrid(species.history)" />
+        </section>
+
+        <section v-if="extras?.info?.extract || landmarks.length || diet" class="space-y-3">
+          <h3 class="text-highlighted font-semibold">{{ t('species.about') }}</h3>
+          <div v-if="extras?.info?.extract" class="space-y-1.5">
+            <div class="flex gap-3">
+              <img
+                v-if="extras.info.imageUrl"
+                :src="extras.info.imageUrl"
+                :alt="t('species.referencePhoto', { species: species.name })"
+                referrerpolicy="no-referrer"
+                class="size-24 shrink-0 rounded-md object-cover"
+              />
+              <p class="text-default line-clamp-6 text-sm">{{ extras.info.extract }}</p>
+            </div>
+            <ULink
+              v-if="extras.info.wikipediaUrl"
+              :to="extras.info.wikipediaUrl"
+              target="_blank"
+              class="text-muted text-sm underline"
+            >
+              {{ t('species.readMore') }}
+            </ULink>
+          </div>
+          <dl
+            v-if="landmarks.length"
+            class="border-default grid grid-cols-2 gap-x-4 gap-y-2 text-sm"
+            :class="{ 'border-t pt-3': extras?.info?.extract }"
+          >
+            <div v-for="item in landmarks" :key="item.label">
+              <dt class="text-muted text-xs">{{ item.label }}</dt>
+              <dd class="text-highlighted font-medium">{{ item.value }}</dd>
+            </div>
           </dl>
           <div v-if="diet" class="bg-muted rounded-md px-3 py-2 text-sm">
             <p class="text-highlighted font-medium">{{ t('species.atFeeder') }}</p>
@@ -101,19 +125,22 @@
             <p class="text-muted mt-1 text-xs">{{ t('species.feedingNote') }}</p>
           </div>
         </section>
-
-        <section class="space-y-2">
-          <h2 class="text-highlighted text-sm font-medium">{{ t('species.favoriteHours') }}</h2>
-          <WeekHourGrid :grid="weekHourGrid(species.history)" />
-        </section>
+        <USkeleton v-else-if="extrasPending" class="h-24 w-full" />
 
         <section v-if="species.gallery.length" class="space-y-2">
-          <h2 class="text-highlighted text-sm font-medium">{{ t('species.gallery') }}</h2>
-          <ul class="grid grid-cols-4 gap-2">
-            <li v-for="image in species.gallery" :key="image.detectionId" class="relative">
+          <h3 class="text-highlighted font-semibold">{{ t('species.gallery') }}</h3>
+          <ul class="grid grid-cols-4 gap-1.5">
+            <li v-for="image in species.gallery" :key="image.detectionId" class="group relative">
               <ULink :to="`/visits/${image.visitId}`" :aria-label="t('species.seeVisit')">
-                <VisitThumbnail :detection-id="image.detectionId" fill />
+                <VisitThumbnail
+                  :detection-id="image.detectionId"
+                  fill
+                  :class="{
+                    'ring-inverted ring-2 ring-offset-1 ring-offset-(--ui-bg)': species.pinnedId === image.detectionId,
+                  }"
+                />
               </ULink>
+              <!-- Shown on hover, always on the pinned image and on touch screens. -->
               <UButton
                 :icon="species.pinnedId === image.detectionId ? 'i-lucide-pin-off' : 'i-lucide-pin'"
                 :aria-label="t(species.pinnedId === image.detectionId ? 'species.unpin' : 'species.pin')"
@@ -121,7 +148,11 @@
                 variant="solid"
                 size="xs"
                 class="absolute right-1 bottom-1"
-                :class="species.pinnedId === image.detectionId ? '' : 'opacity-80'"
+                :class="
+                  species.pinnedId === image.detectionId
+                    ? ''
+                    : 'opacity-0 group-focus-within:opacity-80 group-hover:opacity-80 pointer-coarse:opacity-80'
+                "
                 @click="pin(species.pinnedId === image.detectionId ? null : image.detectionId)"
               />
             </li>
@@ -131,15 +162,7 @@
         <p v-if="extras" class="text-dimmed text-xs">
           {{ t('species.sources') }}
         </p>
-
-        <UButton
-          :label="t('species.seeVisits', { count: species.visits })"
-          :to="{ path: '/visits', query: { species: species.id } }"
-          color="neutral"
-          variant="subtle"
-          block
-        />
-      </template>
+      </div>
     </template>
   </UDashboardPanel>
 </template>
