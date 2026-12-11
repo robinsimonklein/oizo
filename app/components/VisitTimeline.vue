@@ -24,8 +24,12 @@
           </span>
           <span v-if="row.group && row.group.birds > 1" class="text-muted shrink-0">×{{ row.group.birds }}</span>
           <span class="text-muted shrink-0 text-xs tabular-nums max-sm:hidden">
-            {{ t('visit.passageCount', { count: row.passages.length }) }}
-            <template v-if="row.group?.score"> · {{ formatPercent(row.group.score) }}</template>
+            <!-- Only said when it tells more than the headcount: a bird that came back. -->
+            <template v-if="row.passages.length !== (row.group?.birds ?? 1)">
+              {{ t('visit.passageCount', { count: row.passages.length }) }}
+              <template v-if="row.group?.score"> · </template>
+            </template>
+            <template v-if="row.group?.score">{{ formatPercent(row.group.score) }}</template>
           </span>
         </p>
         <UButton
