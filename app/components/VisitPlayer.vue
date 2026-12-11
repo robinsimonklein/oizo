@@ -88,7 +88,7 @@
           :aria-valuenow="Math.round(current)"
           :aria-valuetext="clock(current)"
           v-on="bar.handlers"
-          @pointermove="point"
+          @pointermove="hover = ratioOf($event)"
           @pointerleave="hover = null"
         >
           <div class="h-1 rounded-full bg-white/30">
@@ -97,9 +97,7 @@
           <div
             v-for="row in tracks"
             :key="row.key"
-            :data-track="row.key"
-            class="relative mt-0.5 h-1 rounded-full group-hover/bar:h-1.5"
-            :class="hover !== null && row.key === featured?.row ? 'bg-white/30' : 'bg-white/10'"
+            class="relative mt-0.5 h-1 rounded-full bg-white/10 group-hover/bar:h-1.5"
           >
             <span
               v-for="passage in row.passages"
@@ -116,23 +114,18 @@
           <div
             v-if="hover !== null && total"
             class="pointer-events-none absolute bottom-full mb-1 flex -translate-x-1/2 flex-col items-center gap-1.5 rounded-lg bg-black/80 p-1.5 text-xs backdrop-blur-sm"
-            :style="{ left: `${Math.min(Math.max(hover * 100, 13), 87)}%` }"
+            :style="{ left: `${Math.min(Math.max(hover * 100, 14), 86)}%` }"
           >
-            <!-- The bird of the line pointed at, large; the others there at that moment are only named. -->
-            <template v-if="featured">
-              <VisitThumbnail :base="base" :detection-id="featured.hasSnapshot ? featured.id : null" class="size-36!" />
-              <ul class="space-y-0.5 self-stretch px-1">
-                <li
-                  v-for="item in hovered"
-                  :key="item.id"
-                  class="flex items-center gap-1.5 whitespace-nowrap"
-                  :class="item.id === featured.id ? 'text-sm font-medium' : 'text-white/60'"
-                >
+            <!-- One line per bird: its image, then its name in full. -->
+            <ul v-if="hovered.length" class="space-y-1.5 self-stretch">
+              <li v-for="item in hovered" :key="item.id" class="flex items-center gap-2 pe-1.5">
+                <VisitThumbnail :base="base" :detection-id="item.hasSnapshot ? item.id : null" class="size-14!" />
+                <span class="flex items-center gap-1.5 text-sm font-medium whitespace-nowrap">
                   <span class="size-2 shrink-0 rounded-full" :style="{ background: item.color }" />
                   {{ item.species ?? t(item.identifying ? 'visit.identifying' : 'visit.unknownSpecies') }}
-                </li>
-              </ul>
-            </template>
+                </span>
+              </li>
+            </ul>
             <span class="tabular-nums">{{ clock(hover * total) }}</span>
           </div>
         </div>
@@ -283,15 +276,14 @@ const present = computed(() =>
     return count ? [{ ...row, count }] : [];
   }),
 );
-// The birds there at the moment pointed on the bar.
+// The birds there at the moment pointed on the bar, three at most.
 const hovered = computed(() => {
   const at = (hover.value ?? -1) * 100;
   return tracks.value
-    .flatMap(row => row.passages.map(passage => ({ ...passage, color: row.color, row: row.key })))
-    .filter(passage => at >= passage.left && at <= passage.left + passage.width);
+    .flatMap(row => row.passages.map(passage => ({ ...passage, color: row.color })))
+    .filter(passage => at >= passage.left && at <= passage.left + passage.width)
+    .slice(0, 3);
 });
-// Among them, the one shown large: the bird of the line nearest to the pointer, else the first one there.
-const featured = computed(() => hovered.value.find(passage => passage.row === hoverTrack.value) ?? hovered.value[0]);
 
 // The controls stay while the video is stopped, pointed at or being moved, and a moment after the pointer last moved.
 const idle = ref(true);
@@ -365,17 +357,6 @@ const ratioOf = (event: PointerEvent) => {
   return bounds.width ? Math.min(Math.max((event.clientX - bounds.left) / bounds.width, 0), 1) : null;
 };
 const hover = ref<number | null>(null);
-/** The species line nearest to the pointer: too thin to be aimed at exactly. */
-const hoverTrack = ref<string>();
-const point = (event: PointerEvent) => {
-  hover.value = ratioOf(event);
-  let nearest = Infinity;
-  for (const line of (event.currentTarget as HTMLElement).querySelectorAll<HTMLElement>('[data-track]')) {
-    const bounds = line.getBoundingClientRect();
-    const distance = Math.abs(event.clientY - (bounds.top + bounds.height / 2));
-    if (distance < nearest) [nearest, hoverTrack.value] = [distance, line.dataset.track];
-  }
-};
 const bar = useScrub(ratio => moveTo(ratio * total.value));
 
 const rates = computed(() =>
