@@ -102,7 +102,10 @@
             <h2 class="text-highlighted text-sm font-medium">{{ t('stats.firsts') }}</h2>
             <ul class="divide-default border-default divide-y rounded-lg border">
               <li v-for="item in firsts" :key="item.id">
-                <ULink :to="`/species/${item.id}`" class="hover:bg-muted flex items-center gap-3 px-3 py-2 text-sm">
+                <ULink
+                  :to="`/species/${item.id}`"
+                  class="hover:bg-muted flex items-center gap-3 rounded-none px-3 py-2 text-sm -outline-offset-3"
+                >
                   <VisitThumbnail :detection-id="coverOf(item.id)" class="size-10!" />
                   <span class="text-highlighted grow truncate">{{ item.name }}</span>
                   <UBadge v-if="item.new" :label="t('stats.new')" color="success" variant="subtle" size="sm" />
