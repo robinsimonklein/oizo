@@ -182,6 +182,7 @@
       "sun": "Sun"
     },
     "playBird": "Play from this bird’s arrival",
+    "selectBird": "Select this bird",
     "passages": "When each bird was there",
     "together": "{count} birds at the same time",
     "changeSpecies": "Change the species",

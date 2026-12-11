@@ -182,6 +182,7 @@
       "sun": "Sol"
     },
     "playBird": "Reproducir desde la llegada de esta ave",
+    "selectBird": "Seleccionar esta ave",
     "passages": "Cuándo estuvo cada ave",
     "together": "{count} aves a la vez",
     "changeSpecies": "Cambiar la especie",

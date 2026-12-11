@@ -143,7 +143,7 @@
               height: `${LANE - GAP}rem`,
               background: row.group?.toReview ? hatched(row.color) : row.color,
             }"
-            :aria-label="t('visit.playBird')"
+            :aria-label="t('visit.selectBird')"
             :aria-pressed="passage.id === selected"
             @pointerdown.stop
             @click.stop="pick(passage)"
@@ -235,7 +235,8 @@
 
 <script setup lang="ts">
 // A visit along its video, drawn inside the player (`VisitPlayer`) and as wide as it: one row per species, each bird a
-// bar from its arrival to its departure. Hovering a bar shows the bird, a click plays from its arrival and selects it.
+// bar from its arrival to its departure. Hovering a bar shows the bird, a click selects it and moves the video to its
+// arrival.
 const props = defineProps<{
   visit: TimelineVisit;
   /** Where the video is; without a video the bars follow the visit's own times. */
@@ -299,9 +300,10 @@ const playhead = computed(() =>
 
 const chosen = computed(() => rows.value.flatMap(row => row.passages).find(passage => passage.id === selected.value));
 
+// The video goes to the bird's arrival without starting: the bird is what was asked for.
 const pick = (passage: { id: string; at: number }) => {
   selected.value = passage.id;
-  emit('seek', passage.at);
+  emit('scrub', passage.at);
 };
 
 const lanes = useScrub(ratio => emit('scrub', ratio * total.value - lead.value));

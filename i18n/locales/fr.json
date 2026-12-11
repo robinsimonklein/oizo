@@ -182,6 +182,7 @@
       "sun": "Soleil"
     },
     "playBird": "Lire depuis l’arrivée de cet oiseau",
+    "selectBird": "Sélectionner cet oiseau",
     "passages": "Le passage de chaque oiseau",
     "together": "{count} oiseaux en même temps",
     "changeSpecies": "Changer l’espèce",

@@ -182,6 +182,7 @@
       "sun": "Sonne"
     },
     "playBird": "Ab der Ankunft dieses Vogels abspielen",
+    "selectBird": "Diesen Vogel auswählen",
     "passages": "Wann jeder Vogel da war",
     "together": "{count} Vögel gleichzeitig",
     "changeSpecies": "Art ändern",
