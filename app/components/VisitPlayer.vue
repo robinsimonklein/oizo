@@ -109,7 +109,7 @@
             loaded. Without birds to draw it is a plain bar.
           -->
           <div
-            class="relative space-y-0.5 overflow-hidden rounded-md bg-black/45 py-1 ring-1 ring-white/15"
+            class="relative flex flex-col gap-0.5 overflow-hidden rounded-md bg-black/45 py-1 ring-1 ring-white/15"
             :class="tracks.length ? '' : 'h-1.5 py-0!'"
           >
             <span
