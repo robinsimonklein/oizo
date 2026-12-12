@@ -1,5 +1,5 @@
 import { asc } from 'drizzle-orm';
-import { defineHandler, getQuery } from 'nitro/h3';
+import { defineHandler } from 'nitro/h3';
 import { speciesTable } from '../database/schema';
 import { listSiteSpecies } from '../utils/site-species';
 import { nameColumn } from '../utils/species';
@@ -8,7 +8,7 @@ import { nameColumn } from '../utils/species';
 export default defineHandler(async event => {
   await requireSession(event);
 
-  const siteId = Number(getQuery(event).site) || undefined;
+  const siteId = await siteQuery(event);
   const locale = requestLocale(event);
   const local = new Set(siteId ? listSiteSpecies(siteId, locale).flatMap(item => (item.allowed ? [item.id] : [])) : []);
 

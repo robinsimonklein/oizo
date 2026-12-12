@@ -1,3 +1,5 @@
+import { z } from 'zod';
+
 /** Simultaneous live views allowed per account, and in total: each one holds its own go2rtc connection. */
 export const MAX_LIVE_PER_USER = 4;
 export const MAX_LIVE_TOTAL = 16;
@@ -27,17 +29,13 @@ export const releaseLive = (userId: string) => {
   else open.delete(userId);
 };
 
+const liveRequestSchema = z.object({ type: z.literal('mse'), value: z.string() });
+
 /** The only message a browser may send to go2rtc: the codecs it supports (`{"type":"mse","value":"…"}`). */
 export const isLiveRequest = (text: string) => {
   if (text.length > 1024) return false;
   try {
-    const message = JSON.parse(text) as unknown;
-    return (
-      typeof message === 'object' &&
-      message !== null &&
-      (message as { type?: unknown }).type === 'mse' &&
-      typeof (message as { value?: unknown }).value === 'string'
-    );
+    return liveRequestSchema.safeParse(JSON.parse(text)).success;
   } catch {
     return false;
   }

@@ -5,7 +5,7 @@ import { findActiveShare, shareVisit } from '../../../../../../utils/share';
 /** The video of a visit shown by a link. */
 export default defineHandler(async event => {
   const share = await findActiveShare(getRouterParam(event, 'token') ?? '');
-  const visit = share && (await shareVisit(share, Number(getRouterParam(event, 'id')) || 0));
+  const visit = share && (await shareVisit(share, await routeId(event)));
   if (!visit) throw new HTTPError({ status: 404 });
 
   return serveVisitVideo(event, visit, getRouterParam(event, 'file') ?? '');

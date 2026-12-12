@@ -1,5 +1,5 @@
 import { clipPath, fileExists } from '../../../utils/media-store';
-import { defineHandler, getRouterParam } from 'nitro/h3';
+import { defineHandler } from 'nitro/h3';
 import { sunMoment } from '../../../../shared/utils/sun';
 import type { VisitDetail } from '../../../../shared/utils/visit';
 import { neighbours, toVisitDetections, visitRecordings, visitWith } from '../../../utils/visit';
@@ -10,7 +10,7 @@ export default defineHandler(async (event): Promise<VisitDetail> => {
   const locale = requestLocale(event);
 
   const visit = await useDrizzle().query.visitTable.findFirst({
-    where: { id: Number(getRouterParam(event, 'id')) || 0 },
+    where: { id: await routeId(event) },
     with: {
       ...visitWith,
       detections: { orderBy: { startedAt: 'asc' }, with: { camera: true, species: true } },

@@ -1,5 +1,5 @@
 import { eq } from 'drizzle-orm';
-import { defineHandler, getRouterParam, readBody } from 'nitro/h3';
+import { defineHandler, readBody } from 'nitro/h3';
 import { z } from 'zod';
 import { detectionTable, speciesTable } from '../../../database/schema';
 
@@ -17,7 +17,7 @@ export default defineHandler(async event => {
   if (detectionId && !db.select().from(detectionTable).where(eq(detectionTable.id, detectionId)).get()) {
     throw httpError(event, 404, 'errors.imageNotFound');
   }
-  const id = Number(getRouterParam(event, 'id')) || 0;
+  const id = await routeId(event);
   const updated = db
     .update(speciesTable)
     .set({ coverDetectionId: detectionId })

@@ -1,4 +1,4 @@
-import { defineHandler, getRouterParam, readBody } from 'nitro/h3';
+import { defineHandler, readBody } from 'nitro/h3';
 import { z } from 'zod';
 import { dismissVisit } from '../../../utils/visit-actions';
 
@@ -12,7 +12,7 @@ export default defineHandler(async event => {
   const body = bodySchema.safeParse(await readBody(event).catch(() => undefined));
   if (!body.success) throw httpError(event, 400, 'errors.choiceInvalid');
 
-  if (!dismissVisit(Number(getRouterParam(event, 'id')) || 0, body.data?.from)) {
+  if (!dismissVisit(await routeId(event), body.data?.from)) {
     throw httpError(event, 404, 'errors.visitNotFound');
   }
   return { ok: true };

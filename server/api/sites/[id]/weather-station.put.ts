@@ -1,5 +1,5 @@
 import { eq } from 'drizzle-orm';
-import { defineHandler, getRouterParam, readBody } from 'nitro/h3';
+import { defineHandler, readBody } from 'nitro/h3';
 import { z } from 'zod';
 import { siteTable } from '../../../database/schema';
 import { linkStation } from '../../../utils/weather-stations';
@@ -15,7 +15,7 @@ export default defineHandler(async event => {
   const body = bodySchema.safeParse(await readBody(event));
   if (!body.success) throw httpError(event, 400, 'errors.stationUnavailable');
 
-  const id = Number(getRouterParam(event, 'id')) || 0;
+  const id = await routeId(event);
   if (!useDrizzle().select().from(siteTable).where(eq(siteTable.id, id)).get())
     throw httpError(event, 404, 'errors.siteNotFound');
   try {

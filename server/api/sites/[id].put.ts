@@ -1,5 +1,5 @@
 import { eq } from 'drizzle-orm';
-import { defineHandler, getRouterParam, readBody } from 'nitro/h3';
+import { defineHandler, readBody } from 'nitro/h3';
 import { siteSchema } from '../../../shared/utils/site';
 import { siteTable } from '../../database/schema';
 import { updateSpeciesIfMoved } from '../../utils/site-species';
@@ -12,7 +12,7 @@ export default defineHandler(async event => {
   if (!body.success) throw httpError(event, 400, 'errors.siteInvalid');
 
   const db = useDrizzle();
-  const id = Number(getRouterParam(event, 'id')) || 0;
+  const id = await routeId(event);
   const before = db.select().from(siteTable).where(eq(siteTable.id, id)).get();
   if (!before) throw httpError(event, 404, 'errors.siteNotFound');
 

@@ -6,7 +6,7 @@ export default defineHandler(async event => {
   await requireSession(event);
 
   const visit = await useDrizzle().query.visitTable.findFirst({
-    where: { id: Number(getRouterParam(event, 'id')) || 0 },
+    where: { id: await routeId(event) },
     with: { detections: { with: { camera: true } } },
   });
   if (!visit) throw new HTTPError({ status: 404 });

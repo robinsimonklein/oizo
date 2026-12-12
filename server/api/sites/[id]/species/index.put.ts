@@ -1,4 +1,4 @@
-import { defineHandler, getRouterParam, readBody } from 'nitro/h3';
+import { defineHandler, readBody } from 'nitro/h3';
 import { z } from 'zod';
 import { setSiteSpecies } from '../../../../utils/site-species';
 
@@ -11,7 +11,7 @@ export default defineHandler(async event => {
   if (!body.success) throw httpError(event, 400, 'errors.choiceInvalid');
 
   const { speciesId, allowed } = body.data;
-  if (!setSiteSpecies(Number(getRouterParam(event, 'id')) || 0, speciesId, allowed)) {
+  if (!setSiteSpecies(await routeId(event), speciesId, allowed)) {
     throw httpError(event, 404, 'errors.siteOrSpeciesNotFound');
   }
   return { ok: true };

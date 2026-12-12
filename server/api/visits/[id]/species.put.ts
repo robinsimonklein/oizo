@@ -1,4 +1,4 @@
-import { defineHandler, getRouterParam, readBody } from 'nitro/h3';
+import { defineHandler, readBody } from 'nitro/h3';
 import { z } from 'zod';
 
 // `from`: the birds suggested as that species, or left unnamed (`null`). `all`: those already set by hand too.
@@ -14,12 +14,7 @@ export default defineHandler(async event => {
   const body = bodySchema.safeParse(await readBody(event));
   if (!body.success) throw httpError(event, 400, 'errors.speciesMissing');
 
-  const done = await reviewVisit(
-    Number(getRouterParam(event, 'id')) || 0,
-    body.data.from,
-    body.data.speciesId,
-    body.data.all,
-  );
+  const done = await reviewVisit(await routeId(event), body.data.from, body.data.speciesId, body.data.all);
   if (!done) throw httpError(event, 404, 'errors.visitOrSpeciesNotFound');
   return { ok: true };
 });
