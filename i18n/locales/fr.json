@@ -4,6 +4,7 @@
     "visits": "Visites",
     "species": "Espèces",
     "stats": "Stats",
+    "system": "Système",
     "settings": "Réglages",
     "main": "Navigation principale"
   },
@@ -73,7 +74,9 @@
     "stationUnavailable": "Cette station météo n’est pas disponible.",
     "stationNotConnected": "Le service de cette station météo n’est pas connecté.",
     "detectionOrSpeciesNotFound": "Détection ou espèce introuvable.",
-    "shareNotFound": "Ce lien n’existe pas ou n’est plus valide."
+    "shareNotFound": "Ce lien n’existe pas ou n’est plus valide.",
+    "deviceNotFound": "Appareil introuvable.",
+    "deviceBuiltIn": "Cet appareil fait partie de l’installation et ne peut pas être oublié."
   },
   "validation": {
     "required": "Requis",
@@ -680,6 +683,45 @@
     "presence": "Présence",
     "maxCount": "Effectif max",
     "others": "Autres"
+  },
+  "system": {
+    "loadFailed": "Impossible de charger les appareils.",
+    "kind": {
+      "oizo": "Serveur d’Oizo",
+      "frigate": "Machine de Frigate",
+      "agent": "Appareil"
+    },
+    "online": "En ligne",
+    "offline": "Hors ligne",
+    "lastReport": "dernier relevé {time}",
+    "noMeasure": "Aucune mesure pour l’instant.",
+    "cpu": "Processeur",
+    "memory": "Mémoire",
+    "disk": "Stockage",
+    "temperature": "Température",
+    "usage": "{used} sur {total}",
+    "version": "Version",
+    "uptime": "En marche depuis",
+    "ownProcess": "Oizo lui-même (processeur · mémoire)",
+    "volume": "Stockage : {name}",
+    "folder": {
+      "data": "données",
+      "media": "médias",
+      "cache": "cache"
+    },
+    "detector": "Détecteur {name}",
+    "milliseconds": "{value} ms",
+    "camera": "Caméra {name}",
+    "fps": "{value} i/s",
+    "reconnects": "{count} reconnexion dans l’heure | {count} reconnexions dans l’heure",
+    "last1h": "1 heure",
+    "last24h": "24 heures",
+    "last7d": "7 jours",
+    "noHistory": "Pas encore assez de mesures.",
+    "historyAria": "{metric} de {device} au fil du temps",
+    "forget": "Oublier cet appareil",
+    "addDevice": "Surveiller une autre machine",
+    "addDeviceHint": "Un appareil qui porte une caméra, ou la machine de Frigate pour la température de son processeur, apparaît ici dès qu’il publie ses mesures sur le broker MQTT, sur {topic}. Un script prêt à l’emploi se trouve dans le dossier examples/device-agent du dépôt."
   },
   "review": {
     "confirm": "C’est bien ça",

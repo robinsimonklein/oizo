@@ -47,6 +47,18 @@ export const startFakeFrigate = async (port: number) => {
       response.writeHead(200, { 'content-type': 'text/plain' });
       return response.end(FRIGATE_VERSION);
     }
+    if (pathname === '/api/stats') {
+      return json({
+        cpu_usages: { 'frigate.full_system': { cpu: '12.5', mem: '40.0' } },
+        detectors: { cpu: { inference_speed: 42.1, pid: 1 } },
+        cameras: Object.fromEntries(CAMERAS.map(name => [name, { camera_fps: 5, detection_fps: 0.4 }])),
+        service: {
+          uptime: 3600,
+          version: FRIGATE_VERSION,
+          storage: { '/media/frigate/recordings': { total: 1000, used: 250, free: 750, mount_type: 'ext4' } },
+        },
+      });
+    }
     // History replayed on every connection: what the tests publish goes through MQTT only.
     if (pathname === '/api/events') return json([]);
     if (/^\/api\/[^/]+\/recordings$/.test(pathname)) return json([]);

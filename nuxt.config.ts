@@ -71,7 +71,7 @@ export default defineNuxtConfig({
     features: { websocket: true },
     // Identification queue, emptied every minute.
     scheduledTasks: {
-      '* * * * *': ['identify', 'notify', 'media'],
+      '* * * * *': ['identify', 'notify', 'media', 'monitor'],
       '*/15 * * * *': ['weather'],
       // Local weather stations (Netatmo updates its data every 10 minutes).
       '*/10 * * * *': ['weather-stations'],

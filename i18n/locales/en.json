@@ -4,6 +4,7 @@
     "visits": "Visits",
     "species": "Species",
     "stats": "Stats",
+    "system": "System",
     "settings": "Settings",
     "main": "Main navigation"
   },
@@ -73,7 +74,9 @@
     "stationUnavailable": "This weather station is not available.",
     "stationNotConnected": "The service of this weather station is not connected.",
     "detectionOrSpeciesNotFound": "Detection or species not found.",
-    "shareNotFound": "This link does not exist or is no longer valid."
+    "shareNotFound": "This link does not exist or is no longer valid.",
+    "deviceNotFound": "Device not found.",
+    "deviceBuiltIn": "This device is part of the installation and cannot be forgotten."
   },
   "validation": {
     "required": "Required",
@@ -680,6 +683,45 @@
     "presence": "Presence",
     "maxCount": "Max count",
     "others": "Others"
+  },
+  "system": {
+    "loadFailed": "Could not load the devices.",
+    "kind": {
+      "oizo": "Server running Oizo",
+      "frigate": "Machine running Frigate",
+      "agent": "Device"
+    },
+    "online": "Online",
+    "offline": "Offline",
+    "lastReport": "last report {time}",
+    "noMeasure": "No measurement yet.",
+    "cpu": "Processor",
+    "memory": "Memory",
+    "disk": "Storage",
+    "temperature": "Temperature",
+    "usage": "{used} of {total}",
+    "version": "Version",
+    "uptime": "Running for",
+    "ownProcess": "Oizo itself (processor · memory)",
+    "volume": "Storage: {name}",
+    "folder": {
+      "data": "data",
+      "media": "media",
+      "cache": "cache"
+    },
+    "detector": "Detector {name}",
+    "milliseconds": "{value} ms",
+    "camera": "Camera {name}",
+    "fps": "{value} fps",
+    "reconnects": "{count} reconnection in the last hour | {count} reconnections in the last hour",
+    "last1h": "1 hour",
+    "last24h": "24 hours",
+    "last7d": "7 days",
+    "noHistory": "Not enough measurements yet.",
+    "historyAria": "{metric} of {device} over time",
+    "forget": "Forget this device",
+    "addDevice": "Watch another machine",
+    "addDeviceHint": "A device that holds a camera, or Frigate’s machine for its processor temperature, shows up here once it publishes its measurements on the MQTT broker, on {topic}. A ready-made script is in the examples/device-agent folder of the repository."
   },
   "review": {
     "confirm": "That’s right",

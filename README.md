@@ -39,6 +39,9 @@ actually enjoy. Self-hosted, private, one Docker container.
 - 📍 **Several sites.** A feeder, a nest box… each Frigate camera belongs to a site.
 - 🔴 **Live view and notifications.** Watch the camera live, and get push notifications (PWA) for a new species, a
   rare visitor or the first of the season.
+- 🩺 **Keep an eye on the machines.** Processor, memory, storage and temperature of the server, of Frigate's machine
+  and of the device holding the camera, as live charts with a week of history
+  ([how to add a device](examples/device-agent/README.md)).
 - 🔗 **Share without an account.** A read-only link to a visit or a whole site, for friends or a local nature group:
   no exact position, times of day optional, an expiry if you want one, revoked in one tap.
 - 🌍 **Four languages.** English, French, German and Spanish, down to species names, dates and notifications.
@@ -180,7 +183,8 @@ setup and welcome pages have their own switcher.
 ## Going further
 
 [`docs/how-it-works.md`](docs/how-it-works.md) details the grouping into visits, the player and its timeline,
-identification, correcting and the review queue, storage, weather, notifications and media.
+identification, correcting and the review queue, the System screen and its devices, storage, weather, notifications
+and media.
 
 ## Development
 
