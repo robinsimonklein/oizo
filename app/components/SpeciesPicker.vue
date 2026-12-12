@@ -29,7 +29,7 @@ const {
   status,
   execute,
 } = useFetch('/api/catalog', {
-  query: { site: () => props.siteId },
+  query: { site: computed(() => props.siteId) },
   server: false,
   immediate: false,
   default: () => [],

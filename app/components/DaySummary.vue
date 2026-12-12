@@ -47,7 +47,7 @@ const since = computed(() => {
 
 const { data, refresh: refreshStats } = useFetch<StatsData>('/api/stats', {
   key: () => `summary-stats-${props.site.id}`,
-  query: { since, site: props.site.id },
+  query: { since, site: computed(() => props.site.id) },
   server: false,
 });
 const { data: best, refresh: refreshImage } = useFetch<{ image: { detectionId: string; visitId: number } | null }>(
@@ -55,9 +55,10 @@ const { data: best, refresh: refreshImage } = useFetch<{ image: { detectionId: s
   {
     key: () => `summary-image-${props.site.id}`,
     query: {
-      from: () => days.value.window.from.toISOString(),
-      to: () => days.value.window.to.toISOString(),
-      site: props.site.id,
+      // `useFetch` unwraps refs in the query, not functions.
+      from: computed(() => days.value.window.from.toISOString()),
+      to: computed(() => days.value.window.to.toISOString()),
+      site: computed(() => props.site.id),
     },
     server: false,
   },
