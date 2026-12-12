@@ -11,8 +11,8 @@ OIZO_AGENT_ID=$(printf '%s' "${OIZO_AGENT_ID:-$(hostname)}" | tr -c 'A-Za-z0-9_-
 OIZO_AGENT_NAME=$(printf '%s' "${OIZO_AGENT_NAME:-$OIZO_AGENT_ID}" | tr -d '"\\' | cut -c 1-60)
 # Seconds between two reports. Oizo keeps one a minute, and shows a device offline after three minutes of silence.
 : "${OIZO_AGENT_INTERVAL:=60}"
-# The disk to watch, as any folder on it.
-: "${OIZO_AGENT_DISK:=/}"
+# The disk to watch, as any folder on it. Empty: no disk is reported.
+: "${OIZO_AGENT_DISK=/}"
 
 topic="oizo/devices/$OIZO_AGENT_ID"
 
@@ -34,7 +34,8 @@ report() {
     /^MemAvailable:/ { available = $2 }
     END { if (total) printf "{\"used\":%.0f,\"total\":%.0f}", (total - available) * 1024, total * 1024 }
   ' /proc/meminfo)
-  disk=$(df -Pk "$OIZO_AGENT_DISK" 2>/dev/null |
+  disk=
+  [ -z "$OIZO_AGENT_DISK" ] || disk=$(df -Pk "$OIZO_AGENT_DISK" 2>/dev/null |
     awk 'NR == 2 && $2 > 0 { printf "{\"used\":%.0f,\"total\":%.0f}", $3 * 1024, $2 * 1024 }')
   heat=$(temperature)
   uptime=$(awk '{ printf "%.0f", $1 }' /proc/uptime)

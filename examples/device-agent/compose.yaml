@@ -1,0 +1,24 @@
+# Oizo's device agent as a container, for a machine that already runs Docker (Frigate's, for example): add this service
+# to its compose file, with oizo-agent.sh next to it. Nothing is installed on the host. See README.md.
+services:
+  oizo-agent:
+    # Only used for its mosquitto_pub and its shell.
+    image: eclipse-mosquitto:2
+    restart: unless-stopped
+    entrypoint: ['/bin/sh', '/oizo-agent.sh']
+    # No right on anything: the script only reads /proc and /sys, which are the host's in a container too.
+    user: '65534:65534'
+    read_only: true
+    cap_drop: [ALL]
+    volumes:
+      - ./oizo-agent.sh:/oizo-agent.sh:ro
+      # To watch a disk of the host, mount any folder of it and name it in OIZO_AGENT_DISK:
+      # - /media/frigate:/watched:ro
+    environment:
+      # The broker Oizo listens to. In Frigate's compose, the broker's service name works: mqtt://mosquitto:1883
+      OIZO_AGENT_MQTT_URL: ${OIZO_AGENT_MQTT_URL:?set OIZO_AGENT_MQTT_URL, for example mqtt://mosquitto:1883}
+      # Required here: a container's host name is not the machine's.
+      OIZO_AGENT_ID: ${OIZO_AGENT_ID:?set OIZO_AGENT_ID, for example frigate-host}
+      OIZO_AGENT_NAME: ${OIZO_AGENT_NAME:-}
+      # Empty: no disk is reported (Frigate already gives its own). Otherwise the folder mounted above: /watched
+      OIZO_AGENT_DISK: ''

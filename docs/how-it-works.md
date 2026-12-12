@@ -138,7 +138,8 @@ Limits to know:
   and how many times Frigate had to connect to it again over the last hour.
 
 **The agent** is anything that publishes a JSON message on `oizo/devices/<id>`, on the broker Oizo already listens to:
-`examples/device-agent/` has a shell script that does it every minute, with a systemd unit, and describes the message.
+`examples/device-agent/` has a shell script that does it every minute, an installer that sets it up as a systemd
+service in one command, a compose service for a machine that runs Docker, and describes the message.
 The identifier is the last level of the topic (letters, digits, `-` and `_`, 64 at most; `oizo` and `frigate` are
 taken). Every field is optional: `name`, `cpu` (percentage of the whole machine), `memory` and `disk`
 (`{ "used", "total" }` in bytes), `temperature` (°C), `uptime` (seconds). Anyone on the broker can publish: a message

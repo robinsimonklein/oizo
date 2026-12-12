@@ -10,7 +10,37 @@ and the time since start-up from `/proc` and `/sys`, and publishes them. It need
 
 ## Installing it
 
-On the device (Raspberry Pi OS, Debian, Ubuntu):
+### In one command
+
+On the device (Raspberry Pi OS, Debian, Ubuntu, or any Linux with systemd), with the address of the broker Oizo
+listens to, an identifier and a name for the device:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/robinsimonklein/oizo/main/examples/device-agent/install.sh |
+  sudo sh -s -- mqtt://192.168.1.10:1883 feeder-camera "Feeder camera"
+```
+
+`install.sh` installs `mosquitto-clients` when it is missing (with `apt`), puts the script in `/usr/local/bin`, its
+settings in `/etc/oizo-agent.env` (readable by root only: the address may hold the broker's password) and starts the
+`oizo-agent` service. The device appears in Oizo within a few seconds, under System. Run again without arguments, it
+updates the script and keeps the settings. Read it before running it, as any script piped into a root shell; from a
+checkout of this repository, `sudo sh install.sh …` does the same with the files next to it.
+
+`journalctl -u oizo-agent` shows what goes wrong. To remove it:
+
+```bash
+sudo systemctl disable --now oizo-agent
+sudo rm /usr/local/bin/oizo-agent.sh /etc/systemd/system/oizo-agent.service /etc/oizo-agent.env
+```
+
+### In a container
+
+On a machine that already runs Docker, such as Frigate's, nothing needs to be installed on the host: copy
+`oizo-agent.sh` next to the compose file and add the service of [`compose.yaml`](compose.yaml) to it, with
+`OIZO_AGENT_MQTT_URL` and `OIZO_AGENT_ID` in its `.env`. A container reads the host's processor, memory and
+temperature; it reports no disk unless a folder of the host is mounted for it (Frigate already reports its own).
+
+### By hand
 
 ```bash
 sudo apt install mosquitto-clients
@@ -21,7 +51,7 @@ sudoedit /etc/oizo-agent.env        # see the settings below
 sudo systemctl enable --now oizo-agent
 ```
 
-The device appears in Oizo within a few seconds, under System. `journalctl -u oizo-agent` shows what goes wrong.
+## Settings
 
 | Variable              | Default        | Meaning                                                                                      |
 | --------------------- | -------------- | -------------------------------------------------------------------------------------------- |
@@ -29,7 +59,7 @@ The device appears in Oizo within a few seconds, under System. `journalctl -u oi
 | `OIZO_AGENT_ID`       | the host name  | Identifier of the device, the last level of its topic: letters, digits, `-` and `_`          |
 | `OIZO_AGENT_NAME`     | the identifier | Name shown in Oizo                                                                           |
 | `OIZO_AGENT_INTERVAL` | `60`           | Seconds between two reports. Oizo keeps one a minute, and shows a device offline after three |
-| `OIZO_AGENT_DISK`     | `/`            | The disk to watch, as any folder on it                                                       |
+| `OIZO_AGENT_DISK`     | `/`            | The disk to watch, as any folder on it. Empty: none                                          |
 
 For example, in `/etc/oizo-agent.env`:
 
