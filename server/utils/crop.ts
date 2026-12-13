@@ -6,8 +6,6 @@ import { useDrizzle } from './drizzle';
 import type { Box } from '../../shared/utils/visit';
 import { frigateEndpoint } from './frigate';
 
-export type { Box };
-
 /** Margin kept around the bird on each side, as a share of its longest side: the model saw birds with some background. */
 const MARGIN = 0.15;
 /** Smallest crop, in pixels: below it, a tiny box would give the model too little to look at. */
