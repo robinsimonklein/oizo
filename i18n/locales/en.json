@@ -233,6 +233,10 @@
         "title": "Frigate unreachable",
         "body": "The cameras are no longer being followed."
       },
+      "cameraSilent": {
+        "title": "Silent camera: {camera}",
+        "body": "Frigate no longer receives its images: {site} is not being watched."
+      },
       "digest": "{count} notification | {count} notifications",
       "test": "Notifications are working."
     }

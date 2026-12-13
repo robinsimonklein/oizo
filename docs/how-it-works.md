@@ -254,7 +254,10 @@ gap) and queues a notification for each subscribed account that chose that type:
 - **First of the season**: back after 30 days or more, at the start of a meteorological season (depending on the
   site's hemisphere);
 - **Visits to review**: at least 5 waiting, once a day;
-- **Health** (administrators): MQTT cut or Frigate unreachable for more than 10 minutes.
+- **Health** (administrators): MQTT cut, Frigate unreachable, or a silent camera, for more than 10 minutes, one
+  alert per outage. A camera is silent when it is attached to a site and enabled in Frigate's configuration, but
+  Frigate receives no frame from its stream (`camera_fps` at 0 in `/api/stats`, checked every 5 minutes with Frigate).
+  While Frigate itself is unreachable, its own alert covers the cameras.
 
 Anti-spam: a unique key per account and per event (`notification.key`), quiet hours per account (10 pm to 7 am by
 default, only health gets through), and beyond 3 pending notifications a single grouped message goes out.
