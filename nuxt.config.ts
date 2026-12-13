@@ -75,6 +75,8 @@ export default defineNuxtConfig({
       '*/15 * * * *': ['weather'],
       // Local weather stations (Netatmo updates its data every 10 minutes).
       '*/10 * * * *': ['weather-stations'],
+      // Automatic gap between two visits of each site.
+      '7 * * * *': ['visit-gap'],
       '15 4 * * *': ['purge'],
     },
   },

@@ -125,6 +125,10 @@ export const siteTable = snakeCase.table('site', {
   // Last local species list obtained from GBIF. Empty: no region is assumed and every species of the model is allowed.
   speciesFetchedAt: integer({ mode: 'timestamp_ms' }),
   createdAt: integer({ mode: 'timestamp_ms' }).notNull(),
+  // Automatic gap between two visits, computed from the site's own detections (`visit-gap.ts`). Empty: too few
+  // detections, or no clear valley between the short and the long absences.
+  visitGapSeconds: integer(),
+  visitGapComputedAt: integer({ mode: 'timestamp_ms' }),
 });
 
 // The species that can be seen on a site: observed nearby according to GBIF, or chosen by hand.

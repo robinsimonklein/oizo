@@ -33,6 +33,7 @@ const defaults = (): Settings => {
     frigateReadOnly: isReadOnlyLocked(),
     minSpeciesScore: MIN_SPECIES_SCORE,
     sureSpeciesScore: SURE_SPECIES_SCORE,
+    visitGapMode: 'auto',
     visitGapSeconds: VISIT_GAP_SECONDS,
     retentionDays: 0,
     saveClips: true,
