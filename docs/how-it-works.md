@@ -21,6 +21,18 @@ Plan a dedicated Mosquitto account for the application (read access to `frigate/
 Sites and cameras: each Frigate camera is put on a site. The site selector filters Today, Visits, Species and Statistics; it
 only appears from two sites. Settings > About shows the state of each component (Frigate, MQTT, model, database).
 
+**Site position**: a site is placed on a map in the wizard, in Settings › Sites and cameras, and from the reminder that
+Today and Statistics show while a site in view has none (an administrator places it right there, one site after the
+other). The map is MapLibre with [OpenFreeMap](https://openfreemap.org) tiles (free, keyless), loaded only on the
+screens that show it (`LazySiteMap`). A search finds a town or an address ([Photon](https://photon.komoot.io), asked by
+the server: `/api/places`); "Use my position" takes the device's (https or localhost only); "Same place as" copies
+another site's; the coordinates can still be typed. The position is optional and never guessed: without one, the map
+starts on the region of the browser's time zone (its city, found by the search), but only the user places the pin.
+Placing it on the map, from the device or by a search keeps 3 decimals (about 100 m): enough for the weather, the sun
+and the species of the region. Without WebGL, or when the map's style cannot be loaded (no internet), the coordinates
+take the map's place. The browser loads the tiles itself, so OpenFreeMap sees the area shown; the server sends the
+position to Open-Meteo and GBIF.
+
 ## Detections and visits
 
 The server subscribes to `frigate/events` on the configured broker, and reconnects when the setting changes. With

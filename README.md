@@ -128,8 +128,9 @@ writable by the `node` user (uid 1000). Changing a location on an existing insta
 1. Open Oizo: `/setup` creates the **administrator** account (username and password, no email). There is no open
    sign-up; the administrator then adds the other accounts. Do it right away: until it exists, the first person to
    open the application creates it.
-2. The wizard connects Frigate (`http://frigate:5000`) and the MQTT broker, puts each camera on a site (position
-   optional, it drives the weather and the local species list), then downloads the identification model.
+2. The wizard connects Frigate (`http://frigate:5000`) and the MQTT broker, puts each camera on a site and places it
+   on a map (optional, roughly is enough: it drives the weather and the local species list), then downloads the
+   identification model.
 
 Lost the administrator's password? `docker compose exec oizo node scripts/reset-password.mjs [username]` sets a random
 one (oldest administrator by default), prints it once and signs the account out everywhere.
@@ -228,6 +229,9 @@ stream (`docker compose up -d --build`).
 - Species names: [IOC World Bird List](https://worldbirdnames.org) 15.2 (CC BY 3.0).
 - Species traits: [AVONET](https://doi.org/10.6084/m9.figshare.16586228) (CC BY 4.0).
 - Species observed near you: [GBIF](https://www.gbif.org).
+- Site map: [MapLibre GL JS](https://maplibre.org) (BSD-3-Clause), tiles from [OpenFreeMap](https://openfreemap.org)
+  (© [OpenMapTiles](https://openmaptiles.org), data © [OpenStreetMap](https://www.openstreetmap.org/copyright)
+  contributors), place search by [Photon](https://photon.komoot.io).
 - Weather: [Open-Meteo](https://open-meteo.com) (CC BY 4.0), and optionally your own [Netatmo](https://dev.netatmo.com)
   station (the Netatmo logo in the settings is Netatmo's trademark, used only to identify the integration).
 - Species photos and descriptions: [Wikipedia](https://www.wikipedia.org) (in the language of the account) and

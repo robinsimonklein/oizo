@@ -72,7 +72,8 @@
     "stationUnavailable": "Diese Wetterstation ist nicht verfügbar.",
     "stationNotConnected": "Der Dienst dieser Wetterstation ist nicht verbunden.",
     "detectionOrSpeciesNotFound": "Erkennung oder Art nicht gefunden.",
-    "shareNotFound": "Dieser Link existiert nicht oder ist nicht mehr gültig."
+    "shareNotFound": "Dieser Link existiert nicht oder ist nicht mehr gültig.",
+    "placesUnavailable": "Die Ortssuche ist nicht verfügbar."
   },
   "validation": {
     "required": "Erforderlich",
@@ -421,7 +422,7 @@
     "frigateIntro": "Oizo empfängt die Erkennungen von Frigate über MQTT und liest dann dessen Bilder und Videos. Frigate dient nur dazu, Vögel zu erkennen: Die Art wird von Oizo bestimmt.",
     "continue": "Weiter",
     "later": "Später einrichten",
-    "sitesIntro": "Jede Kamera beobachtet eine Stelle: eine Futterstelle oder einen Nistkasten. Zwei Kameras können dieselbe Stelle beobachten. Der Standort ist optional: Ohne ihn sind Wetter sowie Sonnenauf- und -untergang nicht verfügbar, und alle Arten des Modells werden vorgeschlagen.",
+    "sitesIntro": "Jede Kamera beobachtet eine Stelle: eine Futterstelle oder einen Nistkasten. Zwei Kameras können dieselbe Stelle beobachten. Platziere jede Stelle auf der Karte, ungefähr genügt: Wetter, Sonnenauf- und -untergang und die Arten der Region hängen davon ab. Du kannst das auch später machen.",
     "noCamera": "In Frigate wurde keine Kamera gefunden.",
     "noCameraHint": "Du kannst sie später in den Einstellungen unter „Stellen und Kameras“ zuordnen.",
     "sitesFailed": "Die Stellen konnten nicht gespeichert werden.",
@@ -437,6 +438,24 @@
     "longitude": "Längengrad",
     "useMyPosition": "Meinen Standort verwenden",
     "positionUnavailable": "Standort nicht verfügbar.",
+    "searchPlace": "Ort oder Adresse suchen",
+    "searchHint": "Gib mindestens 2 Buchstaben ein.",
+    "noPlaceFound": "Kein Ort gefunden.",
+    "mapHint": "Suche deinen Ort oder klicke auf die Karte und ziehe dann die Markierung, um sie anzupassen.",
+    "mapUnavailable": "Die Karte konnte nicht geladen werden: Gib die Koordinaten ein oder verwende deinen Standort.",
+    "removePosition": "Entfernen",
+    "samePlaceAs": "Gleicher Ort wie {name}",
+    "map": {
+      "title": "Karte",
+      "marker": "Standort der Stelle",
+      "zoomIn": "Vergrößern",
+      "zoomOut": "Verkleinern",
+      "attribution": "Kartennachweise anzeigen",
+      "feedback": "Diese Karte verbessern",
+      "ctrlScroll": "Strg + Scrollen zum Zoomen der Karte",
+      "cmdScroll": "⌘ + Scrollen zum Zoomen der Karte",
+      "twoFingers": "Verschiebe die Karte mit zwei Fingern"
+    },
     "types": {
       "feeder": "Futterstelle",
       "nestbox": "Nistkasten"
@@ -456,9 +475,14 @@
     "localSpecies": "{count} lokale Art | {count} lokale Arten",
     "allSpecies": "{count} Art (ohne Standort) | {count} Arten (ohne Standort)",
     "noPosition": {
-      "title": "Standort der Stelle fehlt",
-      "description": "Ohne ihn sind Wetter sowie Sonnenauf- und -untergang für {sites} nicht verfügbar, und die Arten werden nicht auf die Region eingeschränkt.",
-      "action": "Standort festlegen"
+      "title": "{sites} auf der Karte platzieren",
+      "description": "Ein ungefährer Standort genügt für das Wetter, Sonnenauf- und -untergang und die Arten deiner Region.",
+      "action": "Auf der Karte platzieren"
+    },
+    "placeModal": {
+      "title": "Wo ist {site}?",
+      "description": "Dein Ort oder deine Straße genügt.",
+      "saved": "Standort von {site} gespeichert."
     }
   },
   "frigate": {
@@ -590,7 +614,7 @@
       "fieldName": "Name",
       "fieldType": "Typ",
       "position": "Standort",
-      "positionHint": "Optional. Ohne ihn sind Wetter sowie Sonnenauf- und -untergang nicht verfügbar, und alle Arten des Modells werden vorgeschlagen.",
+      "positionHint": "Optional, und ein ungefährer Standort genügt: Er liefert das Wetter, Sonnenauf- und -untergang und die Arten der Region.",
       "weatherStation": "Wetterstation",
       "weatherStationHint": "Optional. Open-Meteo liefert das Wetter jedes verorteten Standorts; eine lokale Station ersetzt dessen Werte für das, was sie misst.",
       "openMeteoOnly": "Nur Open-Meteo",
