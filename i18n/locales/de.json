@@ -233,6 +233,10 @@
         "title": "Frigate nicht erreichbar",
         "body": "Die Kameras werden nicht mehr verfolgt."
       },
+      "cameraSilent": {
+        "title": "Kamera stumm: {camera}",
+        "body": "Frigate empfängt keine Bilder mehr von ihr: {site} wird nicht mehr beobachtet."
+      },
       "digest": "{count} Benachrichtigung | {count} Benachrichtigungen",
       "test": "Die Benachrichtigungen funktionieren."
     }

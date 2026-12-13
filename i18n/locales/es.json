@@ -233,6 +233,10 @@
         "title": "Frigate inaccesible",
         "body": "Ya no se hace seguimiento de las cámaras."
       },
+      "cameraSilent": {
+        "title": "Cámara en silencio: {camera}",
+        "body": "Frigate ya no recibe sus imágenes: {site} ya no se vigila."
+      },
       "digest": "{count} notificación | {count} notificaciones",
       "test": "Las notificaciones funcionan."
     }

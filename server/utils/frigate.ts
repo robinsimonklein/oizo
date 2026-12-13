@@ -177,6 +177,19 @@ export const fetchRecordings = async (frigateUrl: string, camera: string, after:
     .sort((a, b) => a.start - b.start);
 };
 
+// `GET /api/stats`, reduced to the frames each camera receives per second.
+const frigateStatsSchema = z.object({
+  cameras: z.record(z.string(), z.object({ camera_fps: z.number() }).loose()),
+});
+
+/** Frames per second each camera receives from its stream, as Frigate counts them. Throws if Frigate does not answer. */
+export const fetchCameraFps = async (frigateUrl: string): Promise<Map<string, number>> => {
+  const response = await fetch(frigateEndpoint(frigateUrl, 'api/stats'), { signal: AbortSignal.timeout(10_000) });
+  if (!response.ok) throw new Error(`Frigate answered ${response.status}`);
+  const stats = frigateStatsSchema.parse(await response.json());
+  return new Map(Object.entries(stats.cameras).map(([name, camera]) => [name, camera.camera_fps]));
+};
+
 const frigateConfigSchema = z.object({
   cameras: z.record(z.string(), z.object({ enabled: z.boolean().nullish() }).loose()),
 });
