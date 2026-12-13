@@ -47,7 +47,8 @@ other. Hovering a bar shows the bird, a click selects it and moves the video to 
 correct that bird alone or split the visit there, in a card under its row), and a press or a drag beside the bars moves
 the video. Once the page has scrolled past half of the video, the video floats small in the top right corner, over
 the page that goes on passing under it, and goes back to its place when the page comes back up (`VideoDock`; both
-moves are animated): the birds are corrected with their context in view. Small, the player only keeps its progress bar,
+moves are animated): the birds are corrected with their context in view. On a phone, too small for both, the video
+instead stays at the top of the page, as wide as it, and what passes under it fades out over a few pixels. Small, the player only keeps its progress bar,
 play and full screen. The page heads the video with when and where the visit took place, and ends with the weather and the sun's
 course when it began, drawn as on the today page; arrows in its bar go to the visit above or below in the list, as it
 is filtered. The visits list goes day by day, each with its visits per hour, and says the hour or more without any bird
