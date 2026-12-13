@@ -1,6 +1,7 @@
 // What a visit is: a moment of activity on a site, whatever the species, that ends when no bird has been seen for a
 // while. Its species are computed from its detections. No database access, so it can be verified on its own.
 
+import { SAME_SPECIES_FACTOR } from '../../shared/utils/grouping';
 import { maxSimultaneous } from '../../shared/utils/visit';
 
 /** Beyond this absence of any bird (adjustable), a returning bird opens a new visit. */
@@ -25,19 +26,112 @@ export const endOf = ({ startedAt, endedAt, lastSeenAt }: Sighting, now = Date.n
   return Math.max(startedAt.getTime(), Math.min(now, startedAt.getTime() + MAX_OPEN));
 };
 
-/** Splits detections into visits: they follow each other as long as no bird has been missing for longer than `gap`. */
-export const groupSightings = <T extends Sighting>(sightings: T[], gap = VISIT_GAP): T[][] => {
-  const groups: { end: number; sightings: T[] }[] = [];
+/**
+ * Splits detections into visits: they follow each other as long as no bird has been missing for longer than `gap`.
+ * When the bird coming back is of the species that left last, the absence may last `sameSpecies` times longer.
+ */
+export const groupSightings = <T extends Sighting>(
+  sightings: T[],
+  gap = VISIT_GAP,
+  sameSpecies = SAME_SPECIES_FACTOR,
+): T[][] => {
+  const groups: { end: number; leaving: number | null; sightings: T[] }[] = [];
   for (const sighting of [...sightings].sort((a, b) => a.startedAt.getTime() - b.startedAt.getTime())) {
     const last = groups.at(-1);
-    if (last && sighting.startedAt.getTime() - last.end <= gap) {
+    const end = endOf(sighting);
+    const allowed =
+      last && sighting.speciesId !== null && sighting.speciesId === last.leaving ? gap * sameSpecies : gap;
+    if (last && sighting.startedAt.getTime() - last.end <= allowed) {
       last.sightings.push(sighting);
-      last.end = Math.max(last.end, endOf(sighting));
+      if (end >= last.end) [last.end, last.leaving] = [end, sighting.speciesId];
     } else {
-      groups.push({ end: endOf(sighting), sightings: [sighting] });
+      groups.push({ end, leaving: sighting.speciesId, sightings: [sighting] });
     }
   }
   return groups.map(group => group.sightings);
+};
+
+/** The longest absence that can still join two detections into one visit: nothing further apart is ever grouped. */
+export const reachOf = (gap: number, sameSpecies = SAME_SPECIES_FACTOR) => gap * Math.max(1, sameSpecies);
+
+/** Bounds of an automatic gap, in ms: outside them, a valley says more about the data than about the birds. */
+export const AUTOMATIC_GAP_MIN = 20_000;
+export const AUTOMATIC_GAP_MAX = 300_000;
+/** Fewer absences than this, and no automatic gap is computed. */
+export const AUTOMATIC_GAP_MIN_GAPS = 40;
+/**
+ * Nor when the valley is shallower than this: the density of absences there, against the lower of the two peaks
+ * around it (0: empty valley, 1: no valley at all).
+ */
+export const AUTOMATIC_GAP_MAX_DEPTH = 0.7;
+/** Smoothing of the density of absences, on their logarithm: half a doubling. */
+const SMOOTHING = Math.LN2 / 2;
+
+/** The absences between consecutive detections of one site, in ms: overlapping birds leave none. */
+export const absencesOf = (sightings: Sighting[], now = Date.now()) => {
+  const absences: number[] = [];
+  let end = -Infinity;
+  for (const sighting of [...sightings].sort((a, b) => a.startedAt.getTime() - b.startedAt.getTime())) {
+    const absence = sighting.startedAt.getTime() - end;
+    if (absence > 0 && Number.isFinite(absence)) absences.push(absence);
+    end = Math.max(end, endOf(sighting, now));
+  }
+  return absences;
+};
+
+/**
+ * The automatic gap of a site, from its absences: they form two groups, short ones within a visit (a bird hidden for
+ * a moment, the next one landing) and long ones between visits. Otsu's method, on their logarithm, splits them; the
+ * gap is the boundary, kept within sane bounds. `null` when there are too few absences, or when the density of
+ * absences shows no real valley between the two groups (evenly spread absences split too, but without a valley).
+ */
+export const automaticGap = (absences: number[]) => {
+  // Below half a second, an absence is Frigate tracking the same bird again: as short as it gets.
+  const values = absences
+    .filter(absence => absence > 0)
+    .map(absence => Math.log(Math.max(absence, 500)))
+    .sort((a, b) => a - b);
+  const count = values.length;
+  if (count < AUTOMATIC_GAP_MIN_GAPS) return null;
+
+  // Otsu: the split that leaves the two groups furthest apart. Each group must hold a tenth of the absences at least.
+  const total = values.reduce((sum, value) => sum + value, 0);
+  const smallest = Math.max(2, Math.ceil(count / 10));
+  let best = { between: 0, index: -1 };
+  let below = 0;
+  for (let index = 1; index < count; index++) {
+    below += values[index - 1]!;
+    if (index < smallest || count - index < smallest || values[index] === values[index - 1]) continue;
+    const share = index / count;
+    const between = share * (1 - share) * (below / index - (total - below) / (count - index)) ** 2;
+    if (between > best.between) best = { between, index };
+  }
+  if (best.index < 0) return null;
+
+  // Depth of the valley: the smoothed density at its lowest between the peaks of the two groups.
+  const density = (at: number) =>
+    values.reduce((sum, value) => sum + Math.exp(-(((at - value) / SMOOTHING) ** 2) / 2), 0);
+  const step = SMOOTHING / 10;
+  const peak = (from: number, to: number) => {
+    let top = { at: from, density: density(from) };
+    for (let at = from + step; at <= to; at += step) {
+      const here = density(at);
+      if (here > top.density) top = { at, density: here };
+    }
+    return top;
+  };
+  const low = peak(values[0]!, values[best.index - 1]!);
+  const high = peak(values[best.index]!, values[count - 1]!);
+  let valley = Infinity;
+  for (let at = low.at; at <= high.at; at += step) valley = Math.min(valley, density(at));
+  const depth = valley / Math.min(low.density, high.density);
+  if (depth > AUTOMATIC_GAP_MAX_DEPTH) return null;
+
+  const boundary = Math.exp((values[best.index - 1]! + values[best.index]!) / 2);
+  return {
+    gap: Math.round(Math.min(AUTOMATIC_GAP_MAX, Math.max(AUTOMATIC_GAP_MIN, boundary)) / 1000) * 1000,
+    depth,
+  };
 };
 
 export type SpeciesPresence = {

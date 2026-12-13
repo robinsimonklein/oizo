@@ -28,6 +28,9 @@ export const MIN_SPECIES_SCORE = 0.4;
 export const SURE_SPECIES_SCORE = 0.7;
 /** Beyond this absence, in seconds, a returning bird opens a new visit. */
 export const VISIT_GAP_SECONDS = 60;
+/** How the gap between two visits is chosen: computed for each site from its detections, or the one set by hand. */
+export const VISIT_GAP_MODES = ['auto', 'manual'] as const;
+export type VisitGapMode = (typeof VISIT_GAP_MODES)[number];
 
 /**
  * Settings editable in the administration. As long as a setting has not been saved, it equals the corresponding
@@ -56,6 +59,8 @@ export const settingsSchemas = (t: Translate) => {
     frigateReadOnly: z.boolean(),
     minSpeciesScore: score,
     sureSpeciesScore: score,
+    /** `auto`: each site's computed gap, this one while a site has none. `manual`: this one everywhere. */
+    visitGapMode: z.enum(VISIT_GAP_MODES),
     visitGapSeconds: z.number().int().min(10).max(3600),
     /** Visits kept, in days. 0: forever. */
     retentionDays: z.number().int().min(0).max(36_500),

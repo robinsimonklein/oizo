@@ -28,9 +28,31 @@ Frigate's address, history is re-read on every connection from the last known de
 application is stopped, as long as Frigate keeps the event. An unknown camera creates its site.
 
 Detections are grouped into visits: a visit is a moment of activity on a site, whatever the species. It starts with a
-bird and lasts as long as no more than 60 s (by default) go by without any bird; several species at the feeder
+bird and lasts as long as no bird has been missing for longer than the site's gap; several species at the feeder
 together are one visit. A bird is there from its detection's start to the last frame Frigate saw it on (its end
-comes a few seconds later, and the last frame is only known from MQTT). The species of a visit are computed from its
+comes a few seconds later, and the last frame is only known from MQTT). When the bird coming back is of the same
+species as the last bird seen, the absence may last twice the gap: a great tit hidden behind the
+feeder for a while is still the same moment, while a robin landing after the same pause opens a new one. Birds without
+a species get no such tolerance.
+
+The gap is automatic by default (Settings, "Identification and visits"). Every hour, and at start, each site's gap is
+computed again from its own detections of the last 30 days (`server/utils/visit-gap.ts`, `site.visit_gap_seconds`):
+the absences between consecutive birds (from the latest presence's end to the next arrival; overlapping birds leave
+none) form two groups on a logarithmic scale, short ones within a visit (a few seconds) and long ones between visits
+(minutes to hours). Otsu's method on their logarithm finds the boundary, kept between 20 s and 5 min. No value is
+computed with fewer than 40 absences, or when the smoothed density of absences shows no real valley between the two
+groups (at the valley, more than 70 % of the lower of the two peaks around it): absences spread evenly would split
+too, but without a boundary worth following. A site without a value, and every site in manual mode, follows the gap
+set by hand (60 s by default). A new value applies to the detections that arrive and to the visits they touch.
+
+Past visits are only regrouped on request: under the settings, "Compare" replays the saved rules over every site's
+whole history and lists what would change (each set of detections the two groupings disagree on: the visits it forms
+now, and how many it would form), without changing anything. "Regroup the history" then applies it in one
+transaction. As with a late detection, a visit keeps its identifier (the largest group of its detections keeps it) and
+its favorite. Visits merged or split by hand (`visit.locked_at`) are never regrouped, neither by the rules as
+detections arrive nor by the replay.
+
+The species of a visit are computed from its
 detections (`visit_species`): for each, its headcount (the most birds of that species seen at the same time), its
 number of detections and the model's best confidence; the visit's own headcount counts every bird. Birds the model
 could not name are listed apart. Lists show one bird of each species, cropped on its own box, and the main image of a
