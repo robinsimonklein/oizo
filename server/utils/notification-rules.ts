@@ -55,6 +55,12 @@ export const clock = (date: Date, locale: Locale, timeZone?: string) => {
   }
 };
 
+/** True when the installation has a single site: naming it in every notification would only take room. */
+export const isSingleSite = () => useDrizzle().select({ id: siteTable.id }).from(siteTable).limit(2).all().length === 1;
+
+/** The text that leaves out the site's name (`…Single`) when there is only one. */
+export const siteVariant = (key: string, single: boolean) => (single ? `${key}Single` : key);
+
 /** An absence in days, or in months beyond two. */
 const absenceText = (t: ReturnType<typeof translator>, milliseconds: number) => {
   const days = Math.floor(milliseconds / DAY);
@@ -113,6 +119,7 @@ export const visitDrafts = (now: Date): NotificationDraft[] => {
 
   const drafts: NotificationDraft[] = [];
   const claimed = new Set<string>();
+  const single = isSingleSite();
 
   for (const { visit, species, site } of candidates) {
     // The last earlier visit of the same species on this site.
@@ -160,7 +167,7 @@ export const visitDrafts = (now: Date): NotificationDraft[] => {
           const t = translator(locale);
           return {
             title: title(locale),
-            body: t(isRare ? 'notifications.messages.newSpecies.bodyRare' : 'notifications.messages.newSpecies.body', {
+            body: t(siteVariant(`notifications.messages.newSpecies.${isRare ? 'bodyRare' : 'body'}`, single), {
               site: where,
               time: clock(visit.startedAt, locale, timeZone),
             }),
@@ -176,7 +183,7 @@ export const visitDrafts = (now: Date): NotificationDraft[] => {
           const t = translator(locale);
           return {
             title: title(locale),
-            body: t('notifications.messages.rare.body', {
+            body: t(siteVariant('notifications.messages.rare.body', single), {
               site: where,
               time: clock(visit.startedAt, locale, timeZone),
             }),
@@ -198,12 +205,15 @@ export const visitDrafts = (now: Date): NotificationDraft[] => {
             return {
               title: title(locale),
               body: season
-                ? t('notifications.messages.seasonFirst.body', {
+                ? t(siteVariant('notifications.messages.seasonFirst.body', single), {
                     season: t(`notifications.seasons.${season}`),
                     site: where,
                     absence: away,
                   })
-                : t('notifications.messages.seasonFirst.bodyNoSeason', { site: where, absence: away }),
+                : t(siteVariant('notifications.messages.seasonFirst.bodyNoSeason', single), {
+                    site: where,
+                    absence: away,
+                  }),
             };
           },
         };
@@ -217,7 +227,7 @@ export const visitDrafts = (now: Date): NotificationDraft[] => {
             const t = translator(locale);
             return {
               title: title(locale),
-              body: t('notifications.messages.back.body', {
+              body: t(siteVariant('notifications.messages.back.body', single), {
                 site: where,
                 absence: absenceText(t, absence),
                 time: clock(visit.startedAt, locale, timeZone),

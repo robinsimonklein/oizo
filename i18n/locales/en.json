@@ -213,17 +213,23 @@
     "messages": {
       "newSpecies": {
         "body": "New species at {site}! First visit at {time}.",
-        "bodyRare": "New species at {site}, rare in the area: worth checking. Visit at {time}."
+        "bodySingle": "New species! First visit at {time}.",
+        "bodyRare": "New species at {site}, rare in the area: worth checking. Visit at {time}.",
+        "bodyRareSingle": "New species, rare in the area: worth checking. Visit at {time}."
       },
       "rare": {
-        "body": "Rare in the area, visit at {site} at {time}: check the video."
+        "body": "Rare in the area, visit at {site} at {time}: check the video.",
+        "bodySingle": "Rare in the area, visit at {time}: check the video."
       },
       "seasonFirst": {
         "body": "First visit {season} at {site}, after {absence} away.",
-        "bodyNoSeason": "First visit this season at {site}, after {absence} away."
+        "bodySingle": "First visit {season}, after {absence} away.",
+        "bodyNoSeason": "First visit this season at {site}, after {absence} away.",
+        "bodyNoSeasonSingle": "First visit this season, after {absence} away."
       },
       "back": {
-        "body": "Back at {site} after {absence} away. Visit at {time}."
+        "body": "Back at {site} after {absence} away. Visit at {time}.",
+        "bodySingle": "Back after {absence} away. Visit at {time}."
       },
       "toReview": {
         "title": "{count} visit to review | {count} visits to review",
@@ -240,7 +246,8 @@
       },
       "cameraSilent": {
         "title": "Camera “{camera}” is silent",
-        "body": "Frigate has received no image from it since {time}: {site} is not being watched."
+        "body": "Frigate has received no image from it since {time}: {site} is not being watched.",
+        "bodySingle": "Frigate has received no image from it since {time}: nothing is being watched."
       },
       "digest": "{count} update | {count} updates",
       "digestMore": "{count} more | {count} more",

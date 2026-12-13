@@ -5,7 +5,7 @@ import { getSettings } from './settings';
 import { brokerStatus } from './mqtt';
 import { checkFrigate, fetchCameraFps } from './frigate';
 import { translator } from './i18n';
-import { clock, type NotificationDraft } from './notification-rules';
+import { clock, isSingleSite, siteVariant, type NotificationDraft } from './notification-rules';
 
 /** An outage is only reported after this delay, so as not to alert on a restart or a brief cut. */
 const GRACE = 10 * 60 * 1000;
@@ -26,10 +26,15 @@ export const resetHealth = () => {
   silentCameras = new Map();
 };
 
-type Message = { key: string; params?: Record<string, string> };
+type Message = { key: string; params?: Record<string, string>; single?: boolean };
 
 // Process memory: after a restart, the grace period starts over.
-const track = (name: string, down: boolean, now: Date, { key, params }: Message): NotificationDraft | null => {
+const track = (
+  name: string,
+  down: boolean,
+  now: Date,
+  { key, params, single = false }: Message,
+): NotificationDraft | null => {
   if (!down) {
     since.delete(name);
     return null;
@@ -48,7 +53,7 @@ const track = (name: string, down: boolean, now: Date, { key, params }: Message)
       const named = { ...params, time: clock(new Date(start), locale, timeZone) };
       return {
         title: t(`notifications.messages.${key}.title`, named),
-        body: t(`notifications.messages.${key}.body`, named),
+        body: t(siteVariant(`notifications.messages.${key}.body`, single), named),
       };
     },
   };
@@ -100,8 +105,9 @@ export const checkHealth = async (now: Date): Promise<NotificationDraft[]> => {
   for (const name of since.keys()) {
     if (name.startsWith('camera:') && !silentCameras.has(name.slice('camera:'.length))) since.delete(name);
   }
+  const single = silentCameras.size > 0 && isSingleSite();
   for (const [camera, site] of silentCameras) {
-    drafts.push(track(`camera:${camera}`, true, now, { key: 'cameraSilent', params: { camera, site } }));
+    drafts.push(track(`camera:${camera}`, true, now, { key: 'cameraSilent', params: { camera, site }, single }));
   }
 
   return drafts.filter(draft => draft !== null);

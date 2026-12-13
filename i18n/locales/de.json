@@ -213,17 +213,23 @@
     "messages": {
       "newSpecies": {
         "body": "Neue Art bei {site}! Erster Besuch um {time}.",
-        "bodyRare": "Neue Art bei {site}, selten in der Gegend: bitte prüfen. Besuch um {time}."
+        "bodySingle": "Neue Art! Erster Besuch um {time}.",
+        "bodyRare": "Neue Art bei {site}, selten in der Gegend: bitte prüfen. Besuch um {time}.",
+        "bodyRareSingle": "Neue Art, selten in der Gegend: bitte prüfen. Besuch um {time}."
       },
       "rare": {
-        "body": "Selten in der Gegend, Besuch bei {site} um {time}: bitte das Video prüfen."
+        "body": "Selten in der Gegend, Besuch bei {site} um {time}: bitte das Video prüfen.",
+        "bodySingle": "Selten in der Gegend, Besuch um {time}: bitte das Video prüfen."
       },
       "seasonFirst": {
         "body": "Erster Besuch {season} bei {site}, nach {absence} Abwesenheit.",
-        "bodyNoSeason": "Erster Besuch dieser Saison bei {site}, nach {absence} Abwesenheit."
+        "bodySingle": "Erster Besuch {season}, nach {absence} Abwesenheit.",
+        "bodyNoSeason": "Erster Besuch dieser Saison bei {site}, nach {absence} Abwesenheit.",
+        "bodyNoSeasonSingle": "Erster Besuch dieser Saison, nach {absence} Abwesenheit."
       },
       "back": {
-        "body": "Zurück bei {site} nach {absence} Abwesenheit. Besuch um {time}."
+        "body": "Zurück bei {site} nach {absence} Abwesenheit. Besuch um {time}.",
+        "bodySingle": "Zurück nach {absence} Abwesenheit. Besuch um {time}."
       },
       "toReview": {
         "title": "{count} Besuch zu prüfen | {count} Besuche zu prüfen",
@@ -240,7 +246,8 @@
       },
       "cameraSilent": {
         "title": "Kamera „{camera}“ stumm",
-        "body": "Seit {time} empfängt Frigate keine Bilder mehr von ihr: {site} wird nicht mehr beobachtet."
+        "body": "Seit {time} empfängt Frigate keine Bilder mehr von ihr: {site} wird nicht mehr beobachtet.",
+        "bodySingle": "Seit {time} empfängt Frigate keine Bilder mehr von ihr: Nichts wird mehr beobachtet."
       },
       "digest": "{count} Neuigkeit | {count} Neuigkeiten",
       "digestMore": "{count} weitere | {count} weitere",

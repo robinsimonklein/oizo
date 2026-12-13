@@ -1,4 +1,4 @@
-import { eq } from 'drizzle-orm';
+import { eq, ne } from 'drizzle-orm';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   cameraTable,
@@ -87,6 +87,8 @@ beforeEach(() => {
     .values({ name: 'Mangeoire', type: 'feeder', latitude: 48, createdAt: NOW })
     .returning()
     .get().id;
+  // A second site, so the texts name the site (with a single one, they leave it out).
+  db().insert(siteTable).values({ name: 'Nichoir', type: 'nestbox', createdAt: NOW }).run();
 });
 
 describe('saisons', () => {
@@ -187,6 +189,14 @@ describe('déclencheurs', () => {
     expect(told('en')).toMatchObject([
       { title: 'Eurasian magpie', body: 'Back at Mangeoire after 19 days away. Visit at 1:00 PM.' },
     ]);
+  });
+
+  it('ne nomme pas le site quand il n’y en a qu’un', () => {
+    db().delete(siteTable).where(ne(siteTable.id, siteId)).run();
+    visit('Eurasian magpie', 24 * 20);
+    visit('Eurasian magpie', 1);
+    expect(told()).toMatchObject([{ type: 'back', body: 'De retour après 19 jours d’absence. Visite à 13:00.' }]);
+    expect(told('en')).toMatchObject([{ body: 'Back after 19 days away. Visit at 1:00 PM.' }]);
   });
 
   it('ne parle pas de retour avant deux semaines d’absence', () => {

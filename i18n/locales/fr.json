@@ -213,17 +213,23 @@
     "messages": {
       "newSpecies": {
         "body": "Nouvelle espèce sur {site} ! Première visite à {time}.",
-        "bodyRare": "Nouvelle espèce sur {site}, rare dans le secteur : à vérifier. Visite à {time}."
+        "bodySingle": "Nouvelle espèce ! Première visite à {time}.",
+        "bodyRare": "Nouvelle espèce sur {site}, rare dans le secteur : à vérifier. Visite à {time}.",
+        "bodyRareSingle": "Nouvelle espèce, rare dans le secteur : à vérifier. Visite à {time}."
       },
       "rare": {
-        "body": "Rare dans le secteur, visite sur {site} à {time} : vérifiez la vidéo."
+        "body": "Rare dans le secteur, visite sur {site} à {time} : vérifiez la vidéo.",
+        "bodySingle": "Rare dans le secteur, visite à {time} : vérifiez la vidéo."
       },
       "seasonFirst": {
         "body": "Première visite {season} sur {site}, après {absence} d’absence.",
-        "bodyNoSeason": "Première visite de la saison sur {site}, après {absence} d’absence."
+        "bodySingle": "Première visite {season}, après {absence} d’absence.",
+        "bodyNoSeason": "Première visite de la saison sur {site}, après {absence} d’absence.",
+        "bodyNoSeasonSingle": "Première visite de la saison, après {absence} d’absence."
       },
       "back": {
-        "body": "De retour sur {site} après {absence} d’absence. Visite à {time}."
+        "body": "De retour sur {site} après {absence} d’absence. Visite à {time}.",
+        "bodySingle": "De retour après {absence} d’absence. Visite à {time}."
       },
       "toReview": {
         "title": "{count} visite à vérifier | {count} visites à vérifier",
@@ -240,7 +246,8 @@
       },
       "cameraSilent": {
         "title": "Caméra « {camera} » muette",
-        "body": "Frigate ne reçoit plus ses images depuis {time} : plus rien n’est suivi sur {site}."
+        "body": "Frigate ne reçoit plus ses images depuis {time} : plus rien n’est suivi sur {site}.",
+        "bodySingle": "Frigate ne reçoit plus ses images depuis {time} : plus rien n’est suivi."
       },
       "digest": "{count} nouveauté | {count} nouveautés",
       "digestMore": "{count} autre | {count} autres",

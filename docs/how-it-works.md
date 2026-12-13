@@ -274,6 +274,7 @@ is expanded. So the texts are written for iOS first:
   where and when ("Back at Garden feeder after 19 days away. Visit at 8:12 AM.");
 - times are those of the event in the recipient's time zone (their notification settings), since iOS only shows when
   the notification arrived, which can be hours later after quiet hours;
+- with a single site, the texts leave its name out ("Back after 19 days away…"), which only takes room;
 - the reminder of visits to review names the two species the model hesitates on most, and counts the others.
 
 Where the device can (Android, Windows), a visit's notification also shows the crop of the visit's best detection of

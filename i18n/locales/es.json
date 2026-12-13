@@ -213,17 +213,23 @@
     "messages": {
       "newSpecies": {
         "body": "¡Nueva especie en {site}! Primera visita a las {time}.",
-        "bodyRare": "Nueva especie en {site}, rara en la zona: conviene comprobarla. Visita a las {time}."
+        "bodySingle": "¡Nueva especie! Primera visita a las {time}.",
+        "bodyRare": "Nueva especie en {site}, rara en la zona: conviene comprobarla. Visita a las {time}.",
+        "bodyRareSingle": "Nueva especie, rara en la zona: conviene comprobarla. Visita a las {time}."
       },
       "rare": {
-        "body": "Rara en la zona, visita en {site} a las {time}: revisa el vídeo."
+        "body": "Rara en la zona, visita en {site} a las {time}: revisa el vídeo.",
+        "bodySingle": "Rara en la zona, visita a las {time}: revisa el vídeo."
       },
       "seasonFirst": {
         "body": "Primera visita {season} en {site}, tras {absence} de ausencia.",
-        "bodyNoSeason": "Primera visita de la temporada en {site}, tras {absence} de ausencia."
+        "bodySingle": "Primera visita {season}, tras {absence} de ausencia.",
+        "bodyNoSeason": "Primera visita de la temporada en {site}, tras {absence} de ausencia.",
+        "bodyNoSeasonSingle": "Primera visita de la temporada, tras {absence} de ausencia."
       },
       "back": {
-        "body": "De vuelta en {site} tras {absence} de ausencia. Visita a las {time}."
+        "body": "De vuelta en {site} tras {absence} de ausencia. Visita a las {time}.",
+        "bodySingle": "De vuelta tras {absence} de ausencia. Visita a las {time}."
       },
       "toReview": {
         "title": "{count} visita por revisar | {count} visitas por revisar",
@@ -240,7 +246,8 @@
       },
       "cameraSilent": {
         "title": "Cámara «{camera}» sin imagen",
-        "body": "Frigate no recibe sus imágenes desde las {time}: {site} ya no se vigila."
+        "body": "Frigate no recibe sus imágenes desde las {time}: {site} ya no se vigila.",
+        "bodySingle": "Frigate no recibe sus imágenes desde las {time}: ya no se vigila nada."
       },
       "digest": "{count} novedad | {count} novedades",
       "digestMore": "{count} más | {count} más",

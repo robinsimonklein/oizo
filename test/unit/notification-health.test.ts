@@ -1,3 +1,4 @@
+import { eq } from 'drizzle-orm';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cameraTable, siteTable } from '../../server/database/schema';
 import { useDrizzle } from '../../server/utils/drizzle';
@@ -82,6 +83,15 @@ describe('caméra silencieuse', () => {
     ]);
     // Same outage, same key: the queue will not send it again.
     expect((await titles(30)).map(draft => draft.key)).toEqual([`health:camera:jardin:${START.toISOString()}`]);
+  });
+
+  it('ne nomme pas le site quand il n’y en a qu’un', async () => {
+    useDrizzle().delete(siteTable).where(eq(siteTable.name, 'Balcony')).run();
+    frigate.fps.jardin = 0;
+    await titles(0);
+    expect((await titles(10)).map(draft => draft.body)).toEqual([
+      'Frigate has received no image from it since 2:00 PM: nothing is being watched.',
+    ]);
   });
 
   it('repart de zéro quand la caméra revient', async () => {
