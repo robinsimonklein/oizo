@@ -8,27 +8,47 @@
 }
 
 :root {
-  --ui-primary: var(--color-black);
+  /* "Dawn" theme: sage green as primary, neutrals tinted with it, pastel species colors. */
+  --ui-primary: #3f7257;
+  --ui-radius: 0.625rem;
+  --ui-bg: #fcfdfb;
+  --ui-bg-muted: #f0f4ec;
+  --ui-bg-elevated: #e9efe4;
+  --ui-bg-accented: #dce7d5;
+  --ui-border: #dfe7d9;
+  --ui-border-muted: #e7ede2;
+  --ui-border-accented: #cbd8c3;
+  --ui-text: #3a4a41;
+  --ui-text-highlighted: #1e2b24;
+  --ui-text-toned: #55655b;
+  --ui-text-muted: #6b7a70;
+  --ui-text-dimmed: #93a097;
+  --ui-text-inverted: #fcfdfb;
   /* Species colors in stacked charts, then the gray used for the others. */
-  --species-1: oklch(69.6% 0.17 162.48);
-  --species-2: oklch(62.3% 0.214 259.815);
-  --species-3: oklch(76.9% 0.188 70.08);
-  --species-4: oklch(64.5% 0.246 16.439);
-  --species-5: oklch(60.6% 0.25 292.717);
-  --species-6: oklch(71.5% 0.143 215.221);
-  --species-other: oklch(70.8% 0 0);
-  --ui-radius: 0.375rem;
+  --species-1: #7fb294;
+  --species-2: #f2a886;
+  --species-3: #8fb4d9;
+  --species-4: #edcb6e;
+  --species-5: #b9a3d6;
+  --species-6: #e39aae;
+  --species-other: #c3ccc0;
 }
 
 .dark {
-  --ui-primary: var(--color-white);
-  --ui-bg: var(--color-neutral-950);
-  --ui-bg-muted: var(--color-neutral-900);
-  --ui-bg-elevated: var(--color-neutral-900);
-  --ui-bg-accented: var(--color-neutral-800);
-  --ui-border: var(--color-neutral-800);
-  --ui-border-muted: var(--color-neutral-800);
-  --ui-border-accented: var(--color-neutral-700);
+  --ui-primary: #a5d0b6;
+  --ui-bg: #131a16;
+  --ui-bg-muted: #19221d;
+  --ui-bg-elevated: #1d2721;
+  --ui-bg-accented: #28342d;
+  --ui-border: #25312a;
+  --ui-border-muted: #1f2a24;
+  --ui-border-accented: #34433a;
+  --ui-text: #c9d5cc;
+  --ui-text-highlighted: #f1f6f2;
+  --ui-text-toned: #a9b8ad;
+  --ui-text-muted: #8a9a8f;
+  --ui-text-dimmed: #5f6e64;
+  --ui-text-inverted: #131a16;
 }
 
 /* Text of a task in progress (identification…): a shimmer runs across it. */
