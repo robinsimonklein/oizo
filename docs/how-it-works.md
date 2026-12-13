@@ -238,6 +238,8 @@ gap) and queues a notification for each subscribed account that chose that type:
 - **Rare here**: rarely observed around the site (GBIF list), back after 7 days or more;
 - **First of the season**: back after 30 days or more, at the start of a meteorological season (depending on the
   site's hemisphere);
+- **Back after an absence**: seen again after 14 days or more, whatever the season ("Blue tit is back"), when the
+  visit is neither a new species, nor rare, nor the first of the season;
 - **Visits to review**: at least 5 waiting, once a day;
 - **Health** (administrators): MQTT cut or Frigate unreachable for more than 10 minutes.
 
