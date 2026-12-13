@@ -187,6 +187,10 @@
         "label": "Première de la saison",
         "description": "Une espèce qui revient après une absence, au début d’une saison."
       },
+      "back": {
+        "label": "Retour après absence",
+        "description": "Une espèce revue après au moins deux semaines d’absence."
+      },
       "rare": {
         "label": "Rare ici",
         "description": "Une espèce peu observée autour du site, à vérifier."
@@ -220,6 +224,10 @@
         "title": "Retour : {species}",
         "body": "Première visite {season} sur {site}.",
         "bodyNoSeason": "Première visite de la saison sur {site}."
+      },
+      "back": {
+        "title": "{species} est de retour",
+        "body": "Première visite sur {site} depuis {days} jours."
       },
       "toReview": {
         "title": "{count} visite à vérifier | {count} visites à vérifier",

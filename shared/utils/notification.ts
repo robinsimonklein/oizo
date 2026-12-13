@@ -1,13 +1,13 @@
 import { z } from 'zod';
 
 /** What can trigger a notification. */
-export const NOTIFICATION_TYPES = ['new_species', 'season_first', 'rare', 'to_review', 'health'] as const;
+export const NOTIFICATION_TYPES = ['new_species', 'season_first', 'back', 'rare', 'to_review', 'health'] as const;
 export type NotificationType = (typeof NOTIFICATION_TYPES)[number];
 
 // The label and description of each type are `notifications.types.<type>.label` and `.description`.
 
 /** Types received as long as the account has chosen nothing. */
-export const DEFAULT_TYPES: NotificationType[] = ['new_species', 'season_first', 'rare', 'to_review', 'health'];
+export const DEFAULT_TYPES: NotificationType[] = ['new_species', 'season_first', 'back', 'rare', 'to_review', 'health'];
 /** Default quiet hours: 10 pm to 7 am. */
 export const DEFAULT_QUIET_START = 22 * 60;
 export const DEFAULT_QUIET_END = 7 * 60;
@@ -20,6 +20,8 @@ export const REVIEW_REMINDER_THRESHOLD = 5;
 export const RARE_OCCURRENCES = 50;
 /** A species seen less than this many days ago is not "back". */
 export const RETURN_AFTER_DAYS = 30;
+/** A species absent for at least this many days is announced as back, whatever the season. */
+export const BACK_AFTER_DAYS = 14;
 
 export const preferenceSchema = z.object({
   types: z.array(z.enum(NOTIFICATION_TYPES)).max(NOTIFICATION_TYPES.length),
