@@ -54,7 +54,6 @@
     "choiceInvalid": "Invalid choice.",
     "siteOrSpeciesNotFound": "Site or species not found.",
     "gbifUnavailable": "GBIF is not responding: {message}",
-    "periodInvalid": "Invalid period.",
     "readOnly": "Frigate is read-only: no notification is sent.",
     "pushNotDelivered": "No device received the test.",
     "frigateNotConfigured": "Frigate is not configured.",
@@ -110,22 +109,11 @@
   "summary": {
     "none": "No visits yet.",
     "visits": "{count} visit | {count} visits",
-    "speciesCount": "{count} species | {count} species",
-    "ofSpecies": " by {species}",
-    "sameAsBefore": ", the same as the day before",
-    "moreThanBefore": ", {count} more than the day before",
-    "fewerThanBefore": ", {count} fewer than the day before",
-    "opening": "{visits}{species}{compared}.",
-    "peak": "Peak activity: between {from} and {to} ({visits}).",
-    "firstTime": "First time at this site: {names}. | First times at this site: {names}.",
-    "group": "Up to {birds} birds together: {name}.",
-    "top": "Most seen species: {name} ({visits}).",
-    "range": "from {min} to {max}",
-    "weather": "Weather: {sky}{rain}, {range}.",
-    "sky": {
-      "dry": "dry",
-      "rain": "rain",
-      "snow": "snow"
+    "headline": {
+      "new": "{name}, for the first time",
+      "newSeveral": "{count} new species",
+      "group": "{name}, up to {birds} at once",
+      "top": "{name} in the lead"
     }
   },
   "weather": {
@@ -642,11 +630,27 @@
     "importFailed": "The import failed."
   },
   "today": {
-    "bestImage": "The best image of the day",
-    "summaryTitle": "The day · {day}",
     "unconfigured": "Frigate is not linked to Oizo yet.",
     "configure": "Set up",
-    "latest": "Latest visits"
+    "latest": "Latest visits",
+    "now": "Right now",
+    "conditions": {
+      "title": "Conditions: {site}",
+      "wind": "Wind",
+      "humidity": "Humidity",
+      "rain": "Rain today",
+      "sunrise": "Sunrise",
+      "sunset": "Sunset"
+    },
+    "peak": "Peak between {from} and {to} ({visits})",
+    "species": "Species of the day",
+    "allVisits": "All visits",
+    "lastVisit": "Last visit {gap} ago",
+    "compared": {
+      "same": "the same as the day before",
+      "more": "{count} more than the day before",
+      "fewer": "{count} fewer than the day before"
+    }
   },
   "stats": {
     "weekGridCaption": "Visits by weekday and hour",

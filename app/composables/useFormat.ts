@@ -31,6 +31,6 @@ export const useFormat = () => {
     temperatureBandLabel: (index: number) => temperatureBandLabel(locale.value, index),
     sunMomentLabel: (moment: SunMoment) => sunMomentLabel(locale.value, t, moment),
     sunriseGapLabel: (minutes: number) => sunriseGapLabel(locale.value, t, minutes),
-    tellDay: (summary: DaySummary) => tellDay(summary, locale.value, t),
+    dayHeadline: (summary: DaySummary) => dayHeadline(summary, t),
   };
 };

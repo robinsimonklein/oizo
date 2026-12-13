@@ -4,16 +4,27 @@ import type { Locale, Translate } from './locale';
 
 // Sunrise and sunset, computed locally (no online service) from the site's position.
 
-export type SunDay = { sunrise: Date; sunset: Date };
+export type SunDay = {
+  sunrise: Date;
+  sunset: Date;
+  /** Civil twilight: it is light enough for birds from `dawn` to `dusk`. The sunrise and sunset where there is none. */
+  dawn: Date;
+  dusk: Date;
+};
 
 /** The day containing `date`; null in polar summer or winter, when the sun does not set or rise. */
 export const sunDay = (date: Date, latitude: number, longitude: number): SunDay | null => {
   // Local noon: SunCalc takes the day containing the given instant.
   const noon = new Date(date);
   noon.setHours(12, 0, 0, 0);
-  const { sunrise, sunset } = SunCalc.getTimes(noon, latitude, longitude);
+  const { sunrise, sunset, dawn, dusk } = SunCalc.getTimes(noon, latitude, longitude);
   if (Number.isNaN(sunrise.getTime()) || Number.isNaN(sunset.getTime())) return null;
-  return { sunrise, sunset };
+  return {
+    sunrise,
+    sunset,
+    dawn: Number.isNaN(dawn.getTime()) ? sunrise : dawn,
+    dusk: Number.isNaN(dusk.getTime()) ? sunset : dusk,
+  };
 };
 
 export const isDaylight = (at: Date, latitude: number, longitude: number) => {

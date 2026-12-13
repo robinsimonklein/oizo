@@ -1,22 +1,31 @@
-import { formatHour, formatList, formatNumber, formatRainfall, formatTemperature } from './format';
-import type { Locale, Translate } from './locale';
+import type { Translate } from './locale';
 import { sunDay } from './sun';
 import { precipitationOf } from './weather';
-import type { StatsData } from './stats';
+import type { StatsData, StatsVisit } from './stats';
 
 // A site's day summary, computed without an LLM in the browser (days and hours follow its time zone).
 
-export type DayWindow = { from: Date; to: Date; sun: boolean };
+export type DayWindow = {
+  from: Date;
+  to: Date;
+  sun: boolean;
+  /** With a position: when the sun rises and sets, within the window. */
+  sunrise?: Date;
+  sunset?: Date;
+};
 
 type Position = { latitude: number | null; longitude: number | null };
 
 const HOUR = 60 * 60 * 1000;
 
-/** From sunrise to sunset when the site has a position, otherwise from midnight to midnight. */
+/**
+ * From dawn to dusk (civil twilight: it is light enough for birds a while before sunrise and after sunset) when the
+ * site has a position, otherwise from midnight to midnight.
+ */
 export const dayWindow = (day: Date, position?: Position | null): DayWindow => {
   if (position?.latitude != null && position.longitude != null) {
     const sun = sunDay(day, position.latitude, position.longitude);
-    if (sun) return { from: sun.sunrise, to: sun.sunset, sun: true };
+    if (sun) return { from: sun.dawn, to: sun.dusk, sun: true, sunrise: sun.sunrise, sunset: sun.sunset };
   }
   const from = new Date(day);
   from.setHours(0, 0, 0, 0);
@@ -32,7 +41,7 @@ const previousDay = (day: Date) => {
 };
 
 /**
- * The day to summarize: today, or the day before while the sun has not risen. `previous` is the window of the
+ * The day to summarize: today, or the day before until dawn. `previous` is the window of the
  * day before, for comparison.
  */
 export const summaryDays = (now: Date, position?: Position | null) => {
@@ -61,8 +70,93 @@ export type DaySummary = {
   weather: { min: number; max: number; precipitation: 'dry' | 'rain' | 'snow'; rainfall: number } | null;
 };
 
+/** The visits of a day so far: those that started in its window, before `now`. */
+const visitsOf = (visits: StatsVisit[], window: DayWindow, now: Date) => {
+  const end = Math.min(now.getTime(), window.to.getTime());
+  return visits.filter(({ startedAt }) => {
+    const at = Date.parse(startedAt);
+    return at >= window.from.getTime() && at < end;
+  });
+};
+
+/** The species a visit is drawn as: the one with the most birds. */
+const mainSpecies = ({ species }: StatsVisit) =>
+  species.reduce<{ id: number; birds: number } | null>(
+    (main, item) => (item.birds > (main?.birds ?? 0) ? item : main),
+    null,
+  )?.id ?? null;
+
+export type DayHour = {
+  /** Start of the clock hour. */
+  at: Date;
+  visits: number;
+  /** The hour's visits by main species, the most frequent of the day first; `null` for visits without species. */
+  species: { id: number | null; visits: number }[];
+};
+
 /**
- * The facts of a day (`tellDay` turns them into a text). `data` only contains the visits of one site. A day in
+ * A day hour by hour, for its chart: every clock hour its window touches, each with the visits that started in it,
+ * split by the main species of each visit.
+ */
+export const dayHours = (visits: StatsVisit[], window: DayWindow, now = new Date()): DayHour[] => {
+  const today = visitsOf(visits, window, now);
+  const totals = new Map<number | null, number>();
+  for (const visit of today) totals.set(mainSpecies(visit), (totals.get(mainSpecies(visit)) ?? 0) + 1);
+  const order = [...totals].sort((a, b) => b[1] - a[1]).map(([id]) => id);
+
+  const first = new Date(window.from);
+  first.setMinutes(0, 0, 0);
+  const hours: DayHour[] = [];
+  for (let at = first; at < window.to; at = new Date(at.getTime() + HOUR)) {
+    const inHour = today.filter(visit => {
+      const start = Date.parse(visit.startedAt);
+      return start >= at.getTime() && start < at.getTime() + HOUR;
+    });
+    hours.push({
+      at,
+      visits: inHour.length,
+      species: order.flatMap(id => {
+        const count = inHour.filter(visit => mainSpecies(visit) === id).length;
+        return count ? [{ id, visits: count }] : [];
+      }),
+    });
+  }
+  return hours;
+};
+
+export type DaySpecies = {
+  id: number;
+  name: string;
+  coverId: string | null;
+  /** Visits of the day the species was seen in. */
+  visits: number;
+  /** Seen for the very first time that day. */
+  isNew: boolean;
+};
+
+/** The species of a day, the most seen first. */
+export const daySpecies = (
+  data: Pick<StatsData, 'species' | 'visits'>,
+  window: DayWindow,
+  now = new Date(),
+): DaySpecies[] => {
+  const counts = new Map<number, number>();
+  for (const { species } of visitsOf(data.visits, window, now)) {
+    for (const id of new Set(species.map(item => item.id))) counts.set(id, (counts.get(id) ?? 0) + 1);
+  }
+  return data.species
+    .flatMap(({ id, name, coverId, firstSeenAt }) => {
+      const visits = counts.get(id);
+      const first = Date.parse(firstSeenAt);
+      return visits
+        ? [{ id, name, coverId, visits, isNew: first >= window.from.getTime() && first < window.to.getTime() }]
+        : [];
+    })
+    .sort((a, b) => b.visits - a.visits);
+};
+
+/**
+ * The facts of a day (`dayHeadline` makes a title of what stands out). `data` only contains the visits of one site. A day in
  * progress only counts elapsed time, and is compared with the day before over the same duration.
  */
 export const summarizeDay = (
@@ -143,60 +237,15 @@ export const summarizeDay = (
   };
 };
 
-/** A day's summary as a few sentences, in the language of `t`. */
-export const tellDay = (
-  { visits, species, previousVisits, peak, highlight, weather }: DaySummary,
-  locale: Locale,
-  t: Translate,
-) => {
+/** What stands out in a day, as a title, in the language of `t`. */
+export const dayHeadline = ({ visits, highlight }: DaySummary, t: Translate) => {
   if (!visits) return t('summary.none');
-
-  const compared =
-    previousVisits === null
-      ? ''
-      : visits === previousVisits
-        ? t('summary.sameAsBefore')
-        : t(visits > previousVisits ? 'summary.moreThanBefore' : 'summary.fewerThanBefore', {
-            count: Math.abs(visits - previousVisits),
-          });
-  const sentences = [
-    t('summary.opening', {
-      visits: t('summary.visits', { count: visits }),
-      species: species ? t('summary.ofSpecies', { species: t('summary.speciesCount', { count: species }) }) : '',
-      compared,
-    }),
-  ];
-  if (peak) {
-    sentences.push(
-      t('summary.peak', {
-        from: formatHour(t, peak.hour),
-        to: formatHour(t, peak.hour + 1),
-        visits: t('summary.visits', { count: peak.visits }),
-      }),
-    );
-  }
-
   if (highlight?.kind === 'new') {
-    const names = highlight.species.map(({ name }) => name);
-    sentences.push(t('summary.firstTime', { count: names.length, names: formatList(locale, names) }));
-  } else if (highlight?.kind === 'group') {
-    sentences.push(t('summary.group', { birds: highlight.birds, name: highlight.name }));
-  } else if (highlight) {
-    sentences.push(
-      t('summary.top', { name: highlight.name, visits: t('summary.visits', { count: highlight.visits }) }),
-    );
+    return highlight.species.length === 1
+      ? t('summary.headline.new', { name: highlight.species[0]!.name })
+      : t('summary.headline.newSeveral', { count: highlight.species.length });
   }
-
-  if (weather) {
-    const rain =
-      weather.precipitation === 'rain' && weather.rainfall >= 0.1
-        ? ` (${formatRainfall(locale, weather.rainfall)})`
-        : '';
-    const range =
-      weather.min === weather.max
-        ? formatTemperature(locale, weather.min)
-        : t('summary.range', { min: formatNumber(locale, weather.min), max: formatTemperature(locale, weather.max) });
-    sentences.push(t('summary.weather', { sky: t(`summary.sky.${weather.precipitation}`), rain, range }));
-  }
-  return sentences.join(' ');
+  if (highlight?.kind === 'group') return t('summary.headline.group', { name: highlight.name, birds: highlight.birds });
+  if (highlight) return t('summary.headline.top', { name: highlight.name });
+  return t('summary.visits', { count: visits });
 };

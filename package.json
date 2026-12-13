@@ -21,6 +21,7 @@
     "test:e2e": "nuxt build && playwright test"
   },
   "dependencies": {
+    "@iconify-json/meteocons": "^1.2.5",
     "@intlify/core-base": "^11.4.27",
     "@nuxt/image": "^2.2.1",
     "@nuxt/ui": "4.13.1",

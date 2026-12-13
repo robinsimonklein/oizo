@@ -53,6 +53,10 @@
       class="absolute top-2 right-2"
       @click="toggleFullscreen"
     />
+    <!-- What is happening on the site, over the bottom of the image. -->
+    <div v-if="$slots.default && camera && !fullscreen" class="absolute inset-x-2 bottom-2 flex">
+      <slot />
+    </div>
   </div>
 </template>
 

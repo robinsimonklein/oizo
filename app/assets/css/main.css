@@ -34,6 +34,8 @@
   --species-5: #b9a3d6;
   --species-6: #e39aae;
   --species-other: #c3ccc0;
+  /* The sun on its course. */
+  --sun: #efb23e;
 }
 
 .dark {

@@ -1,7 +1,7 @@
 <template>
   <div
     class="bg-elevated text-dimmed flex shrink-0 items-center justify-center overflow-hidden rounded-md"
-    :class="fill ? 'aspect-square w-full' : 'size-14'"
+    :class="fill ? [wide ? 'aspect-4/3' : 'aspect-square', 'w-full'] : 'size-14'"
   >
     <img
       v-if="detectionId && source"
@@ -21,6 +21,8 @@ const props = withDefaults(
     detectionId: string | null;
     /** Takes all the available width, as a square. */
     fill?: boolean;
+    /** With `fill`: wider than tall. */
+    wide?: boolean;
     /** Where the images are asked for: behind the session, or through a shared link (`/api/public/<token>`). */
     base?: string;
   }>(),

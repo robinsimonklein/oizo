@@ -117,6 +117,21 @@ six, the others in gray), species per day, each species' hours, first sightings 
 headcount and the best image of each species. The overall peak adds up the visits of a site that overlap in time:
 3 blue tits and 2 great tits at the feeder together make 5.
 
+## Today
+
+The home page has two parts. "Right now": the camera of the selected site (otherwise the most recently active one),
+with the visit in progress or the time since the last one written over it, and next to it the site's conditions: the
+sky as a colored icon (Meteocons), the current quarter hour's temperature, wind and humidity, the rain since midnight,
+and the sun on its arc with the time left before it sets or rises. Without a position there are no conditions.
+
+"The day" goes from dawn to dusk (civil twilight: it is light enough for birds a while before sunrise and after
+sunset), from midnight to midnight without a position; until dawn it is still the day before. All sites count together
+when none is selected, with the sun of the site whose camera is shown. Its title is what stands out: species seen for
+the first time, otherwise the largest group of one species, otherwise the most seen species. Under it, the visits
+compared with the day before over the same duration, the species and what is left to review. The chart has one bar
+per clock hour, stacked by the main species of each visit (the one with the most birds), with the twilight tinted and a
+line at the present time; the day's species are shown as portraits whose dot is their color in the chart.
+
 ## Weather and sun
 
 For a placed site, the `weather` task asks [Open-Meteo](https://open-meteo.com) (free, keyless, CC BY 4.0) for the
