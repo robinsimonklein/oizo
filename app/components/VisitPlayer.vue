@@ -49,7 +49,7 @@
       <button
         v-if="!started && !unavailable"
         type="button"
-        class="absolute top-1/2 left-1/2 flex size-14 -translate-1/2 cursor-pointer items-center justify-center rounded-full bg-black/60 text-white backdrop-blur-sm hover:bg-black/75"
+        class="absolute top-1/2 left-1/2 flex size-14 -translate-1/2 cursor-pointer items-center justify-center rounded-full bg-black/60 text-white backdrop-blur-sm hover:bg-black/75 @max-xs:size-10"
         :aria-label="t('player.play')"
         @click="toggle"
       >
@@ -68,8 +68,15 @@
         class="absolute inset-s-2 top-2"
       />
 
-      <!-- Who is on screen right now. -->
-      <ul v-if="started && present.length" class="pointer-events-none absolute inset-s-2 top-2 flex flex-wrap gap-1.5">
+      <!--
+        Who is on screen right now. Not in a small player (floating in a corner of its page), whose image is too small
+        to be covered further: the same goes for the lines of the species and what is less often needed among the
+        controls.
+      -->
+      <ul
+        v-if="started && present.length"
+        class="pointer-events-none absolute inset-s-2 top-2 flex flex-wrap gap-1.5 @max-xs:hidden"
+      >
         <li
           v-for="row in present"
           :key="row.key"
@@ -83,7 +90,7 @@
 
       <!-- The controls, over the bottom of the image: they fade while the video plays untouched. -->
       <div
-        class="dark absolute inset-x-0 bottom-0 bg-linear-to-t from-black/80 to-transparent px-3 pt-10 pb-1.5 text-white transition-opacity duration-200"
+        class="dark absolute inset-x-0 bottom-0 bg-linear-to-t from-black/80 to-transparent px-3 pt-10 pb-1.5 text-white transition-opacity duration-200 @max-xs:px-1.5 @max-xs:pt-6 @max-xs:pb-0.5"
         :class="shown ? '' : 'pointer-events-none opacity-0'"
         @pointerdown="wake"
       >
@@ -110,7 +117,7 @@
           -->
           <div
             class="relative flex flex-col gap-0.5 overflow-hidden rounded-md bg-black/45 py-1 ring-1 ring-white/15"
-            :class="tracks.length ? '' : 'h-1.5 py-0!'"
+            :class="tracks.length ? '@max-xs:h-1.5 @max-xs:py-0!' : 'h-1.5 py-0!'"
           >
             <span
               v-for="(part, index) in loaded"
@@ -122,7 +129,7 @@
             <div
               v-for="row in tracks"
               :key="row.key"
-              class="relative h-1 transition-opacity group-hover/bar:h-1.5"
+              class="relative h-1 transition-opacity group-hover/bar:h-1.5 @max-xs:hidden"
               :class="highlight && row.key !== highlight ? 'opacity-35' : ''"
             >
               <span
@@ -180,17 +187,17 @@
             :aria-label="t(playing ? 'player.pause' : 'player.play')"
             @click="toggle"
           />
-          <span class="px-1 text-sm whitespace-nowrap text-white/70 tabular-nums">
+          <span class="px-1 text-sm whitespace-nowrap text-white/70 tabular-nums @max-xs:text-xs">
             <span class="text-white">{{ clock(current) }}</span> / {{ clock(total) }}
           </span>
           <span class="grow" />
           <UDropdownMenu :items="rates" :content="{ align: 'end' }" :portal="isFullscreen ? (stage ?? true) : true">
             <UButton
+              class="tabular-nums @max-xs:hidden"
               :label="`${rate}×`"
               color="neutral"
               variant="ghost"
               size="sm"
-              class="tabular-nums"
               :aria-label="t('player.speed')"
             />
           </UDropdownMenu>
@@ -199,6 +206,7 @@
             color="neutral"
             variant="ghost"
             size="sm"
+            class="@max-xs:hidden"
             :aria-label="t(muted ? 'player.unmute' : 'player.mute')"
             @click="video && (video.muted = !video.muted)"
           />

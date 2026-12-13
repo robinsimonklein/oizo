@@ -1,41 +1,49 @@
 <template>
-  <!-- Where the frame would begin, unpinned: how far the page went past it says how much the video shrinks. -->
-  <div ref="mark" class="mb-0" aria-hidden="true" />
-  <!--
-    The frame keeps the video's own room in the page, so that nothing below moves while it shrinks; what it leaves
-    uncovered shows, and takes the clicks of, what passes under it.
-  -->
+  <!-- The video's own room in the page, kept while it floats so that nothing below moves. -->
   <div
     ref="frame"
-    class="pointer-events-none sticky z-10 aspect-video max-h-[max(14rem,calc(100dvh-16rem))] w-full"
-    :style="{ top: `-${inset}px` }"
+    class="flex aspect-video max-h-[max(14rem,calc(100dvh-16rem))] w-full items-end justify-start rounded-lg"
+    :class="{ 'bg-elevated/50 p-3': docked }"
   >
+    <!-- Where it went, while it is away: at the bottom, the part of its room still in view. -->
+    <UButton
+      v-if="docked"
+      :label="t('player.bringBack')"
+      icon="i-ph-arrow-up"
+      color="neutral"
+      variant="ghost"
+      @click="bringBack"
+    />
     <div
-      class="bg-default pointer-events-auto flex justify-center"
-      :style="{ paddingTop: `${gap}px`, paddingBottom: `${gap}px` }"
+      ref="float"
+      :class="docked ? 'ring-default fixed z-20 rounded-lg shadow-lg ring' : 'size-full self-start'"
+      :style="docked ? corner : undefined"
     >
-      <div class="max-w-full" :style="{ width: height ? `${(height * 16) / 9}px` : '100%' }">
-        <slot />
-      </div>
+      <slot />
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-// A video that stays at the top of its page as the page scrolls, shrinking with it down to a third of the window (no
-// more than its size on a phone), so that what is below can be looked at with the video in view. It shrinks as much as
-// the page went past it, so it follows the scroll without a jump either way.
-const SHARE = 0.35;
-// Between the pinned video and what passes under it, in pixels.
-const GAP = 12;
+// A video that, once its page has scrolled past it, floats small in the top right corner of the page, over what goes on
+// passing under it, so that what is below can be looked at with the video in view; it goes back to its place when the
+// page comes back up. It moves from one to the other in a short animation.
 
-const mark = useTemplateRef('mark');
+// Floating once less than this share of its room is in view, back in place beyond the other: not one then the other
+// at every pixel around a single limit.
+const AWAY = 0.5;
+const BACK = 0.65;
+// Its width while floating, out of the page's, between two bounds in pixels; its margin from the page's edges.
+const SHARE = 0.4;
+const NARROWEST = 176;
+const WIDEST = 352;
+const MARGIN = 12;
+
+const t = useTranslate();
 const frame = useTemplateRef('frame');
-// The video's height (null: as it comes, before the page is measured), and the margin around it while pinned.
-const height = ref<number | null>(null);
-const gap = ref(0);
-// The scrolling box's own top margin, which a pinned box would otherwise keep: the video is pinned at its very edge.
-const inset = ref(0);
+const float = useTemplateRef('float');
+const docked = ref(false);
+const corner = ref<Record<string, string>>({});
 
 // The page's own scrolling box (the dashboard panel's body), not the window.
 const scroller = ref<HTMLElement | null>(null);
@@ -43,34 +51,65 @@ onMounted(() => {
   let parent = frame.value?.parentElement ?? null;
   while (parent && !/(auto|scroll)/.test(getComputedStyle(parent).overflowY)) parent = parent.parentElement;
   scroller.value = parent;
-  measure();
+  update();
 });
 onBeforeUnmount(() => scroller.value?.style.removeProperty('scroll-padding-top'));
 
-const update = () => {
-  if (!scroller.value || !mark.value || !frame.value) return;
-  const past =
-    scroller.value.getBoundingClientRect().top + scroller.value.clientTop - mark.value.getBoundingClientRect().top;
-  const full = frame.value.clientHeight;
-  const least = Math.min(full, Math.round(window.innerHeight * SHARE));
-  if (past <= 0) {
-    height.value = full;
-    gap.value = 0;
-    scroller.value.style.removeProperty('scroll-padding-top');
-    return;
-  }
-  gap.value = Math.min(GAP, past / 2);
-  height.value = Math.max(least, full - past);
+// The corner of the page's box, inside its scroll bar.
+const place = () => {
+  const box = scroller.value;
+  if (!box) return;
+  const rect = box.getBoundingClientRect();
+  const width = Math.round(Math.min(WIDEST, Math.max(NARROWEST, box.clientWidth * SHARE)));
+  corner.value = {
+    top: `${rect.top + box.clientTop + MARGIN}px`,
+    left: `${rect.left + box.clientLeft + box.clientWidth - MARGIN - width}px`,
+    width: `${width}px`,
+  };
   // What the page brings into view (a row asked about) is not hidden under the video.
-  scroller.value.style.scrollPaddingTop = `${height.value + 2 * gap.value}px`;
+  if (docked.value) box.style.scrollPaddingTop = `${(width * 9) / 16 + 2 * MARGIN}px`;
+  else box.style.removeProperty('scroll-padding-top');
 };
 
-// The margin changes with the window's width.
-const measure = () => {
-  if (scroller.value) inset.value = parseFloat(getComputedStyle(scroller.value).paddingTop) || 0;
-  update();
+// From where it is to where it goes, the same box moved and scaled back (the video keeps playing all along).
+const move = async (next: boolean) => {
+  const element = float.value;
+  if (!element) return;
+  const first = element.getBoundingClientRect();
+  docked.value = next;
+  place();
+  await nextTick();
+  const last = element.getBoundingClientRect();
+  if (!last.width || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  element.animate(
+    [
+      {
+        transformOrigin: 'top left',
+        transform: `translate(${first.left - last.left}px, ${first.top - last.top}px) scale(${first.width / last.width})`,
+      },
+      { transformOrigin: 'top left', transform: 'none' },
+    ],
+    { duration: 280, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' },
+  );
+};
+
+const update = () => {
+  if (!scroller.value || !frame.value) return;
+  const room = frame.value.getBoundingClientRect();
+  const top = scroller.value.getBoundingClientRect().top + scroller.value.clientTop;
+  const seen = room.height ? (room.bottom - top) / room.height : 1;
+  if (!docked.value && seen < AWAY) void move(true);
+  else if (docked.value && seen > BACK) void move(false);
+};
+
+// Up to the video's room: it goes back there.
+const bringBack = () => {
+  if (!scroller.value || !frame.value) return;
+  const top = scroller.value.getBoundingClientRect().top + scroller.value.clientTop;
+  const inset = parseFloat(getComputedStyle(scroller.value).paddingTop) || 0;
+  scroller.value.scrollBy({ top: frame.value.getBoundingClientRect().top - top - inset, behavior: 'smooth' });
 };
 
 useEventListener(scroller, 'scroll', update, { passive: true });
-useResizeObserver(frame, measure);
+useResizeObserver(scroller, () => (place(), update()));
 </script>

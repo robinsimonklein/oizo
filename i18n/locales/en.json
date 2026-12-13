@@ -835,6 +835,7 @@
     "fullscreen": "Full screen",
     "exitFullscreen": "Exit full screen",
     "speed": "Playback speed",
-    "position": "Position in the video"
+    "position": "Position in the video",
+    "bringBack": "Bring the video back"
   }
 }
