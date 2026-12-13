@@ -50,7 +50,13 @@
       <h2 class="text-highlighted text-sm font-medium">{{ t('public.seenSpecies') }}</h2>
       <ul class="grid grid-cols-[repeat(auto-fill,minmax(6rem,1fr))] gap-x-4 gap-y-6">
         <li v-for="species in page.site.species" :key="species.id">
-          <SpeciesPortrait :id="species.id" :name="species.name" :cover-id="species.coverId" :base="base">
+          <SpeciesPortrait
+            :id="species.id"
+            :name="species.name"
+            :cover-id="species.coverId"
+            :rarity="species.rarity"
+            :base="base"
+          >
             {{ t('summary.visits', { count: species.visits }) }}
           </SpeciesPortrait>
         </li>

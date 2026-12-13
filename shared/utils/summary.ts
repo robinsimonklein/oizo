@@ -1,4 +1,6 @@
 import type { Translate } from './locale';
+import { lessRare, rarityAt } from './rarity';
+import type { VisitRarity } from './species';
 import { sunDay } from './sun';
 import { precipitationOf } from './weather';
 import type { StatsData, StatsVisit } from './stats';
@@ -132,24 +134,46 @@ export type DaySpecies = {
   visits: number;
   /** Seen for the very first time that day. */
   isNew: boolean;
+  /** How common it is that day in the sector of the sites it came to, the least rare one kept. */
+  rarity: VisitRarity | null;
 };
 
 /** The species of a day, the most seen first. */
 export const daySpecies = (
-  data: Pick<StatsData, 'species' | 'visits'>,
+  data: Pick<StatsData, 'species' | 'visits'> & Partial<Pick<StatsData, 'sectors'>>,
   window: DayWindow,
   now = new Date(),
 ): DaySpecies[] => {
   const counts = new Map<number, number>();
-  for (const { species } of visitsOf(data.visits, window, now)) {
-    for (const id of new Set(species.map(item => item.id))) counts.set(id, (counts.get(id) ?? 0) + 1);
+  const sites = new Map<number, Set<number>>();
+  for (const { species, siteId } of visitsOf(data.visits, window, now)) {
+    for (const id of new Set(species.map(item => item.id))) {
+      counts.set(id, (counts.get(id) ?? 0) + 1);
+      sites.set(id, (sites.get(id) ?? new Set()).add(siteId));
+    }
   }
+  // Judged at the middle of the day, around each site it came to.
+  const at = new Date((window.from.getTime() + window.to.getTime()) / 2);
+  const rarityOf = (id: number) =>
+    (data.sectors ?? [])
+      .filter(sector => sites.get(id)?.has(sector.siteId))
+      .flatMap(sector => rarityAt(sector.species[id] ?? null, sector.totals, at) ?? [])
+      .sort(lessRare)[0] ?? null;
   return data.species
     .flatMap(({ id, name, coverId, firstSeenAt }) => {
       const visits = counts.get(id);
       const first = Date.parse(firstSeenAt);
       return visits
-        ? [{ id, name, coverId, visits, isNew: first >= window.from.getTime() && first < window.to.getTime() }]
+        ? [
+            {
+              id,
+              name,
+              coverId,
+              visits,
+              isNew: first >= window.from.getTime() && first < window.to.getTime(),
+              rarity: rarityOf(id),
+            },
+          ]
         : [];
     })
     .sort((a, b) => b.visits - a.visits);

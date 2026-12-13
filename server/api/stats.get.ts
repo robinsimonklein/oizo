@@ -5,6 +5,7 @@ import type { StatsData } from '../../shared/utils/stats';
 import { maxSimultaneous } from '../../shared/utils/visit';
 import { siteTable, speciesTable, visitSpeciesTable, visitTable } from '../database/schema';
 import { presenceEnd } from '../utils/grouping';
+import { sectorCounts } from '../utils/seasonal-rarity';
 import { speciesName } from '../utils/species';
 import { weatherBetween } from '../utils/weather';
 
@@ -101,6 +102,10 @@ export default defineHandler(async (event): Promise<StatsData> => {
   return {
     sites,
     weather,
+    sectors: sectorCounts(
+      rows.map(visit => visit.siteId),
+      [...species.keys()],
+    ),
     species: [...species].map(([id, name]) => ({
       id,
       name,

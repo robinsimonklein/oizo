@@ -7,6 +7,7 @@
         :cover-id="item.coverId"
         :color="colors.get(item.id) ?? OTHER_COLOR"
         :is-new="item.isNew"
+        :rarity="item.rarity"
       >
         {{ t('summary.visits', { count: item.visits }) }}
       </SpeciesPortrait>

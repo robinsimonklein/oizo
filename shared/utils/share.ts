@@ -1,3 +1,4 @@
+import type { SpeciesRarity } from './species';
 import { z } from 'zod';
 import type { SiteType } from './site';
 import type { SunMoment } from './sun';
@@ -91,6 +92,8 @@ export type PublicSpecies = {
   visits: number;
   lastSeen: string;
   coverId: string | null;
+  /** How common it is over the year in the site's sector. */
+  rarity: SpeciesRarity | null;
 };
 
 export type PublicSite = {

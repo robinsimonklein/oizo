@@ -15,14 +15,8 @@ import {
   setSiteSpecies,
   updateSpeciesIfMoved,
 } from '../../server/utils/site-species';
-import {
-  MIN_MONTH_TOTAL,
-  monthlyPresence,
-  rarityLevel,
-  seasonalShare,
-  seenSpeciesRarity,
-  visitRarity,
-} from '../../server/utils/seasonal-rarity';
+import { monthlyPresence, seenSpeciesRarity, visitRarity } from '../../server/utils/seasonal-rarity';
+import { MIN_MONTH_TOTAL, rarityLevel, seasonalShare } from '../../shared/utils/rarity';
 import { seedSpecies } from '../../server/utils/species';
 import { classOf, emptyDatabase } from '../helpers';
 
