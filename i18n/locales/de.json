@@ -110,22 +110,11 @@
   "summary": {
     "none": "Noch keine Besuche.",
     "visits": "{count} Besuch | {count} Besuche",
-    "speciesCount": "{count} Art | {count} Arten",
-    "ofSpecies": " von {species}",
-    "sameAsBefore": ", genauso viele wie am Vortag",
-    "moreThanBefore": ", {count} mehr als am Vortag",
-    "fewerThanBefore": ", {count} weniger als am Vortag",
-    "opening": "{visits}{species}{compared}.",
-    "peak": "Höchste Aktivität: zwischen {from} und {to} ({visits}).",
-    "firstTime": "Zum ersten Mal an dieser Stelle: {names}. | Zum ersten Mal an dieser Stelle: {names}.",
-    "group": "Bis zu {birds} Vögel gleichzeitig: {name}.",
-    "top": "Am häufigsten gesehene Art: {name} ({visits}).",
-    "range": "von {min} bis {max}",
-    "weather": "Wetter: {sky}{rain}, {range}.",
-    "sky": {
-      "dry": "trocken",
-      "rain": "Regen",
-      "snow": "Schnee"
+    "headline": {
+      "new": "{name}, zum ersten Mal",
+      "newSeveral": "{count} neue Arten",
+      "group": "{name}, bis zu {birds} gleichzeitig",
+      "top": "{name} an der Spitze"
     }
   },
   "weather": {
@@ -643,10 +632,27 @@
   },
   "today": {
     "bestImage": "Das beste Bild des Tages",
-    "summaryTitle": "Der Tag · {day}",
     "unconfigured": "Frigate ist noch nicht mit Oizo verbunden.",
     "configure": "Einrichten",
-    "latest": "Letzte Besuche"
+    "latest": "Letzte Besuche",
+    "now": "Im Moment",
+    "conditions": {
+      "title": "Bedingungen: {site}",
+      "wind": "Wind",
+      "humidity": "Luftfeuchtigkeit",
+      "rain": "Regen heute",
+      "sunrise": "Sonnenaufgang",
+      "sunset": "Sonnenuntergang"
+    },
+    "peak": "Höhepunkt zwischen {from} und {to} ({visits})",
+    "species": "Arten des Tages",
+    "allVisits": "Alle Besuche",
+    "lastVisit": "Letzter Besuch vor {gap}",
+    "compared": {
+      "same": "genauso viele wie am Vortag",
+      "more": "{count} mehr als am Vortag",
+      "fewer": "{count} weniger als am Vortag"
+    }
   },
   "stats": {
     "weekGridCaption": "Besuche nach Wochentag und Uhrzeit",

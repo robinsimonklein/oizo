@@ -110,22 +110,11 @@
   "summary": {
     "none": "Aucune visite pour le moment.",
     "visits": "{count} visite | {count} visites",
-    "speciesCount": "{count} espèce | {count} espèces",
-    "ofSpecies": " de {species}",
-    "sameAsBefore": ", autant que la veille",
-    "moreThanBefore": ", {count} de plus que la veille",
-    "fewerThanBefore": ", {count} de moins que la veille",
-    "opening": "{visits}{species}{compared}.",
-    "peak": "Le pic d’activité : entre {from} et {to} ({visits}).",
-    "firstTime": "Première fois sur ce site : {names}. | Premières fois sur ce site : {names}.",
-    "group": "Jusqu’à {birds} oiseaux ensemble : {name}.",
-    "top": "L’espèce la plus vue : {name} ({visits}).",
-    "range": "de {min} à {max}",
-    "weather": "Temps : {sky}{rain}, {range}.",
-    "sky": {
-      "dry": "sec",
-      "rain": "pluie",
-      "snow": "neige"
+    "headline": {
+      "new": "{name}, pour la première fois",
+      "newSeveral": "{count} nouvelles espèces",
+      "group": "{name}, jusqu’à {birds} à la fois",
+      "top": "{name} en tête"
     }
   },
   "weather": {
@@ -643,10 +632,27 @@
   },
   "today": {
     "bestImage": "La plus belle image de la journée",
-    "summaryTitle": "La journée · {day}",
     "unconfigured": "Frigate n’est pas encore relié à Oizo.",
     "configure": "Configurer",
-    "latest": "Dernières visites"
+    "latest": "Dernières visites",
+    "now": "En ce moment",
+    "conditions": {
+      "title": "Conditions : {site}",
+      "wind": "Vent",
+      "humidity": "Humidité",
+      "rain": "Pluie du jour",
+      "sunrise": "Lever du soleil",
+      "sunset": "Coucher du soleil"
+    },
+    "peak": "Pic entre {from} et {to} ({visits})",
+    "species": "Espèces du jour",
+    "allVisits": "Toutes les visites",
+    "lastVisit": "Dernière visite il y a {gap}",
+    "compared": {
+      "same": "autant que la veille",
+      "more": "{count} de plus que la veille",
+      "fewer": "{count} de moins que la veille"
+    }
   },
   "stats": {
     "weekGridCaption": "Visites par jour de la semaine et par heure",

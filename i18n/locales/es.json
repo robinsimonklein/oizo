@@ -110,22 +110,11 @@
   "summary": {
     "none": "Aún no hay visitas.",
     "visits": "{count} visita | {count} visitas",
-    "speciesCount": "{count} especie | {count} especies",
-    "ofSpecies": " de {species}",
-    "sameAsBefore": ", las mismas que el día anterior",
-    "moreThanBefore": ", {count} más que el día anterior",
-    "fewerThanBefore": ", {count} menos que el día anterior",
-    "opening": "{visits}{species}{compared}.",
-    "peak": "Pico de actividad: entre las {from} y las {to} ({visits}).",
-    "firstTime": "Primera vez en este lugar: {names}. | Primera vez en este lugar: {names}.",
-    "group": "Hasta {birds} aves juntas: {name}.",
-    "top": "Especie más vista: {name} ({visits}).",
-    "range": "de {min} a {max}",
-    "weather": "Tiempo: {sky}{rain}, {range}.",
-    "sky": {
-      "dry": "seco",
-      "rain": "lluvia",
-      "snow": "nieve"
+    "headline": {
+      "new": "{name}, por primera vez",
+      "newSeveral": "{count} especies nuevas",
+      "group": "{name}, hasta {birds} a la vez",
+      "top": "{name} en cabeza"
     }
   },
   "weather": {
@@ -643,10 +632,27 @@
   },
   "today": {
     "bestImage": "La mejor imagen del día",
-    "summaryTitle": "El día · {day}",
     "unconfigured": "Frigate aún no está enlazado con Oizo.",
     "configure": "Configurar",
-    "latest": "Últimas visitas"
+    "latest": "Últimas visitas",
+    "now": "Ahora mismo",
+    "conditions": {
+      "title": "Condiciones: {site}",
+      "wind": "Viento",
+      "humidity": "Humedad",
+      "rain": "Lluvia de hoy",
+      "sunrise": "Amanecer",
+      "sunset": "Atardecer"
+    },
+    "peak": "Pico entre {from} y {to} ({visits})",
+    "species": "Especies del día",
+    "allVisits": "Todas las visitas",
+    "lastVisit": "Última visita hace {gap}",
+    "compared": {
+      "same": "las mismas que el día anterior",
+      "more": "{count} más que el día anterior",
+      "fewer": "{count} menos que el día anterior"
+    }
   },
   "stats": {
     "weekGridCaption": "Visitas por día de la semana y hora",
