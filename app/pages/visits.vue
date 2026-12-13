@@ -30,14 +30,22 @@
 
         <UEmpty v-else-if="!days.length" icon="i-ph-list-bullets" :description="t('visits.none')" />
 
-        <section v-for="day in days" v-else :key="day.key" class="space-y-2">
-          <h2 class="text-muted text-xs font-medium"><DayLabel :at="day.visits[0]!.startedAt" /></h2>
-          <ul class="divide-default border-default divide-y overflow-hidden rounded-lg border">
-            <li v-for="visit in day.visits" :key="visit.id">
-              <VisitRow :visit="visit" />
-            </li>
-          </ul>
-        </section>
+        <div v-else class="space-y-6">
+          <section v-for="day in days" :key="day.key" class="space-y-1">
+            <header class="flex items-baseline justify-between gap-2 px-1">
+              <h2 class="text-highlighted text-sm font-medium"><DayLabel :at="day.visits[0]!.startedAt" /></h2>
+              <p class="text-muted text-xs tabular-nums">
+                {{ t('summary.visits', { count: day.visits.length }) }}
+                <template v-if="day.species"> · {{ t('summary.species', { count: day.species }) }}</template>
+              </p>
+            </header>
+            <ul class="-mx-1">
+              <li v-for="visit in day.visits" :key="visit.id">
+                <VisitRow :visit="visit" />
+              </li>
+            </ul>
+          </section>
+        </div>
       </template>
     </UDashboardPanel>
 
@@ -87,13 +95,17 @@ watchEffect(() => {
   navigateTo({ path: `/visits/${latest.id}`, query: route.query }, { replace: true });
 });
 
+// The visits day by day, with how many species each day saw (among the visits listed).
 const days = computed(() => {
-  const groups: { key: string; visits: Visit[] }[] = [];
+  const groups: { key: string; visits: Visit[]; species: number }[] = [];
   for (const visit of visits.value) {
     // The day in the browser's time zone.
     const key = new Date(visit.startedAt).toDateString();
-    if (groups.at(-1)?.key !== key) groups.push({ key, visits: [] });
+    if (groups.at(-1)?.key !== key) groups.push({ key, visits: [], species: 0 });
     groups.at(-1)!.visits.push(visit);
+  }
+  for (const group of groups) {
+    group.species = new Set(group.visits.flatMap(visit => visit.species.flatMap(item => item.id ?? []))).size;
   }
   return groups;
 });

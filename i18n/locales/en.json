@@ -109,6 +109,7 @@
   "summary": {
     "none": "No visits yet.",
     "visits": "{count} visit | {count} visits",
+    "species": "{count} species | {count} species",
     "headline": {
       "new": "{name}, for the first time",
       "newSeveral": "{count} new species",
@@ -312,6 +313,7 @@
     "loadFailed": "Could not load the species.",
     "empty": "The species seen will make up your notebook here.",
     "seen": "{count} species seen | {count} species seen",
+    "since": "Since {day}",
     "sorts": {
       "visits": "Most seen",
       "recent": "Recent",

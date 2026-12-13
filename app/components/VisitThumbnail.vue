@@ -1,7 +1,7 @@
 <template>
   <div
     class="bg-elevated text-dimmed flex shrink-0 items-center justify-center overflow-hidden rounded-md"
-    :class="fill ? [wide ? 'aspect-4/3' : 'aspect-square', 'w-full'] : 'size-14'"
+    :class="fill ? [wide ? 'aspect-4/3' : 'aspect-square', 'w-full'] : 'size-16'"
   >
     <img
       v-if="detectionId && source"

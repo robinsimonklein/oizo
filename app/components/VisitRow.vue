@@ -1,7 +1,7 @@
 <template>
   <ULink
     :to="{ path: `/visits/${visit.id}`, query }"
-    class="hover:bg-muted flex items-center gap-3 rounded-none p-3 -outline-offset-3"
+    class="hover:bg-muted flex items-center gap-3 rounded-lg p-2 -outline-offset-2"
     active-class="bg-elevated"
   >
     <VisitThumbnails :covers="visit.species.map(item => item.coverId)" :fallback="visit.coverId" />
@@ -21,8 +21,7 @@
         · {{ visit.site }}
       </p>
     </div>
-    <UBadge v-if="!visit.endedAt" :label="t('visits.inProgress')" variant="subtle" />
-    <UBadge v-else-if="visit.toReview" :label="t('visits.toReview')" color="warning" variant="subtle" />
+    <VisitState :visit="visit" class="shrink-0" />
   </ULink>
 </template>
 

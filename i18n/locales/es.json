@@ -109,6 +109,7 @@
   "summary": {
     "none": "Aún no hay visitas.",
     "visits": "{count} visita | {count} visitas",
+    "species": "{count} especie | {count} especies",
     "headline": {
       "new": "{name}, por primera vez",
       "newSeveral": "{count} especies nuevas",
@@ -312,6 +313,7 @@
     "loadFailed": "No se han podido cargar las especies.",
     "empty": "Las especies vistas formarán aquí tu cuaderno.",
     "seen": "{count} especie vista | {count} especies vistas",
+    "since": "Desde el {day}",
     "sorts": {
       "visits": "Más vistas",
       "recent": "Recientes",

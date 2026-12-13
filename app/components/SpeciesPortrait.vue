@@ -1,0 +1,34 @@
+<template>
+  <NuxtLink :to="`/species/${id}`" class="group block text-center" :aria-current="active ? 'page' : undefined">
+    <div class="relative">
+      <div
+        class="overflow-hidden rounded-full ring-offset-2 ring-offset-(--ui-bg)"
+        :class="{ 'ring-primary ring-2': active }"
+      >
+        <VisitThumbnail :detection-id="coverId" fill class="transition-transform group-hover:scale-105" />
+      </div>
+      <UBadge v-if="isNew" :label="t('stats.new')" size="sm" class="absolute top-0 left-0" />
+    </div>
+    <p class="text-highlighted mt-2 line-clamp-2 text-sm leading-tight font-medium" :title="name">
+      <span v-if="color" class="me-1 inline-block size-2 rounded-full" :style="{ background: color }" />{{ name }}
+    </p>
+    <p class="text-muted mt-0.5 text-xs"><slot /></p>
+  </NuxtLink>
+</template>
+
+<script setup lang="ts">
+// A species as a round portrait, its name under it and a line of its own (visits, last seen…).
+defineProps<{
+  id: number;
+  name: string;
+  coverId: string | null;
+  /** Its color in the charts next to it, as a dot before the name. */
+  color?: string;
+  /** Seen for the very first time. */
+  isNew?: boolean;
+  /** The species whose page is open. */
+  active?: boolean;
+}>();
+
+const t = useTranslate();
+</script>
