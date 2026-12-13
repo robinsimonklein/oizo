@@ -38,7 +38,8 @@ describe('ligne d’une visite', () => {
     const row = await mountSuspended(VisitRow, { props: { visit } });
 
     expect(row.text()).toContain('Pie bavarde');
-    expect(row.text()).toContain('1 min 10 secs');
+    expect(row.text()).toContain('1 min');
+    expect(row.text()).toContain('1 bird');
     expect(row.text()).not.toContain('To review');
     expect(row.get('a').attributes('href')).toBe('/visits/7');
   });

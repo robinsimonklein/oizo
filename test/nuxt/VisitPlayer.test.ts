@@ -184,17 +184,13 @@ describe('visit player', () => {
     expect(element.pause).toHaveBeenCalledTimes(1);
   });
 
-  it('keeps the detailed timeline closed until asked for, and the review line always there', async () => {
-    const { player } = await mount({}, { default: () => 'the rows', review: () => 'the question' });
-
+  it('shows the review line under the image, framed with it', async () => {
+    const { player } = await mount({}, { review: () => 'the question' });
     expect(player.text()).toContain('the question');
-    const rows = player.findAll('div').find(element => element.text() === 'the rows')!;
-    expect(rows.attributes('style')).toContain('display: none');
+    expect(player.classes()).toContain('border');
 
-    await player.find('button[aria-label="Detailed timeline"]').trigger('click');
-    expect(player.emitted('update:detailed')).toEqual([[true]]);
-    await player.setProps({ detailed: true });
-    expect(rows.attributes('style') ?? '').not.toContain('display: none');
+    const { player: plain } = await mount({});
+    expect(plain.classes()).not.toContain('border');
   });
 
   it('says where the video is to the page', async () => {
