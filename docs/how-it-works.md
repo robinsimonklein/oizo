@@ -97,7 +97,7 @@ Species names: [IOC World Bird List](https://worldbirdnames.org) 15.2, CC BY 3.0
 ## Correcting and sorting
 
 A visit with a species to review asks about it in that species' row under its video, one species at a time (another
-species to review is asked about from its own row): the birds concerned as the model saw them (a click plays the video from the bird's arrival), then the
+species to review is asked about from its own row): the birds concerned as the model saw them (a click plays the video from 2 s before the bird's arrival, which often tells it apart), then the
 model's species, which "That's right" confirms. A menu holds its other guesses and the most frequent species on the
 site, which correct it in one gesture, the palette to pick another, and "Not a bird". Each species comes with a picture
 to compare with: one
