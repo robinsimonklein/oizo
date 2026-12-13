@@ -36,6 +36,16 @@
             </template>
           </SettingsRows>
         </section>
+
+        <!-- Signing out stands apart, last and in red: it is not a setting. On phones, a card of its own. -->
+        <UButton
+          :label="t('account.signOut')"
+          icon="i-ph-sign-out"
+          color="error"
+          variant="ghost"
+          class="max-md:border-default max-md:bg-default w-full max-md:h-12 max-md:justify-center max-md:rounded-lg max-md:border max-md:text-[0.9375rem] md:px-2.5"
+          @click="signOut"
+        />
       </template>
     </UDashboardPanel>
 
@@ -67,7 +77,6 @@ const sections = computed<SettingsRow[]>(() => [
 const account = computed<SettingsRow[]>(() => [
   { label: t('settings.notifications.title'), icon: 'i-ph-bell', to: '/settings/notifications' },
   { label: t('account.changePassword'), icon: 'i-ph-key', onSelect: () => (passwordOpen.value = true) },
-  { label: t('account.signOut'), icon: 'i-ph-sign-out', onSelect: signOut },
 ]);
 
 const choices = computed(() => [
