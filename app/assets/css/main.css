@@ -24,6 +24,8 @@
   --ui-text-muted: #6b7a70;
   --ui-text-dimmed: #93a097;
   --ui-text-inverted: #fcfdfb;
+  /* Peach, the palette's second color: warnings, and what stands out (favorites). */
+  --ui-warning: #c2663c;
   /* Species colors in stacked charts, then the gray used for the others. */
   --species-1: #7fb294;
   --species-2: #f2a886;
@@ -49,6 +51,7 @@
   --ui-text-muted: #8a9a8f;
   --ui-text-dimmed: #5f6e64;
   --ui-text-inverted: #131a16;
+  --ui-warning: #f6b89a;
 }
 
 /* Text of a task in progress (identification…): a shimmer runs across it. */
