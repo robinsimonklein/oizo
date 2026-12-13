@@ -19,11 +19,11 @@
         />
       </div>
       <UBadge v-if="isNew" :label="t('stats.new')" size="sm" class="absolute top-0 left-0" />
-      <!-- Only an uncommon or rare species in its sector is marked. -->
+      <!-- Only an uncommon or rare species in its sector is marked; out of season if it is common there the rest of the year. -->
       <UBadge
-        v-if="rarity && rarity !== 'common'"
-        :label="t(`rarity.${rarity}`)"
-        :color="RARITY_COLORS[rarity]"
+        v-if="rarity && rarity.level !== 'common'"
+        :label="t(rarity.outOfSeason ? 'rarity.outOfSeason' : `rarity.${rarity.level}`)"
+        :color="RARITY_COLORS[rarity.level]"
         size="sm"
         class="absolute -bottom-1 left-1/2 -translate-x-1/2 whitespace-nowrap"
         data-rarity
@@ -46,8 +46,8 @@ defineProps<{
   color?: string;
   /** Seen for the very first time. */
   isNew?: boolean;
-  /** How common it is over the year in the sector of its sites. */
-  rarity?: RarityLevel | null;
+  /** How common it is in the sector of its sites, over the year or on a day. */
+  rarity?: (SpeciesRarity & { outOfSeason?: boolean }) | null;
   /** The species whose page is open. */
   active?: boolean;
   /** Through a shared link (`/api/public/<token>`): its images asked for there, and no page to lead to. */

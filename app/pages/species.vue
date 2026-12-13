@@ -37,7 +37,7 @@
                 :id="item.id"
                 :name="item.name"
                 :cover-id="item.coverId"
-                :rarity="item.rarity?.level"
+                :rarity="item.rarity"
                 :active="String(item.id) === openId"
               >
                 <span v-if="sort === 'recent'" class="inline-block first-letter:uppercase">{{ lastSeen(item) }}</span>

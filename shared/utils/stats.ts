@@ -81,7 +81,15 @@ export type StatsData = {
   weather: StatsWeather[];
   /** The placed sites, for the sun. */
   sites: StatsSite[];
+  /** What GBIF said around the sites about the species, to tell how common they are on a day (`rarityAt`). */
+  sectors: StatsSector[];
 };
+
+/**
+ * Bird observations around a site month by month (January first), and those of each species; a species GBIF never
+ * saw there is missing.
+ */
+export type StatsSector = { siteId: number; totals: number[]; species: Record<number, number[]> };
 
 export type Period = 'week' | 'month' | 'season';
 

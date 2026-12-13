@@ -180,8 +180,26 @@ describe('titre, heures et espèces', () => {
       visit('2026-12-09T09:40:00', 1),
     ];
     expect(daySpecies({ species: [pinson, mesange, sittelle], visits }, days.window, now)).toEqual([
-      { id: 1, name: 'Mésange bleue', coverId: null, visits: 2, isNew: false },
-      { id: 2, name: 'Pinson des arbres', coverId: null, visits: 1, isNew: true },
+      { id: 1, name: 'Mésange bleue', coverId: null, visits: 2, isNew: false, rarity: null },
+      { id: 2, name: 'Pinson des arbres', coverId: null, visits: 1, isNew: true, rarity: null },
     ]);
+  });
+
+  it('dit si une espèce du jour est rare dans le secteur ce jour-là, ou hors saison', () => {
+    const visits = [visit('2026-12-09T09:10:00', 1), visit('2026-12-09T09:20:00', 2)];
+    const totals = Array(12).fill(1000);
+    // The blue tit common all year; the chaffinch common, but never seen around the site in winter.
+    const sectors = [
+      {
+        siteId: 1,
+        totals,
+        species: { 1: Array(12).fill(50), 2: [0, 0, 50, 50, 50, 50, 50, 50, 50, 50, 0, 0] },
+      },
+    ];
+    const rarity = new Map(
+      daySpecies({ species: [pinson, mesange], visits, sectors }, days.window, now).map(item => [item.id, item.rarity]),
+    );
+    expect(rarity.get(1)).toEqual({ level: 'common', share: expect.closeTo(0.05), outOfSeason: false });
+    expect(rarity.get(2)).toEqual({ level: 'rare', share: 0, outOfSeason: true });
   });
 });

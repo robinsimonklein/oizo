@@ -218,6 +218,7 @@ export const publicSite = async (share: ShareRow, locale: Locale = DEFAULT_LOCAL
     lastSeen: (share.showTimes ? new Date(item.lastSeen) : dayOf(new Date(item.lastSeen))).toISOString(),
     // An image pinned by hand may come from another site: only this site's images are shown.
     coverId: speciesImages(item.id, 1, site.id)[0]?.detectionId ?? null,
+    rarity: item.rarity,
   }));
   const visits = (await findVisits({ siteId: site.id }, locale))
     .filter(visit => visit.species.some(item => item.id !== null))
