@@ -18,3 +18,9 @@ export const routeId = async (event: H3Event, name = 'id'): Promise<number> => {
 
 /** The site of the query (`?site=<id>`): `undefined` for all of them. */
 export const siteQuery = async (event: H3Event) => (await getValidatedQuery(event, siteQuerySchema)).site;
+
+/**
+ * For `readValidatedBody` and `getValidatedQuery`: refuses what does not match with a 400 that says `key` in the
+ * language of the request, instead of the list of what is wrong.
+ */
+export const refusedAs = (event: H3Event, key: string) => ({ onError: () => httpError(event, 400, key) });

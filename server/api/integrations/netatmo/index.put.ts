@@ -1,4 +1,4 @@
-import { defineHandler, readBody } from 'nitro/h3';
+import { defineHandler, readValidatedBody } from 'nitro/h3';
 import { z } from 'zod';
 import { integrationsStatus } from '../../../utils/integrations';
 import { saveNetatmoCredentials } from '../../../utils/integrations/netatmo';
@@ -12,8 +12,7 @@ const bodySchema = z.object({
 /** Saves the client id and secret of the person's Netatmo app. */
 export default defineHandler(async event => {
   await requireAdmin(event);
-  const body = bodySchema.safeParse(await readBody(event));
-  if (!body.success) throw httpError(event, 400, 'errors.netatmoCredentials');
-  saveNetatmoCredentials(body.data);
+  const body = await readValidatedBody(event, bodySchema, refusedAs(event, 'errors.netatmoCredentials'));
+  saveNetatmoCredentials(body);
   return integrationsStatus(event);
 });

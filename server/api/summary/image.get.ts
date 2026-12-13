@@ -1,4 +1,4 @@
-import { defineHandler, getQuery } from 'nitro/h3';
+import { defineHandler, getValidatedQuery } from 'nitro/h3';
 import { z } from 'zod';
 import { bestImage } from '../../utils/summary';
 
@@ -8,8 +8,7 @@ const querySchema = siteQuerySchema.extend({ from: z.coerce.date(), to: z.coerce
 export default defineHandler(async event => {
   await requireSession(event);
 
-  const query = querySchema.safeParse(getQuery(event));
-  if (!query.success) throw httpError(event, 400, 'errors.periodInvalid');
+  const query = await getValidatedQuery(event, querySchema, refusedAs(event, 'errors.periodInvalid'));
 
-  return { image: bestImage(query.data.from, query.data.to, query.data.site) };
+  return { image: bestImage(query.from, query.to, query.site) };
 });

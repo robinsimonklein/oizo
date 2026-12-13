@@ -1,4 +1,4 @@
-import { defineHandler, readBody } from 'nitro/h3';
+import { defineHandler, readValidatedBody } from 'nitro/h3';
 import { z } from 'zod';
 import { dismissVisit } from '../../../utils/visit-actions';
 
@@ -9,10 +9,9 @@ const bodySchema = z.object({ from: z.number().int().positive().nullable().optio
 export default defineHandler(async event => {
   await requireSession(event);
 
-  const body = bodySchema.safeParse(await readBody(event).catch(() => undefined));
-  if (!body.success) throw httpError(event, 400, 'errors.choiceInvalid');
+  const body = await readValidatedBody(event, bodySchema, refusedAs(event, 'errors.choiceInvalid'));
 
-  if (!dismissVisit(await routeId(event), body.data?.from)) {
+  if (!dismissVisit(await routeId(event), body?.from)) {
     throw httpError(event, 404, 'errors.visitNotFound');
   }
   return { ok: true };

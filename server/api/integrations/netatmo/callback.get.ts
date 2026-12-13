@@ -1,4 +1,4 @@
-import { defineHandler, getQuery, redirect } from 'nitro/h3';
+import { defineHandler, getValidatedQuery, redirect } from 'nitro/h3';
 import { z } from 'zod';
 import { connectNetatmo } from '../../../utils/integrations/netatmo';
 
@@ -10,7 +10,7 @@ const querySchema = z.object({ code: text, state: text, error: text });
 export default defineHandler(async event => {
   await requireAdmin(event);
   try {
-    await connectNetatmo(querySchema.parse(getQuery(event)));
+    await connectNetatmo(await getValidatedQuery(event, querySchema));
     return redirect('/settings/integrations?netatmo=connected');
   } catch (failure) {
     const message = errorMessage(failure, translatorFor(event));
