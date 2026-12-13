@@ -1,12 +1,6 @@
-import { eq } from 'drizzle-orm';
-import { beforeEach, describe, expect, it } from 'vitest';
-import { detectionTable, speciesTable, visitTable } from '../../server/database/schema';
-import { useDrizzle } from '../../server/utils/drizzle';
-import { ingestDetection } from '../../server/utils/ingest';
-import { seedSpecies } from '../../server/utils/species';
+import { describe, expect, it } from 'vitest';
 import { translator } from '../../server/utils/i18n';
-import { bestImage } from '../../server/utils/summary';
-import { at, detection, emptyDatabase, identifyAs, plain } from '../helpers';
+import { plain } from '../helpers';
 import { dayHeadline, dayHours, daySpecies, dayWindow, summarizeDay, summaryDays } from '../../shared/utils/summary';
 import type { Locale } from '../../shared/utils/locale';
 
@@ -189,29 +183,5 @@ describe('titre, heures et espèces', () => {
       { id: 1, name: 'Mésange bleue', coverId: null, visits: 2, isNew: false },
       { id: 2, name: 'Pinson des arbres', coverId: null, visits: 1, isNew: true },
     ]);
-  });
-});
-
-describe('plus belle image', () => {
-  beforeEach(() => {
-    emptyDatabase();
-    seedSpecies();
-  });
-
-  const add = (id: string, from: number, speciesScore: number) => {
-    ingestDetection(detection(id, from, from + 10));
-    identifyAs(id, useDrizzle().select().from(speciesTable).limit(1).get()!.id, speciesScore);
-  };
-
-  it('prend l’oiseau le mieux reconnu de la période, un favori d’abord', () => {
-    add('a', 0, 0.8);
-    add('b', 600, 0.95);
-    expect(bestImage(at(-60), at(3600))?.detectionId).toBe('b');
-    expect(bestImage(at(-60), at(300))?.detectionId).toBe('a');
-    expect(bestImage(at(7200), at(9000))).toBeNull();
-
-    const visit = useDrizzle().select().from(detectionTable).where(eq(detectionTable.id, 'a')).get()!.visitId!;
-    useDrizzle().update(visitTable).set({ favoriteAt: new Date() }).where(eq(visitTable.id, visit)).run();
-    expect(bestImage(at(-60), at(3600))?.detectionId).toBe('a');
   });
 });

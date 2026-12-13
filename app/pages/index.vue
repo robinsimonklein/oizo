@@ -40,52 +40,38 @@
 
             <!-- The day: what stands out, its figures, its hours and its species. -->
             <section class="space-y-6">
-              <header class="flex items-start gap-4">
-                <div class="min-w-0 grow">
-                  <p class="text-muted text-sm">
-                    <template v-if="!isToday"><DayLabel :at="days.window.from" /> · </template>
-                    <NuxtTime
-                      :datetime="days.window.from"
-                      :locale="intlLocale"
-                      weekday="long"
-                      day="numeric"
-                      month="long"
-                      class="inline-block first-letter:uppercase"
-                    />
-                    <template v-if="selected"> · {{ selected.name }}</template>
-                  </p>
-                  <h2 class="text-highlighted mt-1 text-2xl font-semibold tracking-tight text-balance sm:text-3xl">
-                    <template v-if="summary">{{ dayHeadline(summary) }}</template>
-                    <USkeleton v-else class="h-8 w-64" />
-                  </h2>
-                  <dl v-if="summary?.visits" class="mt-4 flex flex-wrap gap-x-8 gap-y-3">
-                    <component
-                      :is="figure.to ? NuxtLink : 'div'"
-                      v-for="figure in figures"
-                      :key="figure.label"
-                      :to="figure.to"
-                      class="flex flex-col-reverse"
-                    >
-                      <dd class="flex items-baseline gap-2">
-                        <span class="text-highlighted text-2xl font-semibold tabular-nums">{{ figure.value }}</span>
-                        <span v-if="figure.note" class="text-muted text-sm">{{ figure.note }}</span>
-                      </dd>
-                      <dt class="text-muted text-sm">{{ figure.label }}</dt>
-                    </component>
-                  </dl>
-                </div>
-                <NuxtLink
-                  v-if="image"
-                  :to="`/visits/${image.visitId}`"
-                  class="bg-elevated block aspect-square w-24 shrink-0 overflow-hidden rounded-lg sm:w-32"
-                >
-                  <img
-                    :src="`/api/detections/${image.detectionId}/${cropFailed ? 'thumbnail.webp' : 'crop.jpg'}`"
-                    :alt="t('today.bestImage')"
-                    class="size-full object-cover"
-                    @error="cropFailed = true"
+              <header>
+                <p class="text-muted text-sm">
+                  <template v-if="!isToday"><DayLabel :at="days.window.from" /> · </template>
+                  <NuxtTime
+                    :datetime="days.window.from"
+                    :locale="intlLocale"
+                    weekday="long"
+                    day="numeric"
+                    month="long"
+                    class="inline-block first-letter:uppercase"
                   />
-                </NuxtLink>
+                  <template v-if="selected"> · {{ selected.name }}</template>
+                </p>
+                <h2 class="text-highlighted mt-1 text-2xl font-semibold tracking-tight text-balance sm:text-3xl">
+                  <template v-if="summary">{{ dayHeadline(summary) }}</template>
+                  <USkeleton v-else class="h-8 w-64" />
+                </h2>
+                <dl v-if="summary?.visits" class="mt-4 flex flex-wrap gap-x-8 gap-y-3">
+                  <component
+                    :is="figure.to ? NuxtLink : 'div'"
+                    v-for="figure in figures"
+                    :key="figure.label"
+                    :to="figure.to"
+                    class="flex flex-col-reverse"
+                  >
+                    <dd class="flex items-baseline gap-2">
+                      <span class="text-highlighted text-2xl font-semibold tabular-nums">{{ figure.value }}</span>
+                      <span v-if="figure.note" class="text-muted text-sm">{{ figure.note }}</span>
+                    </dd>
+                    <dt class="text-muted text-sm">{{ figure.label }}</dt>
+                  </component>
+                </dl>
               </header>
 
               <template v-if="summary?.visits && stats">
@@ -179,17 +165,12 @@ const { data: stats, refresh: refreshStats } = useFetch<StatsData>('/api/stats',
   server: false,
 });
 const from = computed(() => days.value.window.from.toISOString());
-const to = computed(() => days.value.window.to.toISOString());
 const { data: dayVisits, refresh: refreshDay } = useFetch<Visit[]>('/api/visits', {
   key: 'today-visits',
   query: { since: from, site },
   server: false,
   default: () => [],
 });
-const { data: best, refresh: refreshImage } = useFetch<{ image: { detectionId: string; visitId: number } | null }>(
-  '/api/summary/image',
-  { key: 'today-image', query: { from, to, site }, server: false },
-);
 const {
   data: visits,
   error,
@@ -233,14 +214,6 @@ const figures = computed(() => {
   ];
 });
 
-const image = computed(() => (summary.value?.visits ? best.value?.image : null));
-// The crop on the bird, Frigate's thumbnail when there is none.
-const cropFailed = ref(false);
-watch(
-  () => image.value?.detectionId,
-  () => (cropFailed.value = false),
-);
-
 // Rain since midnight on the site, from its weather hours.
 const rainfall = computed(() => {
   if (!stats.value || !placed.value) return null;
@@ -272,8 +245,5 @@ useRefresh(() => {
   refreshDay();
   refreshLatest();
 }, 30_000);
-useRefresh(() => {
-  refreshImage();
-  refreshWeather();
-}, 5 * 60_000);
+useRefresh(refreshWeather, 5 * 60_000);
 </script>

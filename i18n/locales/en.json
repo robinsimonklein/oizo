@@ -54,7 +54,6 @@
     "choiceInvalid": "Invalid choice.",
     "siteOrSpeciesNotFound": "Site or species not found.",
     "gbifUnavailable": "GBIF is not responding: {message}",
-    "periodInvalid": "Invalid period.",
     "readOnly": "Frigate is read-only: no notification is sent.",
     "pushNotDelivered": "No device received the test.",
     "frigateNotConfigured": "Frigate is not configured.",
@@ -631,7 +630,6 @@
     "importFailed": "The import failed."
   },
   "today": {
-    "bestImage": "The best image of the day",
     "unconfigured": "Frigate is not linked to Oizo yet.",
     "configure": "Set up",
     "latest": "Latest visits",

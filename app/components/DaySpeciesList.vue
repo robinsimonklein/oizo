@@ -3,8 +3,8 @@
     <li v-for="item in species" :key="item.id">
       <NuxtLink :to="`/species/${item.id}`" class="group block text-center">
         <div class="relative">
-          <div class="overflow-hidden rounded-full transition-transform group-hover:scale-105">
-            <VisitThumbnail :detection-id="item.coverId" fill />
+          <div class="overflow-hidden rounded-full">
+            <VisitThumbnail :detection-id="item.coverId" fill class="transition-transform group-hover:scale-105" />
           </div>
           <UBadge v-if="item.isNew" :label="t('stats.new')" size="sm" class="absolute top-0 left-0" />
         </div>
