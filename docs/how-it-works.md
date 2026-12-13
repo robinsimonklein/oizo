@@ -44,6 +44,9 @@ each with its image, and the species on screen at the moment played are named in
 opens the detailed timeline under the video: one row per species, each bird a bar, birds of the same species there
 together one under the other. Hovering a bar shows the bird, a click selects it and moves the video to its arrival, without playing it (to correct
 that bird alone or split the visit there), and a press or a drag beside the bars moves the video.
+On an iPhone, full screen is the system's own video player. Closing it, or coming back to the home screen app after a
+while, makes the page refresh its touch handling (`useNativeFullscreen`), since WebKit can otherwise leave a home screen
+app that no longer takes taps; the live view uses the same code.
 
 The same address serves images, live view (go2rtc's H.264 stream over MSE, relayed by websocket, cut after 5 min;
 iOS 17.1 or later on iPhone) and videos (HLS), relayed by the application to signed-in accounts: the browser does not

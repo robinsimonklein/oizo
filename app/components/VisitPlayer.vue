@@ -448,8 +448,10 @@ const rates = computed(() =>
 const { isFullscreen, isSupported, toggle: toggleFullscreen } = useFullscreen(stage);
 const fullscreen = () => {
   if (isSupported.value) return toggleFullscreen();
-  (video.value as (HTMLVideoElement & { webkitEnterFullscreen?: () => void }) | null)?.webkitEnterFullscreen?.();
+  enterNativeFullscreen();
 };
+// Closing the native player must leave the page responding to touches (see `useNativeFullscreen`).
+const { enter: enterNativeFullscreen } = useNativeFullscreen(video);
 
 // One frame at a time, to look at a bird: detection streams and recordings rarely go beyond 30 images a second.
 const FRAME = 1 / 30;
