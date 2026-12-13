@@ -65,4 +65,42 @@ describe('migrations', () => {
     expected.exec(inject('schemaSql'));
     expect(describeSchema(client)).toEqual(describeSchema(expected));
   });
+
+  it('ajoutent le retour après absence aux préférences qui gardent la première de la saison', () => {
+    const client = new DatabaseSync(':memory:');
+    const run = (directory: string) => {
+      for (const statement of readFileSync(join(folder, directory, 'migration.sql'), 'utf8').split(
+        '--> statement-breakpoint',
+      )) {
+        client.exec(statement);
+      }
+    };
+    const directories = readdirSync(folder).sort();
+    const index = directories.findIndex(directory => directory.endsWith('_back_notification'));
+    directories.slice(0, index).forEach(run);
+    // Some migrations turn foreign keys back on: the preferences are inserted without their accounts.
+    client.exec('PRAGMA foreign_keys = OFF');
+
+    const insert = client.prepare(
+      'insert into notification_preference (user_id, types, quiet_start, quiet_end, timezone) values (?, ?, 0, 0, ?)',
+    );
+    insert.run('seasons', JSON.stringify(['new_species', 'season_first', 'health']), 'UTC');
+    insert.run('no-seasons', JSON.stringify(['new_species']), 'UTC');
+    insert.run('already', JSON.stringify(['season_first', 'back']), 'UTC');
+    run(directories[index]!);
+
+    const types = Object.fromEntries(
+      (
+        client.prepare('select user_id, types from notification_preference').all() as {
+          user_id: string;
+          types: string;
+        }[]
+      ).map(row => [row.user_id, JSON.parse(row.types)]),
+    );
+    expect(types).toEqual({
+      seasons: ['new_species', 'season_first', 'health', 'back'],
+      'no-seasons': ['new_species'],
+      already: ['season_first', 'back'],
+    });
+  });
 });
