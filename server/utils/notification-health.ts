@@ -5,7 +5,7 @@ import { getSettings } from './settings';
 import { brokerStatus } from './mqtt';
 import { checkFrigate, fetchCameraFps } from './frigate';
 import { translator } from './i18n';
-import type { NotificationDraft } from './notification-rules';
+import { clock, type NotificationDraft } from './notification-rules';
 
 /** An outage is only reported after this delay, so as not to alert on a restart or a brief cut. */
 const GRACE = 10 * 60 * 1000;
@@ -42,11 +42,13 @@ const track = (name: string, down: boolean, now: Date, { key, params }: Message)
     type: 'health',
     key: `health:${name}:${new Date(start).toISOString()}`,
     url: '/settings/about',
-    render: locale => {
+    render: (locale, timeZone) => {
       const t = translator(locale);
+      // When the outage started, in the recipient's time zone.
+      const named = { ...params, time: clock(new Date(start), locale, timeZone) };
       return {
-        title: t(`notifications.messages.${key}.title`, params),
-        body: t(`notifications.messages.${key}.body`, params),
+        title: t(`notifications.messages.${key}.title`, named),
+        body: t(`notifications.messages.${key}.body`, named),
       };
     },
   };

@@ -262,7 +262,25 @@ gap) and queues a notification for each subscribed account that chose that type:
   While Frigate itself is unreachable, its own alert covers the cameras.
 
 Anti-spam: a unique key per account and per event (`notification.key`), quiet hours per account (10 pm to 7 am by
-default, only health gets through), and beyond 3 pending notifications a single grouped message goes out.
+default, only health gets through), and beyond 3 pending notifications a single grouped message goes out ("4
+updates": the first three titles, then how many more).
+
+**What a notification shows.** iOS keeps only the title and the body of a Web Push notification, under the
+application's icon and name: no picture, no icon of our own, no buttons (`image`, `icon`, `badge`, `actions` and `tag`
+are ignored, and Declarative Web Push adds none of them). The title holds on one line, the body on about four before it
+is expanded. So the texts are written for iOS first:
+
+- a visit's notification has the species' name alone as title ("Eurasian blue tit"), and its body says what happened,
+  where and when ("Back at Garden feeder after 19 days away. Visit at 8:12 AM.");
+- times are those of the event in the recipient's time zone (their notification settings), since iOS only shows when
+  the notification arrived, which can be hours later after quiet hours;
+- the reminder of visits to review names the two species the model hesitates on most, and counts the others.
+
+Where the device can (Android, Windows), a visit's notification also shows the crop of the visit's best detection of
+the species (`notification.image`), as large icon and as picture. The images are behind the session: the service worker
+(`public/sw.js`) fetches the photo with it and hands it over as a `data:` URL, waits 5 seconds at most, and goes without
+on failure; it does not even try on Safari, which shows no picture. The badge of Android's status bar
+(`public/badge-96.png`) is the favicon's bird in white on transparency, as Android only keeps its shape.
 
 ## Media
 

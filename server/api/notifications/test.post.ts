@@ -6,8 +6,9 @@ export default defineHandler(async event => {
   const t = translatorFor(event);
   if (isFrigateReadOnly()) throw httpError(event, 409, 'errors.readOnly');
   const delivered = await sendPush(user.id, {
-    title: 'Oizo',
-    body: t('notifications.messages.test'),
+    // iOS already shows the application's name above the notification.
+    title: t('notifications.messages.test.title'),
+    body: t('notifications.messages.test.body'),
     url: '/settings/notifications',
     tag: 'test',
   });

@@ -1,6 +1,8 @@
 import { eq } from 'drizzle-orm';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
+  cameraTable,
+  detectionTable,
   notificationPreferenceTable,
   notificationTable,
   pushSubscriptionTable,
@@ -121,15 +123,30 @@ describe('heures calmes', () => {
   });
 });
 
-// The drafts as the recipients of a language read them.
+// Intl separates the time from AM/PM with a narrow no-break space: a plain one reads better in the tests.
+const plain = ({ title, body }: { title: string; body: string }) => ({
+  title,
+  body: body.replaceAll('\u202f', ' '),
+});
+
+// The drafts as the recipients of a language read them, in UTC.
 const told = (locale: Locale = 'fr') =>
-  visitDrafts(NOW).map(({ type, key, render }) => ({ type, key, ...render(locale) }));
+  visitDrafts(NOW).map(({ type, key, image, render }) => ({ type, key, image, ...plain(render(locale, 'UTC')) }));
 
 describe('déclencheurs', () => {
   it('annonce une espèce jamais vue, une seule fois', () => {
     visit('Eurasian magpie', 1);
-    expect(told()).toMatchObject([{ type: 'new_species', title: 'Nouvelle espèce : Pie bavarde' }]);
-    expect(told('en')).toMatchObject([{ type: 'new_species', title: 'New species: Eurasian magpie' }]);
+    // The species as title, what happened in the body, with the visit's time.
+    expect(told()).toMatchObject([
+      {
+        type: 'new_species',
+        title: 'Pie bavarde',
+        body: 'Nouvelle espèce sur Mangeoire ! Première visite à 13:00.',
+      },
+    ]);
+    expect(told('en')).toMatchObject([
+      { title: 'Eurasian magpie', body: 'New species at Mangeoire! First visit at 1:00 PM.' },
+    ]);
     // A second visit of the same species no longer is.
     visit('Eurasian magpie', 0.5);
     expect(visitDrafts(NOW)).toMatchObject([{ type: 'new_species' }]);
@@ -150,8 +167,10 @@ describe('déclencheurs', () => {
   it('annonce le retour d’une espèce absente depuis un mois au début de la saison', () => {
     visit('Eurasian magpie', 24 * 60);
     visit('Eurasian magpie', 1);
-    expect(told()).toMatchObject([{ type: 'season_first', body: 'Première visite de l’hiver sur Mangeoire.' }]);
-    expect(told('en')).toMatchObject([{ type: 'season_first', body: 'First visit of winter at Mangeoire.' }]);
+    expect(told()).toMatchObject([
+      { type: 'season_first', body: 'Première visite de l’hiver sur Mangeoire, après 59 jours d’absence.' },
+    ]);
+    expect(told('en')).toMatchObject([{ body: 'First visit of winter at Mangeoire, after 59 days away.' }]);
   });
 
   it('annonce le retour d’une espèce absente depuis deux semaines, quelle que soit la saison', () => {
@@ -161,12 +180,12 @@ describe('déclencheurs', () => {
       {
         type: 'back',
         key: `back:${siteId}:${idOf('Eurasian magpie')}:2026-12-09`,
-        title: 'Pie bavarde est de retour',
-        body: 'Première visite sur Mangeoire depuis 19 jours.',
+        title: 'Pie bavarde',
+        body: 'De retour sur Mangeoire après 19 jours d’absence. Visite à 13:00.',
       },
     ]);
     expect(told('en')).toMatchObject([
-      { title: 'Eurasian magpie is back', body: 'First visit at Mangeoire in 19 days.' },
+      { title: 'Eurasian magpie', body: 'Back at Mangeoire after 19 days away. Visit at 1:00 PM.' },
     ]);
   });
 
@@ -192,7 +211,13 @@ describe('déclencheurs', () => {
     db().insert(siteSpeciesTable).values({ siteId, speciesId: rare, occurrences: 3 }).run();
     visit('Eurasian magpie', 24 * 10);
     visit('Eurasian magpie', 1);
-    expect(told()).toMatchObject([{ type: 'rare', title: 'Rare ici : Pie bavarde' }]);
+    expect(told()).toMatchObject([
+      {
+        type: 'rare',
+        title: 'Pie bavarde',
+        body: 'Rare dans le secteur, visite sur Mangeoire à 13:00 : vérifiez la vidéo.',
+      },
+    ]);
   });
 
   it('juge la rareté à la saison de la visite quand GBIF a donné les mois', () => {
@@ -214,7 +239,13 @@ describe('déclencheurs', () => {
     visit('Eurasian magpie', 1);
     visit('European robin', 24 * 10);
     visit('European robin', 1);
-    expect(told()).toMatchObject([{ type: 'rare', title: 'Rare ici : Pie bavarde' }]);
+    expect(told()).toMatchObject([
+      {
+        type: 'rare',
+        title: 'Pie bavarde',
+        body: 'Rare dans le secteur, visite sur Mangeoire à 13:00 : vérifiez la vidéo.',
+      },
+    ]);
   });
 
   it('ne juge pas la rareté sans liste locale, ni une espèce choisie à la main', () => {
@@ -235,8 +266,50 @@ describe('déclencheurs', () => {
     visit('European robin', 7, 0.5);
     const draft = (await reviewDraft(NOW))!;
     expect(draft).toMatchObject({ type: 'to_review', key: 'to_review:2026-12-09' });
-    expect(draft.render('fr').title).toBe('5 visites à vérifier');
+    expect(draft.render('fr')).toEqual({
+      title: '5 visites à vérifier',
+      body: 'Le modèle hésite sur Rougegorge familier. Un coup d’œil suffit pour confirmer ou corriger.',
+    });
     expect(draft.render('en').title).toBe('5 visits to review');
+  });
+
+  it('nomme dans le rappel les espèces les plus hésitantes et compte les autres', async () => {
+    for (let index = 0; index < 3; index++) visit('European robin', 2 + index, 0.5);
+    visit('Eurasian blue tit', 6, 0.5);
+    visit('Eurasian blue tit', 7, 0.5);
+    visit('Common chaffinch', 8, 0.5);
+    visit('Eurasian magpie', 9, 0.5);
+    const draft = (await reviewDraft(NOW))!;
+    expect(draft.render('fr').body).toBe(
+      'Le modèle hésite sur Rougegorge familier, Mésange bleue et 2 autres espèces. Un coup d’œil suffit pour confirmer ou corriger.',
+    );
+    expect(draft.render('en').body).toBe(
+      'The model is unsure about European robin, Eurasian blue tit, and 2 other species. A quick look is enough to confirm or correct.',
+    );
+  });
+
+  it('joint la photo de la meilleure détection de l’espèce', () => {
+    const row = visit('Eurasian magpie', 1);
+    const cameraId = db()
+      .insert(cameraTable)
+      .values({ siteId, frigateName: 'mangeoire', createdAt: NOW })
+      .returning()
+      .get().id;
+    const detection = (id: string, speciesScore: number, hasSnapshot = true) => ({
+      id,
+      cameraId,
+      visitId: row.id,
+      startedAt: ago(1),
+      speciesId: idOf('Eurasian magpie'),
+      speciesScore,
+      hasSnapshot,
+      hasClip: true,
+    });
+    db()
+      .insert(detectionTable)
+      .values([detection('low', 0.7), detection('best', 0.95), detection('no-snapshot', 0.99, false)])
+      .run();
+    expect(told()).toMatchObject([{ type: 'new_species', image: '/api/detections/best/crop.jpg?w=640' }]);
   });
 });
 
@@ -275,6 +348,32 @@ describe('envoi', () => {
     expect(await dispatchPending(new Date('2026-12-09T12:00:00Z'))).toBe(1);
     expect(JSON.parse(sent[0]!.payload)).toMatchObject({ title: 'Titre a', url: '/visits/1' });
     expect(await dispatchPending(new Date('2026-12-09T12:01:00Z'))).toBe(0);
+  });
+
+  it('transmet la photo et rédige l’heure dans le fuseau du compte', async () => {
+    user('alice');
+    subscribe('alice');
+    db()
+      .insert(notificationPreferenceTable)
+      .values({ userId: 'alice', types: ['new_species'], quietStart: 0, quietEnd: 0, timezone: 'Europe/Paris' })
+      .run();
+    const zones: (string | undefined)[] = [];
+    enqueue(
+      [
+        {
+          ...draft('a'),
+          image: '/api/detections/x/crop.jpg?w=640',
+          render: (_locale, timeZone) => {
+            zones.push(timeZone);
+            return { title: 'Pie bavarde', body: 'Corps' };
+          },
+        },
+      ],
+      NOW,
+    );
+    expect(zones).toEqual(['Europe/Paris']);
+    await dispatchPending(NOW);
+    expect(JSON.parse(sent[0]!.payload)).toMatchObject({ image: '/api/detections/x/crop.jpg?w=640' });
   });
 
   it('n’envoie rien quand Frigate est en lecture seule', async () => {
@@ -334,7 +433,11 @@ describe('envoi', () => {
 
     expect(await dispatchPending(new Date('2026-12-10T07:30:00Z'))).toBe(4);
     expect(sent).toHaveLength(2);
-    expect(JSON.parse(sent[1]!.payload).title).toBe('4 notifications');
+    // The grouped message lists the first titles and counts the others.
+    expect(JSON.parse(sent[1]!.payload)).toMatchObject({
+      title: '4 updates',
+      body: 'Titre a, Titre b, Titre c, and 1 more',
+    });
     expect(
       db()
         .select()

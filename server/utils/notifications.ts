@@ -19,6 +19,8 @@ import { isFrigateReadOnly } from './settings';
 import { checkHealth } from './notification-health';
 
 const DAY = 24 * 3600 * 1000;
+/** Titles listed in the grouped message; the others are counted. */
+const DIGEST_NAMED = 3;
 
 /** An account's settings, or the defaults as long as it has chosen nothing. */
 export const preferenceOf = (userId: string): NotificationPreference => {
@@ -62,15 +64,24 @@ export const enqueue = (drafts: NotificationDraft[], now: Date) => {
 
   let created = 0;
   for (const user of users) {
-    const { types } = preferenceOf(user.id);
+    const { types, timezone } = preferenceOf(user.id);
     for (const draft of drafts) {
       if (!types.includes(draft.type)) continue;
       if (draft.type === 'health' && user.role !== ADMIN_ROLE) continue;
       // The unique key avoids sending again an event already announced to this account.
-      const { title, body } = draft.render(isLocale(user.locale) ? user.locale : DEFAULT_LOCALE);
+      const { title, body } = draft.render(isLocale(user.locale) ? user.locale : DEFAULT_LOCALE, timezone);
       const result = db
         .insert(notificationTable)
-        .values({ userId: user.id, type: draft.type, key: draft.key, url: draft.url, title, body, createdAt: now })
+        .values({
+          userId: user.id,
+          type: draft.type,
+          key: draft.key,
+          url: draft.url,
+          image: draft.image ?? null,
+          title,
+          body,
+          createdAt: now,
+        })
         .onConflictDoNothing()
         .run();
       created += Number(result.changes);
@@ -105,12 +116,17 @@ export const dispatchPending = async (now: Date) => {
       .from(userTable)
       .where(eq(userTable.id, userId))
       .get()?.locale;
-    const t = translator(isLocale(locale) ? locale : DEFAULT_LOCALE);
+    const language = isLocale(locale) ? locale : DEFAULT_LOCALE;
+    const t = translator(language);
 
     let ids: number[] = [];
     if (due.length > MAX_INDIVIDUAL) {
-      const titles = due.slice(0, 3).map(row => row.title);
-      const body = titles.join(' · ') + (due.length > 3 ? '…' : '');
+      // The titles are mostly species names: the body lists the first ones and counts the rest.
+      const titles = due.slice(0, DIGEST_NAMED).map(row => row.title);
+      if (due.length > DIGEST_NAMED) {
+        titles.push(t('notifications.messages.digestMore', { count: due.length - DIGEST_NAMED }));
+      }
+      const body = new Intl.ListFormat(language, { type: 'conjunction' }).format(titles);
       if (
         await sendPush(userId, {
           title: t('notifications.messages.digest', { count: due.length }),
@@ -125,7 +141,13 @@ export const dispatchPending = async (now: Date) => {
       const results = await Promise.all(
         due.map(async row => ({
           id: row.id,
-          ok: await sendPush(userId, { title: row.title, body: row.body, url: row.url, tag: row.key }),
+          ok: await sendPush(userId, {
+            title: row.title,
+            body: row.body,
+            url: row.url,
+            tag: row.key,
+            ...(row.image ? { image: row.image } : {}),
+          }),
         })),
       );
       ids = results.filter(result => result.ok).map(result => result.id);

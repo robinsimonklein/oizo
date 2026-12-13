@@ -212,41 +212,46 @@
     },
     "messages": {
       "newSpecies": {
-        "title": "Neue Art: {species}",
-        "body": "Erster Besuch bei {site}.",
-        "bodyRare": "Erster Besuch bei {site}, und sie ist in der Gegend selten: bitte prüfen."
+        "body": "Neue Art bei {site}! Erster Besuch um {time}.",
+        "bodyRare": "Neue Art bei {site}, selten in der Gegend: bitte prüfen. Besuch um {time}."
       },
       "rare": {
-        "title": "Selten hier: {species}",
-        "body": "Bei {site} selten beobachtet: Prüfe den Besuch."
+        "body": "Selten in der Gegend, Besuch bei {site} um {time}: bitte das Video prüfen."
       },
       "seasonFirst": {
-        "title": "Zurück: {species}",
-        "body": "Erster Besuch {season} bei {site}.",
-        "bodyNoSeason": "Erster Besuch dieser Saison bei {site}."
+        "body": "Erster Besuch {season} bei {site}, nach {absence} Abwesenheit.",
+        "bodyNoSeason": "Erster Besuch dieser Saison bei {site}, nach {absence} Abwesenheit."
       },
       "back": {
-        "title": "{species} ist zurück",
-        "body": "Erster Besuch bei {site} seit {days} Tagen."
+        "body": "Zurück bei {site} nach {absence} Abwesenheit. Besuch um {time}."
       },
       "toReview": {
         "title": "{count} Besuch zu prüfen | {count} Besuche zu prüfen",
-        "body": "Das Modell ist unsicher: Ein kurzer Blick genügt, um zu bestätigen oder zu korrigieren."
+        "body": "Das Modell ist sich bei {species} unsicher. Ein kurzer Blick genügt zum Bestätigen oder Korrigieren.",
+        "others": "{count} weiteren Art | {count} weiteren Arten"
       },
       "mqttDown": {
         "title": "MQTT ausgefallen",
-        "body": "Oizo erhält die Erkennungen von Frigate nicht mehr."
+        "body": "Seit {time} erhält Oizo die Erkennungen von Frigate nicht mehr."
       },
       "frigateDown": {
         "title": "Frigate nicht erreichbar",
-        "body": "Die Kameras werden nicht mehr verfolgt."
+        "body": "Seit {time} werden die Kameras nicht mehr verfolgt."
       },
       "cameraSilent": {
-        "title": "Kamera stumm: {camera}",
-        "body": "Frigate empfängt keine Bilder mehr von ihr: {site} wird nicht mehr beobachtet."
+        "title": "Kamera „{camera}“ stumm",
+        "body": "Seit {time} empfängt Frigate keine Bilder mehr von ihr: {site} wird nicht mehr beobachtet."
       },
-      "digest": "{count} Benachrichtigung | {count} Benachrichtigungen",
-      "test": "Die Benachrichtigungen funktionieren."
+      "digest": "{count} Neuigkeit | {count} Neuigkeiten",
+      "digestMore": "{count} weitere | {count} weitere",
+      "test": {
+        "title": "Benachrichtigungen aktiv",
+        "body": "Wichtige Besuche werden hier angezeigt."
+      }
+    },
+    "durations": {
+      "days": "{count} Tag | {count} Tagen",
+      "months": "{count} Monat | {count} Monaten"
     }
   },
   "species": {

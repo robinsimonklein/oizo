@@ -1,4 +1,4 @@
-import { and, eq, gte, isNotNull, lt, lte, ne, or } from 'drizzle-orm';
+import { and, desc, eq, gte, isNotNull, isNull, lt, lte, ne, or } from 'drizzle-orm';
 import {
   BACK_AFTER_DAYS,
   RARE_OCCURRENCES,
@@ -9,7 +9,14 @@ import {
   type NotificationType,
 } from '../../shared/utils/notification';
 import type { Locale } from '../../shared/utils/locale';
-import { siteSpeciesTable, siteTable, speciesTable, visitSpeciesTable, visitTable } from '../database/schema';
+import {
+  detectionTable,
+  siteSpeciesTable,
+  siteTable,
+  speciesTable,
+  visitSpeciesTable,
+  visitTable,
+} from '../database/schema';
 import { useDrizzle } from './drizzle';
 import { translator } from './i18n';
 import { visitRarity } from './seasonal-rarity';
@@ -29,7 +36,50 @@ export type NotificationDraft = {
   type: NotificationType;
   key: string;
   url: string;
-  render: (_locale: Locale) => NotificationText;
+  /** A photo of the event, relative to the application: shown where the device can (not on iOS). */
+  image?: string;
+  /** The text in the recipient's language, with times in their time zone (the server's if unknown). */
+  render: (_locale: Locale, _timeZone?: string) => NotificationText;
+};
+
+/**
+ * The time of day of `date` for a recipient. iOS only shows when a notification arrived, which can be much later
+ * (quiet hours), so the texts give when the event happened.
+ */
+export const clock = (date: Date, locale: Locale, timeZone?: string) => {
+  const options: Intl.DateTimeFormatOptions = { hour: 'numeric', minute: '2-digit' };
+  try {
+    return new Intl.DateTimeFormat(locale, { ...options, timeZone }).format(date);
+  } catch {
+    return new Intl.DateTimeFormat(locale, options).format(date);
+  }
+};
+
+/** An absence in days, or in months beyond two. */
+const absenceText = (t: ReturnType<typeof translator>, milliseconds: number) => {
+  const days = Math.floor(milliseconds / DAY);
+  return days < 60
+    ? t('notifications.durations.days', { count: days })
+    : t('notifications.durations.months', { count: Math.round(days / 30.44) });
+};
+
+/** The crop of the visit's best detection of a species, for the notification's photo. */
+const photoOf = (visitId: number, speciesId: number) => {
+  const detection = useDrizzle()
+    .select({ id: detectionTable.id })
+    .from(detectionTable)
+    .where(
+      and(
+        eq(detectionTable.visitId, visitId),
+        eq(detectionTable.speciesId, speciesId),
+        eq(detectionTable.hasSnapshot, true),
+        isNull(detectionTable.dismissedAt),
+      ),
+    )
+    .orderBy(desc(detectionTable.speciesScore))
+    .limit(1)
+    .get();
+  return detection ? `/api/detections/${encodeURIComponent(detection.id)}/crop.jpg?w=640` : undefined;
 };
 
 /** A species kept to judge novelty: the model is sure of it, or someone set it by hand. */
@@ -97,20 +147,22 @@ export const visitDrafts = (now: Date): NotificationDraft[] => {
 
     const url = `/visits/${visit.id}`;
     const where = site.name;
-    const name = (locale: Locale) => speciesName(species, locale);
-    let draft: NotificationDraft | undefined;
+    // The species' name alone as title: iOS cuts it after one line. The body says what happened.
+    const title = (locale: Locale) => speciesName(species, locale);
+    let draft: Omit<NotificationDraft, 'image'> | undefined;
 
     if (previous === null) {
       draft = {
         type: 'new_species',
         key: `new_species:${site.id}:${species.id}`,
         url,
-        render: locale => {
+        render: (locale, timeZone) => {
           const t = translator(locale);
           return {
-            title: t('notifications.messages.newSpecies.title', { species: name(locale) }),
+            title: title(locale),
             body: t(isRare ? 'notifications.messages.newSpecies.bodyRare' : 'notifications.messages.newSpecies.body', {
               site: where,
+              time: clock(visit.startedAt, locale, timeZone),
             }),
           };
         },
@@ -120,11 +172,14 @@ export const visitDrafts = (now: Date): NotificationDraft[] => {
         type: 'rare',
         key: `rare:${site.id}:${species.id}:${visit.startedAt.toISOString().slice(0, 10)}`,
         url,
-        render: locale => {
+        render: (locale, timeZone) => {
           const t = translator(locale);
           return {
-            title: t('notifications.messages.rare.title', { species: name(locale) }),
-            body: t('notifications.messages.rare.body', { site: where }),
+            title: title(locale),
+            body: t('notifications.messages.rare.body', {
+              site: where,
+              time: clock(visit.startedAt, locale, timeZone),
+            }),
           };
         },
       };
@@ -139,29 +194,34 @@ export const visitDrafts = (now: Date): NotificationDraft[] => {
           url,
           render: locale => {
             const t = translator(locale);
+            const away = absenceText(t, absence);
             return {
-              title: t('notifications.messages.seasonFirst.title', { species: name(locale) }),
+              title: title(locale),
               body: season
                 ? t('notifications.messages.seasonFirst.body', {
                     season: t(`notifications.seasons.${season}`),
                     site: where,
+                    absence: away,
                   })
-                : t('notifications.messages.seasonFirst.bodyNoSeason', { site: where }),
+                : t('notifications.messages.seasonFirst.bodyNoSeason', { site: where, absence: away }),
             };
           },
         };
       } else if (absence >= BACK_AFTER_DAYS * DAY) {
         // Back after an absence, whatever the season.
-        const days = Math.floor(absence / DAY);
         draft = {
           type: 'back',
           key: `back:${site.id}:${species.id}:${visit.startedAt.toISOString().slice(0, 10)}`,
           url,
-          render: locale => {
+          render: (locale, timeZone) => {
             const t = translator(locale);
             return {
-              title: t('notifications.messages.back.title', { species: name(locale) }),
-              body: t('notifications.messages.back.body', { site: where, days }),
+              title: title(locale),
+              body: t('notifications.messages.back.body', {
+                site: where,
+                absence: absenceText(t, absence),
+                time: clock(visit.startedAt, locale, timeZone),
+              }),
             };
           },
         };
@@ -171,18 +231,22 @@ export const visitDrafts = (now: Date): NotificationDraft[] => {
     // Two visits of the same species in the same batch give only one notification.
     if (draft && !claimed.has(draft.key)) {
       claimed.add(draft.key);
-      drafts.push(draft);
+      drafts.push({ ...draft, image: photoOf(visit.id, species.id) });
     }
   }
   return drafts;
 };
 
+/** Species named in the reminder of visits to review; the others are counted. */
+const REVIEW_NAMED = 2;
+
 /** The reminder of visits to review, once a day, when they pile up: species suggested without enough confidence. */
 export const reviewDraft = async (now: Date): Promise<NotificationDraft | null> => {
-  const count = useDrizzle()
-    .selectDistinct({ id: visitTable.id })
+  const rows = useDrizzle()
+    .select({ visitId: visitTable.id, species: speciesTable })
     .from(visitSpeciesTable)
     .innerJoin(visitTable, eq(visitSpeciesTable.visitId, visitTable.id))
+    .innerJoin(speciesTable, eq(visitSpeciesTable.speciesId, speciesTable.id))
     .where(
       and(
         eq(visitSpeciesTable.reviewed, false),
@@ -191,17 +255,28 @@ export const reviewDraft = async (now: Date): Promise<NotificationDraft | null> 
         gte(visitTable.startedAt, new Date(now.getTime() - 14 * DAY)),
       ),
     )
-    .all().length;
+    .all();
+  const count = new Set(rows.map(row => row.visitId)).size;
   if (count < REVIEW_REMINDER_THRESHOLD) return null;
+
+  // The species the model hesitates on most often come first.
+  const bySpecies = [...Map.groupBy(rows, row => row.species.id).values()].sort((a, b) => b.length - a.length);
+  const named = bySpecies.slice(0, REVIEW_NAMED).map(([row]) => row!.species);
+  const others = bySpecies.length - named.length;
+
   return {
     type: 'to_review',
     key: `to_review:${now.toISOString().slice(0, 10)}`,
     url: '/visits/review',
     render: locale => {
       const t = translator(locale);
+      const names = named.map(species => speciesName(species, locale));
+      if (others) names.push(t('notifications.messages.toReview.others', { count: others }));
       return {
         title: t('notifications.messages.toReview.title', { count }),
-        body: t('notifications.messages.toReview.body'),
+        body: t('notifications.messages.toReview.body', {
+          species: new Intl.ListFormat(locale, { type: 'conjunction' }).format(names),
+        }),
       };
     },
   };

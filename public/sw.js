@@ -2,16 +2,54 @@
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', event => event.waitUntil(self.clients.claim()));
 
+/** A photo is not worth holding a notification back longer than this. */
+const IMAGE_TIMEOUT_MS = 5000;
+
+// Safari (iOS, macOS) shows neither `image` nor `icon`: the photo is not even downloaded there.
+const showsImages = () => typeof Notification !== 'undefined' && 'image' in Notification.prototype;
+
+/**
+ * The photo as a `data:` URL. The images are behind the account's session: the worker fetches them with it, where the
+ * browser would load a plain URL on its own, maybe without it. Nothing on failure: the notification goes without.
+ */
+const loadImage = async path => {
+  try {
+    const url = new URL(path, self.location.origin);
+    // Only the application's own images.
+    if (url.origin !== self.location.origin) return undefined;
+    const response = await fetch(url, {
+      credentials: 'same-origin',
+      signal: AbortSignal.timeout(IMAGE_TIMEOUT_MS),
+    });
+    const type = response.headers.get('content-type') || '';
+    if (!response.ok || !type.startsWith('image/')) return undefined;
+    const bytes = new Uint8Array(await response.arrayBuffer());
+    let binary = '';
+    for (let index = 0; index < bytes.length; index += 0x8000) {
+      binary += String.fromCharCode(...bytes.subarray(index, index + 0x8000));
+    }
+    return `data:${type};base64,${btoa(binary)}`;
+  } catch {
+    return undefined;
+  }
+};
+
 self.addEventListener('push', event => {
   const data = event.data ? event.data.json() : {};
   event.waitUntil(
-    self.registration.showNotification(data.title || 'Oizo', {
-      body: data.body || '',
-      icon: '/icon-192.png',
-      badge: '/icon-192.png',
-      tag: data.tag,
-      data: { url: data.url || '/' },
-    }),
+    (async () => {
+      const image = data.image && showsImages() ? await loadImage(data.image) : undefined;
+      await self.registration.showNotification(data.title || 'Oizo', {
+        body: data.body || '',
+        // The bird as large icon and as picture (Android, Windows), otherwise the application's icon.
+        icon: image || '/icon-192.png',
+        image,
+        // Android's status bar only keeps the shape of the badge: a white silhouette on transparency.
+        badge: '/badge-96.png',
+        tag: data.tag,
+        data: { url: data.url || '/' },
+      });
+    })(),
   );
 });
 

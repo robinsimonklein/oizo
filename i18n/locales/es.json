@@ -212,41 +212,46 @@
     },
     "messages": {
       "newSpecies": {
-        "title": "Nueva especie: {species}",
-        "body": "Primera visita en {site}.",
-        "bodyRare": "Primera visita en {site}, y es rara en la zona: conviene comprobarla."
+        "body": "¡Nueva especie en {site}! Primera visita a las {time}.",
+        "bodyRare": "Nueva especie en {site}, rara en la zona: conviene comprobarla. Visita a las {time}."
       },
       "rare": {
-        "title": "Rara aquí: {species}",
-        "body": "Poco observada en los alrededores de {site}: revisa la visita."
+        "body": "Rara en la zona, visita en {site} a las {time}: revisa el vídeo."
       },
       "seasonFirst": {
-        "title": "Ha vuelto: {species}",
-        "body": "Primera visita {season} en {site}.",
-        "bodyNoSeason": "Primera visita de la temporada en {site}."
+        "body": "Primera visita {season} en {site}, tras {absence} de ausencia.",
+        "bodyNoSeason": "Primera visita de la temporada en {site}, tras {absence} de ausencia."
       },
       "back": {
-        "title": "{species} ha vuelto",
-        "body": "Primera visita en {site} en {days} días."
+        "body": "De vuelta en {site} tras {absence} de ausencia. Visita a las {time}."
       },
       "toReview": {
         "title": "{count} visita por revisar | {count} visitas por revisar",
-        "body": "El modelo duda: basta un vistazo para confirmar o corregir."
+        "body": "El modelo duda sobre {species}. Basta un vistazo para confirmar o corregir.",
+        "others": "{count} especie más | {count} especies más"
       },
       "mqttDown": {
         "title": "MQTT caído",
-        "body": "Oizo ya no recibe las detecciones de Frigate."
+        "body": "Desde las {time}, Oizo ya no recibe las detecciones de Frigate."
       },
       "frigateDown": {
         "title": "Frigate inaccesible",
-        "body": "Ya no se hace seguimiento de las cámaras."
+        "body": "Desde las {time}, ya no se hace seguimiento de las cámaras."
       },
       "cameraSilent": {
-        "title": "Cámara en silencio: {camera}",
-        "body": "Frigate ya no recibe sus imágenes: {site} ya no se vigila."
+        "title": "Cámara «{camera}» sin imagen",
+        "body": "Frigate no recibe sus imágenes desde las {time}: {site} ya no se vigila."
       },
-      "digest": "{count} notificación | {count} notificaciones",
-      "test": "Las notificaciones funcionan."
+      "digest": "{count} novedad | {count} novedades",
+      "digestMore": "{count} más | {count} más",
+      "test": {
+        "title": "Notificaciones activadas",
+        "body": "Las visitas importantes aparecerán aquí."
+      }
+    },
+    "durations": {
+      "days": "{count} día | {count} días",
+      "months": "{count} mes | {count} meses"
     }
   },
   "species": {
