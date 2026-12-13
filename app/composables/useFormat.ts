@@ -20,7 +20,6 @@ export const useFormat = () => {
     formatBytes: (bytes: number) => formatBytes(locale.value, bytes),
     formatNumber: (value: number, digits = 0) => formatNumber(locale.value, value, digits),
     formatPercent: (ratio: number) => formatPercent(locale.value, ratio),
-    formatShare: (ratio: number) => formatShare(locale.value, ratio),
     formatTemperature: (temperature: number) => formatTemperature(locale.value, temperature),
     formatWind: (kilometersPerHour: number) => formatWind(locale.value, kilometersPerHour),
     formatLength: (centimeters: number, digits = 0) => formatLength(locale.value, centimeters, digits),

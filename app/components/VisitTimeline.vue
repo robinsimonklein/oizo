@@ -20,21 +20,40 @@
           <VisitThumbnail :base="base" :detection-id="row.coverId" fill />
         </div>
         <div class="min-w-0 grow">
-          <p class="flex min-w-0 items-baseline gap-1.5">
-            <span class="size-2 shrink-0 self-center rounded-full" :style="{ background: row.color }" />
-            <ULink
-              v-if="row.group?.id && !base"
-              :to="`/species/${row.group.id}`"
-              class="text-highlighted truncate font-medium hover:underline"
+          <!-- The badge goes under the name when the row is too narrow for both, rather than cutting the name. -->
+          <div class="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-0.5">
+            <p class="flex min-w-0 items-baseline gap-1.5">
+              <span class="size-2 shrink-0 self-center rounded-full" :style="{ background: row.color }" />
+              <ULink
+                v-if="row.group?.id && !base"
+                :to="`/species/${row.group.id}`"
+                class="text-highlighted truncate font-medium hover:underline"
+              >
+                {{ row.group.name }}
+              </ULink>
+              <span v-else-if="row.group?.name" class="text-highlighted truncate font-medium">{{
+                row.group.name
+              }}</span>
+              <span v-else class="truncate font-medium" :class="row.group ? 'text-muted' : 'shimmer'">
+                {{ t(row.group ? 'visit.unknownSpecies' : 'visit.identifying') }}
+              </span>
+              <span v-if="row.group && row.group.birds > 1" class="text-muted shrink-0">×{{ row.group.birds }}</span>
+            </p>
+            <!-- Uncommon or rare in the site's sector at the time of the visit; a common species says nothing. -->
+            <UTooltip
+              v-if="row.group?.rarity && row.group.rarity.level !== 'common'"
+              :text="rarityHint(row.group.rarity)"
             >
-              {{ row.group.name }}
-            </ULink>
-            <span v-else-if="row.group?.name" class="text-highlighted truncate font-medium">{{ row.group.name }}</span>
-            <span v-else class="truncate font-medium" :class="row.group ? 'text-muted' : 'shimmer'">
-              {{ t(row.group ? 'visit.unknownSpecies' : 'visit.identifying') }}
-            </span>
-            <span v-if="row.group && row.group.birds > 1" class="text-muted shrink-0">×{{ row.group.birds }}</span>
-          </p>
+              <UBadge
+                :label="rarityLabel(row.group.rarity)"
+                :color="RARITY_COLORS[row.group.rarity.level]"
+                variant="subtle"
+                size="sm"
+                class="shrink-0"
+                data-rarity
+              />
+            </UTooltip>
+          </div>
           <p class="text-muted truncate text-xs tabular-nums">
             <i v-if="row.group?.scientificName">{{ row.group.scientificName }}</i>
             <!-- Only said when it tells more than the headcount: a bird that came back. -->
@@ -47,26 +66,6 @@
               {{ formatPercent(row.group.score) }}
             </template>
           </p>
-          <!-- How common the species is around the site at the time of the visit, as GBIF's observations tell. -->
-          <UTooltip
-            v-if="row.group?.rarity"
-            :text="
-              row.group.rarity.share
-                ? t('visit.rarity.hint', { share: formatShare(row.group.rarity.share) })
-                : t('visit.rarity.hintNone')
-            "
-          >
-            <p
-              class="flex min-w-0 items-center gap-1 text-xs"
-              :class="RARITY_CLASS[row.group.rarity.level]"
-              data-rarity
-            >
-              <UIcon :name="RARITY_ICON[row.group.rarity.level]" class="size-3.5 shrink-0" />
-              <span class="truncate">
-                {{ t(`visit.rarity.${row.group.rarity.level}`, { month: formatMonth(visit.startedAt) }) }}
-              </span>
-            </p>
-          </UTooltip>
         </div>
         <UButton
           v-if="row.group?.toReview && editable && !visit.identifying && row.key !== asking"
@@ -316,19 +315,13 @@ const selected = defineModel<string>('selected');
 const reviewing = defineModel<string>('reviewing');
 
 const t = useTranslate();
-const { formatDuration, formatMonth, formatPercent, formatShare, lowercase } = useFormat();
+const { formatDuration, formatMonth, formatPercent, lowercase } = useFormat();
 
-const RARITY_CLASS: Record<RarityLevel, string> = {
-  common: 'text-muted',
-  uncommon: 'text-toned',
-  rare: 'text-warning font-medium',
+const rarityLabel = (rarity: VisitRarity) => t(rarity.outOfSeason ? 'rarity.outOfSeason' : `rarity.${rarity.level}`);
+const rarityHint = (rarity: VisitRarity) => {
+  const period = t(`rarity.${rarity.level}In`, { month: formatMonth(props.visit.startedAt) });
+  return rarity.outOfSeason ? t('rarity.restOfYear', { period }) : `${period}.`;
 };
-const RARITY_ICON: Record<RarityLevel, string> = {
-  common: 'i-ph-map-pin-simple',
-  uncommon: 'i-ph-map-pin-simple',
-  rare: 'i-ph-sparkle',
-};
-
 // Height of a lane and the gap under it, in rem.
 const LANE = 1;
 const GAP = 0.25;

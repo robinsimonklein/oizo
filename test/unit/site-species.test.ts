@@ -1,7 +1,7 @@
 import { eq } from 'drizzle-orm';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import gbif from '../../server/database/gbif.json';
-import { siteTable } from '../../server/database/schema';
+import { siteTable, visitSpeciesTable, visitTable } from '../../server/database/schema';
 import species from '../../server/database/species.json';
 import { translator } from '../../server/utils/i18n';
 import { useDrizzle } from '../../server/utils/drizzle';
@@ -15,7 +15,14 @@ import {
   setSiteSpecies,
   updateSpeciesIfMoved,
 } from '../../server/utils/site-species';
-import { MIN_MONTH_TOTAL, rarityLevel, seasonalRarity, seasonalShare } from '../../server/utils/seasonal-rarity';
+import {
+  MIN_MONTH_TOTAL,
+  monthlyPresence,
+  rarityLevel,
+  seasonalShare,
+  seenSpeciesRarity,
+  visitRarity,
+} from '../../server/utils/seasonal-rarity';
 import { seedSpecies } from '../../server/utils/species';
 import { classOf, emptyDatabase } from '../helpers';
 
@@ -51,6 +58,20 @@ const newSite = (position = { latitude: 53.29, longitude: 7.75 }) =>
     .values({ name: 'Mangeoire', type: 'feeder', ...position, createdAt: new Date() })
     .returning()
     .get().id;
+
+const idOfSpecies = (siteId: number) => (name: string) =>
+  listSiteSpecies(siteId, 'fr').find(item => item.name === name)!.id;
+
+// A settled visit of the species on the site.
+const visitOf = (siteId: number, speciesId: number) => {
+  const startedAt = new Date(2026, 11, 1);
+  const visitId = useDrizzle()
+    .insert(visitTable)
+    .values({ siteId, startedAt, endedAt: startedAt })
+    .returning()
+    .get().id;
+  useDrizzle().insert(visitSpeciesTable).values({ visitId, speciesId, birds: 1, detections: 1, reviewed: false }).run();
+};
 
 const allowedNames = (siteId: number) =>
   listSiteSpecies(siteId, 'fr')
@@ -133,26 +154,73 @@ describe('rareté d’une espèce selon la saison', () => {
   const totals = Array(12).fill(1000);
   const winter = (count: number) => [count, count, 0, 0, 0, 0, 0, 0, 0, 0, count, count];
 
-  it('dit courante une espèce bien observée ce mois-là, rare hors de sa saison', async () => {
+  it('dit à la date d’une visite si une espèce est courante, ou rare hors de sa saison', async () => {
     answerGbif(
       { 'Pinson du Nord': 40, 'Mésange charbonnière': 1200 },
-      {
-        totals,
-        species: { 'Pinson du Nord': winter(10), 'Mésange charbonnière': Array(12).fill(100) },
-      },
+      { totals, species: { 'Pinson du Nord': winter(10), 'Mésange charbonnière': Array(12).fill(100) } },
     );
     const site = newSite();
     await refreshSiteSpecies(site);
-    const id = (name: string) => listSiteSpecies(site, 'fr').find(item => item.name === name)!.id;
-    const ids = [id('Pinson du Nord'), id('Mésange charbonnière'), id('Grand-duc d’Europe')];
+    const ids = ['Pinson du Nord', 'Mésange charbonnière', 'Grand-duc d’Europe'].map(idOfSpecies(site));
 
-    const december = seasonalRarity(site, new Date(2026, 11, 15), ids);
-    expect(december.get(ids[0]!)).toEqual({ level: 'common', share: expect.closeTo(0.01) });
+    const december = visitRarity(site, new Date(2026, 11, 15), ids);
+    expect(december.get(ids[0]!)).toEqual({ level: 'common', share: expect.closeTo(0.01), outOfSeason: false });
     expect(december.get(ids[1]!)?.level).toBe('common');
-    // Never seen around the site.
-    expect(december.get(ids[2]!)).toEqual({ level: 'rare', share: 0 });
+    // Never seen around the site: rare all year, not just out of season.
+    expect(december.get(ids[2]!)).toEqual({ level: 'rare', share: 0, outOfSeason: false });
 
-    expect(seasonalRarity(site, new Date(2026, 6, 15), ids).get(ids[0]!)).toEqual({ level: 'rare', share: 0 });
+    // Seen 40 times out of 12,000 over the year: uncommon, so July's rarity is its own, not a matter of season.
+    expect(visitRarity(site, new Date(2026, 6, 15), ids).get(ids[0]!)).toMatchObject({
+      level: 'rare',
+      outOfSeason: false,
+    });
+  });
+
+  it('dit hors saison une espèce courante sur l’année mais pas à ce moment', async () => {
+    answerGbif({ 'Pinson du Nord': 400 }, { totals, species: { 'Pinson du Nord': winter(100) } });
+    const site = newSite();
+    await refreshSiteSpecies(site);
+    const id = idOfSpecies(site)('Pinson du Nord');
+
+    expect(visitRarity(site, new Date(2026, 6, 15), [id]).get(id)).toEqual({
+      level: 'rare',
+      share: 0,
+      outOfSeason: true,
+    });
+    expect(monthlyPresence(site, id)?.map(month => month?.level)).toEqual([
+      'common',
+      'common',
+      'rare',
+      'rare',
+      'rare',
+      'rare',
+      'rare',
+      'rare',
+      'rare',
+      'rare',
+      'common',
+      'common',
+    ]);
+  });
+
+  it('juge chaque site autour de sa propre position, et garde celui où l’espèce est le moins rare', async () => {
+    // Common around the first site, rare around the second, far away.
+    answerGbif({ 'Pinson du Nord': 400 }, { totals, species: { 'Pinson du Nord': Array(12).fill(100) } });
+    const near = newSite();
+    await refreshSiteSpecies(near);
+    answerGbif(
+      { 'Pinson du Nord': 1 },
+      { totals, species: { 'Pinson du Nord': [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] } },
+    );
+    const far = newSite({ latitude: -33.9, longitude: 18.4 });
+    await refreshSiteSpecies(far);
+    const id = idOfSpecies(near)('Pinson du Nord');
+    visitOf(far, id);
+
+    expect(seenSpeciesRarity().get(id)).toMatchObject({ level: 'rare', siteId: far });
+    visitOf(near, id);
+    expect(seenSpeciesRarity().get(id)).toMatchObject({ level: 'common', siteId: near });
+    expect(seenSpeciesRarity(far).get(id)).toMatchObject({ level: 'rare', siteId: far });
   });
 
   it('redemande à GBIF les mois d’un site placé qui ne les a pas', async () => {
@@ -174,7 +242,8 @@ describe('rareté d’une espèce selon la saison', () => {
 
   it('ne dit rien tant que GBIF n’a pas donné les mois', () => {
     const site = newSite();
-    expect(seasonalRarity(site, new Date(2026, 11, 15), [1]).size).toBe(0);
+    expect(visitRarity(site, new Date(2026, 11, 15), [1]).size).toBe(0);
+    expect(seenSpeciesRarity().size).toBe(0);
   });
 
   it('mêle le mois voisin vers les bords du mois', () => {

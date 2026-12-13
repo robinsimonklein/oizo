@@ -29,8 +29,15 @@
             <h2 class="text-highlighted text-2xl font-semibold tracking-tight">{{ species.name }}</h2>
             <p class="text-muted italic">{{ species.scientificName }}</p>
           </div>
-          <div v-if="!species.sure || iucn || migration" class="flex flex-wrap gap-1.5">
+          <div v-if="!species.sure || rarity || iucn || migration" class="flex flex-wrap gap-1.5">
             <UBadge v-if="!species.sure" :label="t('visits.toReview')" color="warning" variant="subtle" />
+            <UBadge
+              v-if="rarity"
+              :label="t(`rarity.${rarity}Here`)"
+              :color="RARITY_COLORS[rarity]"
+              variant="subtle"
+              data-rarity
+            />
             <UBadge
               v-if="iucn"
               :label="t('species.redList', { status: iucn.label })"
@@ -79,6 +86,15 @@
               <template v-else>{{ habit.text }}</template>
             </li>
           </ul>
+        </section>
+
+        <section v-if="species.presence" class="space-y-2">
+          <h3 class="text-highlighted text-sm font-medium">
+            {{
+              species.presence.site ? t('rarity.presenceSite', { site: species.presence.site }) : t('rarity.presence')
+            }}
+          </h3>
+          <SpeciesPresence :months="species.presence.months" />
         </section>
 
         <section class="space-y-2">
@@ -196,6 +212,11 @@ const { data: extras, pending: extrasPending } = useFetch<SpeciesExtras>(() => `
   server: false,
 });
 
+// Only an uncommon or rare species in its sector is marked.
+const rarity = computed(() => {
+  const level = species.value?.rarity?.level;
+  return level && level !== 'common' ? level : null;
+});
 const iucn = computed(() => {
   const status = extras.value?.info?.iucnStatus;
   return status && IUCN_COLORS[status] ? { label: t(`species.iucn.${status}`), color: IUCN_COLORS[status] } : null;

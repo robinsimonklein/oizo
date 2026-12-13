@@ -138,10 +138,6 @@ export const formatNumber = (locale: Locale, value: number, digits = 0) =>
 export const formatPercent = (locale: Locale, ratio: number) =>
   new Intl.NumberFormat(INTL_LOCALES[locale], { style: 'percent', maximumFractionDigits: 0 }).format(ratio);
 
-/** A small share, to two significant digits: "0.09%", "3.2%". */
-export const formatShare = (locale: Locale, ratio: number) =>
-  new Intl.NumberFormat(INTL_LOCALES[locale], { style: 'percent', maximumSignificantDigits: 2 }).format(ratio);
-
 /** "12 °C". */
 export const formatTemperature = (locale: Locale, temperature: number) =>
   new Intl.NumberFormat(INTL_LOCALES[locale], {

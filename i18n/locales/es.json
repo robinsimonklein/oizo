@@ -175,14 +175,7 @@
     "birdCount": "{count} pájaro | {count} pájaros",
     "conditions": "Al empezar la visita",
     "newer": "Visita más reciente",
-    "older": "Visita más antigua",
-    "rarity": {
-      "common": "Común aquí en {month}",
-      "uncommon": "Poco común aquí en {month}",
-      "rare": "Raro aquí en {month}",
-      "hint": "{share} de las observaciones de aves a menos de 25 km en esta época del año, según GBIF.",
-      "hintNone": "Nunca observado a menos de 25 km en esta época del año, según GBIF."
-    }
+    "older": "Visita más antigua"
   },
   "notifications": {
     "types": {
@@ -339,7 +332,7 @@
     "seeVisit": "Ver la visita",
     "unpin": "Dejar de usar como imagen",
     "pin": "Usar como imagen",
-    "sources": "Fuentes: Wikipedia (CC BY-SA), Wikidata y la Lista Roja de la UICN para la descripción y el estado; AVONET (Tobias et al. 2022, CC BY 4.0) para la masa, el ala, la dieta y la migración.",
+    "sources": "Fuentes: Wikipedia (CC BY-SA), Wikidata y la Lista Roja de la UICN para la descripción y el estado; AVONET (Tobias et al. 2022, CC BY 4.0) para la masa, el ala, la dieta y la migración; GBIF para la presencia en la zona.",
     "seeVisits": "Ver la visita | Ver las {count} visitas",
     "pinned": "Imagen fijada para esta especie.",
     "unpinned": "Imagen desfijada.",
@@ -862,5 +855,19 @@
     "speed": "Velocidad de reproducción",
     "position": "Posición en el vídeo",
     "bringBack": "Recuperar el vídeo"
+  },
+  "rarity": {
+    "uncommon": "Poco común",
+    "rare": "Raro",
+    "uncommonHere": "Poco común en la zona",
+    "rareHere": "Raro en la zona",
+    "outOfSeason": "Fuera de temporada",
+    "uncommonIn": "Poco común en la zona en {month}",
+    "rareIn": "Raro en la zona en {month}",
+    "restOfYear": "{period}, común el resto del año.",
+    "presence": "En la zona a lo largo del año",
+    "presenceSite": "En la zona de {site} a lo largo del año",
+    "common": "Común",
+    "noData": "Pocas observaciones"
   }
 }
