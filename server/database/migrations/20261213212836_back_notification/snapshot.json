@@ -1,7 +1,7 @@
 {
-  "id": "0de49c47-fa1a-48e9-a070-ebf8e1f565d2",
+  "id": "f95d6d5f-71c2-4ffa-9aad-930a5df7ddf3",
   "prevIds": [
-    "692a41d1-8878-496c-ac5c-b51e5b9f4efa"
+    "b4fd1b77-2460-43c1-96f6-f7cf8e91036d"
   ],
   "version": "7",
   "dialect": "sqlite",
@@ -1002,6 +1002,16 @@
     },
     {
       "table": "site_species",
+      "name": "months",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "site_species",
       "name": "choice",
       "type": "text",
       "notNull": false,
@@ -1064,6 +1074,16 @@
       "table": "site",
       "name": "species_fetched_at",
       "type": "integer",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "site",
+      "name": "month_totals",
+      "type": "text",
       "notNull": false,
       "autoincrement": false,
       "default": null,
