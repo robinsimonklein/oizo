@@ -129,6 +129,9 @@ export const siteTable = snakeCase.table('site', {
   // detections, or no clear valley between the short and the long absences.
   visitGapSeconds: integer(),
   visitGapComputedAt: integer({ mode: 'timestamp_ms' }),
+  // Bird observations in GBIF around the site for each month, January first: what a species' own counts are measured
+  // against to say how common it is at a time of year. Empty until GBIF has answered.
+  monthTotals: text({ mode: 'json' }).$type<number[]>(),
 });
 
 // The species that can be seen on a site: observed nearby according to GBIF, or chosen by hand.
@@ -145,6 +148,8 @@ export const siteSpeciesTable = snakeCase.table(
     occurrences: integer().notNull().default(0),
     // Choice made by hand, which takes precedence over GBIF.
     choice: text({ enum: ['include', 'exclude'] }),
+    // The same observations month by month, January first (see `site.monthTotals`).
+    months: text({ mode: 'json' }).$type<number[]>(),
   },
   t => [primaryKey({ columns: [t.siteId, t.speciesId] })],
 );

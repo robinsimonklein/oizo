@@ -12,6 +12,7 @@ export const useFormat = () => {
     /** The language's `Intl` tag, for `NuxtTime`. */
     intlLocale: computed(() => INTL_LOCALES[locale.value]),
     formatShortDay: (date: string | Date) => formatShortDay(locale.value, date),
+    formatMonth: (date: string | Date) => formatMonth(locale.value, date),
     weekdayNames: () => weekdayNames(locale.value),
     formatDuration: (from: string | Date, to: string | Date) => formatDuration(locale.value, from, to),
     formatPresence: (milliseconds: number) => formatPresence(locale.value, milliseconds),
@@ -19,6 +20,7 @@ export const useFormat = () => {
     formatBytes: (bytes: number) => formatBytes(locale.value, bytes),
     formatNumber: (value: number, digits = 0) => formatNumber(locale.value, value, digits),
     formatPercent: (ratio: number) => formatPercent(locale.value, ratio),
+    formatShare: (ratio: number) => formatShare(locale.value, ratio),
     formatTemperature: (temperature: number) => formatTemperature(locale.value, temperature),
     formatWind: (kilometersPerHour: number) => formatWind(locale.value, kilometersPerHour),
     formatLength: (centimeters: number, digits = 0) => formatLength(locale.value, centimeters, digits),

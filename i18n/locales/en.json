@@ -175,7 +175,14 @@
     "birdCount": "{count} bird | {count} birds",
     "conditions": "When the visit began",
     "newer": "Newer visit",
-    "older": "Older visit"
+    "older": "Older visit",
+    "rarity": {
+      "common": "Common here in {month}",
+      "uncommon": "Uncommon here in {month}",
+      "rare": "Rare here in {month}",
+      "hint": "{share} of the bird observations within 25 km at this time of year, according to GBIF.",
+      "hintNone": "Never observed within 25 km at this time of year, according to GBIF."
+    }
   },
   "notifications": {
     "types": {

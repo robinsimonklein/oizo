@@ -22,7 +22,14 @@ export type VisitSpecies = {
   /** Its best image. */
   coverId: string | null;
   coverBox: Box | null;
+  /** How common the species is around the site at the time of the visit (visit page only). */
+  rarity?: SpeciesRarity | null;
 };
+
+export type RarityLevel = 'common' | 'uncommon' | 'rare';
+
+/** A species' share of the bird observations around the site at a time of year, according to GBIF, and what it means. */
+export type SpeciesRarity = { level: RarityLevel; share: number };
 
 /** A moment of activity on a site: birds of any species, until none has been seen for a while. */
 export type Visit = {

@@ -175,7 +175,14 @@
     "birdCount": "{count} Vogel | {count} Vögel",
     "conditions": "Zu Beginn des Besuchs",
     "newer": "Neuerer Besuch",
-    "older": "Älterer Besuch"
+    "older": "Älterer Besuch",
+    "rarity": {
+      "common": "Häufig hier im {month}",
+      "uncommon": "Mäßig häufig hier im {month}",
+      "rare": "Selten hier im {month}",
+      "hint": "{share} der Vogelbeobachtungen im Umkreis von 25 km zu dieser Jahreszeit, laut GBIF.",
+      "hintNone": "Laut GBIF zu dieser Jahreszeit nie im Umkreis von 25 km beobachtet."
+    }
   },
   "notifications": {
     "types": {

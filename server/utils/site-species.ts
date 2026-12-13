@@ -1,4 +1,4 @@
-import { and, eq, isNull } from 'drizzle-orm';
+import { and, eq, isNotNull, isNull } from 'drizzle-orm';
 import { z } from 'zod';
 import { compareNames } from '../../shared/utils/format';
 import { DEFAULT_LOCALE, type Locale, type Translate } from '../../shared/utils/locale';
@@ -14,7 +14,8 @@ import { translator } from './i18n';
 // The species that can be seen on a site come from GBIF (https://www.gbif.org): those observed since 2015 within
 // 25 km, at least 20 times to rule out typos and strays. The model then only chooses
 // among them. Without coordinates, or until GBIF has answered, no region is assumed: every species of the model is allowed. Choices
-// made by hand always take precedence.
+// made by hand always take precedence. The same observations month by month say how common a species is around the site
+// at a time of year (`seasonal-rarity.ts`).
 
 export const RADIUS_KM = 25;
 export const MIN_OCCURRENCES = 20;
@@ -25,16 +26,18 @@ const classIndex = new Map(species.map(({ en }, index) => [en, index]));
 const UNKNOWN = classIndex.get('Unknown')!;
 
 const occurrencesSchema = z.object({
+  count: z.number(),
   facets: z.array(z.object({ counts: z.array(z.object({ name: z.string(), count: z.number() })) })),
 });
 
-/** Number of observations of each bird species (GBIF key) around a point. */
-export const fetchOccurrences = async (latitude: number, longitude: number) => {
+/** Bird observations around a point (`total`), and those of each species (GBIF key), over the years or in one month. */
+const searchGbif = async (latitude: number, longitude: number, month?: number) => {
   const url = new URL('https://api.gbif.org/v1/occurrence/search');
   url.searchParams.set('geoDistance', `${latitude},${longitude},${RADIUS_KM}km`);
   // Class of birds in GBIF's taxonomy.
   url.searchParams.set('classKey', '212');
   url.searchParams.set('year', `${SINCE_YEAR},${new Date().getFullYear()}`);
+  if (month) url.searchParams.set('month', String(month));
   url.searchParams.set('limit', '0');
   url.searchParams.set('facet', 'speciesKey');
   url.searchParams.set('facetLimit', '2000');
@@ -42,9 +45,33 @@ export const fetchOccurrences = async (latitude: number, longitude: number) => {
 
   const response = await fetch(url, { signal: AbortSignal.timeout(30_000) });
   if (!response.ok) throw new Error(`GBIF answered ${response.status}`);
-  const { facets } = occurrencesSchema.parse(await response.json());
+  const { count, facets } = occurrencesSchema.parse(await response.json());
 
-  return new Map((facets[0]?.counts ?? []).map(({ name, count }) => [Number(name), count]));
+  return { total: count, counts: new Map((facets[0]?.counts ?? []).map(({ name, count }) => [Number(name), count])) };
+};
+
+/** Number of observations of each bird species (GBIF key) around a point. */
+export const fetchOccurrences = async (latitude: number, longitude: number) =>
+  (await searchGbif(latitude, longitude)).counts;
+
+/**
+ * The same, month by month (January first), with every bird observation of each month: twelve questions, three at a
+ * time so as not to burden GBIF.
+ */
+export const fetchMonthlyOccurrences = async (latitude: number, longitude: number) => {
+  const answers: Awaited<ReturnType<typeof searchGbif>>[] = [];
+  for (let month = 1; month <= 12; month += 3) {
+    answers.push(...(await Promise.all([0, 1, 2].map(offset => searchGbif(latitude, longitude, month + offset)))));
+  }
+  const bySpecies = new Map<number, number[]>();
+  answers.forEach(({ counts }, month) => {
+    for (const [key, count] of counts) {
+      const months = bySpecies.get(key) ?? Array.from({ length: 12 }, () => 0);
+      months[month] = count;
+      bySpecies.set(key, months);
+    }
+  });
+  return { totals: answers.map(({ total }) => total), bySpecies };
 };
 
 let cache = new Map<number, number[]>();
@@ -58,22 +85,27 @@ export const refreshSiteSpecies = async (siteId: number) => {
   const site = db.select().from(siteTable).where(eq(siteTable.id, siteId)).get();
   if (!site) return;
 
-  const occurrences =
-    site.latitude === null || site.longitude === null
-      ? undefined
-      : await fetchOccurrences(site.latitude, site.longitude);
+  const placed = site.latitude !== null && site.longitude !== null;
+  const [occurrences, monthly] = placed
+    ? await Promise.all([
+        fetchOccurrences(site.latitude!, site.longitude!),
+        fetchMonthlyOccurrences(site.latitude!, site.longitude!),
+      ])
+    : [];
 
   db.transaction(tx => {
-    tx.update(siteSpeciesTable).set({ occurrences: 0 }).where(eq(siteSpeciesTable.siteId, siteId)).run();
-    if (occurrences) {
+    tx.update(siteSpeciesTable).set({ occurrences: 0, months: null }).where(eq(siteSpeciesTable.siteId, siteId)).run();
+    if (occurrences && monthly) {
       for (const row of tx.select().from(speciesTable).all()) {
-        const count = occurrences.get(gbifKeys[row.englishName] ?? 0) ?? 0;
-        if (!count) continue;
+        const key = gbifKeys[row.englishName] ?? 0;
+        const count = occurrences.get(key) ?? 0;
+        const months = monthly.bySpecies.get(key) ?? null;
+        if (!count && !months) continue;
         tx.insert(siteSpeciesTable)
-          .values({ siteId, speciesId: row.id, occurrences: count })
+          .values({ siteId, speciesId: row.id, occurrences: count, months })
           .onConflictDoUpdate({
             target: [siteSpeciesTable.siteId, siteSpeciesTable.speciesId],
-            set: { occurrences: count },
+            set: { occurrences: count, months },
           })
           .run();
       }
@@ -81,15 +113,41 @@ export const refreshSiteSpecies = async (siteId: number) => {
     // Without observation or choice, a row says nothing.
     tx.delete(siteSpeciesTable)
       .where(
-        and(eq(siteSpeciesTable.siteId, siteId), eq(siteSpeciesTable.occurrences, 0), isNull(siteSpeciesTable.choice)),
+        and(
+          eq(siteSpeciesTable.siteId, siteId),
+          eq(siteSpeciesTable.occurrences, 0),
+          isNull(siteSpeciesTable.months),
+          isNull(siteSpeciesTable.choice),
+        ),
       )
       .run();
     tx.update(siteTable)
-      .set({ speciesFetchedAt: occurrences ? new Date() : null })
+      .set({ speciesFetchedAt: occurrences ? new Date() : null, monthTotals: monthly?.totals ?? null })
       .where(eq(siteTable.id, siteId))
       .run();
   });
   cache = new Map();
+};
+
+/**
+ * Asks GBIF again for the placed sites that lack its observations month by month (a site from before them, or GBIF did
+ * not answer), one after the other. Returns the sites GBIF did not answer for, with its error.
+ */
+export const refreshMissingMonths = async () => {
+  const sites = useDrizzle()
+    .select({ id: siteTable.id })
+    .from(siteTable)
+    .where(and(isNotNull(siteTable.latitude), isNotNull(siteTable.longitude), isNull(siteTable.monthTotals)))
+    .all();
+  const failures: { siteId: number; message: string }[] = [];
+  for (const { id } of sites) {
+    try {
+      await refreshSiteSpecies(id);
+    } catch (error) {
+      failures.push({ siteId: id, message: (error as Error).message });
+    }
+  }
+  return failures;
 };
 
 /** The reference species, and which ones the model can suggest on this site. */
@@ -185,8 +243,8 @@ export const updateSpeciesIfMoved = async (
   } catch (error) {
     // The old position's list is no longer valid: back to the full model list.
     const db = useDrizzle();
-    db.update(siteSpeciesTable).set({ occurrences: 0 }).where(eq(siteSpeciesTable.siteId, site.id)).run();
-    db.update(siteTable).set({ speciesFetchedAt: null }).where(eq(siteTable.id, site.id)).run();
+    db.update(siteSpeciesTable).set({ occurrences: 0, months: null }).where(eq(siteSpeciesTable.siteId, site.id)).run();
+    db.update(siteTable).set({ speciesFetchedAt: null, monthTotals: null }).where(eq(siteTable.id, site.id)).run();
     cache = new Map();
     return t('errors.gbifUnavailableKeepingFullList', { message: (error as Error).message });
   }

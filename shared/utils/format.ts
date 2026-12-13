@@ -18,6 +18,7 @@ const preciseTimeFormat = memo(
 );
 const dayFormat = memo(intl => new Intl.DateTimeFormat(intl, { weekday: 'long', day: 'numeric', month: 'long' }));
 const shortDayFormat = memo(intl => new Intl.DateTimeFormat(intl, { day: 'numeric', month: 'short' }));
+const monthFormat = memo(intl => new Intl.DateTimeFormat(intl, { month: 'long' }));
 const weekdayFormat = memo(intl => new Intl.DateTimeFormat(intl, { weekday: 'short' }));
 const relativeFormat = memo(intl => new Intl.RelativeTimeFormat(intl, { numeric: 'auto' }));
 const collator = memo(intl => new Intl.Collator(intl, { sensitivity: 'base' }));
@@ -55,6 +56,9 @@ export const formatDayInSentence = (locale: Locale, t: Translate, date: string |
   const { relative, text } = describeDay(locale, date, now);
   return relative ? text : t('format.onDay', { day: text });
 };
+
+/** "December", "décembre": a month in a sentence. */
+export const formatMonth = (locale: Locale, date: string | Date) => monthFormat(locale).format(new Date(date));
 
 /** "8 Dec", "8 déc.". */
 export const formatShortDay = (locale: Locale, date: string | Date) => shortDayFormat(locale).format(new Date(date));
@@ -133,6 +137,10 @@ export const formatNumber = (locale: Locale, value: number, digits = 0) =>
 /** A ratio as a percentage: 0.7 gives "70%" ("70 %"). */
 export const formatPercent = (locale: Locale, ratio: number) =>
   new Intl.NumberFormat(INTL_LOCALES[locale], { style: 'percent', maximumFractionDigits: 0 }).format(ratio);
+
+/** A small share, to two significant digits: "0.09%", "3.2%". */
+export const formatShare = (locale: Locale, ratio: number) =>
+  new Intl.NumberFormat(INTL_LOCALES[locale], { style: 'percent', maximumSignificantDigits: 2 }).format(ratio);
 
 /** "12 °C". */
 export const formatTemperature = (locale: Locale, temperature: number) =>

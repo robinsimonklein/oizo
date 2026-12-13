@@ -175,7 +175,14 @@
     "birdCount": "{count} oiseau | {count} oiseaux",
     "conditions": "Au début de la visite",
     "newer": "Visite plus récente",
-    "older": "Visite plus ancienne"
+    "older": "Visite plus ancienne",
+    "rarity": {
+      "common": "Courant ici en {month}",
+      "uncommon": "Peu commun ici en {month}",
+      "rare": "Rare ici en {month}",
+      "hint": "{share} des observations d’oiseaux à moins de 25 km à cette période de l’année, selon GBIF.",
+      "hintNone": "Jamais observé à moins de 25 km à cette période de l’année, selon GBIF."
+    }
   },
   "notifications": {
     "types": {

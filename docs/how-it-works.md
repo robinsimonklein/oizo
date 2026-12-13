@@ -114,6 +114,13 @@ position, or if GBIF does not answer, no region is assumed and every species of 
 never guessed). Each species can be ticked or unticked by hand, per site. The
 mapping between the model and GBIF is in `server/database/gbif.json` (`node scripts/gbif/match.mjs` redoes it).
 
+**How common a species is here** at the time of a visit, as Merlin says "Likely in Grenoble today", comes from the same
+GBIF observations, asked month by month (`server/utils/seasonal-rarity.ts`). A species' share of the month's bird
+observations within 25 km is blended with the nearest month's, so that the 30th and the 1st do not differ, and the visit
+page says under each species: **common** from 0.5 %, **uncommon** from 0.05 %, **rare** below (a species GBIF never saw
+around the site included). It is measured at the visit's date, not at the reading's. A month with fewer than 200 bird
+observations says nothing. A placed site without these monthly counts (from an older version) asks GBIF again at start.
+
 Species names: [IOC World Bird List](https://worldbirdnames.org) 15.2, CC BY 3.0 license.
 
 ## Correcting and sorting
