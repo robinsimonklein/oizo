@@ -154,6 +154,28 @@ describe('déclencheurs', () => {
     expect(told('en')).toMatchObject([{ type: 'season_first', body: 'First visit of winter at Mangeoire.' }]);
   });
 
+  it('annonce le retour d’une espèce absente depuis deux semaines, quelle que soit la saison', () => {
+    visit('Eurasian magpie', 24 * 20);
+    visit('Eurasian magpie', 1);
+    expect(told()).toMatchObject([
+      {
+        type: 'back',
+        key: `back:${siteId}:${idOf('Eurasian magpie')}:2026-12-09`,
+        title: 'Pie bavarde est de retour',
+        body: 'Première visite sur Mangeoire depuis 19 jours.',
+      },
+    ]);
+    expect(told('en')).toMatchObject([
+      { title: 'Eurasian magpie is back', body: 'First visit at Mangeoire in 19 days.' },
+    ]);
+  });
+
+  it('ne parle pas de retour avant deux semaines d’absence', () => {
+    visit('Eurasian magpie', 24 * 13);
+    visit('Eurasian magpie', 1);
+    expect(visitDrafts(NOW)).toEqual([]);
+  });
+
   it('ne dit rien d’une espèce présente tout du long', () => {
     visit('Eurasian magpie', 24 * 60);
     visit('Eurasian magpie', 24 * 5);

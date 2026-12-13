@@ -1,5 +1,6 @@
 import { and, eq, gte, isNotNull, lt, lte, ne, or } from 'drizzle-orm';
 import {
+  BACK_AFTER_DAYS,
   RARE_OCCURRENCES,
   REVIEW_REMINDER_THRESHOLD,
   RETURN_AFTER_DAYS,
@@ -129,7 +130,8 @@ export const visitDrafts = (now: Date): NotificationDraft[] => {
       };
     } else {
       const start = seasonStart(visit.startedAt);
-      if (previous < start.getTime() && visit.startedAt.getTime() - previous >= RETURN_AFTER_DAYS * DAY) {
+      const absence = visit.startedAt.getTime() - previous;
+      if (previous < start.getTime() && absence >= RETURN_AFTER_DAYS * DAY) {
         const season = seasonOf(visit.startedAt, site.latitude);
         draft = {
           type: 'season_first',
@@ -145,6 +147,21 @@ export const visitDrafts = (now: Date): NotificationDraft[] => {
                     site: where,
                   })
                 : t('notifications.messages.seasonFirst.bodyNoSeason', { site: where }),
+            };
+          },
+        };
+      } else if (absence >= BACK_AFTER_DAYS * DAY) {
+        // Back after an absence, whatever the season.
+        const days = Math.floor(absence / DAY);
+        draft = {
+          type: 'back',
+          key: `back:${site.id}:${species.id}:${visit.startedAt.toISOString().slice(0, 10)}`,
+          url,
+          render: locale => {
+            const t = translator(locale);
+            return {
+              title: t('notifications.messages.back.title', { species: name(locale) }),
+              body: t('notifications.messages.back.body', { site: where, days }),
             };
           },
         };
