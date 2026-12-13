@@ -1,5 +1,5 @@
 <template>
-  <section class="space-y-1.5" :aria-label="t('visit.passages')">
+  <section ref="list" class="space-y-1.5" :aria-label="t('visit.passages')">
     <header v-if="title" class="flex items-baseline justify-between gap-2 px-1">
       <h2 class="text-highlighted text-sm font-medium">{{ t('visit.inThisVisit') }}</h2>
       <p class="text-muted text-xs tabular-nums">
@@ -11,6 +11,7 @@
     <div
       v-for="row in rows"
       :key="row.key"
+      :data-row="row.key"
       class="rounded-xl px-3 pt-2.5 pb-3"
       :class="row.key === asking || row.group?.toReview ? 'bg-elevated/60' : ''"
     >
@@ -316,6 +317,20 @@ const ask = (row: { key: string; passages: { id: string; at: number }[] }) => {
   reviewing.value = row.key;
   if (row.passages[0]) emit('seek', row.passages[0].at);
 };
+
+// The species asked about next comes into view with its question, just enough: from one to the other, or once one is
+// answered. Not when the page opens, which shows the video first.
+const list = useTemplateRef('list');
+watch(
+  () => props.asking,
+  async key => {
+    if (!key) return;
+    await nextTick();
+    list.value
+      ?.querySelector(`[data-row="${CSS.escape(key)}"]`)
+      ?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  },
+);
 
 // All birds together, those left unnamed included; the species named.
 const birdCount = computed(() => props.visit.species.reduce((sum, group) => sum + group.birds, 0));

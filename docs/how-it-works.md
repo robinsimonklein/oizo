@@ -45,7 +45,9 @@ view, the visit's species are listed one row each (`VisitTimeline`): its portrai
 headcount and score, then its birds along the video, each a bar, birds of the same species there together one under the
 other. Hovering a bar shows the bird, a click selects it and moves the video to its arrival, without playing it (to
 correct that bird alone or split the visit there, in a card under its row), and a press or a drag beside the bars moves
-the video. The page heads the video with when and where the visit took place, and ends with the weather and the sun's
+the video. While the page scrolls down to its species, the video stays at its top, shrinking with the scroll down to
+a third of the window (`VideoDock`; on a phone it keeps its width), so that the birds are corrected with their context
+in view. The page heads the video with when and where the visit took place, and ends with the weather and the sun's
 course when it began, drawn as on the today page; arrows in its bar go to the visit above or below in the list, as it
 is filtered. The visits list goes day by day, each with its visits per hour, and says the hour or more without any bird
 between two visits.

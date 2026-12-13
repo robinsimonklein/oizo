@@ -64,20 +64,23 @@
           </h2>
         </header>
 
-        <VisitPlayer
-          ref="player"
-          v-model:playback="playback"
-          :visit="visit"
-          :highlight="toReview && keyOf(toReview)"
-          :src="`/api/visits/${visit.id}/video/${visit.clip ? 'clip.mp4' : 'index.m3u8'}`"
-          :poster="
-            visit.coverId
-              ? img(`/api/detections/${visit.coverId}/snapshot.jpg`, { width: 960, format: 'webp' })
-              : undefined
-          "
-          :frame="visit.coverBox"
-          :length="length"
-        />
+        <!-- Pinned at the top while the species below are looked at and corrected: the video gives their context. -->
+        <VideoDock>
+          <VisitPlayer
+            ref="player"
+            v-model:playback="playback"
+            :visit="visit"
+            :highlight="toReview && keyOf(toReview)"
+            :src="`/api/visits/${visit.id}/video/${visit.clip ? 'clip.mp4' : 'index.m3u8'}`"
+            :poster="
+              visit.coverId
+                ? img(`/api/detections/${visit.coverId}/snapshot.jpg`, { width: 960, format: 'webp' })
+                : undefined
+            "
+            :frame="visit.coverBox"
+            :length="length"
+          />
+        </VideoDock>
 
         <!-- Its species, each with its birds along the video: there they are reviewed and corrected. -->
         <VisitTimeline
