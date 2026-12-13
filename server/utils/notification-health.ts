@@ -1,6 +1,9 @@
+import { eq } from 'drizzle-orm';
+import { cameraTable, siteTable } from '../database/schema';
+import { useDrizzle } from './drizzle';
 import { getSettings } from './settings';
 import { brokerStatus } from './mqtt';
-import { checkFrigate } from './frigate';
+import { checkFrigate, fetchCameraFps } from './frigate';
 import { translator } from './i18n';
 import type { NotificationDraft } from './notification-rules';
 
@@ -12,9 +15,21 @@ const FRIGATE_EVERY = 5 * 60 * 1000;
 const since = new Map<string, number>();
 let lastFrigateCheck = 0;
 let frigateDown = false;
+/** Watched cameras Frigate receives no image from, with their site. */
+let silentCameras = new Map<string, string>();
+
+/** Forgets every outage in progress (tests). */
+export const resetHealth = () => {
+  since.clear();
+  lastFrigateCheck = 0;
+  frigateDown = false;
+  silentCameras = new Map();
+};
+
+type Message = { key: string; params?: Record<string, string> };
 
 // Process memory: after a restart, the grace period starts over.
-const track = (name: string, down: boolean, now: Date, message: string): NotificationDraft | null => {
+const track = (name: string, down: boolean, now: Date, { key, params }: Message): NotificationDraft | null => {
   if (!down) {
     since.delete(name);
     return null;
@@ -29,26 +44,62 @@ const track = (name: string, down: boolean, now: Date, message: string): Notific
     url: '/settings/about',
     render: locale => {
       const t = translator(locale);
-      return { title: t(`notifications.messages.${message}.title`), body: t(`notifications.messages.${message}.body`) };
+      return {
+        title: t(`notifications.messages.${key}.title`, params),
+        body: t(`notifications.messages.${key}.body`, params),
+      };
     },
   };
 };
 
-/** Current outages: MQTT broker cut, Frigate unreachable. */
+/**
+ * The cameras attached to a site and enabled in Frigate whose stream brings no image (no frame per second, or no
+ * statistics at all). A camera turned off in Frigate's configuration is a choice, not an outage.
+ */
+const findSilentCameras = async (frigateUrl: string, enabled: string[]) => {
+  const fps = await fetchCameraFps(frigateUrl);
+  const watched = useDrizzle()
+    .select({ camera: cameraTable.frigateName, site: siteTable.name })
+    .from(cameraTable)
+    .innerJoin(siteTable, eq(cameraTable.siteId, siteTable.id))
+    .all()
+    .filter(({ camera }) => enabled.includes(camera));
+  return new Map(watched.filter(({ camera }) => !fps.get(camera)).map(({ camera, site }) => [camera, site]));
+};
+
+/** Current outages: MQTT broker cut, Frigate unreachable, camera silent. */
 export const checkHealth = async (now: Date): Promise<NotificationDraft[]> => {
   const { mqttUrl, frigateUrl } = getSettings();
   const drafts: (NotificationDraft | null)[] = [];
 
   if (mqttUrl) {
-    drafts.push(track('mqtt', brokerStatus().state === 'error', now, 'mqttDown'));
+    drafts.push(track('mqtt', brokerStatus().state === 'error', now, { key: 'mqttDown' }));
   }
 
   if (frigateUrl) {
     if (now.getTime() - lastFrigateCheck >= FRIGATE_EVERY) {
       lastFrigateCheck = now.getTime();
-      frigateDown = !(await checkFrigate(frigateUrl)).ok;
+      const check = await checkFrigate(frigateUrl);
+      frigateDown = !check.ok;
+      if (check.ok) {
+        // Unreadable statistics say nothing about the cameras: their state is kept until the next check.
+        silentCameras = await findSilentCameras(frigateUrl, check.cameras).catch(() => silentCameras);
+      } else {
+        // Frigate down: its own alert covers the cameras.
+        silentCameras = new Map();
+      }
     }
-    drafts.push(track('frigate', frigateDown, now, 'frigateDown'));
+    drafts.push(track('frigate', frigateDown, now, { key: 'frigateDown' }));
+  } else {
+    silentCameras = new Map();
+  }
+
+  // Cameras back in service, or no longer watched, end their outage.
+  for (const name of since.keys()) {
+    if (name.startsWith('camera:') && !silentCameras.has(name.slice('camera:'.length))) since.delete(name);
+  }
+  for (const [camera, site] of silentCameras) {
+    drafts.push(track(`camera:${camera}`, true, now, { key: 'cameraSilent', params: { camera, site } }));
   }
 
   return drafts.filter(draft => draft !== null);
