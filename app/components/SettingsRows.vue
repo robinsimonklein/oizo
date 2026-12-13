@@ -17,7 +17,10 @@
     <slot />
   </ul>
   <!-- From 768 px, the list is a column next to the open section. -->
-  <UNavigationMenu :items="items" orientation="vertical" class="hidden md:flex" />
+  <div class="hidden md:block">
+    <UNavigationMenu :items="items" orientation="vertical" />
+    <slot name="column" />
+  </div>
 </template>
 
 <script setup lang="ts">

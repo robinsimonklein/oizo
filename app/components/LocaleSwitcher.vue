@@ -3,7 +3,7 @@
     :model-value="locale"
     :items="choices"
     value-key="value"
-    icon="i-ph-translate"
+    :icon="plain ? undefined : 'i-ph-translate'"
     color="neutral"
     variant="ghost"
     :size="size"
@@ -14,7 +14,12 @@
 </template>
 
 <script setup lang="ts">
-defineProps<{ size?: 'xs' | 'sm' | 'md'; block?: boolean }>();
+defineProps<{
+  size?: 'xs' | 'sm' | 'md';
+  block?: boolean;
+  /** Without its icon, where the row it sits in already shows one. */
+  plain?: boolean;
+}>();
 
 const t = useTranslate();
 const { locale, choices, switchTo } = useLocale();

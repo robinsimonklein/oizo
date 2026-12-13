@@ -15,20 +15,26 @@
         <section class="space-y-2">
           <h2 class="text-muted px-2.5 text-xs font-medium">{{ t('settings.myAccount', { name: user?.name }) }}</h2>
           <SettingsRows :items="account">
-            <!-- On phones, language and appearance are rows of the same card. -->
-            <li class="flex h-12 items-center justify-between gap-3 ps-3.5 pe-2 md:hidden">
-              <span class="text-highlighted text-[0.9375rem] font-medium">{{ t('language.label') }}</span>
-              <LocaleSwitcher size="sm" />
+            <!-- Language and appearance are rows like the others, with their choice on the right. -->
+            <li v-for="row in choices" :key="row.key" class="flex h-12 items-center gap-3 ps-3.5 pe-2">
+              <UIcon :name="row.icon" class="text-muted size-5.5 shrink-0" />
+              <span class="text-highlighted grow text-[0.9375rem] font-medium">{{ row.label }}</span>
+              <LocaleSwitcher v-if="row.key === 'language'" plain />
+              <UColorModeSelect v-else variant="ghost" />
             </li>
-            <li class="flex h-12 items-center justify-between gap-3 ps-3.5 pe-2 md:hidden">
-              <span class="text-highlighted text-[0.9375rem] font-medium">{{ t('settings.appearance') }}</span>
-              <UColorModeSelect variant="ghost" />
-            </li>
+            <template #column>
+              <div
+                v-for="row in choices"
+                :key="row.key"
+                class="text-muted flex items-center gap-1.5 py-0.5 ps-2.5 text-sm font-medium"
+              >
+                <UIcon :name="row.icon" class="text-dimmed size-5 shrink-0" />
+                <span class="grow">{{ row.label }}</span>
+                <LocaleSwitcher v-if="row.key === 'language'" plain size="sm" />
+                <UColorModeSelect v-else variant="ghost" size="sm" />
+              </div>
+            </template>
           </SettingsRows>
-          <div class="hidden items-center justify-between gap-3 px-2.5 py-1.5 md:flex">
-            <span class="text-muted text-sm font-medium">{{ t('language.label') }}</span>
-            <LocaleSwitcher size="sm" />
-          </div>
         </section>
       </template>
     </UDashboardPanel>
@@ -62,5 +68,10 @@ const account = computed<SettingsRow[]>(() => [
   { label: t('settings.notifications.title'), icon: 'i-ph-bell', to: '/settings/notifications' },
   { label: t('account.changePassword'), icon: 'i-ph-key', onSelect: () => (passwordOpen.value = true) },
   { label: t('account.signOut'), icon: 'i-ph-sign-out', onSelect: signOut },
+]);
+
+const choices = computed(() => [
+  { key: 'language', icon: 'i-ph-translate', label: t('language.label') },
+  { key: 'appearance', icon: 'i-ph-circle-half', label: t('settings.appearance') },
 ]);
 </script>

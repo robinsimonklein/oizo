@@ -14,12 +14,15 @@
 
       <template #footer>
         <SiteSelector block />
-        <div class="flex items-center gap-1">
-          <UDropdownMenu :items="accountItems" :content="{ align: 'start' }">
-            <UButton :label="user?.name" icon="i-ph-user-circle" color="neutral" variant="ghost" class="min-w-0 grow" />
-          </UDropdownMenu>
-          <ColorModeMenu />
-        </div>
+        <!-- Account and appearance are handled in one place, the settings: this only leads there. -->
+        <UButton
+          :label="user?.name"
+          to="/settings"
+          icon="i-ph-user-circle"
+          color="neutral"
+          variant="ghost"
+          :aria-label="t('settings.myAccount', { name: user?.name })"
+        />
       </template>
     </UDashboardSidebar>
 
@@ -32,10 +35,8 @@
 </template>
 
 <script setup lang="ts">
-import type { DropdownMenuItem } from '@nuxt/ui';
-
 const t = useTranslate();
-const { user, signOut } = useUserSession();
+const { user } = useUserSession();
 const passwordOpen = usePasswordModal();
 
 // This device's notifications follow the session it is signed in with.
@@ -49,8 +50,4 @@ const navItems = computed(() =>
     label: t(`nav.${key}`),
   })),
 );
-const accountItems = computed<DropdownMenuItem[]>(() => [
-  { label: t('account.changePassword'), icon: 'i-ph-key', onSelect: () => (passwordOpen.value = true) },
-  { label: t('account.signOut'), icon: 'i-ph-sign-out', onSelect: signOut },
-]);
 </script>
