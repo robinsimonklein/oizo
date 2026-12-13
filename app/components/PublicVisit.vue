@@ -1,27 +1,8 @@
 <template>
-  <article class="space-y-6">
-    <VisitPlayer
-      v-if="visit.video"
-      ref="player"
-      v-model:playback="playback"
-      :visit="visit.timeline"
-      :base="base"
-      :src="`${base}/visits/${visit.id}/video/${visit.video}`"
-      :poster="poster"
-      :frame="visit.coverBox"
-      :length="length"
-    />
-    <div v-else-if="poster" class="bg-muted border-default relative aspect-video overflow-hidden rounded-lg border">
-      <img :src="poster" alt="" class="size-full object-cover" />
-      <BirdFrame v-if="visit.coverBox" :box="visit.coverBox" />
-    </div>
-
-    <div>
-      <h1 class="text-highlighted text-2xl font-semibold">
-        <VisitSpeciesNames :species="visit.species" :identifying="false" />
-      </h1>
-      <p v-if="scientificNames" class="text-muted text-sm italic">{{ scientificNames }}</p>
-      <p class="text-muted mt-1 text-sm tabular-nums">
+  <article class="space-y-7">
+    <!-- When and where above, as on the visit's own page; then who came. -->
+    <header>
+      <p class="text-muted text-sm tabular-nums">
         <DayLabel :at="visit.startedAt" />
         <template v-if="showTimes">
           · <TimeOfDay :at="visit.startedAt" />
@@ -29,11 +10,28 @@
         </template>
         <template v-if="visit.duration !== null"> · {{ formatPresence(visit.duration * 1000) }}</template>
         <template v-else> · {{ lowercase(t('visits.inProgress')) }}</template>
+        · {{ placeLabel ? `${site} · ${placeLabel}` : site }}
       </p>
-      <p class="text-muted flex items-center gap-1.5 text-sm">
-        <UIcon name="i-ph-map-pin" class="size-4" />
-        {{ placeLabel ? `${site} · ${placeLabel}` : site }}
-      </p>
+      <h1 class="text-highlighted mt-1 text-2xl font-semibold tracking-tight text-balance">
+        <VisitSpeciesNames :species="visit.species" :identifying="false" />
+      </h1>
+    </header>
+
+    <VideoDock v-if="visit.video">
+      <VisitPlayer
+        ref="player"
+        v-model:playback="playback"
+        :visit="visit.timeline"
+        :base="base"
+        :src="`${base}/visits/${visit.id}/video/${visit.video}`"
+        :poster="poster"
+        :frame="visit.coverBox"
+        :length="length"
+      />
+    </VideoDock>
+    <div v-else-if="poster" class="bg-muted border-default relative aspect-video overflow-hidden rounded-lg border">
+      <img :src="poster" alt="" class="size-full object-cover" />
+      <BirdFrame v-if="visit.coverBox" :box="visit.coverBox" />
     </div>
 
     <!-- Who was there when, as on the visit's own page, without anything to change. -->
@@ -44,6 +42,7 @@
       :playback="playback"
       :base="base"
       :hide-times="!showTimes"
+      title
       @seek="seconds => player?.seek(seconds)"
       @scrub="seconds => player?.scrub(seconds)"
     />
@@ -79,8 +78,4 @@ const length = computed(() => {
   const { startedAt, endedAt, recordings } = props.visit.timeline;
   return endedAt ? videoLength(recordings, Date.parse(startedAt), Date.parse(endedAt)) : undefined;
 });
-
-const scientificNames = computed(() =>
-  props.visit.species.flatMap(({ scientificName }) => (scientificName ? [scientificName] : [])).join(', '),
-);
 </script>

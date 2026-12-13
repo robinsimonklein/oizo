@@ -1,11 +1,22 @@
 <template>
-  <NuxtLink :to="`/species/${id}`" class="group block text-center" :aria-current="active ? 'page' : undefined">
+  <component
+    :is="base ? 'div' : NuxtLink"
+    :to="base ? undefined : `/species/${id}`"
+    class="group block text-center"
+    :aria-current="active ? 'page' : undefined"
+  >
     <div class="relative">
       <div
         class="overflow-hidden rounded-full ring-offset-2 ring-offset-(--ui-bg)"
         :class="{ 'ring-primary ring-2': active }"
       >
-        <VisitThumbnail :detection-id="coverId" fill class="transition-transform group-hover:scale-105" />
+        <VisitThumbnail
+          :detection-id="coverId"
+          :base="base"
+          fill
+          class="transition-transform"
+          :class="{ 'group-hover:scale-105': !base }"
+        />
       </div>
       <UBadge v-if="isNew" :label="t('stats.new')" size="sm" class="absolute top-0 left-0" />
     </div>
@@ -13,7 +24,7 @@
       <span v-if="color" class="me-1 inline-block size-2 rounded-full" :style="{ background: color }" />{{ name }}
     </p>
     <p class="text-muted mt-0.5 text-xs"><slot /></p>
-  </NuxtLink>
+  </component>
 </template>
 
 <script setup lang="ts">
@@ -28,7 +39,10 @@ defineProps<{
   isNew?: boolean;
   /** The species whose page is open. */
   active?: boolean;
+  /** Through a shared link (`/api/public/<token>`): its images asked for there, and no page to lead to. */
+  base?: string;
 }>();
 
 const t = useTranslate();
+const NuxtLink = resolveComponent('NuxtLink');
 </script>

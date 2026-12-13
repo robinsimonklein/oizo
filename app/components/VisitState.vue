@@ -1,5 +1,5 @@
 <template>
-  <span v-if="!visit.endedAt" class="text-primary flex items-center gap-1.5 text-xs font-medium">
+  <span v-if="visit.inProgress ?? !visit.endedAt" class="text-primary flex items-center gap-1.5 text-xs font-medium">
     <span class="bg-primary size-2 animate-pulse rounded-full" />
     {{ t('visits.inProgress') }}
   </span>
@@ -11,7 +11,8 @@
 
 <script setup lang="ts">
 // Where a visit stands, when it calls for attention: in progress (the dot beats, as over the camera) or to review.
-defineProps<{ visit: Pick<Visit, 'endedAt' | 'toReview'> }>();
+// A shared visit says it is in progress by a flag: without times, it has no end either way.
+defineProps<{ visit: { endedAt: string | null; toReview?: boolean; inProgress?: boolean } }>();
 
 const t = useTranslate();
 </script>

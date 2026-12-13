@@ -14,26 +14,25 @@
     :show-times="page.showTimes"
   />
 
-  <div v-else-if="page?.kind === 'site'" class="space-y-6">
-    <div>
-      <h1 class="text-highlighted text-2xl font-semibold">{{ page.site.name }}</h1>
-      <p class="text-muted flex items-center gap-1.5 text-sm">
+  <div v-else-if="page?.kind === 'site'" class="space-y-8">
+    <header>
+      <h1 class="text-highlighted text-2xl font-semibold tracking-tight">{{ page.site.name }}</h1>
+      <p class="text-muted mt-1 flex items-center gap-1.5 text-sm">
         <UIcon :name="page.site.type === 'nestbox' ? 'i-ph-house' : 'i-ph-bird'" class="size-4" />
         {{ t(`sites.types.${page.site.type}`) }}
         <template v-if="page.placeLabel">
           · <UIcon name="i-ph-map-pin" class="size-4" /> {{ page.placeLabel }}
         </template>
       </p>
-    </div>
+      <KeyFigures :figures="figures" class="mt-4" />
+    </header>
 
-    <KeyFigures :figures="figures" />
-
-    <section v-if="page.site.live" class="space-y-2">
-      <h2 class="text-muted flex items-center gap-1.5 text-xs font-medium">
+    <section v-if="page.site.live" class="space-y-3">
+      <h2 class="text-highlighted flex items-center gap-2 text-sm font-medium">
         <span class="bg-error size-2 animate-pulse rounded-full" />
         {{ t('public.live') }}
       </h2>
-      <div class="bg-muted border-default relative aspect-video overflow-hidden rounded-lg border">
+      <div class="bg-muted relative aspect-video overflow-hidden rounded-lg">
         <img
           v-if="!liveFailed"
           :src="`${base}/live.jpg?t=${liveTick}`"
@@ -47,39 +46,52 @@
       </div>
     </section>
 
-    <section v-if="page.site.species.length" class="space-y-2">
-      <h2 class="text-muted text-xs font-medium">{{ t('public.seenSpecies') }}</h2>
-      <ul class="grid grid-cols-3 gap-3 sm:grid-cols-4">
-        <li v-for="species in page.site.species" :key="species.id" class="space-y-1">
-          <VisitThumbnail :detection-id="species.coverId" :base="base" fill />
-          <p class="text-highlighted truncate text-sm font-medium">{{ species.name }}</p>
-          <p class="text-muted text-xs">{{ t('summary.visits', { count: species.visits }) }}</p>
+    <section v-if="page.site.species.length" class="space-y-3">
+      <h2 class="text-highlighted text-sm font-medium">{{ t('public.seenSpecies') }}</h2>
+      <ul class="grid grid-cols-[repeat(auto-fill,minmax(6rem,1fr))] gap-x-4 gap-y-6">
+        <li v-for="species in page.site.species" :key="species.id">
+          <SpeciesPortrait :id="species.id" :name="species.name" :cover-id="species.coverId" :base="base">
+            {{ t('summary.visits', { count: species.visits }) }}
+          </SpeciesPortrait>
         </li>
       </ul>
     </section>
 
-    <section v-if="page.site.visits.length" class="space-y-2">
-      <h2 class="text-muted text-xs font-medium">{{ t('public.latestVisits') }}</h2>
-      <ul class="divide-default border-default divide-y overflow-hidden rounded-lg border">
-        <li v-for="visit in page.site.visits" :key="visit.id">
-          <ULink
-            :to="`/s/${token}/visits/${visit.id}`"
-            class="hover:bg-muted flex items-center gap-3 rounded-none p-3 -outline-offset-3"
-          >
-            <VisitThumbnails :covers="visit.species.map(item => item.coverId)" :fallback="visit.coverId" :base="base" />
-            <div class="min-w-0 grow">
-              <p class="text-highlighted truncate text-sm font-medium">
-                <VisitSpeciesNames :species="visit.species" :identifying="false" />
-              </p>
-              <p class="text-muted text-sm tabular-nums">
-                <DayLabel :at="visit.startedAt" />
-                <template v-if="page.showTimes"> · <TimeOfDay :at="visit.startedAt" /></template>
-              </p>
-            </div>
-            <UBadge v-if="visit.inProgress" :label="t('visits.inProgress')" variant="subtle" />
-          </ULink>
-        </li>
-      </ul>
+    <!-- The latest visits day by day, as on the visits page of the application. -->
+    <section v-if="days.length" class="space-y-3">
+      <h2 class="text-highlighted text-sm font-medium">{{ t('public.latestVisits') }}</h2>
+      <div class="space-y-6">
+        <section v-for="day in days" :key="day.key" class="space-y-1">
+          <header class="flex items-baseline justify-between gap-2 px-1">
+            <h3 class="text-muted text-sm"><DayLabel :at="day.visits[0]!.startedAt" /></h3>
+            <p class="text-muted text-xs tabular-nums">
+              {{ t('summary.visits', { count: day.visits.length }) }}
+              <template v-if="day.species"> · {{ t('summary.species', { count: day.species }) }}</template>
+            </p>
+          </header>
+          <!-- Hours only where the link shows times. -->
+          <DayStrip v-if="page.showTimes" :visits="day.visits" class="px-1 pt-1 pb-2" />
+          <ul class="-mx-1">
+            <template v-for="row in day.rows" :key="row.visit.id">
+              <li
+                v-if="row.quiet"
+                class="text-dimmed flex items-center gap-2 py-1 ps-16 pe-2 text-xs tabular-nums"
+                aria-hidden="true"
+              >
+                <span class="h-px grow bg-(--ui-border)" />{{ row.quiet }}<span class="h-px grow bg-(--ui-border)" />
+              </li>
+              <li>
+                <VisitRow
+                  :visit="row.visit"
+                  :to="`/s/${token}/visits/${row.visit.id}`"
+                  :base="base"
+                  :times="page.showTimes"
+                />
+              </li>
+            </template>
+          </ul>
+        </section>
+      </div>
     </section>
   </div>
 </template>
@@ -104,6 +116,39 @@ const figures = computed(() => {
     { label: t('public.species'), value: totals.species },
     { label: t('public.since'), value: totals.firstVisitAt ? formatShortDay(totals.firstVisitAt) : undefined },
   ];
+});
+
+// The latest visits day by day, with how many species each day saw among them, and, where the link shows times, the
+// hour or more without any bird before a visit.
+const QUIET = 60;
+const { formatGap } = useFormat();
+const days = computed(() => {
+  if (page.value?.kind !== 'site') return [];
+  const groups: {
+    key: string;
+    visits: PublicVisit[];
+    species: number;
+    rows: { visit: PublicVisit; quiet?: string }[];
+  }[] = [];
+  for (const visit of page.value.site.visits) {
+    // The day in the browser's time zone.
+    const key = new Date(visit.startedAt).toDateString();
+    if (groups.at(-1)?.key !== key) groups.push({ key, visits: [], species: 0, rows: [] });
+    const group = groups.at(-1)!;
+    const newer = group.visits.at(-1);
+    const minutes =
+      page.value.showTimes && newer && visit.endedAt
+        ? (Date.parse(newer.startedAt) - Date.parse(visit.endedAt)) / 60_000
+        : 0;
+    group.rows.push({
+      visit,
+      quiet: minutes >= QUIET ? t('visits.quiet', { gap: formatGap(Math.round(minutes)) }) : undefined,
+    });
+    group.visits.push(visit);
+  }
+  for (const group of groups)
+    group.species = new Set(group.visits.flatMap(visit => visit.species.map(item => item.name))).size;
+  return groups;
 });
 
 // The camera's image, renewed every 10 seconds while the page is visible.

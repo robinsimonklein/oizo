@@ -54,37 +54,46 @@ const corner = ref<Record<string, string>>({});
 const PINNED =
   'sticky z-20 bg-default after:pointer-events-none after:absolute after:inset-x-0 after:top-full after:h-5 after:bg-linear-to-b after:from-(--ui-bg) after:to-transparent';
 // The width under which the dashboard is laid out for a phone (Tailwind's `sm`).
-const phone = useMediaQuery('(max-width: 639.98px)');
+// Only once mounted: the server cannot tell, and the page it rendered must be the one the browser takes over first.
+const narrow = useMediaQuery('(max-width: 639.98px)');
+const mounted = useMounted();
+const phone = computed(() => mounted.value && narrow.value);
 // The page box's own top margin, which a pinned box would otherwise keep.
 const inset = ref(0);
 
-// The page's own scrolling box (the dashboard panel's body), not the window.
-const scroller = ref<HTMLElement | null>(null);
+// What scrolls the page: its own box (the dashboard panel's body), or the window itself (a shared page). Null until
+// mounted.
+const scroller = shallowRef<HTMLElement | Window | null>(null);
+// The box whose margin and scroll padding count, and the part of the window it shows.
+const box = () => (scroller.value instanceof HTMLElement ? scroller.value : document.documentElement);
+const port = () => {
+  const element = scroller.value;
+  if (!(element instanceof HTMLElement)) return { top: 0, left: 0, width: document.documentElement.clientWidth };
+  const rect = element.getBoundingClientRect();
+  return { top: rect.top + element.clientTop, left: rect.left + element.clientLeft, width: element.clientWidth };
+};
+
 onMounted(() => {
   let parent = frame.value?.parentElement ?? null;
   while (parent && !/(auto|scroll)/.test(getComputedStyle(parent).overflowY)) parent = parent.parentElement;
-  scroller.value = parent;
+  scroller.value = parent ?? window;
   place();
   update();
 });
-onBeforeUnmount(() => scroller.value?.style.removeProperty('scroll-padding-top'));
+onBeforeUnmount(() => scroller.value && box().style.removeProperty('scroll-padding-top'));
 
 // The corner of the page's box, inside its scroll bar.
 const place = () => {
-  const box = scroller.value;
-  if (!box) return;
-  inset.value = parseFloat(getComputedStyle(box).paddingTop) || 0;
-  const rect = box.getBoundingClientRect();
-  const width = Math.round(Math.min(WIDEST, Math.max(NARROWEST, box.clientWidth * SHARE)));
-  corner.value = {
-    top: `${rect.top + box.clientTop + MARGIN}px`,
-    left: `${rect.left + box.clientLeft + box.clientWidth - MARGIN - width}px`,
-    width: `${width}px`,
-  };
+  if (!scroller.value) return;
+  inset.value = scroller.value instanceof HTMLElement ? parseFloat(getComputedStyle(box()).paddingTop) || 0 : 0;
+  const { top, left, width: room } = port();
+  const width = Math.round(Math.min(WIDEST, Math.max(NARROWEST, room * SHARE)));
+  corner.value = { top: `${top + MARGIN}px`, left: `${left + room - MARGIN - width}px`, width: `${width}px` };
   // What the page brings into view (a row asked about) is not hidden under the video.
-  if (phone.value && frame.value) box.style.scrollPaddingTop = `${frame.value.offsetHeight}px`;
-  else if (docked.value) box.style.scrollPaddingTop = `${(width * 9) / 16 + 2 * MARGIN}px`;
-  else box.style.removeProperty('scroll-padding-top');
+  const { style } = box();
+  if (phone.value && frame.value) style.scrollPaddingTop = `${frame.value.offsetHeight}px`;
+  else if (docked.value) style.scrollPaddingTop = `${(width * 9) / 16 + 2 * MARGIN}px`;
+  else style.removeProperty('scroll-padding-top');
 };
 
 // From where it is to where it goes, the same box moved and scaled back (the video keeps playing all along).
@@ -112,8 +121,7 @@ const move = async (next: boolean) => {
 const update = () => {
   if (!scroller.value || !frame.value) return;
   const room = frame.value.getBoundingClientRect();
-  const top = scroller.value.getBoundingClientRect().top + scroller.value.clientTop;
-  const seen = room.height ? (room.bottom - top) / room.height : 1;
+  const seen = room.height ? (room.bottom - port().top) / room.height : 1;
   if (phone.value) {
     if (docked.value) void move(false);
   } else if (!docked.value && seen < AWAY) void move(true);
@@ -123,12 +131,16 @@ const update = () => {
 // Up to the video's room: it goes back there.
 const bringBack = () => {
   if (!scroller.value || !frame.value) return;
-  const top = scroller.value.getBoundingClientRect().top + scroller.value.clientTop;
-  const inset = parseFloat(getComputedStyle(scroller.value).paddingTop) || 0;
-  scroller.value.scrollBy({ top: frame.value.getBoundingClientRect().top - top - inset, behavior: 'smooth' });
+  scroller.value.scrollBy({
+    top: frame.value.getBoundingClientRect().top - port().top - inset.value,
+    behavior: 'smooth',
+  });
 };
 
 useEventListener(scroller, 'scroll', update, { passive: true });
-useResizeObserver(scroller, () => (place(), update()));
+useResizeObserver(
+  () => scroller.value && box(),
+  () => (place(), update()),
+);
 watch(phone, () => (place(), update()));
 </script>
