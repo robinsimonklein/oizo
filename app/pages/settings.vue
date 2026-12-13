@@ -9,19 +9,25 @@
       <template #body>
         <section v-if="isAdmin" class="space-y-2">
           <h2 class="text-muted px-2.5 text-xs font-medium">{{ t('settings.application') }}</h2>
-          <UNavigationMenu :items="sections" orientation="vertical" />
+          <SettingsRows :items="sections" />
         </section>
 
         <section class="space-y-2">
           <h2 class="text-muted px-2.5 text-xs font-medium">{{ t('settings.myAccount', { name: user?.name }) }}</h2>
-          <UNavigationMenu :items="account" orientation="vertical" />
-          <div class="flex items-center justify-between gap-3 px-2.5 py-1.5">
+          <SettingsRows :items="account">
+            <!-- On phones, language and appearance are rows of the same card. -->
+            <li class="flex h-12 items-center justify-between gap-3 ps-3.5 pe-2 md:hidden">
+              <span class="text-highlighted text-[0.9375rem] font-medium">{{ t('language.label') }}</span>
+              <LocaleSwitcher size="sm" />
+            </li>
+            <li class="flex h-12 items-center justify-between gap-3 ps-3.5 pe-2 md:hidden">
+              <span class="text-highlighted text-[0.9375rem] font-medium">{{ t('settings.appearance') }}</span>
+              <UColorModeSelect variant="ghost" />
+            </li>
+          </SettingsRows>
+          <div class="hidden items-center justify-between gap-3 px-2.5 py-1.5 md:flex">
             <span class="text-muted text-sm font-medium">{{ t('language.label') }}</span>
             <LocaleSwitcher size="sm" />
-          </div>
-          <div class="flex items-center justify-between px-2.5 py-1.5 md:hidden">
-            <span class="text-muted text-sm font-medium">{{ t('settings.appearance') }}</span>
-            <UColorModeSelect />
           </div>
         </section>
       </template>
@@ -32,7 +38,7 @@
 </template>
 
 <script setup lang="ts">
-import type { NavigationMenuItem } from '@nuxt/ui';
+import type { SettingsRow } from '~/components/SettingsRows.vue';
 
 const t = useTranslate();
 const route = useRoute();
@@ -41,7 +47,7 @@ const passwordOpen = usePasswordModal();
 
 const inSection = computed(() => route.path.replace(/\/$/, '') !== '/settings');
 
-const sections = computed<NavigationMenuItem[]>(() => [
+const sections = computed<SettingsRow[]>(() => [
   { label: t('settings.sites.title'), icon: 'i-ph-map-pin', to: '/settings/sites' },
   { label: t('settings.frigate.title'), icon: 'i-ph-plug', to: '/settings/frigate' },
   { label: t('settings.identification.title'), icon: 'i-ph-binoculars', to: '/settings/identification' },
@@ -52,7 +58,7 @@ const sections = computed<NavigationMenuItem[]>(() => [
   { label: t('settings.about.title'), icon: 'i-ph-info', to: '/settings/about' },
 ]);
 
-const account = computed<NavigationMenuItem[]>(() => [
+const account = computed<SettingsRow[]>(() => [
   { label: t('settings.notifications.title'), icon: 'i-ph-bell', to: '/settings/notifications' },
   { label: t('account.changePassword'), icon: 'i-ph-key', onSelect: () => (passwordOpen.value = true) },
   { label: t('account.signOut'), icon: 'i-ph-sign-out', onSelect: signOut },
