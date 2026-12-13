@@ -15,10 +15,11 @@
 
     <template #right>
       <slot />
-      <!-- One reminder per screen: in the side column on large screens, on top-level pages on phones. -->
-      <ReadOnlyBadge v-if="!back" class="md:hidden" />
-      <!-- On large screens, the site picker is in the side column. -->
-      <SiteSelector v-if="site" class="md:hidden" />
+      <!-- One reminder per screen: in the side column on large screens, on top-level pages on phones, where it is
+           reduced to its icon to leave the title its room. -->
+      <ReadOnlyBadge v-if="!back" compact class="md:hidden" />
+      <!-- On large screens, the site picker is in the side column. A long site name is cut before the title is. -->
+      <SiteSelector v-if="site" class="max-w-44 md:hidden" />
     </template>
   </UDashboardNavbar>
 </template>
