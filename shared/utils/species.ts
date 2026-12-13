@@ -12,13 +12,31 @@ export type SeenSpecies = {
   sure: boolean;
   /** Detection whose image represents the species. */
   coverId: string | null;
+  /** How common it is over the year in the sector of the sites where it came; empty while GBIF has not said. */
+  rarity: SpeciesRarity | null;
 };
+
+export type RarityLevel = 'common' | 'uncommon' | 'rare';
+
+/** A species' share of the bird observations in a site's sector (within 25 km, according to GBIF), and its level. */
+export type SpeciesRarity = { level: RarityLevel; share: number };
+
+/** The same at a visit's date: `outOfSeason` if the species is common there over the year, just not then. */
+export type VisitRarity = SpeciesRarity & { outOfSeason: boolean };
+
+/** A month of a species' presence in the sector; empty if GBIF has too few observations that month. */
+export type MonthPresence = SpeciesRarity | null;
 
 export type SpeciesDetail = SeenSpecies & {
   history: { startedAt: string; endedAt: string | null }[];
   gallery: { detectionId: string; visitId: number }[];
   /** Image pinned by hand, if there is one. */
   pinnedId: string | null;
+  /**
+   * Its presence in the sector month by month (January first), around the site its rarity comes from; `site` names it
+   * when the species came to several placed sites.
+   */
+  presence: { site: string | null; months: MonthPresence[] } | null;
 };
 
 /** What Wikidata and Wikipedia say about the species. */
@@ -59,6 +77,13 @@ export type SpeciesHabits = {
 };
 
 /** Red List categories: the label of each is `species.iucn.<code>`. */
+/** Badge colors of the levels shown: a common species gets no badge. */
+export const RARITY_COLORS: Record<RarityLevel, 'neutral' | 'warning' | 'error'> = {
+  common: 'neutral',
+  uncommon: 'warning',
+  rare: 'error',
+};
+
 export const IUCN_COLORS: Record<string, 'success' | 'warning' | 'error' | 'neutral'> = {
   LC: 'success',
   NT: 'warning',

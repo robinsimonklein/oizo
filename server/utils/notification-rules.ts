@@ -12,6 +12,7 @@ import type { Locale } from '../../shared/utils/locale';
 import { siteSpeciesTable, siteTable, speciesTable, visitSpeciesTable, visitTable } from '../database/schema';
 import { useDrizzle } from './drizzle';
 import { translator } from './i18n';
+import { visitRarity } from './seasonal-rarity';
 import { getSettings } from './settings';
 import { speciesName } from './species';
 
@@ -87,8 +88,12 @@ export const visitDrafts = (now: Date): NotificationDraft[] => {
       .where(and(eq(siteSpeciesTable.siteId, site.id), eq(siteSpeciesTable.speciesId, species.id)))
       .get();
     const hasList = db.select().from(siteSpeciesTable).where(eq(siteSpeciesTable.siteId, site.id)).limit(1).get();
-    // Rare: absent from the local list or rarely observed, unless chosen by hand.
-    const isRare = !!hasList && listed?.choice !== 'include' && (listed?.occurrences ?? 0) < RARE_OCCURRENCES;
+    // Rare: rare in the sector at this time of year (out of its season included), or, without GBIF's months, absent
+    // from the local list or rarely observed; never a species chosen by hand.
+    const seasonal = visitRarity(site.id, visit.startedAt, [species.id]).get(species.id);
+    const isRare =
+      listed?.choice !== 'include' &&
+      (seasonal ? seasonal.level === 'rare' : !!hasList && (listed?.occurrences ?? 0) < RARE_OCCURRENCES);
 
     const url = `/visits/${visit.id}`;
     const where = site.name;

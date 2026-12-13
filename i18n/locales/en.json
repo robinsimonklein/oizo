@@ -340,7 +340,7 @@
     "seeVisit": "See the visit",
     "unpin": "Stop using as the image",
     "pin": "Use as the image",
-    "sources": "Sources: Wikipedia (CC BY-SA), Wikidata and the IUCN Red List for the description and status; AVONET (Tobias et al. 2022, CC BY 4.0) for mass, wing, diet and migration.",
+    "sources": "Sources: Wikipedia (CC BY-SA), Wikidata and the IUCN Red List for the description and status; AVONET (Tobias et al. 2022, CC BY 4.0) for mass, wing, diet and migration; GBIF for the presence in the area.",
     "seeVisits": "See the visit | See the {count} visits",
     "pinned": "Image pinned for this species.",
     "unpinned": "Image unpinned.",
@@ -863,5 +863,19 @@
     "speed": "Playback speed",
     "position": "Position in the video",
     "bringBack": "Bring the video back"
+  },
+  "rarity": {
+    "uncommon": "Uncommon",
+    "rare": "Rare",
+    "uncommonHere": "Uncommon in the area",
+    "rareHere": "Rare in the area",
+    "outOfSeason": "Out of season",
+    "uncommonIn": "Uncommon in the area in {month}",
+    "rareIn": "Rare in the area in {month}",
+    "restOfYear": "{period}, common the rest of the year.",
+    "presence": "In the area through the year",
+    "presenceSite": "In the area of {site} through the year",
+    "common": "Common",
+    "noData": "Not enough observations"
   }
 }
