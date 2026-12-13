@@ -1,14 +1,15 @@
-import { and, count, desc, eq, max, min, sum } from 'drizzle-orm';
+import { and, count, desc, eq, isNotNull, max, min, sum } from 'drizzle-orm';
 import { DEFAULT_LOCALE, type Locale } from '../../shared/utils/locale';
 import { periodStart } from '../../shared/utils/stats';
-import type { SeenSpecies, SpeciesDetail, SpeciesHabits } from '../../shared/utils/species';
+import type { SeenSpecies, SpeciesDetail, SpeciesHabits, SpeciesRarity } from '../../shared/utils/species';
 import { sunDay } from '../../shared/utils/sun';
 import { precipitationOf } from '../../shared/utils/weather';
 import { weatherAt } from './weather';
 import { getSettings } from './settings';
-import { detectionTable, speciesTable, visitSpeciesTable, visitTable } from '../database/schema';
+import { detectionTable, siteTable, speciesTable, visitSpeciesTable, visitTable } from '../database/schema';
 import { useDrizzle } from './drizzle';
 import { nameColumn } from './species';
+import { monthlyPresence, seenSpeciesRarity, siteNames } from './seasonal-rarity';
 
 const GALLERY_SIZE = 12;
 
@@ -49,8 +50,13 @@ export const coverOf = (speciesId: number, siteId?: number) => {
 };
 
 /** The species that have at least one visit in their name, on a site or on all. */
-export const listSeenSpecies = (speciesId?: number, siteId?: number, locale: Locale = DEFAULT_LOCALE): SeenSpecies[] =>
-  useDrizzle()
+export const listSeenSpecies = (
+  speciesId?: number,
+  siteId?: number,
+  locale: Locale = DEFAULT_LOCALE,
+): SeenSpecies[] => {
+  const rarity = seenSpeciesRarity(siteId, speciesId);
+  return useDrizzle()
     .select({
       id: speciesTable.id,
       name: nameColumn(locale),
@@ -79,7 +85,11 @@ export const listSeenSpecies = (speciesId?: number, siteId?: number, locale: Loc
       lastSeen: new Date(lastSeen!).toISOString(),
       sure: Number(reviewed) > 0 || Number(bestScore) >= getSettings().sureSpeciesScore,
       coverId: coverOf(species.id, siteId),
+      rarity: rarityOf(rarity.get(species.id)),
     }));
+};
+
+const rarityOf = (value?: SpeciesRarity) => (value ? { level: value.level, share: value.share } : null);
 
 export const findSeenSpecies = (
   speciesId: number,
@@ -88,6 +98,20 @@ export const findSeenSpecies = (
 ): SpeciesDetail | undefined => {
   const [species] = listSeenSpecies(speciesId, siteId, locale);
   if (!species) return;
+  // Its monthly presence around the site its rarity comes from, named if it came to several placed sites.
+  const rarity = seenSpeciesRarity(siteId, speciesId);
+  const reference = rarity.get(speciesId);
+  const months = reference && monthlyPresence(reference.siteId, speciesId);
+  const placedSites = new Set(
+    useDrizzle()
+      .selectDistinct({ siteId: visitTable.siteId })
+      .from(visitSpeciesTable)
+      .innerJoin(visitTable, eq(visitSpeciesTable.visitId, visitTable.id))
+      .innerJoin(siteTable, eq(visitTable.siteId, siteTable.id))
+      .where(and(eq(visitSpeciesTable.speciesId, speciesId), isNotNull(siteTable.monthTotals)))
+      .all()
+      .map(row => row.siteId),
+  );
 
   const history = useDrizzle()
     .select({ startedAt: visitTable.startedAt, endedAt: visitTable.endedAt })
@@ -117,6 +141,15 @@ export const findSeenSpecies = (
     history,
     gallery: pinned ? [pinned, ...gallery] : gallery,
     pinnedId: pinned || gallery.some(image => image.detectionId === pinnedId) ? pinnedId : null,
+    presence: months
+      ? {
+          site:
+            siteId === undefined && placedSites.size > 1
+              ? (siteNames([reference.siteId]).get(reference.siteId) ?? null)
+              : null,
+          months,
+        }
+      : null,
   };
 };
 

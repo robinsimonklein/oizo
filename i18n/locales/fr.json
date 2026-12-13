@@ -332,7 +332,7 @@
     "seeVisit": "Voir la visite",
     "unpin": "Ne plus utiliser comme image",
     "pin": "Utiliser comme image",
-    "sources": "Sources : Wikipédia (CC BY-SA), Wikidata et la Liste rouge de l’UICN pour la description et le statut ; AVONET (Tobias et al. 2022, CC BY 4.0) pour la masse, l’aile, le régime et la migration.",
+    "sources": "Sources : Wikipédia (CC BY-SA), Wikidata et la Liste rouge de l’UICN pour la description et le statut ; AVONET (Tobias et al. 2022, CC BY 4.0) pour la masse, l’aile, le régime et la migration ; GBIF pour la présence dans le secteur.",
     "seeVisits": "Voir la visite | Voir les {count} visites",
     "pinned": "Image épinglée pour cette espèce.",
     "unpinned": "Image désépinglée.",
@@ -855,5 +855,19 @@
     "speed": "Vitesse de lecture",
     "position": "Position dans la vidéo",
     "bringBack": "Ramener la vidéo"
+  },
+  "rarity": {
+    "uncommon": "Peu commun",
+    "rare": "Rare",
+    "uncommonHere": "Peu commun dans le secteur",
+    "rareHere": "Rare dans le secteur",
+    "outOfSeason": "Hors saison",
+    "uncommonIn": "Peu commun dans le secteur en {month}",
+    "rareIn": "Rare dans le secteur en {month}",
+    "restOfYear": "{period}, courant le reste de l’année.",
+    "presence": "Dans le secteur au fil de l’année",
+    "presenceSite": "Dans le secteur de {site} au fil de l’année",
+    "common": "Courant",
+    "noData": "Pas assez d’observations"
   }
 }

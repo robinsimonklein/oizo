@@ -332,7 +332,7 @@
     "seeVisit": "Besuch ansehen",
     "unpin": "Nicht mehr als Bild verwenden",
     "pin": "Als Bild verwenden",
-    "sources": "Quellen: Wikipedia (CC BY-SA), Wikidata und die IUCN-Rote-Liste für Beschreibung und Status; AVONET (Tobias et al. 2022, CC BY 4.0) für Gewicht, Flügel, Ernährung und Zug.",
+    "sources": "Quellen: Wikipedia (CC BY-SA), Wikidata und die IUCN-Rote-Liste für Beschreibung und Status; AVONET (Tobias et al. 2022, CC BY 4.0) für Gewicht, Flügel, Ernährung und Zug; GBIF für das Vorkommen in der Gegend.",
     "seeVisits": "Besuch ansehen | Alle {count} Besuche ansehen",
     "pinned": "Bild für diese Art festgelegt.",
     "unpinned": "Bild nicht mehr festgelegt.",
@@ -855,5 +855,19 @@
     "speed": "Wiedergabegeschwindigkeit",
     "position": "Position im Video",
     "bringBack": "Video zurückholen"
+  },
+  "rarity": {
+    "uncommon": "Mäßig häufig",
+    "rare": "Selten",
+    "uncommonHere": "Mäßig häufig in der Gegend",
+    "rareHere": "Selten in der Gegend",
+    "outOfSeason": "Außerhalb der Saison",
+    "uncommonIn": "Im {month} mäßig häufig in der Gegend",
+    "rareIn": "Im {month} selten in der Gegend",
+    "restOfYear": "{period}, den Rest des Jahres häufig.",
+    "presence": "In der Gegend im Lauf des Jahres",
+    "presenceSite": "In der Gegend von {site} im Lauf des Jahres",
+    "common": "Häufig",
+    "noData": "Zu wenige Beobachtungen"
   }
 }

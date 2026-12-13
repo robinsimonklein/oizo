@@ -114,6 +114,21 @@ position, or if GBIF does not answer, no region is assumed and every species of 
 never guessed). Each species can be ticked or unticked by hand, per site. The
 mapping between the model and GBIF is in `server/database/gbif.json` (`node scripts/gbif/match.mjs` redoes it).
 
+**How common a species is in the sector** comes from the same GBIF observations, asked month by month
+(`server/utils/seasonal-rarity.ts`): its share of the bird observations within 25 km of a site. **Common** from 0.5 %,
+**uncommon** from 0.05 %, **rare** below (a species GBIF never saw around the site included); only uncommon and rare get
+a badge. Each site is measured around its own position, since two sites can be on different continents. A month with
+fewer than 200 bird observations says nothing, and a placed site without these monthly counts (from an older version)
+asks GBIF again at start.
+
+- **Species list and page**: the share over the whole year. A species seen on several sites keeps the site where it is
+  the least rare (the most visited one at equal level). The species page draws its presence there month by month, the
+  current month marked, and names the site when the species came to several placed sites.
+- **Visit**: the share at the visit's date (not the reading's), blended with the nearest month so that the 30th and the
+  1st do not differ. A species common over the year but uncommon or rare then is **out of season**.
+- **"Rare here" notification**: rare in the sector at the visit's date, out of season included; without the monthly
+  counts, fewer than 50 observations around the site over the years. Never for a species ticked by hand.
+
 Species names: [IOC World Bird List](https://worldbirdnames.org) 15.2, CC BY 3.0 license.
 
 ## Correcting and sorting
@@ -235,7 +250,7 @@ A Nitro task (`notify`, every minute) spots settled visits (sure or confirmed sp
 gap) and queues a notification for each subscribed account that chose that type:
 
 - **New species**: never seen on the site;
-- **Rare here**: rarely observed around the site (GBIF list), back after 7 days or more;
+- **Rare here**: rare in the sector at that time of year (see the suggested species), back after 7 days or more;
 - **First of the season**: back after 30 days or more, at the start of a meteorological season (depending on the
   site's hemisphere);
 - **Visits to review**: at least 5 waiting, once a day;

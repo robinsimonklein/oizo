@@ -173,6 +173,28 @@ describe('déclencheurs', () => {
     expect(told()).toMatchObject([{ type: 'rare', title: 'Rare ici : Pie bavarde' }]);
   });
 
+  it('juge la rareté à la saison de la visite quand GBIF a donné les mois', () => {
+    // Some 1,000 bird observations a month; the magpie common all year but in December, the robin always.
+    db()
+      .update(siteTable)
+      .set({ monthTotals: Array(12).fill(1000) })
+      .where(eq(siteTable.id, siteId))
+      .run();
+    const summer = [50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 0, 0];
+    db()
+      .insert(siteSpeciesTable)
+      .values([
+        { siteId, speciesId: idOf('Eurasian magpie'), occurrences: 500, months: summer },
+        { siteId, speciesId: idOf('European robin'), occurrences: 3, months: Array(12).fill(20) },
+      ])
+      .run();
+    visit('Eurasian magpie', 24 * 10);
+    visit('Eurasian magpie', 1);
+    visit('European robin', 24 * 10);
+    visit('European robin', 1);
+    expect(told()).toMatchObject([{ type: 'rare', title: 'Rare ici : Pie bavarde' }]);
+  });
+
   it('ne juge pas la rareté sans liste locale, ni une espèce choisie à la main', () => {
     visit('Eurasian magpie', 24 * 10);
     visit('Eurasian magpie', 1);
