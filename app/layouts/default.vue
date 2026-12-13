@@ -14,15 +14,6 @@
 
       <template #footer>
         <SiteSelector block />
-        <!-- Account and appearance are handled in one place, the settings: this only leads there. -->
-        <UButton
-          :label="user?.name"
-          to="/settings"
-          icon="i-ph-user-circle"
-          color="neutral"
-          variant="ghost"
-          :aria-label="t('settings.myAccount', { name: user?.name })"
-        />
       </template>
     </UDashboardSidebar>
 
@@ -36,7 +27,6 @@
 
 <script setup lang="ts">
 const t = useTranslate();
-const { user } = useUserSession();
 const passwordOpen = usePasswordModal();
 
 // This device's notifications follow the session it is signed in with.
