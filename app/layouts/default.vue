@@ -6,7 +6,11 @@
         <ReadOnlyBadge class="ms-auto" />
       </template>
 
-      <UNavigationMenu :items="navItems" orientation="vertical" />
+      <UNavigationMenu
+        :items="navItems"
+        orientation="vertical"
+        :ui="{ list: 'space-y-0.5', link: 'gap-2.5 px-3 py-2 text-[0.9375rem]', linkLeadingIcon: 'size-5.5' }"
+      />
 
       <template #footer>
         <SiteSelector block />
