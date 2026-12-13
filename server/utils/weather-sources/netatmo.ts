@@ -28,15 +28,31 @@ const MEASURES: { module: keyof NetatmoStation; types: string[]; fields: Station
   { module: 'windId', types: ['windstrength'], fields: ['windSpeed'] },
 ];
 
-type Module = { _id: string; type: string; module_name?: string };
-type Device = Module & { station_name?: string; home_name?: string; modules?: Module[] };
+const moduleSchema = z.object({ _id: z.string(), type: z.string(), module_name: z.string().optional() });
+export const stationsDataSchema = z.object({
+  devices: z
+    .array(
+      moduleSchema.extend({
+        station_name: z.string().optional(),
+        home_name: z.string().optional(),
+        modules: z.array(moduleSchema).optional(),
+      }),
+    )
+    .optional(),
+});
+/** `getmeasure` with `optimize=false`: `{ "<unix time>": [values in the order of the types] }`. */
+// Without any point in the period, Netatmo may answer an empty list instead.
+export const measuresSchema = z.preprocess(
+  body => (Array.isArray(body) && !body.length ? {} : body),
+  z.record(z.string(), z.array(z.number().nullable())),
+);
 
 /**
  * Stations of `getstationsdata` that have at least one outdoor module. Netatmo names the station after its indoor base
  * ("Salon (Intérieur)"), while readings come from the outdoor modules: the choice is named after those ("Salon ·
  * Extérieur, Pluviomètre"). A module that is unreachable for now is kept: it will report again.
  */
-export const parseStations = (body: { devices?: Device[] }): StationOffer[] =>
+export const parseStations = (body: z.infer<typeof stationsDataSchema>): StationOffer[] =>
   (body.devices ?? [])
     .filter(device => device.type === 'NAMain')
     .flatMap(device => {
@@ -60,8 +76,8 @@ const fieldsOf = (config: Record<string, unknown>): StationField[] => {
   return MEASURES.flatMap(({ module, fields }) => (station.data[module] ? fields : []));
 };
 
-/** `getmeasure` with `optimize=false`: `{ "<unix time>": [values in the order of the types] }`. */
-export const parseMeasures = (body: Record<string, (number | null)[]>, fields: StationField[]): StationReading[] =>
+/** Readings of a `getmeasure` answer, oldest first. */
+export const parseMeasures = (body: z.infer<typeof measuresSchema>, fields: StationField[]): StationReading[] =>
   Object.entries(body)
     .map(([time, values]) => ({
       time: new Date(Number(time) * 1000),
@@ -83,7 +99,7 @@ const fetchModule = async (
   // Page after page: a call stops at 1024 points (about 21 days at 30 minutes).
   while (begin < end) {
     const page = parseMeasures(
-      await netatmoGet<Record<string, (number | null)[]>>('getmeasure', {
+      await netatmoGet('getmeasure', measuresSchema, {
         device_id: deviceId,
         // The main module's own measures are asked without `module_id`.
         ...(moduleId !== deviceId && { module_id: moduleId }),
@@ -107,7 +123,7 @@ export const netatmoSource: WeatherSource = {
   provider: NETATMO,
   period: PERIOD,
   isConnected: () => !!readIntegration<{ refreshToken: string }>(NETATMO).config.refreshToken,
-  listStations: async () => parseStations(await netatmoGet<{ devices?: Device[] }>('getstationsdata')),
+  listStations: async () => parseStations(await netatmoGet('getstationsdata', stationsDataSchema)),
   fieldsOf,
   fetchReadings: async (config, from, to) => {
     const station = configSchema.parse(config);

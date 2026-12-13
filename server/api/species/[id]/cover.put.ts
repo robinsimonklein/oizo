@@ -1,5 +1,5 @@
 import { eq } from 'drizzle-orm';
-import { defineHandler, getRouterParam, readBody } from 'nitro/h3';
+import { defineHandler, readValidatedBody } from 'nitro/h3';
 import { z } from 'zod';
 import { detectionTable, speciesTable } from '../../../database/schema';
 
@@ -9,15 +9,14 @@ const bodySchema = z.object({ detectionId: z.string().nullable() });
 export default defineHandler(async event => {
   await requireSession(event);
 
-  const body = bodySchema.safeParse(await readBody(event));
-  if (!body.success) throw httpError(event, 400, 'errors.imageInvalid');
+  const body = await readValidatedBody(event, bodySchema, refusedAs(event, 'errors.imageInvalid'));
 
   const db = useDrizzle();
-  const { detectionId } = body.data;
+  const { detectionId } = body;
   if (detectionId && !db.select().from(detectionTable).where(eq(detectionTable.id, detectionId)).get()) {
     throw httpError(event, 404, 'errors.imageNotFound');
   }
-  const id = Number(getRouterParam(event, 'id')) || 0;
+  const id = await routeId(event);
   const updated = db
     .update(speciesTable)
     .set({ coverDetectionId: detectionId })

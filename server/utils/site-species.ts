@@ -1,4 +1,5 @@
 import { and, eq, isNull } from 'drizzle-orm';
+import { z } from 'zod';
 import { compareNames } from '../../shared/utils/format';
 import { DEFAULT_LOCALE, type Locale, type Translate } from '../../shared/utils/locale';
 import type { SiteSpecies } from '../../shared/utils/site';
@@ -23,6 +24,10 @@ const gbifKeys = gbif as Record<string, number>;
 const classIndex = new Map(species.map(({ en }, index) => [en, index]));
 const UNKNOWN = classIndex.get('Unknown')!;
 
+const occurrencesSchema = z.object({
+  facets: z.array(z.object({ counts: z.array(z.object({ name: z.string(), count: z.number() })) })),
+});
+
 /** Number of observations of each bird species (GBIF key) around a point. */
 export const fetchOccurrences = async (latitude: number, longitude: number) => {
   const url = new URL('https://api.gbif.org/v1/occurrence/search');
@@ -37,7 +42,7 @@ export const fetchOccurrences = async (latitude: number, longitude: number) => {
 
   const response = await fetch(url, { signal: AbortSignal.timeout(30_000) });
   if (!response.ok) throw new Error(`GBIF answered ${response.status}`);
-  const { facets } = (await response.json()) as { facets: { counts: { name: string; count: number }[] }[] };
+  const { facets } = occurrencesSchema.parse(await response.json());
 
   return new Map((facets[0]?.counts ?? []).map(({ name, count }) => [Number(name), count]));
 };

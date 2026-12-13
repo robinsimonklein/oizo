@@ -6,7 +6,7 @@ import { findActiveShare, publicVisitDetail, shareVisit } from '../../../../../u
 export default defineHandler(async (event): Promise<PublicVisitDetail> => {
   const locale = requestLocale(event);
   const share = await findActiveShare(getRouterParam(event, 'token') ?? '');
-  const visit = share && (await shareVisit(share, Number(getRouterParam(event, 'id')) || 0));
+  const visit = share && (await shareVisit(share, await routeId(event)));
   if (!share || !visit) throw httpError(event, 404, 'errors.shareNotFound');
 
   event.res.headers.set('cache-control', 'no-store');

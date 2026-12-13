@@ -1,14 +1,14 @@
-import { defineHandler, getQuery } from 'nitro/h3';
+import { defineHandler, getValidatedQuery } from 'nitro/h3';
+import { z } from 'zod';
 import { bestImage } from '../../utils/summary';
+
+const querySchema = siteQuerySchema.extend({ from: z.coerce.date(), to: z.coerce.date() });
 
 /** The best image of a period (`from` and `to`, ISO dates), for one site or all. */
 export default defineHandler(async event => {
   await requireSession(event);
 
-  const query = getQuery(event);
-  const from = new Date(String(query.from ?? ''));
-  const to = new Date(String(query.to ?? ''));
-  if (Number.isNaN(from.getTime()) || Number.isNaN(to.getTime())) throw httpError(event, 400, 'errors.periodInvalid');
+  const query = await getValidatedQuery(event, querySchema, refusedAs(event, 'errors.periodInvalid'));
 
-  return { image: bestImage(from, to, siteParam(query)) };
+  return { image: bestImage(query.from, query.to, query.site) };
 });
