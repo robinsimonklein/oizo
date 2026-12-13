@@ -57,21 +57,7 @@
                   <template v-if="summary">{{ dayHeadline(summary) }}</template>
                   <USkeleton v-else class="h-8 w-64" />
                 </h2>
-                <dl v-if="summary?.visits" class="mt-4 flex flex-wrap gap-x-8 gap-y-3">
-                  <component
-                    :is="figure.to ? NuxtLink : 'div'"
-                    v-for="figure in figures"
-                    :key="figure.label"
-                    :to="figure.to"
-                    class="flex flex-col-reverse"
-                  >
-                    <dd class="flex items-baseline gap-2">
-                      <span class="text-highlighted text-2xl font-semibold tabular-nums">{{ figure.value }}</span>
-                      <span v-if="figure.note" class="text-muted text-sm">{{ figure.note }}</span>
-                    </dd>
-                    <dt class="text-muted text-sm">{{ figure.label }}</dt>
-                  </component>
-                </dl>
+                <KeyFigures v-if="summary?.visits" :figures="figures" class="mt-4" />
               </header>
 
               <template v-if="summary?.visits && stats">
@@ -116,8 +102,6 @@
 </template>
 
 <script setup lang="ts">
-import { NuxtLink } from '#components';
-
 const t = useTranslate();
 useHead({ title: () => `${t('nav.today')} · Oizo` });
 const { dayHeadline, formatGap, formatHour, formatList, intlLocale } = useFormat();

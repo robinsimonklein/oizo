@@ -1,24 +1,20 @@
 <template>
-  <!-- The gaps between tiles show the background as their borders, whatever the number of tiles. -->
-  <dl
-    class="border-default [&>div]:bg-default grid grid-cols-2 gap-px overflow-hidden rounded-lg border bg-(--ui-border) [&>div]:px-4 [&>div]:py-3 max-sm:[&>div:last-child:nth-child(odd)]:col-span-2"
-    :class="tiles"
-  >
+  <dl class="grid grid-cols-2 gap-x-8 gap-y-4" :class="columns">
     <div v-if="times">
-      <dt class="text-muted text-xs">{{ t('visit.facts.time') }}</dt>
+      <dt class="text-muted text-sm">{{ t('visit.facts.time') }}</dt>
       <dd class="text-highlighted font-semibold tabular-nums">
         <TimeOfDay :at="startedAt" />
         <template v-if="endedAt"> → <TimeOfDay :at="endedAt" /></template>
       </dd>
     </div>
     <div>
-      <dt class="text-muted text-xs">{{ t('visit.facts.duration') }}</dt>
+      <dt class="text-muted text-sm">{{ t('visit.facts.duration') }}</dt>
       <dd class="text-highlighted font-semibold tabular-nums">
         {{ duration ?? lowercase(t('visits.inProgress')) }}
       </dd>
     </div>
     <div v-if="weather">
-      <dt class="text-muted text-xs">{{ t('visit.facts.weather') }}</dt>
+      <dt class="text-muted text-sm">{{ t('visit.facts.weather') }}</dt>
       <dd class="text-highlighted flex items-center gap-1.5 font-semibold tabular-nums">
         <UIcon v-if="sky" :name="sky.icon" class="size-4 shrink-0" />
         <template v-if="weather.temperature !== null">{{ formatTemperature(weather.temperature) }}</template>
@@ -38,8 +34,8 @@
       </dd>
     </div>
     <div v-if="sun">
-      <dt class="text-muted text-xs">{{ t('visit.facts.sun') }}</dt>
-      <dd class="text-highlighted flex items-start gap-1.5 text-sm font-medium">
+      <dt class="text-muted text-sm">{{ t('visit.facts.sun') }}</dt>
+      <dd class="text-highlighted flex items-start gap-1.5 font-semibold">
         <UIcon name="i-ph-sun-horizon" class="mt-0.5 size-4 shrink-0" />
         {{ sunMomentLabel(sun) }}
       </dd>
@@ -48,7 +44,7 @@
 </template>
 
 <script setup lang="ts">
-// When a visit happened, at a glance: time, duration, weather and the sun, in tiles.
+// When a visit happened, at a glance: time, duration, weather and the sun, as the figures of a page.
 const props = defineProps<{
   startedAt: string;
   endedAt: string | null;
@@ -74,8 +70,8 @@ const stationSource = computed(() => {
   return { label, detail: t('weather.sourceDetail', { fields, source: label }) };
 });
 
-// Two columns on a phone, one row of up to four tiles beyond.
-const tiles = computed(() => {
+// Two columns on a phone, one row of up to four beyond.
+const columns = computed(() => {
   const count = [props.times, true, !!props.weather, !!props.sun].filter(Boolean).length;
   return { 1: 'sm:grid-cols-1', 2: 'sm:grid-cols-2', 3: 'sm:grid-cols-3', 4: 'sm:grid-cols-4' }[count];
 });

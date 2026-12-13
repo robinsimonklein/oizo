@@ -26,7 +26,7 @@
       </p>
     </div>
 
-    <StatTiles :tiles="tiles" />
+    <KeyFigures :figures="figures" />
 
     <section v-if="page.site.live" class="space-y-2">
       <h2 class="text-muted flex items-center gap-1.5 text-xs font-medium">
@@ -96,7 +96,7 @@ const base = `/api/public/${token}`;
 const { data: page, error } = await useFetch<PublicShare>(base, { key: `share:${token}` });
 
 const { formatList, formatShortDay } = useFormat();
-const tiles = computed(() => {
+const figures = computed(() => {
   if (page.value?.kind !== 'site') return [];
   const { totals } = page.value.site;
   return [
