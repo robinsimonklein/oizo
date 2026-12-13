@@ -212,41 +212,53 @@
     },
     "messages": {
       "newSpecies": {
-        "title": "Nouvelle espèce : {species}",
-        "body": "Première visite sur {site}.",
-        "bodyRare": "Première visite sur {site}, et elle est rare dans le secteur : à vérifier."
+        "body": "Nouvelle espèce sur {site} ! Première visite à {time}.",
+        "bodySingle": "Nouvelle espèce ! Première visite à {time}.",
+        "bodyRare": "Nouvelle espèce sur {site}, rare dans le secteur : à vérifier. Visite à {time}.",
+        "bodyRareSingle": "Nouvelle espèce, rare dans le secteur : à vérifier. Visite à {time}."
       },
       "rare": {
-        "title": "Rare ici : {species}",
-        "body": "Peu observée autour de {site} : vérifiez la visite."
+        "body": "Rare dans le secteur, visite sur {site} à {time} : vérifiez la vidéo.",
+        "bodySingle": "Rare dans le secteur, visite à {time} : vérifiez la vidéo."
       },
       "seasonFirst": {
-        "title": "Retour : {species}",
-        "body": "Première visite {season} sur {site}.",
-        "bodyNoSeason": "Première visite de la saison sur {site}."
+        "body": "Première visite {season} sur {site}, après {absence} d’absence.",
+        "bodySingle": "Première visite {season}, après {absence} d’absence.",
+        "bodyNoSeason": "Première visite de la saison sur {site}, après {absence} d’absence.",
+        "bodyNoSeasonSingle": "Première visite de la saison, après {absence} d’absence."
       },
       "back": {
-        "title": "{species} est de retour",
-        "body": "Première visite sur {site} depuis {days} jours."
+        "body": "De retour sur {site} après {absence} d’absence. Visite à {time}.",
+        "bodySingle": "De retour après {absence} d’absence. Visite à {time}."
       },
       "toReview": {
         "title": "{count} visite à vérifier | {count} visites à vérifier",
-        "body": "Le modèle hésite : un coup d’œil suffit pour confirmer ou corriger."
+        "body": "Le modèle hésite sur {species}. Un coup d’œil suffit pour confirmer ou corriger.",
+        "others": "{count} autre espèce | {count} autres espèces"
       },
       "mqttDown": {
         "title": "MQTT coupé",
-        "body": "Oizo ne reçoit plus les détections de Frigate."
+        "body": "Depuis {time}, Oizo ne reçoit plus les détections de Frigate."
       },
       "frigateDown": {
         "title": "Frigate injoignable",
-        "body": "Les caméras ne sont plus suivies."
+        "body": "Depuis {time}, les caméras ne sont plus suivies."
       },
       "cameraSilent": {
-        "title": "Caméra silencieuse : {camera}",
-        "body": "Frigate ne reçoit plus ses images : plus rien n’est suivi sur {site}."
+        "title": "Caméra « {camera} » muette",
+        "body": "Frigate ne reçoit plus ses images depuis {time} : plus rien n’est suivi sur {site}.",
+        "bodySingle": "Frigate ne reçoit plus ses images depuis {time} : plus rien n’est suivi."
       },
-      "digest": "{count} notification | {count} notifications",
-      "test": "Les notifications fonctionnent."
+      "digest": "{count} nouveauté | {count} nouveautés",
+      "digestMore": "{count} autre | {count} autres",
+      "test": {
+        "title": "Notifications activées",
+        "body": "Les visites qui comptent s’afficheront ici."
+      }
+    },
+    "durations": {
+      "days": "{count} jour | {count} jours",
+      "months": "{count} mois | {count} mois"
     }
   },
   "species": {

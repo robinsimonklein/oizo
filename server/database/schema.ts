@@ -397,6 +397,8 @@ export const notificationTable = snakeCase.table(
     // Empty while the notification waits (quiet hours, cap reached, no subscribed device).
     sentAt: integer({ mode: 'timestamp_ms' }),
     readAt: integer({ mode: 'timestamp_ms' }),
+    // Photo shown where the device can (not on iOS), relative to the application: a detection of the visit.
+    image: text(),
   },
   t => [index('notification_user_id_created_at_idx').on(t.userId, t.createdAt), unique().on(t.userId, t.key)],
 );

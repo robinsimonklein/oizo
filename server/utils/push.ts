@@ -50,7 +50,8 @@ export const resetVapidCache = () => {
   vapid = undefined;
 };
 
-export type PushMessage = { title: string; body: string; url: string; tag?: string };
+/** What the service worker shows. `image`, relative to the application, is ignored where unsupported (iOS). */
+export type PushMessage = { title: string; body: string; url: string; tag?: string; image?: string };
 
 /** Sends a message to all of an account's devices. True if at least one received it. A vanished device is forgotten. */
 export const sendPush = async (userId: string, message: PushMessage) => {

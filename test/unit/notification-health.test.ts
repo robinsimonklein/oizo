@@ -1,3 +1,4 @@
+import { eq } from 'drizzle-orm';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cameraTable, siteTable } from '../../server/database/schema';
 import { useDrizzle } from '../../server/utils/drizzle';
@@ -45,7 +46,10 @@ const camera = (frigateName: string, site: string) => {
 };
 
 const titles = async (minutes: number) =>
-  (await checkHealth(at(minutes))).map(draft => ({ key: draft.key, ...draft.render('en') }));
+  (await checkHealth(at(minutes))).map(draft => {
+    const { title, body } = draft.render('en', 'UTC');
+    return { key: draft.key, title, body: body.replaceAll('\u202f', ' ') };
+  });
 
 let previousUrl: string;
 
@@ -73,12 +77,21 @@ describe('caméra silencieuse', () => {
     expect(await titles(10)).toEqual([
       {
         key: `health:camera:jardin:${START.toISOString()}`,
-        title: 'Silent camera: jardin',
-        body: 'Frigate no longer receives its images: Garden feeder is not being watched.',
+        title: 'Camera “jardin” is silent',
+        body: 'Frigate has received no image from it since 2:00 PM: Garden feeder is not being watched.',
       },
     ]);
     // Same outage, same key: the queue will not send it again.
     expect((await titles(30)).map(draft => draft.key)).toEqual([`health:camera:jardin:${START.toISOString()}`]);
+  });
+
+  it('ne nomme pas le site quand il n’y en a qu’un', async () => {
+    useDrizzle().delete(siteTable).where(eq(siteTable.name, 'Balcony')).run();
+    frigate.fps.jardin = 0;
+    await titles(0);
+    expect((await titles(10)).map(draft => draft.body)).toEqual([
+      'Frigate has received no image from it since 2:00 PM: nothing is being watched.',
+    ]);
   });
 
   it('repart de zéro quand la caméra revient', async () => {
@@ -94,7 +107,7 @@ describe('caméra silencieuse', () => {
   it('compte comme silencieuse une caméra absente des statistiques', async () => {
     delete frigate.fps.balcon;
     await titles(0);
-    expect((await titles(10)).map(draft => draft.title)).toEqual(['Silent camera: balcon']);
+    expect((await titles(10)).map(draft => draft.title)).toEqual(['Camera “balcon” is silent']);
   });
 
   it('ignore une caméra éteinte dans Frigate ou rattachée à aucun site', async () => {
@@ -118,6 +131,6 @@ describe('caméra silencieuse', () => {
     await titles(0);
     frigate.statsOk = false;
     await titles(5);
-    expect((await titles(10)).map(draft => draft.title)).toEqual(['Silent camera: jardin']);
+    expect((await titles(10)).map(draft => draft.title)).toEqual(['Camera “jardin” is silent']);
   });
 });

@@ -212,41 +212,53 @@
     },
     "messages": {
       "newSpecies": {
-        "title": "New species: {species}",
-        "body": "First visit at {site}.",
-        "bodyRare": "First visit at {site}, and it is rare in the area: worth checking."
+        "body": "New species at {site}! First visit at {time}.",
+        "bodySingle": "New species! First visit at {time}.",
+        "bodyRare": "New species at {site}, rare in the area: worth checking. Visit at {time}.",
+        "bodyRareSingle": "New species, rare in the area: worth checking. Visit at {time}."
       },
       "rare": {
-        "title": "Rare here: {species}",
-        "body": "Rarely observed around {site}: check the visit."
+        "body": "Rare in the area, visit at {site} at {time}: check the video.",
+        "bodySingle": "Rare in the area, visit at {time}: check the video."
       },
       "seasonFirst": {
-        "title": "Back: {species}",
-        "body": "First visit {season} at {site}.",
-        "bodyNoSeason": "First visit this season at {site}."
+        "body": "First visit {season} at {site}, after {absence} away.",
+        "bodySingle": "First visit {season}, after {absence} away.",
+        "bodyNoSeason": "First visit this season at {site}, after {absence} away.",
+        "bodyNoSeasonSingle": "First visit this season, after {absence} away."
       },
       "back": {
-        "title": "{species} is back",
-        "body": "First visit at {site} in {days} days."
+        "body": "Back at {site} after {absence} away. Visit at {time}.",
+        "bodySingle": "Back after {absence} away. Visit at {time}."
       },
       "toReview": {
         "title": "{count} visit to review | {count} visits to review",
-        "body": "The model is unsure: a quick look is enough to confirm or correct."
+        "body": "The model is unsure about {species}. A quick look is enough to confirm or correct.",
+        "others": "{count} other species | {count} other species"
       },
       "mqttDown": {
         "title": "MQTT down",
-        "body": "Oizo no longer receives Frigate’s detections."
+        "body": "Since {time}, Oizo no longer receives Frigate’s detections."
       },
       "frigateDown": {
         "title": "Frigate unreachable",
-        "body": "The cameras are no longer being followed."
+        "body": "Since {time}, the cameras are no longer being followed."
       },
       "cameraSilent": {
-        "title": "Silent camera: {camera}",
-        "body": "Frigate no longer receives its images: {site} is not being watched."
+        "title": "Camera “{camera}” is silent",
+        "body": "Frigate has received no image from it since {time}: {site} is not being watched.",
+        "bodySingle": "Frigate has received no image from it since {time}: nothing is being watched."
       },
-      "digest": "{count} notification | {count} notifications",
-      "test": "Notifications are working."
+      "digest": "{count} update | {count} updates",
+      "digestMore": "{count} more | {count} more",
+      "test": {
+        "title": "Notifications on",
+        "body": "Visits that matter will show up here."
+      }
+    },
+    "durations": {
+      "days": "{count} day | {count} days",
+      "months": "{count} month | {count} months"
     }
   },
   "species": {
