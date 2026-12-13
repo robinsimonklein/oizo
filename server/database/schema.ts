@@ -1,4 +1,5 @@
 import { index, integer, primaryKey, real, snakeCase, text, unique } from 'drizzle-orm/sqlite-core';
+import type { DeviceKind, DeviceReport } from '../../shared/utils/device';
 
 // better-auth tables (https://better-auth.com/docs/concepts/database), with the fields of the
 // `username` and `admin` plugins, and the `locale` additional field.
@@ -325,6 +326,35 @@ export const detectionTable = snakeCase.table(
     lastSeenAt: integer({ mode: 'timestamp_ms' }),
   },
   t => [index('detection_visit_id_idx').on(t.visitId)],
+);
+
+// A machine of the installation, watched on the "System" screen: the application's own server (`oizo`), Frigate's
+// (`frigate`), or any device that publishes its measurements on the broker (`agent`, see `server/utils/devices.ts`).
+export const deviceTable = snakeCase.table('device', {
+  // `oizo`, `frigate`, or the identifier an agent publishes under.
+  id: text().primaryKey(),
+  kind: text().$type<DeviceKind>().notNull(),
+  name: text().notNull(),
+  lastSeenAt: integer({ mode: 'timestamp_ms' }).notNull(),
+  // The whole last report: the measurements, their totals in bytes and the details of its kind.
+  latest: text({ mode: 'json' }).$type<DeviceReport>().notNull(),
+  createdAt: integer({ mode: 'timestamp_ms' }).notNull(),
+});
+
+// What a device measured, one row per minute at most, kept a week. Percentages, and °C.
+export const deviceSampleTable = snakeCase.table(
+  'device_sample',
+  {
+    deviceId: text()
+      .notNull()
+      .references(() => deviceTable.id, { onDelete: 'cascade' }),
+    time: integer({ mode: 'timestamp_ms' }).notNull(),
+    cpu: real(),
+    memory: real(),
+    disk: real(),
+    temperature: real(),
+  },
+  t => [primaryKey({ columns: [t.deviceId, t.time] })],
 );
 
 // Application settings, changed in the administration: one row per setting, value as JSON.

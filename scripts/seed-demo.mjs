@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // Fills a development database with a week of fake visits: moments of activity with one to three species, birds that
 // overlap and come back, unsure and unnamed ones to review, generated images and, with `ffmpeg` installed, a generated
-// video for the latest visits (the birds are in it when their detections say so).
+// video for the latest visits (the birds are in it when their detections say so). Also adds a device, the camera's
+// computer, with a day of measurements for the "System" screen.
 //
 //   node scripts/seed-demo.mjs [--days 7] [--videos 30] [--site <id>] [--db .data/db.sqlite] [--media .data/media]
 //
@@ -122,6 +123,7 @@ const reset = () => {
   db.exec(`
     DELETE FROM visit WHERE id IN (SELECT visit_id FROM detection WHERE id LIKE '%-demo' AND visit_id IS NOT NULL);
     DELETE FROM detection WHERE id LIKE '%-demo';
+    DELETE FROM device WHERE id LIKE '%-demo';
   `);
   return ids.length;
 };
@@ -468,6 +470,43 @@ try {
 } catch (error) {
   db.exec('ROLLBACK');
   throw error;
+}
+
+// A device for the "System" screen: the camera's computer, with a day of measurements (warmer in the afternoon).
+const seedDevice = () => {
+  const report = { cpu: 0, memory: 0, disk: 41.2, temperature: 0, uptime: 6 * 86_400 };
+  const insertSample = db.prepare(
+    'INSERT OR IGNORE INTO device_sample (device_id, time, cpu, memory, disk, temperature) VALUES (?, ?, ?, ?, ?, ?)',
+  );
+  db.prepare('INSERT INTO device (id, kind, name, last_seen_at, latest, created_at) VALUES (?, ?, ?, ?, ?, ?)').run(
+    'camera-demo',
+    'agent',
+    'Feeder camera',
+    now,
+    '{}',
+    now,
+  );
+  const minute = Math.floor(now / 60_000) * 60_000;
+  for (let ago = 24 * 60; ago >= 0; ago--) {
+    const time = minute - ago * 60_000;
+    const warmth = Math.max(0, Math.sin(((new Date(time).getHours() - 8) / 12) * Math.PI));
+    report.cpu = round(between(18, 30) + warmth * 10);
+    report.memory = round(between(52, 55));
+    report.temperature = round(44 + warmth * 9 + between(0, 1.5));
+    insertSample.run('camera-demo', time, report.cpu, report.memory, report.disk, report.temperature);
+  }
+  const gigabyte = 1024 ** 3;
+  const latest = {
+    ...report,
+    memoryBytes: { used: Math.round((report.memory / 100) * 0.4 * gigabyte), total: Math.round(0.4 * gigabyte) },
+    diskBytes: { used: Math.round(0.412 * 29 * gigabyte), total: 29 * gigabyte },
+  };
+  db.prepare('UPDATE device SET latest = ? WHERE id = ?').run(JSON.stringify(latest), 'camera-demo');
+};
+try {
+  seedDevice();
+} catch {
+  // A database from before the "System" screen has no table for it.
 }
 
 const count = moments.reduce((sum, moment) => sum + moment.detections.length, 0);

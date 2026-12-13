@@ -1,6 +1,8 @@
 import { consola } from 'consola';
 import mqtt, { type IClientOptions, type MqttClient } from 'mqtt';
+import { DEVICE_TOPIC } from '../../shared/utils/device';
 import { backfillDetections } from './backfill';
+import { recordAgentMessage } from './devices';
 import { parseDetection } from './frigate';
 import { ingestDetection } from './ingest';
 import type { Settings } from '../../shared/utils/settings';
@@ -106,6 +108,11 @@ export const startIngestion = async () => {
       if (error) logger.error(`Subscription to ${topic} refused: ${error.message}`);
       else logger.success(`Subscribed to ${topic}`);
     });
+    // Devices that report their own state (see `examples/device-agent/`). A broker that refuses this topic leaves
+    // the detections untouched.
+    current.subscribe(`${DEVICE_TOPIC}/+`, error => {
+      if (error) logger.warn(`Subscription to ${DEVICE_TOPIC}/+ refused: ${error.message}`);
+    });
   });
 
   // An outage is only reported once, not on every new attempt.
@@ -121,7 +128,16 @@ export const startIngestion = async () => {
     if (status.state !== 'error') Object.assign(status, { state: 'connecting' });
   });
 
-  current.on('message', (_topic, payload) => {
+  current.on('message', (received, payload) => {
+    if (received !== topic) {
+      try {
+        recordAgentMessage(received, payload);
+      } catch (error) {
+        logger.error(error);
+      }
+      return;
+    }
+
     const detection = parseDetection(payload.toString());
     if (!detection) return;
 

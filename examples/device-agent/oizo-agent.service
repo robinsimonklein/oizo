@@ -1,0 +1,20 @@
+# /etc/systemd/system/oizo-agent.service
+[Unit]
+Description=Reports this machine's state to Oizo
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+# OIZO_AGENT_MQTT_URL and the other settings (see README.md). It may hold the broker's password: chmod 600.
+EnvironmentFile=/etc/oizo-agent.env
+ExecStart=/usr/local/bin/oizo-agent.sh
+Restart=always
+RestartSec=30
+# An account of its own, with no right on anything: the script only reads /proc and /sys.
+DynamicUser=yes
+ProtectSystem=strict
+ProtectHome=yes
+NoNewPrivileges=yes
+
+[Install]
+WantedBy=multi-user.target

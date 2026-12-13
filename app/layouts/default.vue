@@ -37,13 +37,15 @@
 import type { DropdownMenuItem } from '@nuxt/ui';
 
 const t = useTranslate();
-const { user, signOut } = useUserSession();
+const { user, isAdmin, signOut } = useUserSession();
 const passwordOpen = usePasswordModal();
 
 // This device's notifications follow the session it is signed in with.
 onMounted(syncPushSubscription);
 
-const navItems = computed(() => NAV_ITEMS.map(({ key, ...item }) => ({ ...item, label: t(`nav.${key}`) })));
+const navItems = computed(() =>
+  navItemsFor(isAdmin.value).map(({ key, icon, to }) => ({ icon, to, label: t(`nav.${key}`) })),
+);
 const accountItems = computed<DropdownMenuItem[]>(() => [
   { label: t('account.changePassword'), icon: 'i-lucide-key-round', onSelect: () => (passwordOpen.value = true) },
   { label: t('account.signOut'), icon: 'i-lucide-log-out', onSelect: signOut },
