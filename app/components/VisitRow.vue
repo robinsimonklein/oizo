@@ -10,7 +10,7 @@
         <VisitSpeciesNames :species="visit.species" :identifying="visit.identifying" />
         <UIcon
           v-if="visit.favorite"
-          name="i-lucide-star"
+          name="i-ph-star-fill"
           class="text-warning ms-1 size-3.5 align-[-2px]"
           :aria-label="t('visits.favorite')"
         />

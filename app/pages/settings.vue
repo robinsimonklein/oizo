@@ -9,21 +9,43 @@
       <template #body>
         <section v-if="isAdmin" class="space-y-2">
           <h2 class="text-muted px-2.5 text-xs font-medium">{{ t('settings.application') }}</h2>
-          <UNavigationMenu :items="sections" orientation="vertical" />
+          <SettingsRows :items="sections" />
         </section>
 
         <section class="space-y-2">
           <h2 class="text-muted px-2.5 text-xs font-medium">{{ t('settings.myAccount', { name: user?.name }) }}</h2>
-          <UNavigationMenu :items="account" orientation="vertical" />
-          <div class="flex items-center justify-between gap-3 px-2.5 py-1.5">
-            <span class="text-muted text-sm font-medium">{{ t('language.label') }}</span>
-            <LocaleSwitcher size="sm" />
-          </div>
-          <div class="flex items-center justify-between px-2.5 py-1.5 md:hidden">
-            <span class="text-muted text-sm font-medium">{{ t('settings.appearance') }}</span>
-            <UColorModeSelect />
-          </div>
+          <SettingsRows :items="account">
+            <!-- Language and appearance are rows like the others, with their choice on the right. -->
+            <li v-for="row in choices" :key="row.key" class="flex h-12 items-center gap-3 ps-3.5 pe-2">
+              <UIcon :name="row.icon" class="text-muted size-5.5 shrink-0" />
+              <span class="text-highlighted grow text-[0.9375rem] font-medium">{{ row.label }}</span>
+              <LocaleSwitcher v-if="row.key === 'language'" plain />
+              <UColorModeSelect v-else variant="ghost" />
+            </li>
+            <template #column>
+              <div
+                v-for="row in choices"
+                :key="row.key"
+                class="text-muted flex items-center gap-1.5 py-0.5 ps-2.5 text-sm font-medium"
+              >
+                <UIcon :name="row.icon" class="text-dimmed size-5 shrink-0" />
+                <span class="grow">{{ row.label }}</span>
+                <LocaleSwitcher v-if="row.key === 'language'" plain size="sm" />
+                <UColorModeSelect v-else variant="ghost" size="sm" />
+              </div>
+            </template>
+          </SettingsRows>
         </section>
+
+        <!-- Signing out stands apart, last and in red: it is not a setting. On phones, a card of its own. -->
+        <UButton
+          :label="t('account.signOut')"
+          icon="i-ph-sign-out"
+          color="error"
+          variant="ghost"
+          class="max-md:border-default max-md:bg-default w-full max-md:h-12 max-md:justify-center max-md:rounded-lg max-md:border max-md:text-[0.9375rem] md:px-2.5"
+          @click="signOut"
+        />
       </template>
     </UDashboardPanel>
 
@@ -32,7 +54,7 @@
 </template>
 
 <script setup lang="ts">
-import type { NavigationMenuItem } from '@nuxt/ui';
+import type { SettingsRow } from '~/components/SettingsRows.vue';
 
 const t = useTranslate();
 const route = useRoute();
@@ -41,20 +63,24 @@ const passwordOpen = usePasswordModal();
 
 const inSection = computed(() => route.path.replace(/\/$/, '') !== '/settings');
 
-const sections = computed<NavigationMenuItem[]>(() => [
-  { label: t('settings.sites.title'), icon: 'i-lucide-map-pin', to: '/settings/sites' },
-  { label: t('settings.frigate.title'), icon: 'i-lucide-plug', to: '/settings/frigate' },
-  { label: t('settings.identification.title'), icon: 'i-lucide-scan-search', to: '/settings/identification' },
-  { label: t('settings.integrations.title'), icon: 'i-lucide-blocks', to: '/settings/integrations' },
-  { label: t('settings.shares.title'), icon: 'i-lucide-share-2', to: '/settings/shares' },
-  { label: t('settings.users.title'), icon: 'i-lucide-users', to: '/settings/users' },
-  { label: t('settings.storage.title'), icon: 'i-lucide-hard-drive', to: '/settings/storage' },
-  { label: t('settings.about.title'), icon: 'i-lucide-info', to: '/settings/about' },
+const sections = computed<SettingsRow[]>(() => [
+  { label: t('settings.sites.title'), icon: 'i-ph-map-pin', to: '/settings/sites' },
+  { label: t('settings.frigate.title'), icon: 'i-ph-plug', to: '/settings/frigate' },
+  { label: t('settings.identification.title'), icon: 'i-ph-binoculars', to: '/settings/identification' },
+  { label: t('settings.integrations.title'), icon: 'i-ph-puzzle-piece', to: '/settings/integrations' },
+  { label: t('settings.shares.title'), icon: 'i-ph-share-network', to: '/settings/shares' },
+  { label: t('settings.users.title'), icon: 'i-ph-users', to: '/settings/users' },
+  { label: t('settings.storage.title'), icon: 'i-ph-hard-drives', to: '/settings/storage' },
+  { label: t('settings.about.title'), icon: 'i-ph-info', to: '/settings/about' },
 ]);
 
-const account = computed<NavigationMenuItem[]>(() => [
-  { label: t('settings.notifications.title'), icon: 'i-lucide-bell', to: '/settings/notifications' },
-  { label: t('account.changePassword'), icon: 'i-lucide-key-round', onSelect: () => (passwordOpen.value = true) },
-  { label: t('account.signOut'), icon: 'i-lucide-log-out', onSelect: signOut },
+const account = computed<SettingsRow[]>(() => [
+  { label: t('settings.notifications.title'), icon: 'i-ph-bell', to: '/settings/notifications' },
+  { label: t('account.changePassword'), icon: 'i-ph-key', onSelect: () => (passwordOpen.value = true) },
+]);
+
+const choices = computed(() => [
+  { key: 'language', icon: 'i-ph-translate', label: t('language.label') },
+  { key: 'appearance', icon: 'i-ph-circle-half', label: t('settings.appearance') },
 ]);
 </script>

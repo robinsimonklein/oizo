@@ -48,13 +48,7 @@
       </ul>
 
       <div class="flex items-center gap-2">
-        <UButton
-          :label="t('common.back')"
-          icon="i-lucide-arrow-left"
-          color="neutral"
-          variant="ghost"
-          @click="step = 0"
-        />
+        <UButton :label="t('common.back')" icon="i-ph-arrow-left" color="neutral" variant="ghost" @click="step = 0" />
         <UButton
           :label="t('welcome.continue')"
           class="ms-auto"
@@ -69,13 +63,7 @@
       <ModelSetup @installed="finished = true" />
       <p v-if="!finished" class="text-muted text-sm">{{ t('welcome.noModel') }}</p>
       <div class="flex items-center gap-2">
-        <UButton
-          :label="t('common.back')"
-          icon="i-lucide-arrow-left"
-          color="neutral"
-          variant="ghost"
-          @click="step = 1"
-        />
+        <UButton :label="t('common.back')" icon="i-ph-arrow-left" color="neutral" variant="ghost" @click="step = 1" />
         <UButton
           v-if="!finished"
           :label="t('welcome.skip')"
@@ -104,9 +92,9 @@ const { data: sites, refresh: refreshSites } = useSites();
 
 const step = ref(0);
 const steps = computed<StepperItem[]>(() => [
-  { title: t('welcome.steps.frigate'), icon: 'i-lucide-plug' },
-  { title: t('welcome.steps.sites'), icon: 'i-lucide-map-pin' },
-  { title: t('welcome.steps.identification'), icon: 'i-lucide-bird' },
+  { title: t('welcome.steps.frigate'), icon: 'i-ph-plug' },
+  { title: t('welcome.steps.sites'), icon: 'i-ph-map-pin' },
+  { title: t('welcome.steps.identification'), icon: 'i-ph-bird' },
 ]);
 const typeItems = computed(() => SITE_TYPES.map(value => ({ label: t(`sites.types.${value}`), value })));
 

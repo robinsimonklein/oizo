@@ -3,7 +3,7 @@
     v-if="unplaced.length"
     color="warning"
     variant="subtle"
-    icon="i-lucide-map-pin-off"
+    icon="i-ph-map-pin-line"
     :title="t('sites.noPosition.title')"
     :description="t('sites.noPosition.description', { sites: unplaced.map(site => site.name).join(', ') })"
     :actions="actions"

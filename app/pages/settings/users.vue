@@ -2,7 +2,7 @@
   <UDashboardPanel id="users">
     <template #header>
       <AppNavbar :title="t('settings.users.title')" back="/settings">
-        <UButton :label="t('common.add')" icon="i-lucide-user-plus" @click="openCreate" />
+        <UButton :label="t('common.add')" icon="i-ph-user-plus" @click="openCreate" />
       </AppNavbar>
     </template>
 
@@ -16,14 +16,14 @@
             <UBadge v-if="account.role === 'admin'" label="Admin" variant="subtle" />
             <template v-if="account.id !== user?.id">
               <UButton
-                icon="i-lucide-key-round"
+                icon="i-ph-key"
                 color="neutral"
                 variant="ghost"
                 :aria-label="t('settings.users.resetFor', { name: account.name })"
                 @click="openReset(account)"
               />
               <UButton
-                icon="i-lucide-trash-2"
+                icon="i-ph-trash"
                 color="error"
                 variant="ghost"
                 :aria-label="t('settings.users.deleteAccount', { name: account.name })"

@@ -1,8 +1,12 @@
-/** Main navigation; the label of each entry is `nav.<key>`. */
+/** Main navigation; the label of each entry is `nav.<key>`. The filled icon marks the current section. */
 export const NAV_ITEMS = [
-  { key: 'today', icon: 'i-lucide-sun', to: '/' },
-  { key: 'visits', icon: 'i-lucide-list', to: '/visits' },
-  { key: 'species', icon: 'i-lucide-bird', to: '/species' },
-  { key: 'stats', icon: 'i-lucide-chart-column', to: '/stats' },
-  { key: 'settings', icon: 'i-lucide-settings', to: '/settings' },
+  { key: 'today', icon: 'i-ph-sun', activeIcon: 'i-ph-sun-fill', to: '/' },
+  { key: 'visits', icon: 'i-ph-list-bullets', activeIcon: 'i-ph-list-bullets-fill', to: '/visits' },
+  { key: 'species', icon: 'i-ph-bird', activeIcon: 'i-ph-bird-fill', to: '/species' },
+  { key: 'stats', icon: 'i-ph-chart-bar', activeIcon: 'i-ph-chart-bar-fill', to: '/stats' },
+  { key: 'settings', icon: 'i-ph-gear', activeIcon: 'i-ph-gear-fill', to: '/settings' },
 ];
+
+/** Whether `path` is inside the section an entry leads to. */
+export const isNavActive = (to: string, path: string) =>
+  to === '/' ? path === '/' : path === to || path.startsWith(`${to}/`);

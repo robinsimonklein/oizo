@@ -40,7 +40,7 @@
     <div v-if="sun">
       <dt class="text-muted text-xs">{{ t('visit.facts.sun') }}</dt>
       <dd class="text-highlighted flex items-start gap-1.5 text-sm font-medium">
-        <UIcon :name="sun.event === 'sunset' ? 'i-lucide-sunset' : 'i-lucide-sunrise'" class="mt-0.5 size-4 shrink-0" />
+        <UIcon name="i-ph-sun-horizon" class="mt-0.5 size-4 shrink-0" />
         {{ sunMomentLabel(sun) }}
       </dd>
     </div>

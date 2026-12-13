@@ -21,7 +21,7 @@
             <UBadge
               v-if="item.upToDate"
               :label="t('model.upToDate')"
-              icon="i-lucide-check"
+              icon="i-ph-check"
               color="success"
               variant="subtle"
             />
@@ -35,7 +35,7 @@
             <UButton
               v-if="!item.upToDate && state.download.status !== 'downloading'"
               :label="item.installed ? t('model.update') : t('model.download')"
-              icon="i-lucide-download"
+              icon="i-ph-download-simple"
               size="xs"
               color="neutral"
               variant="outline"
@@ -44,7 +44,7 @@
             <UButton
               v-if="item.removable && state.download.status !== 'downloading'"
               :label="t('model.uninstall')"
-              icon="i-lucide-trash-2"
+              icon="i-ph-trash"
               size="xs"
               color="error"
               variant="ghost"
@@ -95,7 +95,7 @@
         color="neutral"
         variant="link"
         class="px-0"
-        trailing-icon="i-lucide-chevron-down"
+        trailing-icon="i-ph-caret-down"
       />
       <template #content>
         <div class="flex items-center gap-2">
@@ -110,7 +110,7 @@
             <template #actions="{ open }">
               <UButton
                 :label="t('model.chooseFile')"
-                icon="i-lucide-file-up"
+                icon="i-ph-file-arrow-up"
                 color="neutral"
                 variant="outline"
                 @click="open()"
@@ -119,7 +119,7 @@
           </UFileUpload>
           <UButton
             :label="t('model.import')"
-            icon="i-lucide-upload"
+            icon="i-ph-upload-simple"
             :disabled="!file"
             :loading="uploading"
             @click="upload"

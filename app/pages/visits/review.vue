@@ -11,7 +11,7 @@
 
       <UEmpty
         v-else-if="status === 'success' && !current"
-        icon="i-lucide-circle-check"
+        icon="i-ph-check-circle"
         :title="t('review.allDone')"
         :description="t('review.allDoneHint')"
         :actions="[{ label: t('review.backToVisits'), to: back, color: 'neutral', variant: 'subtle' }]"

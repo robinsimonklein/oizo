@@ -22,22 +22,22 @@ const alert = computed(() => {
   switch (broker.state) {
     case 'connected':
       return {
-        props: { color: 'success' as const, icon: 'i-lucide-radio', title: t('broker.live') },
+        props: { color: 'success' as const, icon: 'i-ph-broadcast', title: t('broker.live') },
         lastMessageAt: broker.lastMessageAt,
       };
     case 'connecting':
-      return { props: { color: 'neutral' as const, icon: 'i-lucide-loader', title: t('broker.connecting') } };
+      return { props: { color: 'neutral' as const, icon: 'i-ph-spinner', title: t('broker.connecting') } };
     case 'error':
       return {
         props: {
           color: 'error' as const,
-          icon: 'i-lucide-circle-alert',
+          icon: 'i-ph-warning-circle',
           title: t('broker.unreachable'),
           description: broker.error ?? undefined,
         },
       };
     default:
-      return { props: { color: 'warning' as const, icon: 'i-lucide-radio', title: t('broker.none') } };
+      return { props: { color: 'warning' as const, icon: 'i-ph-broadcast', title: t('broker.none') } };
   }
 });
 </script>

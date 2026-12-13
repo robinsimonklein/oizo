@@ -36,14 +36,14 @@ type Sky = { kind: SkyKind; icon: string };
 
 // WMO 4677 codes as Open-Meteo gives them (https://open-meteo.com/en/docs, "WMO Weather interpretation codes").
 const SKIES: [number[], Sky][] = [
-  [[0], { kind: 'clear', icon: 'i-lucide-sun' }],
-  [[1, 2], { kind: 'partly', icon: 'i-lucide-cloud-sun' }],
-  [[3], { kind: 'overcast', icon: 'i-lucide-cloud' }],
-  [[45, 48], { kind: 'fog', icon: 'i-lucide-cloud-fog' }],
-  [[51, 53, 55, 56, 57], { kind: 'drizzle', icon: 'i-lucide-cloud-drizzle' }],
-  [[61, 63, 65, 66, 67, 80, 81, 82], { kind: 'rain', icon: 'i-lucide-cloud-rain' }],
-  [[71, 73, 75, 77, 85, 86], { kind: 'snow', icon: 'i-lucide-cloud-snow' }],
-  [[95, 96, 99], { kind: 'thunderstorm', icon: 'i-lucide-cloud-lightning' }],
+  [[0], { kind: 'clear', icon: 'i-ph-sun' }],
+  [[1, 2], { kind: 'partly', icon: 'i-ph-cloud-sun' }],
+  [[3], { kind: 'overcast', icon: 'i-ph-cloud' }],
+  [[45, 48], { kind: 'fog', icon: 'i-ph-cloud-fog' }],
+  [[51, 53, 55, 56, 57], { kind: 'drizzle', icon: 'i-ph-drop' }],
+  [[61, 63, 65, 66, 67, 80, 81, 82], { kind: 'rain', icon: 'i-ph-cloud-rain' }],
+  [[71, 73, 75, 77, 85, 86], { kind: 'snow', icon: 'i-ph-cloud-snow' }],
+  [[95, 96, 99], { kind: 'thunderstorm', icon: 'i-ph-cloud-lightning' }],
 ];
 
 export const skyOf = (code: number | null): Sky | null =>

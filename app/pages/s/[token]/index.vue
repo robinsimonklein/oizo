@@ -1,6 +1,6 @@
 <template>
   <div v-if="error" class="py-16 text-center">
-    <UIcon name="i-lucide-link-2-off" class="text-dimmed size-10" />
+    <UIcon name="i-ph-link-break" class="text-dimmed size-10" />
     <h1 class="text-highlighted mt-3 text-xl font-semibold">{{ t('public.notFoundTitle') }}</h1>
     <p class="text-muted mt-1">{{ t('errors.shareNotFound') }}</p>
   </div>
@@ -18,10 +18,10 @@
     <div>
       <h1 class="text-highlighted text-2xl font-semibold">{{ page.site.name }}</h1>
       <p class="text-muted flex items-center gap-1.5 text-sm">
-        <UIcon :name="page.site.type === 'nestbox' ? 'i-lucide-house' : 'i-lucide-bird'" class="size-4" />
+        <UIcon :name="page.site.type === 'nestbox' ? 'i-ph-house' : 'i-ph-bird'" class="size-4" />
         {{ t(`sites.types.${page.site.type}`) }}
         <template v-if="page.placeLabel">
-          · <UIcon name="i-lucide-map-pin" class="size-4" /> {{ page.placeLabel }}
+          · <UIcon name="i-ph-map-pin" class="size-4" /> {{ page.placeLabel }}
         </template>
       </p>
     </div>

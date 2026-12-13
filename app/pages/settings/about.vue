@@ -3,7 +3,7 @@
     <template #header>
       <AppNavbar :title="t('settings.about.title')" back="/settings">
         <UButton
-          icon="i-lucide-refresh-cw"
+          icon="i-ph-arrows-clockwise"
           color="neutral"
           variant="ghost"
           :aria-label="t('common.refresh')"
@@ -19,7 +19,7 @@
         <ul v-else-if="status" class="divide-default border-default divide-y rounded-lg border">
           <li v-for="check in checks" :key="check.label" class="flex items-start gap-3 px-4 py-3">
             <UIcon
-              :name="check.ok ? 'i-lucide-circle-check' : 'i-lucide-circle-alert'"
+              :name="check.ok ? 'i-ph-check-circle' : 'i-ph-warning-circle'"
               :class="check.ok ? 'text-success' : 'text-warning'"
               class="mt-0.5 size-5 shrink-0"
             />
@@ -71,7 +71,7 @@ function versionClick() {
   resetTimer = setTimeout(() => (clicks = 0), 1500);
   if (++clicks < 5) return;
   clicks = 0;
-  useToast().add({ title: t('settings.about.positive'), icon: 'i-lucide-smile' });
+  useToast().add({ title: t('settings.about.positive'), icon: 'i-ph-smiley' });
   window.open('https://www.youtube.com/watch?v=p2OFUmv1X94', '_blank', 'noopener');
 }
 onBeforeUnmount(() => clearTimeout(resetTimer));

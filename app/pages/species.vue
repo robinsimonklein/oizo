@@ -11,7 +11,7 @@
         <UEmpty
           v-else-if="status === 'success' && !species.length"
           variant="naked"
-          icon="i-lucide-bird"
+          icon="i-ph-bird"
           :description="t('species.empty')"
           class="flex-1"
         />
@@ -37,7 +37,7 @@
                   {{ t('summary.visits', { count: item.visits }) }}
                   <UIcon
                     v-if="!item.sure"
-                    name="i-lucide-triangle-alert"
+                    name="i-ph-warning"
                     class="text-warning"
                     :aria-label="t('visits.toReview')"
                   />

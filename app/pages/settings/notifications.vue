@@ -26,7 +26,7 @@
             <UButton
               v-if="!push.subscribed.value"
               :label="t('settings.notifications.enable')"
-              icon="i-lucide-bell"
+              icon="i-ph-bell"
               :loading="push.busy.value"
               @click="activate"
             />

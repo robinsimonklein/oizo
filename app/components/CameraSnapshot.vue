@@ -28,14 +28,14 @@
       @error="failed = true"
     />
     <div v-if="!camera || failed" class="absolute flex items-center gap-2">
-      <UIcon name="i-lucide-video-off" class="size-6" />
+      <UIcon name="i-ph-video-camera-slash" class="size-6" />
       <span class="text-sm">{{ t('camera.unavailable') }}</span>
     </div>
 
     <UButton
       v-if="camera"
       :label="live ? t('camera.live') : t('camera.watchLive')"
-      :icon="live ? 'i-lucide-radio' : 'i-lucide-play'"
+      :icon="live ? 'i-ph-broadcast' : 'i-ph-play'"
       :color="live ? 'error' : 'neutral'"
       variant="solid"
       size="xs"
@@ -45,7 +45,7 @@
     />
     <UButton
       v-if="camera && (canFullscreen || live)"
-      :icon="fullscreen ? 'i-lucide-minimize' : 'i-lucide-maximize'"
+      :icon="fullscreen ? 'i-ph-corners-in' : 'i-ph-corners-out'"
       :aria-label="t(fullscreen ? 'camera.exitFullscreen' : 'camera.fullscreen')"
       color="neutral"
       variant="solid"

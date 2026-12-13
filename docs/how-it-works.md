@@ -18,7 +18,7 @@ the broker account of such an instance read-only as well (`frigate/#`), since Oi
 
 Plan a dedicated Mosquitto account for the application (read access to `frigate/#`).
 
-Sites and cameras: each Frigate camera is put on a site. The site selector filters Today, Visits, Species and Stats; it
+Sites and cameras: each Frigate camera is put on a site. The site selector filters Today, Visits, Species and Statistics; it
 only appears from two sites. Settings > About shows the state of each component (Frigate, MQTT, model, database).
 
 ## Detections and visits
@@ -110,7 +110,7 @@ next visit of the same site, or removes it; "Split the visit here" on a selected
 visit is no longer grouped automatically (`visit.locked_at`). Removed detections stay in the database
 (`detection.dismissed_at`) so that Frigate does not bring them back, and follow retention.
 
-## Stats
+## Statistics
 
 Over 7 days, 30 days or the season: visits per day and arrival hours, stacked by species (one color for each of the top
 six, the others in gray), species per day, each species' hours, first sightings of the season, ranking with peak

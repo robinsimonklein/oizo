@@ -24,8 +24,8 @@ test.describe('signed out', () => {
     await expect(page).toHaveURL(/\/$/);
     await expect(page.getByRole('heading', { name: text('today.latest') })).toBeVisible();
 
-    await page.getByRole('button', { name: ADMIN.username }).click();
-    await page.getByRole('menuitem', { name: text('account.signOut') }).click();
+    await page.getByRole('link', { name: text('nav.settings') }).click();
+    await page.getByRole('button', { name: text('account.signOut') }).click();
     await expect(page).toHaveURL(/\/login$/);
     await goto('/', { waitUntil: 'hydration' });
     await expect(page).toHaveURL(/\/login$/);

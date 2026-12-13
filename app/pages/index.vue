@@ -11,7 +11,7 @@
             v-if="unconfigured"
             color="warning"
             variant="subtle"
-            icon="i-lucide-plug"
+            icon="i-ph-plug"
             :title="t('today.unconfigured')"
             :actions="[{ label: t('today.configure'), to: '/welcome', color: 'warning', variant: 'solid' }]"
           />
@@ -26,7 +26,7 @@
         <section class="space-y-2">
           <h2 class="text-highlighted text-sm font-medium">{{ t('today.latest') }}</h2>
           <UAlert v-if="error" color="error" variant="subtle" :title="t('visits.loadFailed')" />
-          <UEmpty v-else-if="!latest.length" icon="i-lucide-bird" :description="t('visits.none')" />
+          <UEmpty v-else-if="!latest.length" icon="i-ph-bird" :description="t('visits.none')" />
           <ul v-else class="divide-default border-default divide-y overflow-hidden rounded-lg border">
             <li v-for="visit in latest" :key="visit.id">
               <VisitRow :visit="visit" />

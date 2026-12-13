@@ -53,11 +53,11 @@
         :aria-label="t('player.play')"
         @click="toggle"
       >
-        <UIcon name="i-lucide-play" class="ms-0.5 size-6" />
+        <UIcon name="i-ph-play" class="ms-0.5 size-6" />
       </button>
       <UIcon
         v-else-if="waiting && playing"
-        name="i-lucide-loader-circle"
+        name="i-ph-circle-notch"
         class="pointer-events-none absolute top-1/2 left-1/2 size-8 -translate-1/2 animate-spin text-white"
       />
       <UBadge
@@ -172,7 +172,7 @@
 
         <div class="flex items-center gap-1">
           <UButton
-            :icon="playing ? 'i-lucide-pause' : 'i-lucide-play'"
+            :icon="playing ? 'i-ph-pause' : 'i-ph-play'"
             color="neutral"
             variant="ghost"
             size="sm"
@@ -186,7 +186,7 @@
           <span class="grow" />
           <UButton
             v-if="$slots.default && !isFullscreen"
-            icon="i-lucide-list-tree"
+            icon="i-ph-tree-view"
             color="neutral"
             :variant="detailed ? 'soft' : 'ghost'"
             size="sm"
@@ -205,7 +205,7 @@
             />
           </UDropdownMenu>
           <UButton
-            :icon="muted ? 'i-lucide-volume-x' : 'i-lucide-volume-2'"
+            :icon="muted ? 'i-ph-speaker-x' : 'i-ph-speaker-high'"
             color="neutral"
             variant="ghost"
             size="sm"
@@ -213,7 +213,7 @@
             @click="video && (video.muted = !video.muted)"
           />
           <UButton
-            :icon="isFullscreen ? 'i-lucide-minimize' : 'i-lucide-maximize'"
+            :icon="isFullscreen ? 'i-ph-corners-in' : 'i-ph-corners-out'"
             color="neutral"
             variant="ghost"
             size="sm"
