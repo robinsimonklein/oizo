@@ -29,9 +29,9 @@ actually enjoy. Self-hosted, private, one Docker container.
   came until it went quiet again, with their photos, one video, the headcount of each species, the weather and the
   time relative to sunrise or sunset.
 - ▶️ **A player that knows its birds.** Under the progress bar, one line per species shows when each bird arrived and
-  left; point at it to see who was there, open the detailed timeline to jump to a bird, slow down to a quarter or step
-  frame by frame.
-- ✅ **Fix it in one tap.** Uncertain identifications are asked in one line under the video: confirm, pick another
+  left; point at it to see who was there, pick a bird in the list of species under the video, slow down to a quarter or
+  step frame by frame.
+- ✅ **Fix it in one tap.** Uncertain identifications are asked in the species' row under the video: confirm, pick another
   species, or answer for one bird alone. A "To review" queue clears them with the keyboard, and a visit can be merged
   or split.
 - 📊 **Stats worth looking at.** Visits per day and per hour, arrival times, the hours of each species, first sightings

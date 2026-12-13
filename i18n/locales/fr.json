@@ -164,20 +164,18 @@
     "humidity": "{value} d’humidité",
     "correctBird": "Corriger l’espèce de cet oiseau",
     "birdFrame": "L’oiseau de cette visite",
-    "facts": {
-      "time": "Heure",
-      "duration": "Durée",
-      "weather": "Météo",
-      "sun": "Soleil"
-    },
     "playBird": "Lire depuis l’arrivée de cet oiseau",
     "selectBird": "Sélectionner cet oiseau",
     "passages": "Le passage de chaque oiseau",
-    "together": "{count} oiseaux en même temps",
     "changeSpecies": "Changer l’espèce",
     "passageCount": "{count} passage | {count} passages",
     "changeAll": "Les {count} oiseaux",
-    "changeOne": "Un seul oiseau"
+    "changeOne": "Un seul oiseau",
+    "inThisVisit": "Dans cette visite",
+    "birdCount": "{count} oiseau | {count} oiseaux",
+    "conditions": "Au début de la visite",
+    "newer": "Visite plus récente",
+    "older": "Visite plus ancienne"
   },
   "notifications": {
     "types": {
@@ -725,7 +723,8 @@
       "all": "Toutes",
       "review": "À vérifier",
       "starred": "Favoris"
-    }
+    },
+    "quiet": "{gap} sans oiseau"
   },
   "broker": {
     "lastDetection": "Dernière détection reçue à {time}.",
@@ -836,7 +835,6 @@
     "fullscreen": "Plein écran",
     "exitFullscreen": "Quitter le plein écran",
     "speed": "Vitesse de lecture",
-    "position": "Position dans la vidéo",
-    "details": "Timeline détaillée"
+    "position": "Position dans la vidéo"
   }
 }

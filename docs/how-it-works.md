@@ -40,10 +40,15 @@ A visit's page shows its video in the application's own player (play, speed down
 the keyboard: space, the arrows for 5 s, `,` and `.` for one frame). Its controls lie over the bottom of the image and
 fade while the video plays untouched; under the progress bar, a thin line per species shows its birds in its color, from
 arrival to departure (hatched while the species is to review). Pointing at the bar names the birds there at that moment,
-each with its image, and the species on screen at the moment played are named in a corner. A button in the controls
-opens the detailed timeline under the video: one row per species, each bird a bar, birds of the same species there
-together one under the other. Hovering a bar shows the bird, a click selects it and moves the video to its arrival, without playing it (to correct
-that bird alone or split the visit there), and a press or a drag beside the bars moves the video.
+each with its image, and the species on screen at the moment played are named in a corner. Under the video, always in
+view, the visit's species are listed one row each (`VisitTimeline`): its portrait, its name and scientific name, its
+headcount and score, then its birds along the video, each a bar, birds of the same species there together one under the
+other. Hovering a bar shows the bird, a click selects it and moves the video to its arrival, without playing it (to
+correct that bird alone or split the visit there, in a card under its row), and a press or a drag beside the bars moves
+the video. The page heads the video with when and where the visit took place, and ends with the weather and the sun's
+course when it began, drawn as on the today page; arrows in its bar go to the visit above or below in the list, as it
+is filtered. The visits list goes day by day, each with its visits per hour, and says the hour or more without any bird
+between two visits.
 On an iPhone, full screen is the system's own video player. Closing it, or coming back to the home screen app after a
 while, makes the page refresh its touch handling (`useNativeFullscreen`), since WebKit can otherwise leave a home screen
 app that no longer takes taps; the live view uses the same code.
@@ -87,8 +92,8 @@ Species names: [IOC World Bird List](https://worldbirdnames.org) 15.2, CC BY 3.0
 
 ## Correcting and sorting
 
-A visit with a species to review asks about it in one line under its video, one species at a time, so that the video
-stays in view: the birds concerned as the model saw them (a click plays the video from the bird's arrival), then the
+A visit with a species to review asks about it in that species' row under its video, one species at a time (another
+species to review is asked about from its own row): the birds concerned as the model saw them (a click plays the video from the bird's arrival), then the
 model's species, which "That's right" confirms. A menu holds its other guesses and the most frequent species on the
 site, which correct it in one gesture, the palette to pick another, and "Not a bird". Each species comes with a picture
 to compare with: one
@@ -102,7 +107,7 @@ sure of one. "Correct this bird's species", on a bird selected in the timeline, 
 of a settled species changes all its birds, those set by hand too, or one of them when it has several.
 
 The "To review" queue (`/visits/review`) runs through the species to review, each with its visit's video played from
-its first bird and the same line under it, with the keyboard: Enter confirms, `1` to `3` pick another suggested
+its first bird and the same question in one line under it, with the keyboard: Enter confirms, `1` to `3` pick another suggested
 species, `/` opens the palette, → skips, `x` removes ("Not a bird").
 
 From a visit's page: the star makes it a favorite (for the whole household); the "…" menu merges it with the previous or

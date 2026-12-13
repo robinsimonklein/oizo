@@ -1,5 +1,5 @@
 <template>
-  <div class="border-default overflow-hidden rounded-lg border">
+  <div class="overflow-hidden rounded-lg" :class="{ 'border-default border': $slots.review }">
     <!--
       The video with its controls laid over it: this part goes full screen. In a low window it is no taller than what
       leaves room for the line under it.
@@ -184,16 +184,6 @@
             <span class="text-white">{{ clock(current) }}</span> / {{ clock(total) }}
           </span>
           <span class="grow" />
-          <UButton
-            v-if="$slots.default && !isFullscreen"
-            icon="i-ph-tree-view"
-            color="neutral"
-            :variant="detailed ? 'soft' : 'ghost'"
-            size="sm"
-            :aria-label="t('player.details')"
-            :aria-expanded="detailed"
-            @click="detailed = !detailed"
-          />
           <UDropdownMenu :items="rates" :content="{ align: 'end' }" :portal="isFullscreen ? (stage ?? true) : true">
             <UButton
               :label="`${rate}×`"
@@ -225,10 +215,7 @@
     </div>
 
     <!-- Right under the image, so that both are seen together: what is asked about the visit (see `VisitReview`). -->
-    <div v-if="$slots.review" class="border-default border-b last:border-b-0"><slot name="review" /></div>
-
-    <!-- The detailed timeline (see `VisitTimeline`), opened from the controls. -->
-    <div v-if="$slots.default" v-show="detailed"><slot /></div>
+    <div v-if="$slots.review" class="border-default border-t"><slot name="review" /></div>
   </div>
 </template>
 
@@ -256,8 +243,6 @@ const props = defineProps<{
 }>();
 // Followed by the timeline drawn under the video.
 const playback = defineModel<Playback>('playback');
-/** The detailed timeline, given as the default slot, is open. */
-const detailed = defineModel<boolean>('detailed', { default: false });
 
 const t = useTranslate();
 
@@ -310,7 +295,7 @@ watchEffect(() => {
   };
 });
 
-// A species still to review is drawn hatched, as in the detailed timeline; finer here, the lines being thin.
+// A species still to review is drawn hatched, as in the timeline under the video; finer here, the lines being thin.
 const hatched = (color: string) =>
   `repeating-linear-gradient(135deg, ${color} 0 3px, color-mix(in oklab, ${color} 30%, transparent) 3px 6px)`;
 
