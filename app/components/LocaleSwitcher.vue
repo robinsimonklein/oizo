@@ -3,7 +3,7 @@
     :model-value="locale"
     :items="choices"
     value-key="value"
-    icon="i-lucide-languages"
+    icon="i-ph-translate"
     color="neutral"
     variant="ghost"
     :size="size"

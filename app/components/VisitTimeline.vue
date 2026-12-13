@@ -52,14 +52,14 @@
         <template v-else-if="row.group?.id">
           <UIcon
             v-if="row.group.reviewed"
-            name="i-lucide-check"
+            name="i-ph-check"
             class="text-success size-4 shrink-0"
             :aria-label="t('visit.confirmed')"
           />
           <template v-if="editable">
             <UButton
               v-if="row.passages.length < 2"
-              icon="i-lucide-pencil"
+              icon="i-ph-pencil-simple"
               color="neutral"
               variant="ghost"
               size="xs"
@@ -69,7 +69,7 @@
             <!-- Several birds: all of them, or the one that is in fact another species. -->
             <UPopover v-else :content="{ align: 'end' }">
               <UButton
-                icon="i-lucide-pencil"
+                icon="i-ph-pencil-simple"
                 color="neutral"
                 variant="ghost"
                 size="xs"
@@ -78,7 +78,7 @@
               <template #content="{ close }">
                 <div class="w-64 max-w-[calc(100vw-2rem)] p-1">
                   <button type="button" :class="CHOICE" @click="(close(), emit('change', row.group))">
-                    <UIcon name="i-lucide-pencil" class="text-dimmed mx-2 size-4" />
+                    <UIcon name="i-ph-pencil-simple" class="text-dimmed mx-2 size-4" />
                     {{ t('visit.changeAll', { count: row.passages.length }) }}
                   </button>
                   <USeparator class="my-1" />
@@ -189,7 +189,7 @@
             <SpeciesName :species="chosen.species" :identifying="chosen.identifying" />
             <UIcon
               v-if="chosen.reviewed"
-              name="i-lucide-check"
+              name="i-ph-check"
               class="text-success ms-1 size-4 align-[-2px]"
               :aria-label="t('visit.confirmed')"
             />
@@ -203,7 +203,7 @@
         <div v-if="editable" class="flex flex-wrap gap-2">
           <UButton
             :label="t('visit.correctBird')"
-            icon="i-lucide-pencil"
+            icon="i-ph-pencil-simple"
             color="neutral"
             variant="subtle"
             size="xs"
@@ -212,7 +212,7 @@
           <UButton
             v-if="chosen.id !== visit.detections[0]?.id"
             :label="t('visit.splitHere')"
-            icon="i-lucide-scissors"
+            icon="i-ph-scissors"
             color="neutral"
             variant="subtle"
             size="xs"
@@ -221,7 +221,7 @@
         </div>
       </div>
       <UButton
-        icon="i-lucide-x"
+        icon="i-ph-x"
         color="neutral"
         variant="ghost"
         size="sm"

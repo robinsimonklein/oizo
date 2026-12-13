@@ -17,7 +17,7 @@
     class="bg-elevated text-dimmed flex size-12 shrink-0 items-center justify-center rounded-md"
     :class="$attrs.class"
   >
-    <UIcon name="i-lucide-bird" class="size-5" />
+    <UIcon name="i-ph-bird" class="size-5" />
   </span>
 </template>
 

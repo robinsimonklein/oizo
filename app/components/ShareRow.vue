@@ -13,7 +13,7 @@
           {{ t('share.expires', { date: formatShortDay(share.expiresAt) }) }}
         </span>
         <span v-if="share.placeLabel" class="flex items-center gap-0.5">
-          <UIcon name="i-lucide-map-pin" class="size-3" />{{ share.placeLabel }}
+          <UIcon name="i-ph-map-pin" class="size-3" />{{ share.placeLabel }}
         </span>
         <span v-if="!share.showTimes">{{ t('share.timesHidden') }}</span>
         <span v-if="share.showLive">{{ t('share.live') }}</span>
@@ -21,7 +21,7 @@
     </div>
     <UTooltip :text="t('share.copy')">
       <UButton
-        icon="i-lucide-copy"
+        icon="i-ph-copy"
         color="neutral"
         variant="ghost"
         :aria-label="t('share.copy')"
@@ -31,7 +31,7 @@
     </UTooltip>
     <UTooltip v-if="canSend" :text="t('share.send')">
       <UButton
-        icon="i-lucide-share"
+        icon="i-ph-export"
         color="neutral"
         variant="ghost"
         :aria-label="t('share.send')"
@@ -43,7 +43,7 @@
       <UButton
         :to="url"
         target="_blank"
-        icon="i-lucide-external-link"
+        icon="i-ph-arrow-square-out"
         color="neutral"
         variant="ghost"
         :aria-label="t('share.open')"
@@ -51,7 +51,7 @@
     </UTooltip>
     <UTooltip :text="t('share.revoke')">
       <UButton
-        icon="i-lucide-link-2-off"
+        icon="i-ph-link-break"
         color="error"
         variant="ghost"
         :aria-label="t('share.revoke')"

@@ -11,7 +11,7 @@
     <UButton
       v-if="canLocate"
       :label="t('sites.useMyPosition')"
-      icon="i-lucide-locate-fixed"
+      icon="i-ph-crosshair"
       color="neutral"
       variant="outline"
       size="sm"

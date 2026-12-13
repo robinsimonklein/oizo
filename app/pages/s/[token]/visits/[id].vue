@@ -4,14 +4,14 @@
       v-if="site"
       :to="`/s/${token}`"
       :label="t('public.allVisits', { site: site.name })"
-      icon="i-lucide-chevron-left"
+      icon="i-ph-caret-left"
       color="neutral"
       variant="ghost"
       class="-ms-2.5"
     />
 
     <div v-if="error" class="py-16 text-center">
-      <UIcon name="i-lucide-link-2-off" class="text-dimmed size-10" />
+      <UIcon name="i-ph-link-break" class="text-dimmed size-10" />
       <h1 class="text-highlighted mt-3 text-xl font-semibold">{{ t('public.notFoundTitle') }}</h1>
       <p class="text-muted mt-1">{{ t('errors.shareNotFound') }}</p>
     </div>

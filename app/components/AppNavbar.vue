@@ -5,7 +5,7 @@
     <template v-if="back" #leading>
       <UButton
         :to="back"
-        icon="i-lucide-chevron-left"
+        icon="i-ph-caret-left"
         color="neutral"
         variant="ghost"
         :aria-label="t('common.back')"

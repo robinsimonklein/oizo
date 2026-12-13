@@ -26,7 +26,7 @@
           <UFormField :label="t('share.expiry')" name="expiry">
             <USelect v-model="form.expiry" :items="expiryItems" class="w-full" />
           </UFormField>
-          <UButton type="submit" :label="t('share.create')" icon="i-lucide-link" block loading-auto />
+          <UButton type="submit" :label="t('share.create')" icon="i-ph-link" block loading-auto />
         </UForm>
       </div>
     </template>

@@ -21,7 +21,7 @@
         v-if="status.lastError"
         color="error"
         variant="subtle"
-        icon="i-lucide-circle-alert"
+        icon="i-ph-warning-circle"
         :title="status.lastError"
       />
 
@@ -31,7 +31,7 @@
         </p>
         <UButton
           :label="t('integrations.netatmo.setup')"
-          icon="i-lucide-settings-2"
+          icon="i-ph-sliders-horizontal"
           color="neutral"
           variant="ghost"
           size="sm"
@@ -53,7 +53,7 @@
           <p class="text-muted text-sm">{{ t('integrations.netatmo.steps') }}</p>
           <UButton
             :label="t('integrations.netatmo.openDeveloper')"
-            trailing-icon="i-lucide-external-link"
+            trailing-icon="i-ph-arrow-square-out"
             to="https://dev.netatmo.com/apps/createanapp#form"
             target="_blank"
             external
@@ -66,7 +66,7 @@
           <UInput :model-value="status.redirectUri" readonly class="w-full font-mono" :ui="{ trailing: 'pe-1' }">
             <template #trailing>
               <UButton
-                :icon="copied ? 'i-lucide-check' : 'i-lucide-copy'"
+                :icon="copied ? 'i-ph-check' : 'i-ph-copy'"
                 :aria-label="t(copied ? 'integrations.netatmo.copied' : 'integrations.netatmo.copy')"
                 color="neutral"
                 variant="link"
@@ -101,7 +101,7 @@
           />
           <UButton
             :label="t(status.connected ? 'integrations.netatmo.reconnect' : 'integrations.netatmo.connect')"
-            icon="i-lucide-log-in"
+            icon="i-ph-sign-in"
             :disabled="!canConnect"
             to="/api/integrations/netatmo/authorize"
             external

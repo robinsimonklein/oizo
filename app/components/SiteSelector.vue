@@ -3,8 +3,8 @@
   <UDropdownMenu v-if="sites.length > 1" :items="items">
     <UButton
       :label="label"
-      icon="i-lucide-map-pin"
-      trailing-icon="i-lucide-chevron-down"
+      icon="i-ph-map-pin"
+      trailing-icon="i-ph-caret-down"
       color="neutral"
       variant="outline"
       v-bind="$attrs"

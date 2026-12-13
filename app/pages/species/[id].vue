@@ -4,7 +4,7 @@
       <AppNavbar :title="t('species.title')" back="/species" back-until="detail">
         <UButton
           to="/species"
-          icon="i-lucide-x"
+          icon="i-ph-x"
           color="neutral"
           variant="ghost"
           :aria-label="t('common.close')"
@@ -57,8 +57,7 @@
               :to="{ path: '/visits', query: { species: species.id } }"
               class="text-highlighted inline-flex items-center font-medium hover:underline"
             >
-              {{ t('species.seeVisits', { count: species.visits })
-              }}<UIcon name="i-lucide-chevron-right" class="size-4" />
+              {{ t('species.seeVisits', { count: species.visits }) }}<UIcon name="i-ph-caret-right" class="size-4" />
             </ULink>
           </div>
         </section>
@@ -142,7 +141,7 @@
               </ULink>
               <!-- Shown on hover, always on the pinned image and on touch screens. -->
               <UButton
-                :icon="species.pinnedId === image.detectionId ? 'i-lucide-pin-off' : 'i-lucide-pin'"
+                :icon="species.pinnedId === image.detectionId ? 'i-ph-push-pin-slash' : 'i-ph-push-pin'"
                 :aria-label="t(species.pinnedId === image.detectionId ? 'species.unpin' : 'species.pin')"
                 :color="species.pinnedId === image.detectionId ? 'primary' : 'neutral'"
                 variant="solid"
@@ -229,17 +228,17 @@ const habits = computed(() => {
   const lines: { icon: string; text?: string; season?: { first: string; last: string; single: boolean } }[] = [];
   if (value.afterSunrise !== null) {
     const when = lowercase(sunriseGapLabel(value.afterSunrise));
-    lines.push({ icon: 'i-lucide-sunrise', text: t('species.habits.firstOfDay', { when }) });
+    lines.push({ icon: 'i-ph-sun-horizon', text: t('species.habits.firstOfDay', { when }) });
   }
   if (value.maxBirds > 1) {
     lines.push({
-      icon: 'i-lucide-users',
+      icon: 'i-ph-users',
       text: t('species.habits.together', { max: value.maxBirds, average: formatNumber(value.averageBirds, 1) }),
     });
   }
   if (value.seasonFirst && value.seasonLast) {
     lines.push({
-      icon: 'i-lucide-calendar',
+      icon: 'i-ph-calendar-blank',
       season: {
         first: value.seasonFirst,
         last: value.seasonLast,
@@ -255,7 +254,7 @@ const habits = computed(() => {
         ? t('species.habits.wet', { share: formatPercent(value.wetShare) })
         : '';
     lines.push({
-      icon: 'i-lucide-thermometer',
+      icon: 'i-ph-thermometer',
       text: t('species.habits.temperature', {
         min: formatTemperature(min),
         max: formatTemperature(max),

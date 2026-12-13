@@ -9,10 +9,15 @@
     <template #body>
       <div class="space-y-3">
         <div class="flex gap-2">
-          <UInput v-model="search" icon="i-lucide-search" :placeholder="t('sites.speciesModal.search')" class="grow" />
+          <UInput
+            v-model="search"
+            icon="i-ph-magnifying-glass"
+            :placeholder="t('sites.speciesModal.search')"
+            class="grow"
+          />
           <UButton
             v-if="site.latitude !== null"
-            icon="i-lucide-refresh-cw"
+            icon="i-ph-arrows-clockwise"
             color="neutral"
             variant="outline"
             :aria-label="t('sites.speciesModal.refresh')"

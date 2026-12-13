@@ -11,7 +11,7 @@
       <UEmpty
         v-else-if="data && !data.visits.length"
         variant="naked"
-        icon="i-lucide-chart-column"
+        icon="i-ph-chart-bar"
         :description="t('stats.empty')"
         class="flex-1"
       />
@@ -52,7 +52,7 @@
           <section class="space-y-2">
             <h2 class="text-highlighted text-sm font-medium">{{ t('stats.arrivalHours') }}</h2>
             <p v-if="sunSummary" class="text-muted flex items-start gap-1.5 text-sm">
-              <UIcon name="i-lucide-sunrise" class="mt-0.5 size-4 shrink-0" />
+              <UIcon name="i-ph-sun-horizon" class="mt-0.5 size-4 shrink-0" />
               <span>
                 <i18n-t v-if="sunSummary.sun" keypath="stats.sunToday" scope="global" tag="span">
                   <template #sunrise><TimeOfDay :at="sunSummary.sun.sunrise" /></template>

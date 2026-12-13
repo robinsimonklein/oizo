@@ -11,7 +11,7 @@
       class="size-full object-cover"
       @error="attempt++"
     />
-    <UIcon v-else name="i-lucide-bird" class="size-5" />
+    <UIcon v-else name="i-ph-bird" class="size-5" />
   </div>
 </template>
 

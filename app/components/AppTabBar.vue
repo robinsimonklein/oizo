@@ -11,7 +11,7 @@
       active-class="text-highlighted"
       inactive-class="text-dimmed"
     >
-      <UIcon :name="item.icon" class="size-5" />
+      <UIcon :name="isNavActive(item.to, route.path) ? item.activeIcon : item.icon" class="size-5" />
       {{ t(`nav.${item.key}`) }}
     </ULink>
   </nav>
@@ -19,4 +19,5 @@
 
 <script setup lang="ts">
 const t = useTranslate();
+const route = useRoute();
 </script>

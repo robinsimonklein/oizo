@@ -4,7 +4,7 @@
       <!-- One of several species to review: which one, and the way to the others. -->
       <nav v-if="count && count > 1" class="flex shrink-0 items-center" :aria-label="t('visits.toReview')">
         <UButton
-          icon="i-lucide-chevron-left"
+          icon="i-ph-caret-left"
           color="neutral"
           variant="ghost"
           size="xs"
@@ -15,7 +15,7 @@
           <span class="text-highlighted font-medium">{{ position }}</span> / {{ count }}
         </span>
         <UButton
-          icon="i-lucide-chevron-right"
+          icon="i-ph-caret-right"
           color="neutral"
           variant="ghost"
           size="xs"
@@ -74,7 +74,7 @@
         <UButton
           v-if="current"
           :label="t('review.confirm')"
-          icon="i-lucide-check"
+          icon="i-ph-check"
           size="sm"
           class="h-8 @max-lg:flex-1 @max-lg:justify-center"
           :loading="saving === current.id"
@@ -88,7 +88,7 @@
         <UPopover v-model:open="more" :content="{ align: 'end' }">
           <UButton
             :label="current ? t('review.other') : t('review.name')"
-            trailing-icon="i-lucide-chevron-down"
+            trailing-icon="i-ph-caret-down"
             :color="current ? 'neutral' : 'primary'"
             :variant="current ? 'subtle' : 'solid'"
             size="sm"
@@ -116,22 +116,18 @@
                     {{ formatPercent(choice.score) }}
                   </span>
                 </span>
-                <UIcon
-                  v-if="saving === choice.id"
-                  name="i-lucide-loader-circle"
-                  class="text-muted size-4 animate-spin"
-                />
+                <UIcon v-if="saving === choice.id" name="i-ph-circle-notch" class="text-muted size-4 animate-spin" />
                 <UKbd v-else-if="shortcuts" :value="choice.key" size="sm" />
               </button>
               <USeparator v-if="others.length" class="my-1" />
               <button type="button" :class="ITEM" @click="search">
-                <UIcon name="i-lucide-search" class="text-dimmed size-4" />
+                <UIcon name="i-ph-magnifying-glass" class="text-dimmed size-4" />
                 <span class="grow">{{ t('review.search') }}</span>
                 <UKbd v-if="shortcuts" value="/" size="sm" />
               </button>
               <!-- Removing is for all of them. -->
               <button v-if="!picked" type="button" :class="ITEM" @click="dismiss">
-                <UIcon name="i-lucide-ban" class="text-dimmed size-4" />
+                <UIcon name="i-ph-prohibit" class="text-dimmed size-4" />
                 <span class="grow">{{ t('visit.notABird') }}</span>
                 <UKbd v-if="shortcuts" value="x" size="sm" />
               </button>

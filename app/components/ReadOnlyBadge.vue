@@ -1,6 +1,6 @@
 <template>
   <UTooltip v-if="instance?.frigateReadOnly" :text="t('frigate.readOnlyBadgeHint')">
-    <UBadge v-bind="$attrs" :label="t('frigate.readOnlyBadge')" icon="i-lucide-eye" color="warning" variant="subtle" />
+    <UBadge v-bind="$attrs" :label="t('frigate.readOnlyBadge')" icon="i-ph-eye" color="warning" variant="subtle" />
   </UTooltip>
 </template>
 

@@ -14,7 +14,7 @@
         @submit="onSubmit"
       >
         <template v-if="errorMessage" #validation>
-          <UAlert color="error" variant="subtle" icon="i-lucide-circle-alert" :title="errorMessage" />
+          <UAlert color="error" variant="subtle" icon="i-ph-warning-circle" :title="errorMessage" />
         </template>
       </UAuthForm>
     </UPageCard>

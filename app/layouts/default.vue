@@ -12,13 +12,7 @@
         <SiteSelector block />
         <div class="flex items-center gap-1">
           <UDropdownMenu :items="accountItems" :content="{ align: 'start' }">
-            <UButton
-              :label="user?.name"
-              icon="i-lucide-circle-user"
-              color="neutral"
-              variant="ghost"
-              class="min-w-0 grow"
-            />
+            <UButton :label="user?.name" icon="i-ph-user-circle" color="neutral" variant="ghost" class="min-w-0 grow" />
           </UDropdownMenu>
           <ColorModeMenu />
         </div>
@@ -43,9 +37,16 @@ const passwordOpen = usePasswordModal();
 // This device's notifications follow the session it is signed in with.
 onMounted(syncPushSubscription);
 
-const navItems = computed(() => NAV_ITEMS.map(({ key, ...item }) => ({ ...item, label: t(`nav.${key}`) })));
+const route = useRoute();
+const navItems = computed(() =>
+  NAV_ITEMS.map(({ key, icon, activeIcon, to }) => ({
+    to,
+    icon: isNavActive(to, route.path) ? activeIcon : icon,
+    label: t(`nav.${key}`),
+  })),
+);
 const accountItems = computed<DropdownMenuItem[]>(() => [
-  { label: t('account.changePassword'), icon: 'i-lucide-key-round', onSelect: () => (passwordOpen.value = true) },
-  { label: t('account.signOut'), icon: 'i-lucide-log-out', onSelect: signOut },
+  { label: t('account.changePassword'), icon: 'i-ph-key', onSelect: () => (passwordOpen.value = true) },
+  { label: t('account.signOut'), icon: 'i-ph-sign-out', onSelect: signOut },
 ]);
 </script>

@@ -11,7 +11,7 @@
         <UButton
           v-if="speciesId"
           :label="t('visits.speciesFilter', { species: speciesName ?? '…' })"
-          trailing-icon="i-lucide-x"
+          trailing-icon="i-ph-x"
           to="/visits"
           color="neutral"
           variant="subtle"
@@ -21,14 +21,14 @@
         <UButton
           v-if="filter === 'review' && visits.length"
           :label="t('visits.reviewOneByOne')"
-          icon="i-lucide-list-checks"
+          icon="i-ph-list-checks"
           to="/visits/review"
           size="sm"
           class="self-start"
         />
         <UAlert v-if="error" color="error" variant="subtle" :title="t('visits.loadFailed')" />
 
-        <UEmpty v-else-if="!days.length" icon="i-lucide-list" :description="t('visits.none')" />
+        <UEmpty v-else-if="!days.length" icon="i-ph-list-bullets" :description="t('visits.none')" />
 
         <section v-for="day in days" v-else :key="day.key" class="space-y-2">
           <h2 class="text-muted text-xs font-medium"><DayLabel :at="day.visits[0]!.startedAt" /></h2>

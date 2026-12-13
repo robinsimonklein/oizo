@@ -5,7 +5,7 @@
         <template v-if="visit" #title><DayLabel :at="visit.startedAt" /></template>
         <template v-if="visit">
           <UButton
-            icon="i-lucide-star"
+            :icon="visit.favorite ? 'i-ph-star-fill' : 'i-ph-star'"
             :color="visit.favorite ? 'warning' : 'neutral'"
             :variant="visit.favorite ? 'soft' : 'ghost'"
             :aria-label="t(visit.favorite ? 'visit.removeFavorite' : 'visit.addFavorite')"
@@ -14,7 +14,7 @@
           />
           <UTooltip :text="t('share.action')">
             <UButton
-              icon="i-lucide-share-2"
+              icon="i-ph-share-network"
               color="neutral"
               variant="ghost"
               :aria-label="t('share.visitTitle')"
@@ -22,7 +22,7 @@
             />
           </UTooltip>
           <UDropdownMenu :items="menu" :content="{ align: 'end' }">
-            <UButton icon="i-lucide-ellipsis" color="neutral" variant="ghost" :aria-label="t('visit.moreActions')" />
+            <UButton icon="i-ph-dots-three" color="neutral" variant="ghost" :aria-label="t('visit.moreActions')" />
           </UDropdownMenu>
         </template>
       </AppNavbar>
@@ -292,13 +292,13 @@ const menu = computed<DropdownMenuItem[][]>(() => {
     [
       {
         label: t('visit.mergePrevious'),
-        icon: 'i-lucide-arrow-up-to-line',
+        icon: 'i-ph-arrow-line-up',
         disabled: !previousId,
         onSelect: () => void merge(previousId!, false),
       },
       {
         label: t('visit.mergeNext'),
-        icon: 'i-lucide-arrow-down-to-line',
+        icon: 'i-ph-arrow-line-down',
         disabled: !nextId,
         onSelect: () => void merge(nextId!, true),
       },
@@ -306,7 +306,7 @@ const menu = computed<DropdownMenuItem[][]>(() => {
     [
       {
         label: t('visit.notABird'),
-        icon: 'i-lucide-ban',
+        icon: 'i-ph-prohibit',
         color: 'error' as const,
         onSelect: () => (dismissOpen.value = true),
       },

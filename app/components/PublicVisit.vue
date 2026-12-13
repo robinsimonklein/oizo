@@ -43,7 +43,7 @@
         <template v-else> · {{ lowercase(t('visits.inProgress')) }}</template>
       </p>
       <p class="text-muted flex items-center gap-1.5 text-sm">
-        <UIcon name="i-lucide-map-pin" class="size-4" />
+        <UIcon name="i-ph-map-pin" class="size-4" />
         {{ placeLabel ? `${site} · ${placeLabel}` : site }}
       </p>
       <p v-if="visit.weather || visit.sun" class="text-muted flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
@@ -58,7 +58,7 @@
           >
         </span>
         <span v-if="visit.sun" class="flex items-center gap-1.5">
-          <UIcon :name="visit.sun.event === 'sunset' ? 'i-lucide-sunset' : 'i-lucide-sunrise'" class="size-4" />
+          <UIcon name="i-ph-sun-horizon" class="size-4" />
           {{ sunMomentLabel(visit.sun) }}
         </span>
       </p>
