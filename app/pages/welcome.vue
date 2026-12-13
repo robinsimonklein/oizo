@@ -42,6 +42,7 @@
           <SitePositionFields
             v-model:latitude="camera.latitude"
             v-model:longitude="camera.longitude"
+            :others="othersOf.get(camera.frigateName)"
             class="sm:col-span-3"
           />
         </li>
@@ -115,6 +116,22 @@ const validPosition = ({ latitude, longitude }: CameraSite) => {
   return Math.abs(lat) <= 90 && Math.abs(lon) <= 180;
 };
 const cameras = ref<CameraSite[]>([]);
+// For each camera, the other sites already placed: two cameras often watch the same garden.
+const othersOf = computed(() => {
+  const placed = placedSites(
+    cameras.value
+      .filter(camera => camera.site.trim() && validPosition(camera))
+      .map(camera => ({
+        name: camera.site.trim(),
+        latitude: coordinate(camera.latitude),
+        longitude: coordinate(camera.longitude),
+      })),
+  );
+  const unique = [...new Map(placed.map(site => [site.name, site])).values()];
+  return new Map(
+    cameras.value.map(camera => [camera.frigateName, unique.filter(site => site.name !== camera.site.trim())]),
+  );
+});
 
 // Frigate's cameras, with the site they already have (detections received meanwhile create one).
 const next = async () => {

@@ -72,7 +72,8 @@
     "stationUnavailable": "Cette station météo n’est pas disponible.",
     "stationNotConnected": "Le service de cette station météo n’est pas connecté.",
     "detectionOrSpeciesNotFound": "Détection ou espèce introuvable.",
-    "shareNotFound": "Ce lien n’existe pas ou n’est plus valide."
+    "shareNotFound": "Ce lien n’existe pas ou n’est plus valide.",
+    "placesUnavailable": "La recherche de lieux est indisponible."
   },
   "validation": {
     "required": "Requis",
@@ -421,7 +422,7 @@
     "frigateIntro": "Oizo reçoit les détections de Frigate par MQTT, puis lit ses images et ses vidéos. Frigate ne sert qu’à détecter les oiseaux : l’espèce est identifiée par Oizo.",
     "continue": "Continuer",
     "later": "Configurer plus tard",
-    "sitesIntro": "Chaque caméra observe un site : une mangeoire ou un nichoir. Deux caméras peuvent observer le même site. La position est facultative : sans elle, la météo et les heures de lever et de coucher du soleil sont indisponibles, et toutes les espèces du modèle sont proposées.",
+    "sitesIntro": "Chaque caméra observe un site : une mangeoire ou un nichoir. Deux caméras peuvent observer le même site. Placez chaque site sur la carte, à peu près suffit : la météo, le lever et le coucher du soleil et les espèces de la région en dépendent. Vous pourrez aussi le faire plus tard.",
     "noCamera": "Aucune caméra trouvée dans Frigate.",
     "noCameraHint": "Vous pourrez les ranger plus tard dans Réglages, Sites et caméras.",
     "sitesFailed": "Les sites n’ont pas pu être enregistrés.",
@@ -437,6 +438,24 @@
     "longitude": "Longitude",
     "useMyPosition": "Utiliser ma position",
     "positionUnavailable": "Position indisponible.",
+    "searchPlace": "Chercher une commune ou une adresse",
+    "searchHint": "Tapez au moins 2 lettres.",
+    "noPlaceFound": "Aucun lieu trouvé.",
+    "mapHint": "Cherchez votre commune ou cliquez sur la carte, puis faites glisser le repère pour l’ajuster.",
+    "mapUnavailable": "La carte n’a pas pu être chargée : saisissez les coordonnées ou utilisez votre position.",
+    "removePosition": "Retirer",
+    "samePlaceAs": "Même endroit que {name}",
+    "map": {
+      "title": "Carte",
+      "marker": "Position du site",
+      "zoomIn": "Zoomer",
+      "zoomOut": "Dézoomer",
+      "attribution": "Afficher les crédits de la carte",
+      "feedback": "Améliorer cette carte",
+      "ctrlScroll": "Utilisez Ctrl + molette pour zoomer sur la carte",
+      "cmdScroll": "Utilisez ⌘ + molette pour zoomer sur la carte",
+      "twoFingers": "Utilisez deux doigts pour déplacer la carte"
+    },
     "types": {
       "feeder": "Mangeoire",
       "nestbox": "Nichoir"
@@ -456,9 +475,14 @@
     "localSpecies": "{count} espèce locale | {count} espèces locales",
     "allSpecies": "{count} espèce (sans position) | {count} espèces (sans position)",
     "noPosition": {
-      "title": "Position du site manquante",
-      "description": "Sans elle, la météo et les heures de lever et de coucher du soleil sont indisponibles pour {sites}, et les espèces ne sont pas limitées à la région.",
-      "action": "Renseigner la position"
+      "title": "Placez {sites} sur la carte",
+      "description": "Une position approximative suffit pour avoir la météo, le lever et le coucher du soleil, et les espèces de votre région.",
+      "action": "Placer sur la carte"
+    },
+    "placeModal": {
+      "title": "Où se trouve {site} ?",
+      "description": "Votre commune ou votre rue suffit.",
+      "saved": "Position de {site} enregistrée."
     }
   },
   "frigate": {
@@ -590,7 +614,7 @@
       "fieldName": "Nom",
       "fieldType": "Type",
       "position": "Position",
-      "positionHint": "Facultative. Sans elle, la météo et les heures de lever et de coucher du soleil sont indisponibles, et toutes les espèces du modèle sont proposées.",
+      "positionHint": "Facultative, et une position approximative suffit : elle donne la météo, le lever et le coucher du soleil, et les espèces de la région.",
       "weatherStation": "Station météo",
       "weatherStationHint": "Facultatif. Open-Meteo donne la météo de chaque site placé ; une station locale remplace ses valeurs pour ce qu’elle mesure.",
       "openMeteoOnly": "Open-Meteo seul",

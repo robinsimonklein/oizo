@@ -109,7 +109,11 @@
             <fieldset class="space-y-2">
               <legend class="text-default text-sm font-medium">{{ t('settings.sites.position') }}</legend>
               <p class="text-muted text-sm">{{ t('settings.sites.positionHint') }}</p>
-              <SitePositionFields v-model:latitude="editing.latitude" v-model:longitude="editing.longitude" />
+              <SitePositionFields
+                v-model:latitude="editing.latitude"
+                v-model:longitude="editing.longitude"
+                :others="otherPlaced"
+              />
             </fieldset>
             <UFormField
               :label="t('settings.sites.weatherStation')"
@@ -228,6 +232,7 @@ const {
 } = useFetch<WeatherStationChoice[]>('/api/weather-stations', { immediate: false, server: false, default: () => [] });
 const stationKey = (station: { provider: string; id: string }) => `${station.provider}:${station.id}`;
 const editingSite = computed(() => sites.value.find(site => site.id === editing.id));
+const otherPlaced = computed(() => placedSites(sites.value.filter(site => site.id !== editing.id)));
 const editingStation = computed(() =>
   editingSite.value?.weatherStation && stationKey(editingSite.value.weatherStation) === editing.station
     ? editingSite.value.weatherStation

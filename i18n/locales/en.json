@@ -72,7 +72,8 @@
     "stationUnavailable": "This weather station is not available.",
     "stationNotConnected": "The service of this weather station is not connected.",
     "detectionOrSpeciesNotFound": "Detection or species not found.",
-    "shareNotFound": "This link does not exist or is no longer valid."
+    "shareNotFound": "This link does not exist or is no longer valid.",
+    "placesUnavailable": "Place search is unavailable."
   },
   "validation": {
     "required": "Required",
@@ -421,7 +422,7 @@
     "frigateIntro": "Oizo receives Frigate’s detections over MQTT, then reads its images and videos. Frigate only detects birds: the species is identified by Oizo.",
     "continue": "Continue",
     "later": "Set up later",
-    "sitesIntro": "Each camera watches a site: a feeder or a nest box. Two cameras can watch the same site. The position is optional: without it, weather and sunrise and sunset are unavailable and every species of the model is suggested.",
+    "sitesIntro": "Each camera watches a site: a feeder or a nest box. Two cameras can watch the same site. Place each site on the map, roughly is enough: the weather, sunrise and sunset and the species of the region depend on it. You can also do it later.",
     "noCamera": "No camera found in Frigate.",
     "noCameraHint": "You can sort them later in Settings, Sites and cameras.",
     "sitesFailed": "The sites could not be saved.",
@@ -437,6 +438,24 @@
     "longitude": "Longitude",
     "useMyPosition": "Use my position",
     "positionUnavailable": "Position unavailable.",
+    "searchPlace": "Search for a town or an address",
+    "searchHint": "Type at least 2 letters.",
+    "noPlaceFound": "No place found.",
+    "mapHint": "Search for your town or click on the map, then drag the pin to adjust it.",
+    "mapUnavailable": "The map could not be loaded: enter the coordinates or use your position.",
+    "removePosition": "Remove",
+    "samePlaceAs": "Same place as {name}",
+    "map": {
+      "title": "Map",
+      "marker": "Position of the site",
+      "zoomIn": "Zoom in",
+      "zoomOut": "Zoom out",
+      "attribution": "Show the map credits",
+      "feedback": "Improve this map",
+      "ctrlScroll": "Use Ctrl + scroll to zoom the map",
+      "cmdScroll": "Use ⌘ + scroll to zoom the map",
+      "twoFingers": "Use two fingers to move the map"
+    },
     "types": {
       "feeder": "Feeder",
       "nestbox": "Nest box"
@@ -456,9 +475,14 @@
     "localSpecies": "{count} local species | {count} local species",
     "allSpecies": "{count} species (no position) | {count} species (no position)",
     "noPosition": {
-      "title": "Site position missing",
-      "description": "Without it, the weather and sunrise and sunset are unavailable for {sites}, and the species are not narrowed to the region.",
-      "action": "Set the position"
+      "title": "Place {sites} on the map",
+      "description": "A rough position is enough to get the weather, sunrise and sunset, and the species of your region.",
+      "action": "Place on the map"
+    },
+    "placeModal": {
+      "title": "Where is {site}?",
+      "description": "Your town or your street is enough.",
+      "saved": "Position of {site} saved."
     }
   },
   "frigate": {
@@ -590,7 +614,7 @@
       "fieldName": "Name",
       "fieldType": "Type",
       "position": "Position",
-      "positionHint": "Optional. Without it, weather and sunrise and sunset are unavailable and every species of the model is suggested.",
+      "positionHint": "Optional, and a rough position is enough: it gives the weather, sunrise and sunset, and the species of the region.",
       "weatherStation": "Weather station",
       "weatherStationHint": "Optional. Open-Meteo gives the weather of every placed site; a local station replaces its values for what it measures.",
       "openMeteoOnly": "Open-Meteo only",
