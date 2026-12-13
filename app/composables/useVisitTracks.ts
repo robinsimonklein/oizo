@@ -1,7 +1,7 @@
 /**
  * A visit's birds along its video: one row per species (birds left unnamed and those still being identified last), each
  * bird placed from its arrival to its departure, as a share of the video's width. Shared by the bar laid over the video
- * and by the detailed timeline, so that a moment is at the same place on both.
+ * and by the timeline under it, so that a moment is at the same place on both.
  */
 export const useVisitTracks = (visit: () => TimelineVisit, playback: () => Playback | undefined) => {
   const lead = computed(() => playback()?.lead ?? 0);

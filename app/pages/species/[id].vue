@@ -16,7 +16,7 @@
     <template #body>
       <UAlert v-if="error" color="error" variant="subtle" :title="t('species.detailLoadFailed')" />
 
-      <div v-else-if="species" class="space-y-6">
+      <div v-else-if="species" class="space-y-8">
         <section class="space-y-3">
           <div v-if="species.coverId" class="bg-elevated aspect-video overflow-hidden rounded-lg">
             <img
@@ -41,8 +41,8 @@
           </div>
         </section>
 
-        <section class="space-y-2">
-          <StatTiles :tiles="tiles" />
+        <section class="space-y-3">
+          <KeyFigures :figures="figures" />
           <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-sm">
             <p class="text-muted">
               <i18n-t keypath="species.firstSeen" scope="global" tag="span">
@@ -63,7 +63,7 @@
         </section>
 
         <section v-if="habits.length" class="space-y-2">
-          <h3 class="text-highlighted font-semibold">{{ t('species.athome') }}</h3>
+          <h3 class="text-highlighted text-sm font-medium">{{ t('species.athome') }}</h3>
           <ul class="text-default space-y-2 text-sm">
             <li v-for="habit in habits" :key="habit.icon" class="flex items-start gap-2.5">
               <UIcon :name="habit.icon" class="text-muted mt-0.5 size-4 shrink-0" />
@@ -82,12 +82,12 @@
         </section>
 
         <section class="space-y-2">
-          <h3 class="text-highlighted font-semibold">{{ t('species.favoriteHours') }}</h3>
+          <h3 class="text-highlighted text-sm font-medium">{{ t('species.favoriteHours') }}</h3>
           <WeekHourGrid :grid="weekHourGrid(species.history)" />
         </section>
 
         <section v-if="extras?.info?.extract || landmarks.length || diet" class="space-y-3">
-          <h3 class="text-highlighted font-semibold">{{ t('species.about') }}</h3>
+          <h3 class="text-highlighted text-sm font-medium">{{ t('species.about') }}</h3>
           <div v-if="extras?.info?.extract" class="space-y-1.5">
             <div class="flex gap-3">
               <img
@@ -127,7 +127,7 @@
         <USkeleton v-else-if="extrasPending" class="h-24 w-full" />
 
         <section v-if="species.gallery.length" class="space-y-2">
-          <h3 class="text-highlighted font-semibold">{{ t('species.gallery') }}</h3>
+          <h3 class="text-highlighted text-sm font-medium">{{ t('species.gallery') }}</h3>
           <ul class="grid grid-cols-4 gap-1.5">
             <li v-for="image in species.gallery" :key="image.detectionId" class="group relative">
               <ULink :to="`/visits/${image.visitId}`" :aria-label="t('species.seeVisit')">
@@ -278,7 +278,7 @@ const pin = async (detectionId: string | null) => {
 };
 useHead({ title: () => `${species.value?.name ?? t('species.title')} · Oizo` });
 
-const tiles = computed(() => {
+const figures = computed(() => {
   const ended = (species.value?.history ?? []).filter(visit => visit.endedAt);
   const total = presence(ended);
 

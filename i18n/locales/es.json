@@ -109,6 +109,7 @@
   "summary": {
     "none": "Aún no hay visitas.",
     "visits": "{count} visita | {count} visitas",
+    "species": "{count} especie | {count} especies",
     "headline": {
       "new": "{name}, por primera vez",
       "newSeveral": "{count} especies nuevas",
@@ -163,20 +164,18 @@
     "humidity": "{value} de humedad",
     "correctBird": "Corregir la especie de este pájaro",
     "birdFrame": "El pájaro de esta visita",
-    "facts": {
-      "time": "Hora",
-      "duration": "Duración",
-      "weather": "Tiempo",
-      "sun": "Sol"
-    },
     "playBird": "Reproducir desde la llegada de esta ave",
     "selectBird": "Seleccionar esta ave",
     "passages": "Cuándo estuvo cada ave",
-    "together": "{count} aves a la vez",
     "changeSpecies": "Cambiar la especie",
     "passageCount": "{count} aparición | {count} apariciones",
     "changeAll": "Las {count} aves",
-    "changeOne": "Una sola ave"
+    "changeOne": "Una sola ave",
+    "inThisVisit": "En esta visita",
+    "birdCount": "{count} pájaro | {count} pájaros",
+    "conditions": "Al empezar la visita",
+    "newer": "Visita más reciente",
+    "older": "Visita más antigua"
   },
   "notifications": {
     "types": {
@@ -312,6 +311,7 @@
     "loadFailed": "No se han podido cargar las especies.",
     "empty": "Las especies vistas formarán aquí tu cuaderno.",
     "seen": "{count} especie vista | {count} especies vistas",
+    "since": "Desde el {day}",
     "sorts": {
       "visits": "Más vistas",
       "recent": "Recientes",
@@ -723,7 +723,8 @@
       "all": "Todas",
       "review": "Por revisar",
       "starred": "Favoritas"
-    }
+    },
+    "quiet": "{gap} sin pájaros"
   },
   "broker": {
     "lastDetection": "Última detección recibida a las {time}.",
@@ -835,6 +836,6 @@
     "exitFullscreen": "Salir de pantalla completa",
     "speed": "Velocidad de reproducción",
     "position": "Posición en el vídeo",
-    "details": "Línea de tiempo detallada"
+    "bringBack": "Recuperar el vídeo"
   }
 }

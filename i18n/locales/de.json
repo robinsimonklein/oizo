@@ -109,6 +109,7 @@
   "summary": {
     "none": "Noch keine Besuche.",
     "visits": "{count} Besuch | {count} Besuche",
+    "species": "{count} Art | {count} Arten",
     "headline": {
       "new": "{name}, zum ersten Mal",
       "newSeveral": "{count} neue Arten",
@@ -163,20 +164,18 @@
     "humidity": "{value} Luftfeuchtigkeit",
     "correctBird": "Art dieses Vogels korrigieren",
     "birdFrame": "Der Vogel dieses Besuchs",
-    "facts": {
-      "time": "Uhrzeit",
-      "duration": "Dauer",
-      "weather": "Wetter",
-      "sun": "Sonne"
-    },
     "playBird": "Ab der Ankunft dieses Vogels abspielen",
     "selectBird": "Diesen Vogel auswählen",
     "passages": "Wann jeder Vogel da war",
-    "together": "{count} Vögel gleichzeitig",
     "changeSpecies": "Art ändern",
     "passageCount": "{count} Aufenthalt | {count} Aufenthalte",
     "changeAll": "Alle {count} Vögel",
-    "changeOne": "Nur ein Vogel"
+    "changeOne": "Nur ein Vogel",
+    "inThisVisit": "Bei diesem Besuch",
+    "birdCount": "{count} Vogel | {count} Vögel",
+    "conditions": "Zu Beginn des Besuchs",
+    "newer": "Neuerer Besuch",
+    "older": "Älterer Besuch"
   },
   "notifications": {
     "types": {
@@ -312,6 +311,7 @@
     "loadFailed": "Die Arten konnten nicht geladen werden.",
     "empty": "Die gesehenen Arten bilden hier dein Notizbuch.",
     "seen": "{count} Art gesehen | {count} Arten gesehen",
+    "since": "Seit dem {day}",
     "sorts": {
       "visits": "Am häufigsten",
       "recent": "Zuletzt",
@@ -723,7 +723,8 @@
       "all": "Alle",
       "review": "Zu prüfen",
       "starred": "Favoriten"
-    }
+    },
+    "quiet": "{gap} ohne Vögel"
   },
   "broker": {
     "lastDetection": "Letzte Erkennung um {time} empfangen.",
@@ -835,6 +836,6 @@
     "exitFullscreen": "Vollbild beenden",
     "speed": "Wiedergabegeschwindigkeit",
     "position": "Position im Video",
-    "details": "Detaillierte Zeitleiste"
+    "bringBack": "Video zurückholen"
   }
 }

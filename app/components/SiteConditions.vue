@@ -27,29 +27,15 @@
       </dl>
     </template>
 
-    <div v-if="sun" :class="{ 'border-default border-t pt-4': weather }">
-      <svg viewBox="0 0 240 52" class="w-full" aria-hidden="true">
-        <path
-          d="M20 46 Q120 -34 220 46"
-          fill="none"
-          stroke="var(--ui-border-accented)"
-          stroke-width="1.5"
-          stroke-dasharray="3 4"
-          stroke-linecap="round"
-        />
-        <line x1="0" y1="46" x2="240" y2="46" stroke="var(--ui-border-accented)" stroke-width="1" />
-        <circle v-if="sun.progress !== null" :cx="sun.x" :cy="sun.y" r="6" fill="var(--sun)" />
-      </svg>
-      <p class="text-muted mt-1 flex items-baseline justify-between gap-2 text-xs tabular-nums">
-        <span
-          ><span class="sr-only">{{ t('today.conditions.sunrise') }}</span> <TimeOfDay :at="sun.sunrise"
-        /></span>
-        <span class="text-default text-center text-sm">{{ sun.next }}</span>
-        <span
-          ><span class="sr-only">{{ t('today.conditions.sunset') }}</span> <TimeOfDay :at="sun.sunset"
-        /></span>
-      </p>
-    </div>
+    <SunArc
+      v-if="sun"
+      :sunrise="sun.sunrise"
+      :sunset="sun.sunset"
+      :at="now"
+      :class="{ 'border-default border-t pt-4': weather }"
+    >
+      {{ sun.next }}
+    </SunArc>
   </section>
 </template>
 
@@ -99,24 +85,8 @@ const sun = computed(() => {
   if (night.value) {
     const tomorrow = new Date(props.now.getTime() + 24 * 60 * MINUTE);
     const next = props.now < sunrise ? sunrise : sunDay(tomorrow, props.site.latitude, props.site.longitude)?.sunrise;
-    return {
-      sunrise,
-      sunset,
-      progress: null,
-      x: 0,
-      y: 0,
-      next: next ? t('sun.before.sunrise', { gap: gap(next) }) : '',
-    };
+    return { sunrise, sunset, next: next ? t('sun.before.sunrise', { gap: gap(next) }) : '' };
   }
-  const progress = (props.now.getTime() - sunrise.getTime()) / (sunset.getTime() - sunrise.getTime());
-  return {
-    sunrise,
-    sunset,
-    progress,
-    // The point of the drawn curve at `progress`.
-    x: 20 + 200 * progress,
-    y: 46 - 160 * progress * (1 - progress),
-    next: t('sun.before.sunset', { gap: gap(sunset) }),
-  };
+  return { sunrise, sunset, next: t('sun.before.sunset', { gap: gap(sunset) }) };
 });
 </script>

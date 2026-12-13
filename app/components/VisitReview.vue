@@ -214,8 +214,10 @@ const pickedId = ref<string>();
 const picked = computed(() =>
   birds.value.length > 1 ? birds.value.find(bird => bird.id === pickedId.value) : undefined,
 );
+// A bird is played from a little before its arrival: how it came is often what tells it apart.
+const LEAD = 2;
 const pick = (bird: { id: string; at: number }) => {
-  emit('play', bird.at);
+  emit('play', Math.max(0, bird.at - LEAD));
   pickedId.value = pickedId.value === bird.id ? undefined : bird.id;
 };
 

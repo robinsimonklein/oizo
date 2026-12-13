@@ -51,13 +51,6 @@
           :length="length"
           :start="start"
         >
-          <VisitTimeline
-            :visit="detail"
-            :playback="playback"
-            :reviewing="String(group!.id ?? 'unknown')"
-            @seek="seconds => player?.seek(seconds)"
-            @scrub="seconds => player?.scrub(seconds)"
-          />
           <template #review>
             <VisitReview
               :visit="detail"
@@ -82,6 +75,16 @@
           </template>
         </VisitPlayer>
         <USkeleton v-else class="aspect-video rounded-lg" />
+
+        <!-- Who was there when, as on the visit's page. -->
+        <VisitTimeline
+          v-if="detail"
+          :visit="detail"
+          :playback="playback"
+          class="pt-4"
+          @seek="seconds => player?.seek(seconds)"
+          @scrub="seconds => player?.scrub(seconds)"
+        />
       </div>
     </template>
   </UDashboardPanel>

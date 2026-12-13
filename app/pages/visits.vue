@@ -30,14 +30,31 @@
 
         <UEmpty v-else-if="!days.length" icon="i-ph-list-bullets" :description="t('visits.none')" />
 
-        <section v-for="day in days" v-else :key="day.key" class="space-y-2">
-          <h2 class="text-muted text-xs font-medium"><DayLabel :at="day.visits[0]!.startedAt" /></h2>
-          <ul class="divide-default border-default divide-y overflow-hidden rounded-lg border">
-            <li v-for="visit in day.visits" :key="visit.id">
-              <VisitRow :visit="visit" />
-            </li>
-          </ul>
-        </section>
+        <div v-else class="space-y-6">
+          <section v-for="day in days" :key="day.key" class="space-y-1">
+            <header class="flex items-baseline justify-between gap-2 px-1">
+              <h2 class="text-highlighted text-sm font-medium"><DayLabel :at="day.visits[0]!.startedAt" /></h2>
+              <p class="text-muted text-xs tabular-nums">
+                {{ t('summary.visits', { count: day.visits.length }) }}
+                <template v-if="day.species"> · {{ t('summary.species', { count: day.species }) }}</template>
+              </p>
+            </header>
+            <DayStrip :visits="day.visits" class="px-1 pt-1 pb-2" />
+            <ul class="-mx-1">
+              <template v-for="row in day.rows" :key="row.visit.id">
+                <!-- A long quiet moment before this visit (the list goes back in time): said, not just skipped. -->
+                <li
+                  v-if="row.quiet"
+                  class="text-dimmed flex items-center gap-2 py-1 ps-16 pe-2 text-xs tabular-nums"
+                  aria-hidden="true"
+                >
+                  <span class="h-px grow bg-(--ui-border)" />{{ row.quiet }}<span class="h-px grow bg-(--ui-border)" />
+                </li>
+                <li><VisitRow :visit="row.visit" :site="manySites" /></li>
+              </template>
+            </ul>
+          </section>
+        </div>
       </template>
     </UDashboardPanel>
 
@@ -47,6 +64,7 @@
 
 <script setup lang="ts">
 const t = useTranslate();
+const { formatGap } = useFormat();
 const route = useRoute();
 const inDetail = computed(() => route.path.replace(/\/$/, '') !== '/visits');
 
@@ -87,16 +105,34 @@ watchEffect(() => {
   navigateTo({ path: `/visits/${latest.id}`, query: route.query }, { replace: true });
 });
 
+// The visits day by day, with how many species each day saw (among the visits listed), and the hour or more without
+// any bird before a visit, until the next one.
+const QUIET = 60;
 const days = computed(() => {
-  const groups: { key: string; visits: Visit[] }[] = [];
+  const groups: { key: string; visits: Visit[]; species: number; rows: { visit: Visit; quiet?: string }[] }[] = [];
   for (const visit of visits.value) {
     // The day in the browser's time zone.
     const key = new Date(visit.startedAt).toDateString();
-    if (groups.at(-1)?.key !== key) groups.push({ key, visits: [] });
-    groups.at(-1)!.visits.push(visit);
+    if (groups.at(-1)?.key !== key) groups.push({ key, visits: [], species: 0, rows: [] });
+    const group = groups.at(-1)!;
+    const newer = group.visits.at(-1);
+    const minutes = newer && (Date.parse(newer.startedAt) - Date.parse(visit.endedAt ?? visit.startedAt)) / 60_000;
+    group.rows.push({
+      visit,
+      quiet: minutes && minutes >= QUIET ? t('visits.quiet', { gap: formatGap(Math.round(minutes)) }) : undefined,
+    });
+    group.visits.push(visit);
+  }
+  for (const group of groups) {
+    group.species = new Set(group.visits.flatMap(visit => visit.species.flatMap(item => item.id ?? []))).size;
   }
   return groups;
 });
+
+// The site of each visit is named while several are listed together.
+const { data: sites } = useSites();
+const chosenSite = useSite();
+const manySites = computed(() => !chosenSite.value && sites.value.length > 1);
 const filters = computed(() => [
   { label: t('visits.filters.all'), value: 'all' },
   { label: t('visits.filters.review'), value: 'review' },

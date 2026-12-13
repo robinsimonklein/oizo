@@ -17,7 +17,7 @@
       />
 
       <template v-else-if="data">
-        <StatTiles :tiles="tiles" />
+        <KeyFigures :figures="figures" />
 
         <div class="detail:grid-cols-2 grid items-start gap-6">
           <section class="space-y-2">
@@ -100,11 +100,11 @@
 
           <section v-if="firsts.length" class="detail:col-span-2 space-y-2">
             <h2 class="text-highlighted text-sm font-medium">{{ t('stats.firsts') }}</h2>
-            <ul class="divide-default border-default divide-y rounded-lg border">
+            <ul class="-mx-1">
               <li v-for="item in firsts" :key="item.id">
                 <ULink
                   :to="`/species/${item.id}`"
-                  class="hover:bg-muted flex items-center gap-3 rounded-none px-3 py-2 text-sm -outline-offset-3"
+                  class="hover:bg-muted flex items-center gap-3 rounded-lg p-1 text-sm -outline-offset-2"
                 >
                   <VisitThumbnail :detection-id="coverOf(item.id)" class="size-10!" />
                   <span class="text-highlighted grow truncate">{{ item.name }}</span>
@@ -206,7 +206,7 @@ const affluence = computed(() => {
   ];
 });
 
-const tiles = computed(() => [
+const figures = computed(() => [
   { label: t('nav.visits'), value: data.value?.visits.length },
   { label: t('nav.species'), value: ranking.value.length },
   { label: t('stats.presence'), value: formatPresence(presence(data.value?.visits ?? [])) },

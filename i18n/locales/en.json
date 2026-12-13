@@ -109,6 +109,7 @@
   "summary": {
     "none": "No visits yet.",
     "visits": "{count} visit | {count} visits",
+    "species": "{count} species | {count} species",
     "headline": {
       "new": "{name}, for the first time",
       "newSeveral": "{count} new species",
@@ -163,20 +164,18 @@
     "humidity": "{value} humidity",
     "correctBird": "Correct this bird’s species",
     "birdFrame": "The bird of this visit",
-    "facts": {
-      "time": "Time",
-      "duration": "Duration",
-      "weather": "Weather",
-      "sun": "Sun"
-    },
     "playBird": "Play from this bird’s arrival",
     "selectBird": "Select this bird",
     "passages": "When each bird was there",
-    "together": "{count} birds at the same time",
     "changeSpecies": "Change the species",
     "passageCount": "{count} passage | {count} passages",
     "changeAll": "All {count} birds",
-    "changeOne": "Only one bird"
+    "changeOne": "Only one bird",
+    "inThisVisit": "In this visit",
+    "birdCount": "{count} bird | {count} birds",
+    "conditions": "When the visit began",
+    "newer": "Newer visit",
+    "older": "Older visit"
   },
   "notifications": {
     "types": {
@@ -312,6 +311,7 @@
     "loadFailed": "Could not load the species.",
     "empty": "The species seen will make up your notebook here.",
     "seen": "{count} species seen | {count} species seen",
+    "since": "Since {day}",
     "sorts": {
       "visits": "Most seen",
       "recent": "Recent",
@@ -723,7 +723,8 @@
       "all": "All",
       "review": "To review",
       "starred": "Favorites"
-    }
+    },
+    "quiet": "{gap} without birds"
   },
   "broker": {
     "lastDetection": "Last detection received at {time}.",
@@ -835,6 +836,6 @@
     "exitFullscreen": "Exit full screen",
     "speed": "Playback speed",
     "position": "Position in the video",
-    "details": "Detailed timeline"
+    "bringBack": "Bring the video back"
   }
 }

@@ -1,7 +1,7 @@
 <template>
   <VisitThumbnail v-if="shown.length < 2" :detection-id="shown[0] ?? null" :base="base" />
   <!-- Several species: one image each, sharing the same square. -->
-  <div v-else class="bg-elevated grid size-14 shrink-0 grid-cols-2 grid-rows-2 gap-px overflow-hidden rounded-md">
+  <div v-else class="bg-elevated grid size-16 shrink-0 grid-cols-2 grid-rows-2 gap-px overflow-hidden rounded-md">
     <img
       v-for="(id, index) in shown"
       :key="id"

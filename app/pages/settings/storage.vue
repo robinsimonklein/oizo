@@ -6,7 +6,7 @@
 
     <template #body>
       <div class="w-full max-w-2xl space-y-6">
-        <StatTiles v-if="status" :tiles="tiles" />
+        <KeyFigures v-if="status" :figures="figures" />
 
         <UAlert v-if="error" color="error" variant="subtle" :title="t('settings.loadFailed')" />
         <UForm v-else-if="settings" :state="state" class="space-y-6" @submit="submit">
@@ -59,7 +59,7 @@ watchEffect(() => {
 
 const days = { style: 'unit', unit: 'day', unitDisplay: 'long' } as const;
 
-const tiles = computed(() => {
+const figures = computed(() => {
   const { database, media } = status.value!;
   return [
     { label: t('nav.visits'), value: database.visits },

@@ -17,32 +17,37 @@
         />
 
         <template v-else-if="species.length">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <p class="text-muted text-sm">
-              {{ t('species.seen', { count: species.length }) }}
-            </p>
+          <header class="flex flex-wrap items-end justify-between gap-x-4 gap-y-3">
+            <div>
+              <h2 class="text-highlighted text-2xl font-semibold tracking-tight sm:text-3xl">
+                {{ t('species.seen', { count: species.length }) }}
+              </h2>
+              <i18n-t keypath="species.since" scope="global" tag="p" class="text-muted mt-1 text-sm">
+                <template #day>
+                  <NuxtTime :datetime="firstSeen" :locale="intlLocale" day="numeric" month="long" />
+                </template>
+              </i18n-t>
+            </div>
             <UTabs v-model="sort" :items="sorts" :content="false" size="sm" />
-          </div>
+          </header>
 
-          <ul class="grid grid-cols-[repeat(auto-fill,minmax(7rem,1fr))] gap-3">
+          <ul class="grid grid-cols-[repeat(auto-fill,minmax(6rem,1fr))] gap-x-4 gap-y-6">
             <li v-for="item in sorted" :key="item.id">
-              <ULink
-                :to="`/species/${item.id}`"
-                class="border-default hover:bg-muted block space-y-2 rounded-lg border p-2"
-                active-class="bg-elevated"
+              <SpeciesPortrait
+                :id="item.id"
+                :name="item.name"
+                :cover-id="item.coverId"
+                :active="String(item.id) === openId"
               >
-                <VisitThumbnail :detection-id="item.coverId" fill />
-                <p class="text-highlighted truncate text-sm font-medium" :title="item.name">{{ item.name }}</p>
-                <p class="text-muted flex items-center justify-between text-xs tabular-nums">
-                  {{ t('summary.visits', { count: item.visits }) }}
-                  <UIcon
-                    v-if="!item.sure"
-                    name="i-ph-warning"
-                    class="text-warning"
-                    :aria-label="t('visits.toReview')"
-                  />
-                </p>
-              </ULink>
+                <span v-if="sort === 'recent'" class="inline-block first-letter:uppercase">{{ lastSeen(item) }}</span>
+                <template v-else>{{ t('summary.visits', { count: item.visits }) }}</template>
+                <UIcon
+                  v-if="!item.sure"
+                  name="i-ph-warning"
+                  class="text-warning ms-1 size-3.5 align-[-2px]"
+                  :aria-label="t('visits.toReview')"
+                />
+              </SpeciesPortrait>
             </li>
           </ul>
         </template>
@@ -56,10 +61,12 @@
 <script setup lang="ts">
 const t = useTranslate();
 const { locale } = useI18n();
+const { formatShortDay, intlLocale } = useFormat();
 useHead({ title: () => `${t('nav.species')} · Oizo` });
 
 const route = useRoute();
 const inDetail = computed(() => route.path.replace(/\/$/, '') !== '/species');
+const openId = computed(() => ('id' in route.params ? String(route.params.id) : null));
 
 const {
   data: species,
@@ -79,6 +86,16 @@ const sorts = computed(() => [
   { label: t('species.sorts.recent'), value: 'recent' },
   { label: t('species.sorts.name'), value: 'name' },
 ]);
+
+// The day the notebook began: the first sighting of all.
+const firstSeen = computed(() =>
+  species.value.reduce((first, item) => (item.firstSeen < first ? item.firstSeen : first), species.value[0]!.firstSeen),
+);
+// "Today", "yesterday", otherwise a short date.
+const lastSeen = (item: SeenSpecies) => {
+  const day = describeDay(locale.value, item.lastSeen);
+  return day.relative ? day.text : formatShortDay(item.lastSeen);
+};
 
 const sorted = computed(() => {
   const compare = compareNames(locale.value);
