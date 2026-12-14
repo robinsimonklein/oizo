@@ -12,6 +12,7 @@ export const useFormat = () => {
     /** The language's `Intl` tag, for `NuxtTime`. */
     intlLocale: computed(() => INTL_LOCALES[locale.value]),
     formatShortDay: (date: string | Date) => formatShortDay(locale.value, date),
+    formatDayRange: (from: string | Date, to: string | Date) => formatDayRange(locale.value, from, to),
     formatMonth: (date: string | Date) => formatMonth(locale.value, date),
     weekdayNames: () => weekdayNames(locale.value),
     formatDuration: (from: string | Date, to: string | Date) => formatDuration(locale.value, from, to),
@@ -32,6 +33,6 @@ export const useFormat = () => {
     temperatureBandLabel: (index: number) => temperatureBandLabel(locale.value, index),
     sunMomentLabel: (moment: SunMoment) => sunMomentLabel(locale.value, t, moment),
     sunriseGapLabel: (minutes: number) => sunriseGapLabel(locale.value, t, minutes),
-    dayHeadline: (summary: DaySummary) => dayHeadline(summary, t),
+    dayHeadline: (summary: Pick<DaySummary, 'visits' | 'highlight'>) => dayHeadline(summary, t),
   };
 };

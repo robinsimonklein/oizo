@@ -19,6 +19,7 @@ const preciseTimeFormat = memo(
 const dayFormat = memo(intl => new Intl.DateTimeFormat(intl, { weekday: 'long', day: 'numeric', month: 'long' }));
 const shortDayFormat = memo(intl => new Intl.DateTimeFormat(intl, { day: 'numeric', month: 'short' }));
 const monthFormat = memo(intl => new Intl.DateTimeFormat(intl, { month: 'long' }));
+const dayMonthFormat = memo(intl => new Intl.DateTimeFormat(intl, { day: 'numeric', month: 'long' }));
 const weekdayFormat = memo(intl => new Intl.DateTimeFormat(intl, { weekday: 'short' }));
 const relativeFormat = memo(intl => new Intl.RelativeTimeFormat(intl, { numeric: 'auto' }));
 const collator = memo(intl => new Intl.Collator(intl, { sensitivity: 'base' }));
@@ -62,6 +63,10 @@ export const formatMonth = (locale: Locale, date: string | Date) => monthFormat(
 
 /** "8 Dec", "8 déc.". */
 export const formatShortDay = (locale: Locale, date: string | Date) => shortDayFormat(locale).format(new Date(date));
+
+/** "8 – 14 December", "8–14 décembre": the days of a period, the month said once when they share it. */
+export const formatDayRange = (locale: Locale, from: string | Date, to: string | Date) =>
+  dayMonthFormat(locale).formatRange(new Date(from), new Date(to));
 
 /** Short weekday names, Monday first. */
 export const weekdayNames = (locale: Locale) =>

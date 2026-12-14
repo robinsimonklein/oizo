@@ -1,7 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import { translator } from '../../server/utils/i18n';
 import { plain } from '../helpers';
-import { dayHeadline, dayHours, daySpecies, dayWindow, summarizeDay, summaryDays } from '../../shared/utils/summary';
+import {
+  dayHeadline,
+  dayHours,
+  daySpecies,
+  dayWindow,
+  highlightOf,
+  summarizeDay,
+  summaryDays,
+} from '../../shared/utils/summary';
 import type { Locale } from '../../shared/utils/locale';
 
 // Uplengen: on 9 December 2026, sun from 8:35 to 16:10 (Paris time), light from about 7:50 to 16:55.
@@ -148,6 +156,19 @@ describe('titre, heures et espèces', () => {
     expect(headline(summarizeDay({ species: [mesange], visits: alone, weather: [] }, days, now))).toBe(
       'Mésange bleue en tête',
     );
+  });
+
+  it('titre une période comme une journée, les nouvelles espèces comptées depuis son début', () => {
+    const visits = [visit('2026-12-03T09:00:00', 2), visit('2026-12-09T09:00:00', 1, 2)];
+    const title = (from: string) =>
+      plain(
+        dayHeadline(
+          { visits: visits.length, highlight: highlightOf([mesange, pinson], visits, new Date(from)) },
+          translator('fr'),
+        ),
+      );
+    expect(title('2026-12-03T00:00:00')).toBe('Pinson des arbres, pour la première fois');
+    expect(title('2026-12-09T09:30:00')).toBe('Mésange bleue, jusqu’à 2 à la fois');
   });
 
   it('range les visites dans les heures de la journée, par espèce principale', () => {
