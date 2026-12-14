@@ -335,7 +335,7 @@ size a portrait is shown at (so a small crop, enlarged, scores low), halved for 
 copied before the score existed are scored by the same task, 300 a run. A species' images (its portrait in the lists,
 the top of its page, its gallery) are those of its birds surely of the species first (set by hand, or above the "to
 review" threshold), then the best scored, then the best recognized; an image pinned by hand comes first. The species
-page shows its portrait round, beside its names, rather than stretched across the page.
+page shows its portrait large and round at its top, its names under it, rather than stretched across the page.
 
 Folder: `media/` next to the database (so in `/data`), or `OIZO_MEDIA_DIR` for another volume (see "Data"). Settings >
 Retention and storage: video copying, retention (30 days by default, except favorites and confirmed visits), and size
