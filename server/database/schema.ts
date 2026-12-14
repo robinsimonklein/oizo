@@ -76,7 +76,7 @@ export const verificationTable = snakeCase.table(
   t => [index('verification_identifier_idx').on(t.identifier)],
 );
 
-// The species the model can recognize, filled at startup from `species.json`.
+// The species the models can recognize, of every region, filled at startup from `species.json`.
 export const speciesTable = snakeCase.table('species', {
   id: integer().primaryKey({ autoIncrement: true }),
   // Name of the class in the model.

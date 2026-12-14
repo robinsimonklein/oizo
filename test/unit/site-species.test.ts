@@ -2,12 +2,10 @@ import { eq } from 'drizzle-orm';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import gbif from '../../server/database/gbif.json';
 import { siteTable, visitSpeciesTable, visitTable } from '../../server/database/schema';
-import species from '../../server/database/species.json';
 import { translator } from '../../server/utils/i18n';
 import { useDrizzle } from '../../server/utils/drizzle';
-import { ALL_CLASSES } from '../../server/utils/prediction';
 import {
-  allowedClasses,
+  allowedSpecies,
   listSiteSpecies,
   MIN_OCCURRENCES,
   refreshMissingMonths,
@@ -17,10 +15,14 @@ import {
 } from '../../server/utils/site-species';
 import { monthlyPresence, seenSpeciesRarity, visitRarity } from '../../server/utils/seasonal-rarity';
 import { MIN_MONTH_TOTAL, rarityLevel, seasonalShare } from '../../shared/utils/rarity';
+import { regionSpecies } from '../../server/utils/model-classes';
+import { recommendedRegion } from '../../server/utils/model-region';
+import { saveSettings } from '../../server/utils/settings';
 import { seedSpecies } from '../../server/utils/species';
-import { classOf, emptyDatabase } from '../helpers';
+import type { ModelRegion } from '../../shared/utils/model';
+import { emptyDatabase, englishOf } from '../helpers';
 
-const keyOf = (frenchName: string) => (gbif as Record<string, number>)[species[classOf(frenchName)]!.en]!;
+const keyOf = (frenchName: string) => (gbif as Record<string, number>)[englishOf(frenchName)]!;
 
 const answer = (counts: Record<string, number>, total: number) =>
   Response.json({
@@ -77,13 +79,16 @@ beforeEach(() => {
   seedSpecies();
 });
 
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => {
+  vi.unstubAllGlobals();
+  saveSettings({ identificationModel: 'default' });
+});
 
 describe('espèces d’un site', () => {
   it('autorise toutes les espèces du modèle tant que le site n’a pas de position', () => {
     const site = newSite({ latitude: null, longitude: null } as never);
 
-    expect([...allowedClasses(site)].sort()).toEqual([...ALL_CLASSES].sort());
+    expect(allowedSpecies(site)).toEqual(regionSpecies('europe'));
     expect(allowedNames(site)).toContain('Moineau cisalpin');
   });
 
@@ -94,10 +99,10 @@ describe('espèces d’un site', () => {
     await refreshSiteSpecies(site);
 
     expect(allowedNames(site)).toEqual(['Moineau domestique', 'Pie bavarde']);
-    expect(allowedClasses(site)).toEqual(
-      expect.arrayContaining([classOf('Moineau domestique'), classOf('Pie bavarde')]),
+    expect([...allowedSpecies(site)!]).toEqual(
+      expect.arrayContaining([englishOf('Moineau domestique'), englishOf('Pie bavarde')]),
     );
-    expect(allowedClasses(site)).not.toContain(classOf('Moineau cisalpin'));
+    expect(allowedSpecies(site)).not.toContain(englishOf('Moineau cisalpin'));
   });
 
   it('garde les choix faits à la main quand la liste change', async () => {
@@ -139,7 +144,72 @@ describe('espèces d’un site', () => {
     expect(await updateSpeciesIfMoved({ latitude: 53.29, longitude: 7.75 }, moved, translator('fr'))).toContain(
       'GBIF ne répond pas',
     );
-    expect([...allowedClasses(site)].sort()).toEqual([...ALL_CLASSES].sort());
+    expect(allowedSpecies(site)).toEqual(regionSpecies('europe'));
+  });
+
+  it('ne liste que les espèces que connaissent les modèles de la région choisie', async () => {
+    answerGbif({ 'Moineau domestique': 1059, 'Cardinal rouge': 300 });
+    const site = newSite();
+    await refreshSiteSpecies(site);
+
+    const names = (region: ModelRegion) => listSiteSpecies(site, 'fr', region).map(item => item.name);
+    expect(names('europe')).toContain('Bouscarle de Cetti');
+    expect(names('europe')).not.toContain('Cardinal rouge');
+    expect(names('world')).toContain('Cardinal rouge');
+    expect(names('world')).not.toContain('Bouscarle de Cetti');
+    expect(allowedSpecies(site, 'europe')).toEqual(new Set([englishOf('Moineau domestique')]));
+    expect(allowedSpecies(site, 'world')).toEqual(
+      new Set([englishOf('Moineau domestique'), englishOf('Cardinal rouge')]),
+    );
+  });
+
+  it('suit le modèle choisi', async () => {
+    answerGbif({ 'Cardinal rouge': 300 });
+    const site = newSite();
+    await refreshSiteSpecies(site);
+    // Without a species of its region around, a European model may name them all.
+    expect(allowedSpecies(site)).toBeUndefined();
+
+    saveSettings({ identificationModel: 'world' });
+    expect(allowedSpecies(site)).toEqual(new Set([englishOf('Cardinal rouge')]));
+    expect(
+      listSiteSpecies(site, 'fr')
+        .filter(item => item.allowed)
+        .map(item => item.name),
+    ).toEqual(['Cardinal rouge']);
+  });
+});
+
+describe('région recommandée pour les modèles', () => {
+  it('n’en recommande pas tant qu’aucun site n’a de position', () => {
+    newSite({ latitude: null, longitude: null } as never);
+
+    expect(recommendedRegion()).toBeNull();
+  });
+
+  it('recommande l’Europe autour d’un jardin européen, même à égalité', async () => {
+    answerGbif({ 'Moineau domestique': 1000, 'Mésange charbonnière': 800 });
+    await refreshSiteSpecies(newSite());
+    expect(recommendedRegion()).toBe('europe');
+
+    answerGbif({ 'Moineau domestique': 1000, 'Bouscarle de Cetti': 300 });
+    await refreshSiteSpecies(newSite());
+    expect(recommendedRegion()).toBe('europe');
+  });
+
+  it('garde l’Europe autour de Paris, où elle ne connaît pas la Perruche à collier', async () => {
+    // The Common moorhen of Europe and the Common gallinule of America are one taxon at GBIF: counted once.
+    answerGbif({ 'Moineau domestique': 600, 'Gallinule poule-d’eau': 400, 'Perruche à collier': 50 });
+    await refreshSiteSpecies(newSite({ latitude: 48.86, longitude: 2.35 }));
+
+    expect(recommendedRegion()).toBe('europe');
+  });
+
+  it('recommande le monde autour d’un jardin d’Amérique', async () => {
+    answerGbif({ 'Cardinal rouge': 900, 'Mésange à tête noire': 600, 'Moineau domestique': 400 });
+    await refreshSiteSpecies(newSite({ latitude: 42.36, longitude: -71.06 }));
+
+    expect(recommendedRegion()).toBe('world');
   });
 });
 

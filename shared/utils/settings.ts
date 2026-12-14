@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { MODEL_TIERS } from './model';
+import { MODEL_IDS } from './model';
 import type { Translate } from './locale';
 
 const DEFAULT_PORTS: Record<string, string> = { 'mqtt:': '1883', 'mqtts:': '8883', 'ws:': '80', 'wss:': '443' };
@@ -53,8 +53,8 @@ export const settingsSchemas = (t: Translate) => {
       .min(1, t('validation.topicPrefix'))
       .max(100)
       .regex(/^[^+#]+$/, t('validation.topicPrefixWildcard')),
-    /** The identification model (see `MODEL_TIERS`). */
-    identificationModel: z.enum(MODEL_TIERS),
+    /** The identification model (see `MODEL_IDS`). */
+    identificationModel: z.enum(MODEL_IDS),
     /** Read-only Frigate: nothing is written back to it (sub-labels) and no push notification is sent. */
     frigateReadOnly: z.boolean(),
     minSpeciesScore: score,

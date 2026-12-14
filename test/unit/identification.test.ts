@@ -1,6 +1,5 @@
 import sharp from 'sharp';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import species from '../../server/database/species.json';
 import { detectionTable, speciesTable } from '../../server/database/schema';
 import { classifyBird } from '../../server/utils/classifier';
 import { eq } from 'drizzle-orm';
@@ -8,13 +7,14 @@ import { resetRecordingShifts } from '../../server/utils/crop';
 import { useDrizzle } from '../../server/utils/drizzle';
 import { identifyPending } from '../../server/utils/identification';
 import { ingestDetection } from '../../server/utils/ingest';
+import type { Prediction } from '../../server/utils/prediction';
 import { resetSettingsCache, saveSettings } from '../../server/utils/settings';
-import { classOf, detection, emptyDatabase, visits } from '../helpers';
+import { detection, emptyDatabase, englishOf, visits } from '../helpers';
 
 vi.mock('../../server/utils/classifier', () => ({ classifyBird: vi.fn() }));
 
 // The image returned by the fake Frigate contains the detection's identifier: the fake model finds its way from it.
-const predictions = new Map<string, { index: number; score: number }>();
+const predictions = new Map<string, Prediction>();
 const subLabels: { url: string; body: unknown }[] = [];
 let snapshotStatus = 200;
 // Events whose images Frigate no longer has.
@@ -30,7 +30,7 @@ const fakeFrigate = vi.fn(async (input: URL, init?: RequestInit) => {
 });
 
 const predict = (id: string, frenchName: string, score: number) =>
-  predictions.set(id, { index: classOf(frenchName), score });
+  predictions.set(id, { species: englishOf(frenchName), score });
 
 const stored = () => useDrizzle().select().from(detectionTable).all();
 
@@ -118,7 +118,7 @@ describe('identification', () => {
     // The fake model tells the birds apart by the dominant color of what it is shown.
     vi.mocked(classifyBird).mockImplementation(async image => {
       const { dominant } = await sharp(image).stats();
-      return [{ index: classOf(dominant.b > dominant.r ? 'Mésange bleue' : 'Mésange charbonnière'), score: 0.9 }];
+      return [{ species: englishOf(dominant.b > dominant.r ? 'Mésange bleue' : 'Mésange charbonnière'), score: 0.9 }];
     });
 
     ingestDetection(detection('bleu', 0, 30));
@@ -171,7 +171,7 @@ describe('identification', () => {
     const sizes: number[] = [];
     vi.mocked(classifyBird).mockImplementation(async picture => {
       sizes.push((await sharp(picture).metadata()).width!);
-      return [{ index: classOf('Mésange bleue'), score: 0.9 }];
+      return [{ species: englishOf('Mésange bleue'), score: 0.9 }];
     });
 
     ingestDetection(detection('a', 0, 2));
@@ -239,7 +239,7 @@ describe('identification', () => {
     const sizes: number[] = [];
     vi.mocked(classifyBird).mockImplementation(async picture => {
       sizes.push((await sharp(picture).metadata()).width!);
-      return [{ index: classOf('Mésange bleue'), score: 0.9 }];
+      return [{ species: englishOf('Mésange bleue'), score: 0.9 }];
     });
 
     ingestDetection(detection('a', 0, 2));
@@ -268,10 +268,10 @@ describe('identification', () => {
   it('garde les meilleures propositions du modèle, même sous le seuil', async () => {
     ingestDetection(detection('a', 0, 10));
     vi.mocked(classifyBird).mockResolvedValueOnce([
-      { index: classOf('Pie bavarde'), score: 0.35 },
-      { index: classOf('Geai des chênes'), score: 0.3 },
-      { index: species.findIndex(label => label.en === 'Unknown'), score: 0.2 },
-      { index: classOf('Corneille noire'), score: 0.01 },
+      { species: englishOf('Pie bavarde'), score: 0.35 },
+      { species: englishOf('Geai des chênes'), score: 0.3 },
+      { species: null, score: 0.2 },
+      { species: englishOf('Corneille noire'), score: 0.01 },
     ]);
     await identifyPending();
 
@@ -288,7 +288,7 @@ describe('identification', () => {
 
   it('ignore la classe « Unknown » du modèle', async () => {
     ingestDetection(detection('a', 0, 10));
-    predictions.set('a', { index: species.findIndex(label => label.en === 'Unknown'), score: 0.99 });
+    predictions.set('a', { species: null, score: 0.99 });
     await identifyPending();
 
     expect(await visits()).toMatchObject([{ species: [] }]);

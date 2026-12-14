@@ -4,14 +4,18 @@ import { speciesTable } from '../database/schema';
 import type { Locale } from '../../shared/utils/locale';
 import { useDrizzle } from './drizzle';
 
-/** Fills the species reference (IOC names, https://worldbirdnames.org, CC BY 3.0). Can be replayed without duplicates. */
+/**
+ * Fills the species reference (IOC names, https://worldbirdnames.org, CC BY 3.0): the species of every model, whichever
+ * is chosen, so that changing model keeps each species and its history. Can be replayed without duplicates.
+ */
 export const seedSpecies = () => {
-  const rows = species.flatMap(({ en, scientific, fr, de, es }) =>
-    // The model's "Unknown" class is not a species.
-    fr && de && es
-      ? [{ englishName: en, scientificName: scientific, frenchName: fr, germanName: de, spanishName: es }]
-      : [],
-  );
+  const rows = species.map(({ en, scientific, fr, de, es }) => ({
+    englishName: en,
+    scientificName: scientific,
+    frenchName: fr,
+    germanName: de,
+    spanishName: es,
+  }));
 
   useDrizzle()
     .insert(speciesTable)

@@ -97,8 +97,8 @@ need to reach Frigate. They disappear with Frigate's retention.
 
 ## Species identification
 
-Every minute, finished detections are identified, each on a crop of its own bird, with the Birder
-`convnext_v2_tiny_eu-common` model (707 species of Europe, Apache 2.0). Below 40 %, the detection stays "Unknown
+Every minute, finished detections are identified, each on a crop of its own bird, with the chosen model (see below).
+Below 40 %, the detection stays "Unknown
 species" ("Identification in progress…" while it waits its turn); below 70 % it is "to review" (adjustable
 thresholds). The crop is made by the application from a full frame and the bird's box (`data.box` of the event, the box
 at the snapshot's frame, kept in `detection.box`): Frigate's own crop is at least 300 pixels wide, half of a 640×360
@@ -116,19 +116,42 @@ the box's colors are found again when the bird is there, even moved a little or 
 is gone. The shift found is remembered per camera and tried first. Without a box, Frigate's crop is used. The English (IOC) name and the score are written as a sub-label in Frigate, whatever the language of the
 interface.
 
-**The model** is downloaded from the wizard or Settings > Identification and visits (114 MB), into `models/birds.onnx`
-of the cache folder (next to the database by default, see "Storage"). Its source, SHA-256 and version are in
-`server/database/models.json`: the file comes from the releases of the Oizo repository (see `scripts/model/README.md`).
-It is checked then loaded as a trial before replacing the previous one, and the administration offers the update when
-`models.json` changes. A `birds.onnx` file can also be imported by hand; `scripts/model/` explains how to produce one.
-An installed model can be uninstalled from the same page, except the one in use and the last one installed.
-Without a model, visits are recorded without a species and will be identified once the model is installed.
+**The models** are Birder classifiers (Apache 2.0) of two regions. **Europe**: 707 species of Europe and the
+Mediterranean (`eu-common`), in three tiers, light (regnet_y_1_6g, 44 MB), balanced (convnext_v2_tiny, 114 MB, the
+default) and accurate (rope_vit_reg4_b14, 353 MB). **World**: the 1,486 bird species of iNaturalist 2021, the most
+observed there, from every continent, in two tiers, balanced (hieradet_d_small, 141 MB) and accurate (rope_vit_reg4_b14,
+356 MB); the European models stay the most accurate in Europe, and know some 300 species the world ones do not (many
+warblers, mountain and Mediterranean birds). The world models are trained on all of iNaturalist 2021 (plants, insects
+too): only the outputs of the birds are kept. A few of their classes are the same species since the IOC list merged
+them (Crested caracara, American crow, Common redpoll, Great tit, Western flycatcher): their probabilities add up. Each
+region has its list of classes (`server/database/classes/`), and `server/database/species.json` holds the species of
+both, so that changing model keeps each species and its visits.
+
+The setting shows the models by region, the one recommended for the sites first (`server/utils/model-region.ts`). For
+each placed site, the share of the GBIF observations around it (see below) that are of species a region's models know,
+averaged over the sites; two species of the reference that are one taxon at GBIF (Feral and Rock pigeon, Common moorhen
+and gallinule) count their observations once. Europe is recommended as soon as its models know 90 % of them, since they
+are the most accurate where they apply: around Paris they do not know the Rose-ringed parakeet, and still know 96 % of
+the birds, the world ones 99.6 %. Otherwise, the region that knows the most. Without a placed site, nothing is
+recommended. Over a whole area, the European species make 99 % of the bird observations of Europe and the world ones
+97 %; in the United States, 24 % and 99 %; in Australia, 7 % and 79 %; in Brazil, 4 % and 59 %.
+
+A model is downloaded from the wizard or Settings > Identification and visits, into `models/` of the cache folder (next
+to the database by default, see "Storage"): `birds.onnx` for the default one, `birds-<id>.onnx` for the others. Its
+source, SHA-256 and version are in `server/database/models.json`: the file comes from the releases of the Oizo
+repository (see `scripts/model/README.md`). It is checked (one output per class of its region) then loaded as a trial
+before replacing the previous one, and the administration offers the update when `models.json` changes. A file can also
+be imported by hand in place of the chosen model; `scripts/model/` explains how to produce one. An installed model can be
+uninstalled from the same page, except the one in use and the last one installed. Without a model, visits are recorded
+without a species and will be identified once the model is installed.
 
 **The suggested species** depend on the site. With its position, the application asks [GBIF](https://www.gbif.org) for
 the bird species observed since 2015 within 25 km, at least 20 times, and the model only chooses among them. Without a
 position, or if GBIF does not answer, no region is assumed and every species of the model is allowed (a position is
-never guessed). Each species can be ticked or unticked by hand, per site. The
-mapping between the model and GBIF is in `server/database/gbif.json` (`node scripts/gbif/match.mjs` redoes it).
+never guessed). Each species can be ticked or unticked by hand, per site. A site's list is the chosen model's: the
+species its region knows; the observations are kept for every species of the reference, so a list follows a change of
+model without asking GBIF again. The mapping between the species and GBIF is in `server/database/gbif.json`
+(`node scripts/gbif/match.mjs` redoes it).
 
 **How common a species is in the sector** comes from the same GBIF observations, asked month by month
 (`shared/utils/rarity.ts`, `server/utils/seasonal-rarity.ts`): its share of the bird observations within 25 km of a

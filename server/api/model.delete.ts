@@ -1,18 +1,18 @@
 import { defineHandler, getValidatedQuery } from 'nitro/h3';
 import { z } from 'zod';
-import { MODEL_TIERS } from '../../shared/utils/model';
+import { MODEL_IDS } from '../../shared/utils/model';
 import { removalBlocker, uninstallModel } from '../utils/model-download';
 
-const querySchema = z.object({ tier: z.enum(MODEL_TIERS) });
+const querySchema = z.object({ model: z.enum(MODEL_IDS) });
 
-/** Uninstalls a downloaded model (`?tier=light|default|accurate`), unless it is the chosen one or the only one left. */
+/** Uninstalls a downloaded model (`?model=` one of `MODEL_IDS`), unless it is the chosen one or the only one left. */
 export default defineHandler(async event => {
   await requireAdmin(event);
-  const { tier } = await getValidatedQuery(event, querySchema, refusedAs(event, 'errors.modelUnknown'));
+  const { model } = await getValidatedQuery(event, querySchema, refusedAs(event, 'errors.modelUnknown'));
 
-  const blocker = removalBlocker(tier);
+  const blocker = removalBlocker(model);
   if (blocker) throw httpError(event, blocker === 'errors.modelUnknown' ? 400 : 409, blocker);
 
-  uninstallModel(tier);
+  uninstallModel(model);
   return { ok: true };
 });

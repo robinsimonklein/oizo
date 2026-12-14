@@ -1,5 +1,6 @@
 {
   "light": {
+    "classes": "europe",
     "repo": "regnet_y_1_6g_eu-common",
     "file": "regnet_y_1_6g_eu-common.pt",
     "network": "regnet_y_1_6g",
@@ -20,6 +21,7 @@
     }
   },
   "default": {
+    "classes": "europe",
     "repo": "convnext_v2_tiny_eu-common",
     "file": "convnext_v2_tiny_eu-common256px.pt",
     "network": "convnext_v2_tiny",
@@ -40,12 +42,63 @@
     }
   },
   "accurate": {
+    "classes": "europe",
     "repo": "rope_vit_reg4_b14_capi-intermediate-eu-common",
     "file": "rope_vit_reg4_b14_capi-intermediate-eu-common.pt",
     "network": "rope_vit_reg4_b14",
     "size": 336,
     "revision": "04624a2fbbb5a50346ef553dc1b65dcfe707692c",
     "sha256": "5f9529dbb354ac755ee7c584fdc9227f469233ca35a09998ddf57afa54199e44",
+    "rgb_stats": {
+      "mean": [
+        0.5191,
+        0.5306,
+        0.4877
+      ],
+      "std": [
+        0.2316,
+        0.2304,
+        0.2588
+      ]
+    }
+  },
+  "world": {
+    "classes": "world",
+    "repo": "hieradet_d_small_dino-v2-inat21",
+    "file": "hieradet_d_small_dino-v2-inat21-256px.pt",
+    "network": "hieradet_d_small",
+    "size": 256,
+    "outputs": [
+      3111,
+      4597
+    ],
+    "revision": "cbd6a5e2e2647374d8f1c66a3a515560b2d8fa4b",
+    "sha256": "e1bdeba97eae816ec3ab9b3238d97decf2c34d29b70f9291116ce962b9a4f9df",
+    "rgb_stats": {
+      "mean": [
+        0.5191,
+        0.5306,
+        0.4877
+      ],
+      "std": [
+        0.2316,
+        0.2304,
+        0.2588
+      ]
+    }
+  },
+  "world-accurate": {
+    "classes": "world",
+    "repo": "rope_vit_reg4_b14_capi-inat21",
+    "file": "rope_vit_reg4_b14_capi-inat21.pt",
+    "network": "rope_vit_reg4_b14",
+    "size": 336,
+    "outputs": [
+      3111,
+      4597
+    ],
+    "revision": "2706e935a8f09eefffc925b74f8af65c4fd17274",
+    "sha256": "25befb5a460cc80a5a7961db61e747916461bf6967f3d39d9294ee474bd31304",
     "rgb_stats": {
       "mean": [
         0.5191,

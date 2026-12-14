@@ -22,9 +22,9 @@ actually enjoy. Self-hosted, private, one Docker container.
 
 ## Features
 
-- 🐦 **Species identification, locally.** A [Birder](https://github.com/birder-project/birder) model trained on 707
-  European species runs on your server, names each bird on its own crop, and only considers the species actually seen
-  around your feeder.
+- 🐦 **Species identification, locally.** A [Birder](https://github.com/birder-project/birder) model, trained on 707
+  European species or on 1,486 species from every continent, runs on your server, names each bird on its own crop, and
+  only considers the species actually seen around your feeder.
 - 🎬 **Visits, not raw detections.** A visit is a moment of activity at the feeder: every bird of every species that
   came until it went quiet again, with their photos, one video, the headcount of each species, the weather and the
   time relative to sunrise or sunset.
@@ -87,7 +87,7 @@ and the broker, puts each camera on a site and downloads the identification mode
   [`examples/frigate-config.yml`](examples/frigate-config.yml).
 - Frigate's **MQTT broker** (Mosquitto, for example), with an account for Oizo.
 - Docker and Docker Compose, on a machine that can reach Frigate and the broker.
-- Disk space for the identification model (44 to 353 MB depending on the one you pick), downloaded on first launch.
+- Disk space for the identification model (44 to 356 MB depending on the one you pick), downloaded on first launch.
 
 ## Installation
 
@@ -146,14 +146,21 @@ Everything can then be changed in Settings.
 
 ## Identification models
 
-Oizo identifies species with models from the [Birder](https://github.com/birder-project/birder) project, trained on
-707 European species and converted to ONNX by this repository. Pick one in **Settings → Identification**:
+Oizo identifies species with models from the [Birder](https://github.com/birder-project/birder) project, converted to
+ONNX by this repository. Pick one in **Settings → Identification**, where the region suited to your sites comes first:
 
-| Model    | Birder model                                    | Size   | Best for                                  |
-| -------- | ----------------------------------------------- | ------ | ----------------------------------------- |
-| Light    | `regnet_y_1_6g_eu-common`                       | 44 MB  | Low-power servers, fastest                |
-| Default  | `convnext_v2_tiny_eu-common`                    | 114 MB | A good balance                            |
-| Accurate | `rope_vit_reg4_b14_capi-intermediate-eu-common` | 353 MB | Telling similar species apart, but slower |
+| Region | Model    | Birder model                                    | Size   | Best for                                  |
+| ------ | -------- | ----------------------------------------------- | ------ | ----------------------------------------- |
+| Europe | Light    | `regnet_y_1_6g_eu-common`                       | 44 MB  | Low-power servers, fastest                |
+| Europe | Balanced | `convnext_v2_tiny_eu-common`                    | 114 MB | A good balance                            |
+| Europe | Accurate | `rope_vit_reg4_b14_capi-intermediate-eu-common` | 353 MB | Telling similar species apart, but slower |
+| World  | Balanced | `hieradet_d_small_dino-v2-inat21`               | 141 MB | Gardens outside Europe                    |
+| World  | Accurate | `rope_vit_reg4_b14_capi-inat21`                 | 356 MB | Telling similar species apart, but slower |
+
+The European models know 707 species of Europe and the Mediterranean, and stay the most accurate there. The world
+models know the 1,486 bird species of [iNaturalist 2021](https://github.com/visipedia/inat_comp/tree/master/2021), the
+most observed ones of every continent: almost every bird seen in North America, most of those of Australia, Asia,
+Africa and South America, less complete in the tropics.
 
 Frigate only detects that there is a bird; the species is always decided by Oizo, for each bird on a crop of its own:
 two species side by side at the feeder get two names. When a site has a position, only the species observed nearby
@@ -225,7 +232,8 @@ stream (`docker compose up -d --build`).
 - Inspiration: [YA-WAMF](https://github.com/Jellman86/YetAnother-WhosAtMyFeeder) (Yet Another WhosAtMyFeeder), whose
   idea Oizo builds on.
 - Identification: [Birder](https://github.com/birder-project/birder) models (Apache 2.0), converted to ONNX by this
-  repository (the "Model" workflow, `models-birds-*` releases).
+  repository (the "Model" workflow, `models-birds-*` and `models-world-*` releases); the world ones are trained on
+  [iNaturalist 2021](https://github.com/visipedia/inat_comp/tree/master/2021).
 - Species names: [IOC World Bird List](https://worldbirdnames.org) 15.2 (CC BY 3.0).
 - Species traits: [AVONET](https://doi.org/10.6084/m9.figshare.16586228) (CC BY 4.0).
 - Species observed near you: [GBIF](https://www.gbif.org).

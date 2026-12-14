@@ -660,7 +660,18 @@
     }
   },
   "model": {
-    "description": "Wähle das Modell, das europäische Vögel anhand der Bilder von Frigate bestimmt.",
+    "description": "Wähle das Modell, das Vögel anhand der Bilder von Frigate bestimmt.",
+    "region": {
+      "europe": {
+        "name": "Europa",
+        "description": "707 Arten Europas und des Mittelmeerraums. Am genauesten für Gärten dort."
+      },
+      "world": {
+        "name": "Welt",
+        "description": "1.486 Vogelarten aller Kontinente, die auf iNaturalist am häufigsten beobachteten. In den Tropen weniger vollständig."
+      }
+    },
+    "recommended": "Für deine Stellen empfohlen",
     "tier": {
       "light": {
         "name": "Leicht",

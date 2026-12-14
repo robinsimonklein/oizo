@@ -4,9 +4,11 @@ import { expect, test, text } from './support/fixtures';
 test('uninstalls a model that is not in use', async ({ page, goto }) => {
   await goto('/settings/identification', { waitUntil: 'hydration' });
 
+  // The European models: the world ones have the same tiers.
   const card = (tier: string) =>
     page
       .getByRole('radiogroup')
+      .filter({ hasText: text('model.region.europe.description') })
       .locator('label, [data-slot="item"]')
       .filter({ hasText: text(`model.tier.${tier}.name`) });
   const uninstall = text('model.uninstall');
