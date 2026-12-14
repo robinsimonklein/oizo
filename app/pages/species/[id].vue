@@ -17,17 +17,25 @@
       <UAlert v-if="error" color="error" variant="subtle" :title="t('species.detailLoadFailed')" />
 
       <div v-else-if="species" class="space-y-8">
-        <section class="space-y-3">
-          <div v-if="species.coverId" class="bg-elevated aspect-video overflow-hidden rounded-lg">
-            <img
-              :src="`/api/detections/${species.coverId}/crop.jpg`"
-              :alt="species.name"
-              class="size-full object-cover"
-            />
-          </div>
-          <div>
-            <h2 class="text-highlighted text-2xl font-semibold tracking-tight">{{ species.name }}</h2>
-            <p class="text-muted italic">{{ species.scientificName }}</p>
+        <!-- A profile: its portrait at the size its crop has, round as in the species list, its names beside it. -->
+        <section class="space-y-4">
+          <div class="flex items-center gap-4">
+            <div
+              class="bg-elevated text-dimmed flex size-28 shrink-0 items-center justify-center overflow-hidden rounded-full"
+              data-portrait
+            >
+              <img
+                v-if="species.coverId"
+                :src="`/api/detections/${species.coverId}/crop.jpg?w=640&f=webp`"
+                :alt="species.name"
+                class="size-full object-cover"
+              />
+              <UIcon v-else name="i-ph-bird" class="size-8" />
+            </div>
+            <div class="min-w-0">
+              <h2 class="text-highlighted text-2xl font-semibold tracking-tight text-balance">{{ species.name }}</h2>
+              <p class="text-muted italic">{{ species.scientificName }}</p>
+            </div>
           </div>
           <div v-if="!species.sure || rarity || iucn || migration" class="flex flex-wrap gap-1.5">
             <UBadge v-if="!species.sure" :label="t('visits.toReview')" color="warning" variant="subtle" />

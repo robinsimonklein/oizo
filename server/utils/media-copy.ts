@@ -6,6 +6,7 @@ import { detectionFrame, fetchBirdImage } from './crop';
 import { useDrizzle } from './drizzle';
 import { frigateEndpoint } from './frigate';
 import { clipPath, DETECTION_IMAGES, detectionImagePath, saveResponse } from './media-store';
+import { cropScore } from './photo-score';
 import { getSettings } from './settings';
 
 const logger = consola.withTag('media');
@@ -20,8 +21,11 @@ const FRIGATE_IMAGES = {
   'snapshot.jpg': 'snapshot.jpg',
   'thumbnail.webp': 'thumbnail.webp',
 } as const;
-/** Height of `crop.jpg`, which illustrates a species. */
-export const CROP_HEIGHT = 240;
+/**
+ * Height of `crop.jpg` at most, which illustrates a species (a portrait, its gallery). It is only as large as the bird
+ * in the frame it is cut from: the recording's, when it can be had, often has several times the pixels of the snapshot.
+ */
+export const CROP_HEIGHT = 480;
 
 const fetchFrigate = (frigateUrl: string, path: string, timeout: number) =>
   fetch(frigateEndpoint(frigateUrl, path), { signal: AbortSignal.timeout(timeout) }).catch(() => null);
@@ -88,7 +92,7 @@ export const copyDetectionImages = async (frigateUrl: string) => {
     db.update(detectionTable)
       .set(
         outcome === 'saved'
-          ? { mediaSavedAt: new Date() }
+          ? { mediaSavedAt: new Date(), photoScore: await cropScore(detection.id) }
           : {
               mediaAttempts: outcome === 'gone' ? MAX_MEDIA_ATTEMPTS : sql`${detectionTable.mediaAttempts} + 1`,
             },

@@ -5,7 +5,7 @@
     <img
       v-for="(id, index) in shown"
       :key="id"
-      :src="`${base}/detections/${id}/crop.jpg`"
+      :src="`${base}/detections/${id}/crop.jpg?w=160&f=webp`"
       alt=""
       loading="lazy"
       class="size-full object-cover"

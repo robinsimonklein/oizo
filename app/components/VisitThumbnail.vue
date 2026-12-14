@@ -29,9 +29,10 @@ const props = withDefaults(
   { base: '/api' },
 );
 
-// Cropped on the bird's own box, so that another bird present at the same time stays out of it. Frigate's thumbnail
-// when there is no crop (a detection without snapshot).
-const SOURCES = ['crop.jpg', 'thumbnail.webp'] as const;
+// Cropped on the bird's own box, so that another bird present at the same time stays out of it, and reduced: a crop is
+// kept up to 480 pixels, more than a thumbnail needs. Frigate's thumbnail when there is no crop (a detection without
+// snapshot).
+const SOURCES = ['crop.jpg?w=320&f=webp', 'thumbnail.webp'] as const;
 const attempt = ref(0);
 const source = computed(() => SOURCES[attempt.value]);
 watch(

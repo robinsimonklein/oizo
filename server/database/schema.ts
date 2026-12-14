@@ -332,6 +332,9 @@ export const detectionTable = snakeCase.table(
     // The last frame the bird was detected on (MQTT only): Frigate ends a detection only after missing the bird on
     // several frames, so `endedAt` comes seconds after it left.
     lastSeenAt: integer({ mode: 'timestamp_ms' }),
+    // How good its crop is as a portrait of its species (`server/utils/photo-score.ts`), higher is better: measured once
+    // the crop is copied. Empty while it is not.
+    photoScore: real(),
   },
   t => [index('detection_visit_id_idx').on(t.visitId)],
 );
