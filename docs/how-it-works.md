@@ -174,10 +174,21 @@ visit is no longer grouped automatically (`visit.locked_at`). Removed detections
 
 ## Statistics
 
-Over 7 days, 30 days or the season: visits per day and arrival hours, stacked by species (one color for each of the top
-six, the others in gray), species per day, each species' hours, first sightings of the season, ranking with peak
-headcount and the best image of each species. The overall peak adds up the visits of a site that overlap in time:
-3 blue tits and 2 great tits at the feeder together make 5.
+Over 7 days, 30 days or the season. As on the today page, the period opens on what stands out (species seen for the
+first time, otherwise the largest group of one species, otherwise the most seen one) and its figures: visits, species,
+time of presence and peak headcount. The overall peak adds up the visits of a site that overlap in time: 3 blue tits and
+2 great tits at the feeder together make 5.
+
+The charts are drawn in plain HTML like the today one (`StackedBars`), without axes and with their values on hover, so
+that a finger scrolling the page on a phone goes through them. Visits per day and arrival hours are stacked by the main
+species of each visit (the one with the most birds): one color for each of the six most present species, the others in
+gray. Under the days, the busiest one and how many species a day (over the days with visits); under the hours, the
+busiest one and the usual time of the first bird relative to sunrise. The hours shown go from an hour before the first
+arrival (or sunrise) to an hour after the last one (or sunset), with the night tinted after the period's mean sunrise
+and sunset at the first placed site. By weather: visits per daylight hour depending on rain or snow and on temperature,
+a kind of weather with fewer than 5 hours behind it in gray. The species of the period are portraits, the most present
+first, with their color in the charts, their visits, time of presence and largest group, and the marks of the today
+page (new, uncommon or rare in the sector); the hours of the eight most present follow.
 
 ## Today
 

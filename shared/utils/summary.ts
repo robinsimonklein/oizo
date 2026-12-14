@@ -3,7 +3,7 @@ import { lessRare, rarityAt } from './rarity';
 import type { VisitRarity } from './species';
 import { sunDay } from './sun';
 import { precipitationOf } from './weather';
-import type { StatsData, StatsVisit } from './stats';
+import { mainSpecies, type StatsData, type StatsVisit } from './stats';
 
 // A site's day summary, computed without an LLM in the browser (days and hours follow its time zone).
 
@@ -80,13 +80,6 @@ const visitsOf = (visits: StatsVisit[], window: DayWindow, now: Date) => {
     return at >= window.from.getTime() && at < end;
   });
 };
-
-/** The species a visit is drawn as: the one with the most birds. */
-const mainSpecies = ({ species }: StatsVisit) =>
-  species.reduce<{ id: number; birds: number } | null>(
-    (main, item) => (item.birds > (main?.birds ?? 0) ? item : main),
-    null,
-  )?.id ?? null;
 
 export type DayHour = {
   /** Start of the clock hour. */
@@ -180,6 +173,38 @@ export const daySpecies = (
 };
 
 /**
+ * What stands out among visits: species seen for the very first time since `from`, otherwise the largest group of one
+ * species, otherwise the most frequent one.
+ */
+export const highlightOf = (
+  species: StatsData['species'],
+  visits: StatsVisit[],
+  from: Date,
+): SummaryHighlight | null => {
+  const names = new Map(species.map(({ id, name }) => [id, name]));
+  const counts = new Map<number, number>();
+  for (const visit of visits) {
+    for (const { id } of visit.species) counts.set(id, (counts.get(id) ?? 0) + 1);
+  }
+  const rank = [...counts].sort((a, b) => b[1] - a[1]);
+  const newcomers = rank.flatMap(([id]) => {
+    const first = species.find(item => item.id === id)?.firstSeenAt;
+    return first && Date.parse(first) >= from.getTime() ? [{ id, name: names.get(id)! }] : [];
+  });
+  if (newcomers.length) return { kind: 'new', species: newcomers };
+  // The largest group of one species.
+  const biggest = visits
+    .flatMap(visit => visit.species)
+    .reduce<{ id: number; birds: number } | null>(
+      (best, item) => (item.birds > (best?.birds ?? 1) ? item : best),
+      null,
+    );
+  if (biggest) return { kind: 'group', speciesId: biggest.id, name: names.get(biggest.id)!, birds: biggest.birds };
+  const [topId, topVisits] = rank[0] ?? [];
+  return topId === undefined ? null : { kind: 'top', speciesId: topId, name: names.get(topId)!, visits: topVisits! };
+};
+
+/**
  * The facts of a day (`dayHeadline` makes a title of what stands out). `data` only contains the visits of one site. A day in
  * progress only counts elapsed time, and is compared with the day before over the same duration.
  */
@@ -198,7 +223,6 @@ export const summarizeDay = (
     inWindow(visit.startedAt, previous.from, previous.from.getTime() + elapsed),
   ).length;
 
-  const names = new Map(data.species.map(({ id, name }) => [id, name]));
   const counts = new Map<number, number>();
   for (const { species } of visits) {
     for (const { id } of species) counts.set(id, (counts.get(id) ?? 0) + 1);
@@ -212,28 +236,6 @@ export const summarizeDay = (
   }
   const [peakHour, peakVisits] = [...hours].sort((a, b) => b[1] - a[1] || a[0] - b[0])[0] ?? [];
   const peak = peakHour === undefined || visits.length < 3 ? null : { hour: peakHour, visits: peakVisits! };
-
-  // What stands out: a species seen for the first time, otherwise a group, otherwise the most frequent.
-  const rank = [...counts].sort((a, b) => b[1] - a[1]);
-  const newcomers = rank.flatMap(([id]) => {
-    const first = data.species.find(item => item.id === id)?.firstSeenAt;
-    return first && inWindow(first, window.from, end) ? [{ id, name: names.get(id)! }] : [];
-  });
-  // The largest group of one species.
-  const biggest = visits
-    .flatMap(visit => visit.species)
-    .reduce<{ id: number; birds: number } | null>(
-      (best, item) => (item.birds > (best?.birds ?? 1) ? item : best),
-      null,
-    );
-  const [topId, topVisits] = rank[0] ?? [];
-  const highlight: SummaryHighlight | null = newcomers.length
-    ? { kind: 'new', species: newcomers }
-    : biggest
-      ? { kind: 'group', speciesId: biggest.id, name: names.get(biggest.id)!, birds: biggest.birds }
-      : topId === undefined
-        ? null
-        : { kind: 'top', speciesId: topId, name: names.get(topId)!, visits: topVisits! };
 
   const hoursOfWeather = data.weather.filter(hour => inWindow(hour.time, new Date(window.from.getTime() - HOUR), end));
   const temperatures = hoursOfWeather.flatMap(hour => (hour.temperature === null ? [] : [hour.temperature]));
@@ -256,13 +258,13 @@ export const summarizeDay = (
     species: counts.size,
     previousVisits: previousCount || null,
     peak,
-    highlight,
+    highlight: highlightOf(data.species, visits, window.from),
     weather,
   };
 };
 
 /** What stands out in a day, as a title, in the language of `t`. */
-export const dayHeadline = ({ visits, highlight }: DaySummary, t: Translate) => {
+export const dayHeadline = ({ visits, highlight }: Pick<DaySummary, 'visits' | 'highlight'>, t: Translate) => {
   if (!visits) return t('summary.none');
   if (highlight?.kind === 'new') {
     return highlight.species.length === 1
