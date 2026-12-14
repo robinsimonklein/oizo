@@ -19,7 +19,13 @@
 
       <template v-if="sun">
         <!-- Where the sun was on its course that day, when the site is placed; otherwise said in words. -->
-        <SunArc v-if="day" :sunrise="day.sunrise" :sunset="day.sunset" :at="new Date(at)">
+        <SunArc
+          v-if="day && place"
+          :sunrise="day.sunrise"
+          :sunset="day.sunset"
+          :at="new Date(at)"
+          :altitude="sunAltitude(new Date(at), place.latitude, place.longitude)"
+        >
           {{ sunMomentLabel(sun) }}
         </SunArc>
         <p v-else class="text-default flex items-center gap-2 text-sm">

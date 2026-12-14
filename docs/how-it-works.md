@@ -184,7 +184,11 @@ headcount and the best image of each species. The overall peak adds up the visit
 The home page has two parts. "Right now": the camera of the selected site (otherwise the most recently active one),
 with the visit in progress or the time since the last one written over it, and next to it the site's conditions: the
 sky as a colored icon (Meteocons), the current quarter hour's temperature, wind and humidity, the rain since midnight,
-and the sun on its arc with the time left before it sets or rises. Without a position there are no conditions.
+and the sun on its arc with the time left before it sets or rises. Around sunrise and sunset the sky lights up behind
+the arc, from the horizon and around the sun, with colors that follow its actual height (`suncalc`): an ember glow
+under a night blue in twilight, amber then gold under a day blue while it is low, with a touch of rose in between
+(more at dawn than at dusk), nothing at night or once it is 10° high. Every fade follows a smooth curve, since the eye sees a line where a linear one stops. The
+visit page draws its sun the same way, at the moment the visit began. Without a position there are no conditions.
 
 "The day" goes from dawn to dusk (civil twilight: it is light enough for birds a while before sunrise and after
 sunset), from midnight to midnight without a position; until dawn it is still the day before. All sites count together

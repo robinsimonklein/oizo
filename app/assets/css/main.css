@@ -34,8 +34,15 @@
   --species-5: #b9a3d6;
   --species-6: #e39aae;
   --species-other: #c3ccc0;
-  /* The sun on its course. */
+  /* The sun on its course, deeper near the horizon, and the light of the sky at dawn and dusk. */
   --sun: #efb23e;
+  --sun-low: #ec8a45;
+  --sky-night: #8ea4dc;
+  --sky-blue: #9cc4ec;
+  --sky-rose: #f0a0b6;
+  --sky-ember: #ef8658;
+  --sky-amber: #f5a44c;
+  --sky-gold: #f4c95a;
 }
 
 .dark {
@@ -54,6 +61,12 @@
   --ui-text-dimmed: #5f6e64;
   --ui-text-inverted: #0b100d;
   --ui-warning: #f6b89a;
+  --sky-night: #233770;
+  --sky-blue: #285a94;
+  --sky-rose: #a4466f;
+  --sky-ember: #c2522c;
+  --sky-amber: #cf7a26;
+  --sky-gold: #c99626;
 }
 
 /* Text of a task in progress (identification…): a shimmer runs across it. */

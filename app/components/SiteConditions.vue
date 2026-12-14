@@ -32,6 +32,7 @@
       :sunrise="sun.sunrise"
       :sunset="sun.sunset"
       :at="now"
+      :altitude="sunAltitude(now, site.latitude, site.longitude)"
       :class="{ 'border-default border-t pt-4': weather }"
     >
       {{ sun.next }}
