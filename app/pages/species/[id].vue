@@ -17,7 +17,7 @@
       <UAlert v-if="error" color="error" variant="subtle" :title="t('species.detailLoadFailed')" />
 
       <div v-else-if="species" class="space-y-8">
-        <!-- A profile: its portrait at the size its crop has, round as in the species list, its names beside it. -->
+        <!-- A profile: its portrait, round as in the species list, its names beside it. -->
         <section class="space-y-4">
           <div class="flex items-center gap-4">
             <div

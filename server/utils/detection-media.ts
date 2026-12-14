@@ -5,7 +5,6 @@ import type { detectionTable } from '../database/schema';
 import { fetchBirdImage } from './crop';
 import { pickFormat, pickWidth, resizeMedia } from './image';
 import { relayFrigate } from './media';
-import { CROP_HEIGHT } from './media-copy';
 import {
   clipPath,
   DETECTION_IMAGES,
@@ -54,12 +53,13 @@ export const serveDetectionImage = async (event: H3Event, detection: DetectionRo
     return serveFile(path!, type, null, cache);
   }
 
-  // Cropped here on the bird's box once it is known, as when it is copied.
+  // Cropped here on the bird's box once it is known, as when it is copied: at the width asked (the crop is square), as
+  // it is not resized from the cache yet.
   const { frigateUrl } = getSettings();
   if (image === 'crop.jpg' && detection.box && frigateUrl) {
     const frame = { box: detection.box, snapshotAt: detection.snapshotAt };
     const response = await fetchBirdImage(frigateUrl, detection, frame, {
-      height: CROP_HEIGHT,
+      height: pickWidth(event.url.searchParams.get('w')) ?? undefined,
       timeout: 10_000,
     }).catch(() => null);
     if (response?.ok) {

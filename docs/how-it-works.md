@@ -321,24 +321,25 @@ on failure; it does not even try on Safari, which shows no picture. The badge of
 ## Media
 
 Frigate is only an intermediary and purges its events: every minute, the application copies (`server/tasks/media.ts`)
-the three images of each finished detection (full frame, crop, thumbnail, 100 to 150 KB in total) and the video of each
-visit finished for 2 min (a few MB; copied again if the visit is merged or split). They are served from this storage,
-and from Frigate while they are not copied yet. Detections that still exist in Frigate at first startup are caught up
-the same way.
+the three images of each finished detection (full frame, crop, thumbnail, 50 to 350 KB in total, depending on how close
+the bird is) and the video of each visit finished for 2 min (a few MB; copied again if the visit is merged or split).
+They are served from this storage, and from Frigate while they are not copied yet. Detections that still exist in
+Frigate at first startup are caught up the same way.
 
 **The crop** (`crop.jpg`) is cut as for identification (see "Species identification"), from the recording's frame when
-it can be had, and kept up to 480 pixels high: only as large as the bird is in that frame, never enlarged. Lists ask for
-it reduced (`?w=320`). Once copied, it gets a score as a portrait (`detection.photo_score`,
-`server/utils/photo-score.ts`): its sharpness around the bird once brought to the size a portrait is shown at (so a
-small crop, enlarged, scores low), halved for an image without color (infrared). Crops copied before the score existed
-are scored by the same task, 300 a run. A species' images (its portrait in the lists, the top of its page, its gallery)
-are those of its birds surely of the species first (set by hand, or above the "to review" threshold), then the best
-scored, then the best recognized; an image pinned by hand comes first. The species page shows its portrait round and at
-about the size of the crop, beside its names, rather than stretched across the page.
+it can be had, and kept at that frame's resolution: as large as the bird is in it (up to 1080 pixels on a 1080p
+recording, three times what a 640×360 detection stream gives), never enlarged. Lists ask for it reduced (`?w=320`),
+resized once then kept in the cache; before it is copied, it is cut at the width asked. Once copied, it gets a score as
+a portrait (`detection.photo_score`, `server/utils/photo-score.ts`): its sharpness around the bird once brought to the
+size a portrait is shown at (so a small crop, enlarged, scores low), halved for an image without color (infrared). Crops
+copied before the score existed are scored by the same task, 300 a run. A species' images (its portrait in the lists,
+the top of its page, its gallery) are those of its birds surely of the species first (set by hand, or above the "to
+review" threshold), then the best scored, then the best recognized; an image pinned by hand comes first. The species
+page shows its portrait round, beside its names, rather than stretched across the page.
 
 Folder: `media/` next to the database (so in `/data`), or `OIZO_MEDIA_DIR` for another volume (see "Data"). Settings >
 Retention and storage: video copying, retention (30 days by default, except favorites and confirmed visits), and size
-used. Images follow the retention of visits. Order of magnitude: 100 detections a day, 10 to 15 MB of images; ~1 MB per
+used. Images follow the retention of visits. Order of magnitude: 100 detections a day, 10 to 20 MB of images; ~1 MB per
 10 s video visit, so ~30 GB for 30 days at 1,000 visits a day.
 
 **Optimized images**: Nuxt Image (`oizo` provider, `app/providers/oizo.ts`) requests

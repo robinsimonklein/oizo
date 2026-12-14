@@ -21,12 +21,6 @@ const FRIGATE_IMAGES = {
   'snapshot.jpg': 'snapshot.jpg',
   'thumbnail.webp': 'thumbnail.webp',
 } as const;
-/**
- * Height of `crop.jpg` at most, which illustrates a species (a portrait, its gallery). It is only as large as the bird
- * in the frame it is cut from: the recording's, when it can be had, often has several times the pixels of the snapshot.
- */
-export const CROP_HEIGHT = 480;
-
 const fetchFrigate = (frigateUrl: string, path: string, timeout: number) =>
   fetch(frigateEndpoint(frigateUrl, path), { signal: AbortSignal.timeout(timeout) }).catch(() => null);
 
@@ -63,9 +57,11 @@ export const copyDetectionImages = async (frigateUrl: string) => {
         outcome = 'gone';
         break;
       }
+      // The crop is kept as large as the bird is in its frame: the recording's, when it can be had, often has several
+      // times the pixels of the snapshot. Lists ask for it reduced (`?w=`), resized once then kept in the cache.
       const response =
         image === 'crop.jpg'
-          ? await fetchBirdImage(frigateUrl, detection, frame, { height: CROP_HEIGHT }).catch((error: unknown) =>
+          ? await fetchBirdImage(frigateUrl, detection, frame).catch((error: unknown) =>
               Response.json({ error: String(error) }, { status: 500 }),
             )
           : await fetchFrigate(frigateUrl, `api/events/${id}/${FRIGATE_IMAGES[image]}`, 30_000);

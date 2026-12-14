@@ -72,7 +72,7 @@ describe('visit review', () => {
     // Each bird shown, to tell them apart.
     expect(review.findAll('button[aria-label="Play from this bird’s arrival"]')).toHaveLength(2);
     // The picture of the species, taken here.
-    expect(review.find('img[src="/api/detections/reference/crop.jpg"]').exists()).toBe(true);
+    expect(review.find('img[src="/api/detections/reference/crop.jpg?w=640&f=webp"]').exists()).toBe(true);
     // Alone to review: nothing to go through.
     expect(review.find('nav').exists()).toBe(false);
   });
