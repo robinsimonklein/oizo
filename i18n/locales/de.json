@@ -353,6 +353,7 @@
     "atFeeder": "An der Futterstelle",
     "feedingNote": "Niemals Brot oder Milch.",
     "favoriteHours": "Lieblingszeiten",
+    "monthGridCaption": "Besuche nach Monat und Uhrzeit",
     "gallery": "Galerie",
     "seeVisit": "Besuch ansehen",
     "unpin": "Nicht mehr als Bild verwenden",
@@ -719,7 +720,6 @@
     }
   },
   "stats": {
-    "weekGridCaption": "Besuche nach Wochentag und Uhrzeit",
     "loadFailed": "Die Statistik konnte nicht geladen werden.",
     "empty": "Keine Besuche in diesem Zeitraum.",
     "visitsPerDay": "Besuche pro Tag",

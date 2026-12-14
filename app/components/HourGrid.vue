@@ -43,7 +43,7 @@
 </template>
 
 <script setup lang="ts">
-// Rows of clock hours, one per weekday or per species; `from` and `to` keep only some of the 24 (`to` excluded).
+// Rows of clock hours, one per month or per species; `from` and `to` keep only some of the 24 (`to` excluded).
 const { formatHour } = useFormat();
 const props = withDefaults(
   defineProps<{

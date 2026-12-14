@@ -112,14 +112,19 @@ export const periodSun = (from: Date, to: Date, latitude: number, longitude: num
 
 /**
  * The clock hours worth drawing, `from` included and `to` excluded: an hour before the first arrival (or sunrise) to an
- * hour after the last one (or sunset). The whole day without any visit.
+ * hour after the last one (or sunset), widened around them to `least` hours. The whole day without any visit.
  */
-export const hourRange = (counts: number[], sun: { sunrise: number; sunset: number } | null) => {
+export const hourRange = (counts: number[], sun: { sunrise: number; sunset: number } | null, least = 0) => {
   const busy = counts.flatMap((count, hour) => (count ? [hour] : []));
   if (!busy.length) return { from: 0, to: 24 };
   const first = Math.min(busy[0]!, ...(sun ? [Math.floor(sun.sunrise)] : []));
   const last = Math.max(busy.at(-1)!, ...(sun ? [Math.floor(sun.sunset)] : []));
-  return { from: Math.max(0, first - 1), to: Math.min(24, last + 2) };
+  const from = Math.max(0, first - 1);
+  const to = Math.min(24, last + 2);
+  const length = Math.min(24, Math.max(least, to - from));
+  // Widened on both sides, then kept within the day.
+  const start = Math.min(Math.max(0, from - Math.floor((length - (to - from)) / 2)), 24 - length);
+  return { from: start, to: start + length };
 };
 
 /** One hour of a site's weather. */
@@ -189,14 +194,17 @@ export const visitsPerHour = (visits: StatsVisit[]) => {
   return hours;
 };
 
-/** 7 days (Monday first) × 24 hours. */
-export const weekHourGrid = (visits: { startedAt: string }[]) => {
-  const grid = Array.from({ length: 7 }, () => Array.from({ length: 24 }, () => 0));
+/**
+ * Visits by month and clock hour, January first, only the months with some: birds keep no week, but their day follows
+ * the light, later in winter, earlier in spring. The years add up.
+ */
+export const monthHourGrid = (visits: { startedAt: string }[]) => {
+  const grid = Array.from({ length: 12 }, () => Array.from({ length: 24 }, () => 0));
   for (const { startedAt } of visits) {
     const date = new Date(startedAt);
-    grid[(date.getDay() + 6) % 7]![date.getHours()]!++;
+    grid[date.getMonth()]![date.getHours()]!++;
   }
-  return grid;
+  return grid.flatMap((values, month) => (values.some(Boolean) ? [{ month, values }] : []));
 };
 
 /** Species by number of visits, then by time of presence. */

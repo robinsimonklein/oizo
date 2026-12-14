@@ -96,7 +96,7 @@
 
         <section class="space-y-2">
           <h3 class="text-highlighted text-sm font-medium">{{ t('species.favoriteHours') }}</h3>
-          <WeekHourGrid :grid="weekHourGrid(species.history)" />
+          <MonthHourGrid :grid="monthHourGrid(species.history)" />
         </section>
 
         <!-- After what was seen here: what GBIF says of the sector, then of the species in general. -->
