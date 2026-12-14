@@ -44,6 +44,8 @@ describe('copie des images', () => {
     expect(existsSync(detectionImagePath('1796747146.080924-abc', 'crop.jpg')!)).toBe(true);
     expect(existsSync(detectionImagePath('1796747146.080924-abc', 'thumbnail.webp')!)).toBe(true);
     expect(detections()[0]!.mediaSavedAt).toBeInstanceOf(Date);
+    // Scored as it is copied: here, Frigate's fake crop is no image.
+    expect(detections()[0]!.photoScore).toBe(0);
 
     expect(await copyDetectionImages('http://frigate.test:5000')).toBe(0);
     // The event (for the bird's box), then the three images.

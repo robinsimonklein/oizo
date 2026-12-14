@@ -14,7 +14,7 @@ export const useFormat = () => {
     formatShortDay: (date: string | Date) => formatShortDay(locale.value, date),
     formatDayRange: (from: string | Date, to: string | Date) => formatDayRange(locale.value, from, to),
     formatMonth: (date: string | Date) => formatMonth(locale.value, date),
-    weekdayNames: () => weekdayNames(locale.value),
+    monthNames: () => monthNames(locale.value),
     formatDuration: (from: string | Date, to: string | Date) => formatDuration(locale.value, from, to),
     formatPresence: (milliseconds: number) => formatPresence(locale.value, milliseconds),
     formatGap: (minutes: number) => formatGap(locale.value, minutes),

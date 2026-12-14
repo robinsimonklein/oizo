@@ -106,10 +106,18 @@ const RECORDING_MARGIN = 0.3;
  * for a bird to have moved out of its box.
  */
 const SHIFTS = [0, -500, -1000];
+/** Tried next when none of the shifts above shows the bird: half a second is enough for it to hop or fly off. */
+const HALF_SHIFTS = [-250, -750];
 /** Likeness of the bird's surroundings in the recording and in the snapshot above which they are the same frame. */
 const SAME_FRAME = 0.95;
 /** Above this, no need to try another shift. */
 const CLEARLY_SAME = 0.98;
+/**
+ * Share of the colors of the bird's box found again in the recording above which the bird is still there. Measured on a
+ * feeder camera, rain drops on the lens included: 0.95 to 0.98 when it is, even moved a little, 0.54 to 0.88 when it is
+ * gone.
+ */
+const SAME_BIRD = 0.92;
 
 // The shift found last for each camera, in milliseconds.
 const recordingShifts = new Map<number, number>();
@@ -138,10 +146,61 @@ export const likeness = async (a: Buffer, b: Buffer, box: Box) => {
   return first.reduce((sum, value, index) => sum + value * second[index]!, 0) / first.length;
 };
 
+// The colors inside the box, in a few levels per channel: the share of its pixels in each cell.
+const LEVELS = 6;
+const colorsOf = async (image: Buffer, [x, y, w, h]: Box) => {
+  const { width, height } = await sharp(image).metadata();
+  if (!width || !height) throw new Error('Unreadable image');
+  const left = Math.min(Math.floor(x * width), width - 1);
+  const top = Math.min(Math.floor(y * height), height - 1);
+  const pixels = await sharp(image)
+    .extract({
+      left,
+      top,
+      width: Math.max(1, Math.min(Math.round(w * width), width - left)),
+      height: Math.max(1, Math.min(Math.round(h * height), height - top)),
+    })
+    .resize(PATCH * 2, PATCH * 2, { fit: 'fill' })
+    .removeAlpha()
+    .toColourspace('srgb')
+    .raw()
+    .toBuffer();
+  // Each pixel shared between the two nearest levels of each channel: a flat color near the edge of a level, a little
+  // brighter in one frame, does not change cell.
+  const levels = (value: number) => {
+    const position = (value * (LEVELS - 1)) / 255;
+    const low = Math.min(Math.floor(position), LEVELS - 2);
+    return [
+      [low, low + 1 - position],
+      [low + 1, position - low],
+    ] as const;
+  };
+  const shares = new Array<number>(LEVELS ** 3).fill(0);
+  const weight = 3 / pixels.length;
+  for (let i = 0; i < pixels.length; i += 3) {
+    const [red, green, blue] = [levels(pixels[i]!), levels(pixels[i + 1]!), levels(pixels[i + 2]!)];
+    for (const [r, wr] of red)
+      for (const [g, wg] of green)
+        for (const [b, wb] of blue) shares[(r * LEVELS + g) * LEVELS + b]! += wr * wg * wb * weight;
+  }
+  return shares;
+};
+
+/**
+ * Share of the colors of a box in one frame found again in the other, from 0 to 1: whether the bird is still in it,
+ * wherever it moved within it. The likeness around the box cannot tell: the background, which does not move, makes
+ * most of it, and a bird gone from a frame (blurred in flight, as bright as the grass behind it) can leave it above
+ * 0.99. Its colors are missing. Exported for tests.
+ */
+export const colorLikeness = async (a: Buffer, b: Buffer, box: Box) => {
+  const [first, second] = await Promise.all([colorsOf(a, box), colorsOf(b, box)]);
+  return first.reduce((sum, share, index) => sum + Math.min(share, second[index]!), 0);
+};
+
 /**
  * The recording frame that is the snapshot's, at the record stream's resolution (often several times the detection
- * stream's): the frames around the snapshot's time are compared with the snapshot around the bird. `undefined` when
- * none is: the snapshot will do.
+ * stream's): the frames around the snapshot's time are compared with the snapshot, around the bird and on the bird's
+ * own colors. `undefined` when none is: the snapshot will do.
  */
 const matchingRecording = async (
   frigateUrl: string,
@@ -154,23 +213,28 @@ const matchingRecording = async (
   const known = recordingShifts.get(camera.id);
   // The shift found last for the camera first: it usually still holds, and one frame is enough.
   const shifts = [...new Set([...(known === undefined ? [] : [known]), ...SHIFTS])];
+  const rounds = [shifts, HALF_SHIFTS.filter(shift => !shifts.includes(shift))];
   let best: { shift: number; image: Buffer; score: number } | undefined;
-  for (const shift of shifts) {
-    // Extracting a frame from a recording can take a while: without it, the snapshot will do.
-    const response = await fetch(
-      frigateEndpoint(frigateUrl, recordingPath(camera.name, snapshotAt.getTime() + shift)),
-      {
-        signal: AbortSignal.timeout(Math.min(timeout, 15_000)),
-      },
-    ).catch(() => null);
-    // A frame that cannot be had ends the search: one found before still counts.
-    if (!response?.ok) break;
-    const image = Buffer.from(await response.arrayBuffer());
-    const score = await likeness(snapshot, image, box).catch(() => -1);
-    if (!best || score > best.score) best = { shift, image, score };
-    if (score >= CLEARLY_SAME) break;
+  search: for (const round of rounds) {
+    for (const shift of round) {
+      // Extracting a frame from a recording can take a while: without it, the snapshot will do.
+      const response = await fetch(
+        frigateEndpoint(frigateUrl, recordingPath(camera.name, snapshotAt.getTime() + shift)),
+        { signal: AbortSignal.timeout(Math.min(timeout, 15_000)) },
+      ).catch(() => null);
+      // A frame that cannot be had ends the search: one found before still counts.
+      if (!response?.ok) break search;
+      const image = Buffer.from(await response.arrayBuffer());
+      const score = await likeness(snapshot, image, box).catch(() => -1);
+      if (score < SAME_FRAME) continue;
+      // The same place, but the bird may have left it.
+      if ((await colorLikeness(snapshot, image, box).catch(() => 0)) < SAME_BIRD) continue;
+      if (!best || score > best.score) best = { shift, image, score };
+      if (score >= CLEARLY_SAME) break search;
+    }
+    if (best) break;
   }
-  if (!best || best.score < SAME_FRAME) return undefined;
+  if (!best) return undefined;
   recordingShifts.set(camera.id, best.shift);
   return best.image;
 };

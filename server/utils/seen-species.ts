@@ -1,4 +1,4 @@
-import { and, count, desc, eq, isNotNull, max, min, sum } from 'drizzle-orm';
+import { and, count, desc, eq, gte, isNotNull, max, min, or, sum } from 'drizzle-orm';
 import { DEFAULT_LOCALE, type Locale } from '../../shared/utils/locale';
 import { periodStart } from '../../shared/utils/stats';
 import type { SeenSpecies, SpeciesDetail, SpeciesHabits, SpeciesRarity } from '../../shared/utils/species';
@@ -13,7 +13,10 @@ import { monthlyPresence, seenSpeciesRarity, siteNames } from './seasonal-rarity
 
 const GALLERY_SIZE = 12;
 
-// A species' images, from best recognized to least.
+/**
+ * A species' images, best first: those of birds surely of the species (set by hand, or recognized above the threshold),
+ * then the others, each from the best photo to the worst (`photo-score.ts`), then from the best recognized to the least.
+ */
 export const speciesImages = (speciesId: number, limit: number, siteId?: number) =>
   useDrizzle()
     .select({ detectionId: detectionTable.id, visitId: detectionTable.visitId })
@@ -26,7 +29,13 @@ export const speciesImages = (speciesId: number, limit: number, siteId?: number)
         eq(detectionTable.hasSnapshot, true),
       ),
     )
-    .orderBy(desc(detectionTable.speciesScore), desc(detectionTable.score))
+    .orderBy(
+      desc(or(isNotNull(detectionTable.reviewedAt), gte(detectionTable.speciesScore, getSettings().sureSpeciesScore))!),
+      // A crop not scored yet comes after the others (SQLite puts empty values last when descending).
+      desc(detectionTable.photoScore),
+      desc(detectionTable.speciesScore),
+      desc(detectionTable.score),
+    )
     .limit(limit)
     .all() as SpeciesDetail['gallery'];
 
@@ -37,7 +46,7 @@ const pinnedImage = (detectionId: string) =>
     .where(eq(detectionTable.id, detectionId))
     .get() as SpeciesDetail['gallery'][number] | undefined;
 
-/** A species' image: the pinned one if it still exists, otherwise the best recognized. */
+/** A species' image: the pinned one if it still exists, otherwise its best (`speciesImages`). */
 export const coverOf = (speciesId: number, siteId?: number) => {
   const db = useDrizzle();
   const pinned = db
@@ -134,7 +143,7 @@ export const findSeenSpecies = (
       .where(eq(speciesTable.id, speciesId))
       .get()?.id ?? null;
   const gallery = speciesImages(speciesId, GALLERY_SIZE, siteId);
-  // The pinned image stays in the gallery, even if it is no longer among the best recognized.
+  // The pinned image stays in the gallery, even if it is no longer among the best.
   const pinned = pinnedId && !gallery.some(image => image.detectionId === pinnedId) ? pinnedImage(pinnedId) : null;
   return {
     ...species,

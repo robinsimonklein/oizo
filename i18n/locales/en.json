@@ -353,6 +353,7 @@
     "atFeeder": "At the feeder",
     "feedingNote": "Never bread or milk.",
     "favoriteHours": "Favorite hours",
+    "monthGridCaption": "Visits by month and hour",
     "gallery": "Gallery",
     "seeVisit": "See the visit",
     "unpin": "Stop using as the image",
@@ -719,7 +720,6 @@
     }
   },
   "stats": {
-    "weekGridCaption": "Visits by weekday and hour",
     "loadFailed": "Could not load the statistics.",
     "empty": "No visits in this period.",
     "visitsPerDay": "Visits per day",

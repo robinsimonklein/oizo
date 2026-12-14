@@ -6,6 +6,7 @@ import { detectionFrame, fetchBirdImage } from './crop';
 import { useDrizzle } from './drizzle';
 import { frigateEndpoint } from './frigate';
 import { clipPath, DETECTION_IMAGES, detectionImagePath, saveResponse } from './media-store';
+import { cropScore } from './photo-score';
 import { getSettings } from './settings';
 
 const logger = consola.withTag('media');
@@ -20,9 +21,6 @@ const FRIGATE_IMAGES = {
   'snapshot.jpg': 'snapshot.jpg',
   'thumbnail.webp': 'thumbnail.webp',
 } as const;
-/** Height of `crop.jpg`, which illustrates a species. */
-export const CROP_HEIGHT = 240;
-
 const fetchFrigate = (frigateUrl: string, path: string, timeout: number) =>
   fetch(frigateEndpoint(frigateUrl, path), { signal: AbortSignal.timeout(timeout) }).catch(() => null);
 
@@ -59,9 +57,11 @@ export const copyDetectionImages = async (frigateUrl: string) => {
         outcome = 'gone';
         break;
       }
+      // The crop is kept as large as the bird is in its frame: the recording's, when it can be had, often has several
+      // times the pixels of the snapshot. Lists ask for it reduced (`?w=`), resized once then kept in the cache.
       const response =
         image === 'crop.jpg'
-          ? await fetchBirdImage(frigateUrl, detection, frame, { height: CROP_HEIGHT }).catch((error: unknown) =>
+          ? await fetchBirdImage(frigateUrl, detection, frame).catch((error: unknown) =>
               Response.json({ error: String(error) }, { status: 500 }),
             )
           : await fetchFrigate(frigateUrl, `api/events/${id}/${FRIGATE_IMAGES[image]}`, 30_000);
@@ -88,7 +88,7 @@ export const copyDetectionImages = async (frigateUrl: string) => {
     db.update(detectionTable)
       .set(
         outcome === 'saved'
-          ? { mediaSavedAt: new Date() }
+          ? { mediaSavedAt: new Date(), photoScore: await cropScore(detection.id) }
           : {
               mediaAttempts: outcome === 'gone' ? MAX_MEDIA_ATTEMPTS : sql`${detectionTable.mediaAttempts} + 1`,
             },

@@ -43,6 +43,8 @@ const { data: extras } = useFetch<SpeciesExtras>(() => `/api/species/${props.spe
 });
 
 const source = computed(() =>
-  props.detectionId ? `/api/detections/${props.detectionId}/crop.jpg` : (extras.value?.info?.imageUrl ?? null),
+  props.detectionId
+    ? `/api/detections/${props.detectionId}/crop.jpg?w=640&f=webp`
+    : (extras.value?.info?.imageUrl ?? null),
 );
 </script>

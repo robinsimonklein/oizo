@@ -107,9 +107,13 @@ detection frame, so birds side by side would all be identified on the same pictu
 the same frame taken from the recording, at the record stream's resolution
 (`/api/{camera}/recordings/{time}/snapshot.jpg`) when Frigate gives the snapshot's time (`data.snapshot_frame_time`,
 Frigate 0.17 and later, kept in `detection.snapshot_at`). The recording's clock is not quite the detection stream's
-(often half a second late), enough for a bird to have left its box: the frames around that time are compared with the
-snapshot around the bird, and one is only used if it matches. The shift found is remembered per camera and tried first.
-Without a box, Frigate's crop is used. The English (IOC) name and the score are written as a sub-label in Frigate, whatever the language of the
+(often half a second late), enough for a bird to have left its box: the frames around that time (every half second,
+then every quarter if none matches) are compared with the snapshot, and one is only used if it passes two checks: the
+grey likeness of the square around the bird (the same place), and the share of the box's colors found again (the bird
+itself). The first alone is not enough: the background, which does not move, makes most of it, and a bird that flew
+off, blurred and as bright as the grass behind it, left a frame 0.99 alike. Its colors went with it: 0.95 to 0.98 of
+the box's colors are found again when the bird is there, even moved a little or behind rain drops, 0.54 to 0.88 when it
+is gone. The shift found is remembered per camera and tried first. Without a box, Frigate's crop is used. The English (IOC) name and the score are written as a sub-label in Frigate, whatever the language of the
 interface.
 
 **The model** is downloaded from the wizard or Settings > Identification and visits (114 MB), into `models/birds.onnx`
@@ -316,16 +320,27 @@ on failure; it does not even try on Safari, which shows no picture. The badge of
 
 ## Media
 
-Frigate is only an intermediary and purges its events: every minute, the application copies
-(`server/tasks/media.ts`) the three images of each finished detection (full frame, crop, thumbnail, ~100 KB in total)
-and the video of each visit finished for 2 min (a few MB; copied again if the visit is merged or split). They are
-served from this storage, and from Frigate while they are not copied yet. Detections that still exist in Frigate at
-first startup are caught up the same way.
+Frigate is only an intermediary and purges its events: every minute, the application copies (`server/tasks/media.ts`)
+the three images of each finished detection (full frame, crop, thumbnail, 50 to 350 KB in total, depending on how close
+the bird is) and the video of each visit finished for 2 min (a few MB; copied again if the visit is merged or split).
+They are served from this storage, and from Frigate while they are not copied yet. Detections that still exist in
+Frigate at first startup are caught up the same way.
+
+**The crop** (`crop.jpg`) is cut as for identification (see "Species identification"), from the recording's frame when
+it can be had, and kept at that frame's resolution: as large as the bird is in it (up to 1080 pixels on a 1080p
+recording, three times what a 640×360 detection stream gives), never enlarged. Lists ask for it reduced (`?w=320`),
+resized once then kept in the cache; before it is copied, it is cut at the width asked. Once copied, it gets a score as
+a portrait (`detection.photo_score`, `server/utils/photo-score.ts`): its sharpness around the bird once brought to the
+size a portrait is shown at (so a small crop, enlarged, scores low), halved for an image without color (infrared). Crops
+copied before the score existed are scored by the same task, 300 a run. A species' images (its portrait in the lists,
+the top of its page, its gallery) are those of its birds surely of the species first (set by hand, or above the "to
+review" threshold), then the best scored, then the best recognized; an image pinned by hand comes first. The species
+page shows its portrait large and round at its top, its names under it, rather than stretched across the page.
 
 Folder: `media/` next to the database (so in `/data`), or `OIZO_MEDIA_DIR` for another volume (see "Data"). Settings >
 Retention and storage: video copying, retention (30 days by default, except favorites and confirmed visits), and size
-used. Images follow the retention of visits. Order of magnitude: 100 detections a day, ~10 MB of images; ~1 MB per 10 s
-video visit, so ~30 GB for 30 days at 1,000 visits a day.
+used. Images follow the retention of visits. Order of magnitude: 100 detections a day, 10 to 20 MB of images; ~1 MB per
+10 s video visit, so ~30 GB for 30 days at 1,000 visits a day.
 
 **Optimized images**: Nuxt Image (`oizo` provider, `app/providers/oizo.ts`) requests
 `/api/detections/:id/snapshot.jpg?w=640&f=webp`, and the endpoint resizes with IPX/sharp (`server/utils/image.ts`) from

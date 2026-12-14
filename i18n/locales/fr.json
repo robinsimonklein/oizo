@@ -353,6 +353,7 @@
     "atFeeder": "À la mangeoire",
     "feedingNote": "Jamais de pain ni de lait.",
     "favoriteHours": "Horaires favoris",
+    "monthGridCaption": "Visites par mois et par heure",
     "gallery": "Galerie",
     "seeVisit": "Voir la visite",
     "unpin": "Ne plus utiliser comme image",
@@ -719,7 +720,6 @@
     }
   },
   "stats": {
-    "weekGridCaption": "Visites par jour de la semaine et par heure",
     "loadFailed": "Impossible de charger les statistiques.",
     "empty": "Aucune visite sur cette période.",
     "visitsPerDay": "Visites par jour",

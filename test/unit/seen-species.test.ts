@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { speciesTable } from '../../server/database/schema';
+import { detectionTable, speciesTable } from '../../server/database/schema';
 import { useDrizzle } from '../../server/utils/drizzle';
 import { ingestDetection } from '../../server/utils/ingest';
 import { findSeenSpecies, listSeenSpecies, speciesHabits } from '../../server/utils/seen-species';
@@ -49,6 +49,19 @@ describe('carnet', () => {
 
     expect(species?.history).toHaveLength(2);
     expect(species?.gallery.map(image => image.detectionId)).toEqual(['b', 'a']);
+  });
+
+  it('montre d’abord les meilleures photos des oiseaux sûrs', () => {
+    seen('e', 1500, 'Eurasian magpie', 0.4);
+    const score = (id: string, photoScore: number) =>
+      useDrizzle().update(detectionTable).set({ photoScore }).where(eq(detectionTable.id, id)).run();
+    score('a', 30);
+    score('b', 10);
+    // The best photo, but the bird may be another species.
+    score('e', 50);
+
+    expect(findSeenSpecies(idOf('Eurasian magpie'))?.gallery.map(image => image.detectionId)).toEqual(['a', 'b', 'e']);
+    expect(listSeenSpecies()[0]?.coverId).toBe('a');
   });
 
   it('ignore une espèce jamais venue', () => {

@@ -20,7 +20,7 @@ const dayFormat = memo(intl => new Intl.DateTimeFormat(intl, { weekday: 'long', 
 const shortDayFormat = memo(intl => new Intl.DateTimeFormat(intl, { day: 'numeric', month: 'short' }));
 const monthFormat = memo(intl => new Intl.DateTimeFormat(intl, { month: 'long' }));
 const dayMonthFormat = memo(intl => new Intl.DateTimeFormat(intl, { day: 'numeric', month: 'long' }));
-const weekdayFormat = memo(intl => new Intl.DateTimeFormat(intl, { weekday: 'short' }));
+const shortMonthFormat = memo(intl => new Intl.DateTimeFormat(intl, { month: 'short' }));
 const relativeFormat = memo(intl => new Intl.RelativeTimeFormat(intl, { numeric: 'auto' }));
 const collator = memo(intl => new Intl.Collator(intl, { sensitivity: 'base' }));
 
@@ -68,10 +68,9 @@ export const formatShortDay = (locale: Locale, date: string | Date) => shortDayF
 export const formatDayRange = (locale: Locale, from: string | Date, to: string | Date) =>
   dayMonthFormat(locale).formatRange(new Date(from), new Date(to));
 
-/** Short weekday names, Monday first. */
-export const weekdayNames = (locale: Locale) =>
-  // 1 January 2024 was a Monday.
-  Array.from({ length: 7 }, (_, index) => capitalize(weekdayFormat(locale).format(new Date(2024, 0, 1 + index))));
+/** Short month names, January first. */
+export const monthNames = (locale: Locale) =>
+  Array.from({ length: 12 }, (_, month) => capitalize(shortMonthFormat(locale).format(new Date(2024, month, 15))));
 
 const unitFormats = new Map<string, Intl.NumberFormat>();
 const unit = (locale: Locale, name: Intl.NumberFormatOptions['unit'], options: Intl.NumberFormatOptions = {}) => {

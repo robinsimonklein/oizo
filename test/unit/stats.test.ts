@@ -15,7 +15,7 @@ import {
   topSpecies,
   visitsPerDay,
   visitsPerHour,
-  weekHourGrid,
+  monthHourGrid,
 } from '../../shared/utils/stats';
 import { plain } from '../helpers';
 
@@ -65,6 +65,14 @@ describe('heures et soleil', () => {
     expect(hourRange([1, ...Array.from({ length: 22 }, () => 0), 1], null)).toEqual({ from: 0, to: 24 });
   });
 
+  it('élargit à un nombre d’heures minimal, sans sortir de la journée', () => {
+    const at = (...hours: number[]) => Array.from({ length: 24 }, (_, hour) => (hours.includes(hour) ? 1 : 0));
+    expect(hourRange(at(9), null, 12)).toEqual({ from: 4, to: 16 });
+    expect(hourRange(at(1), null, 12)).toEqual({ from: 0, to: 12 });
+    expect(hourRange(at(22), null, 12)).toEqual({ from: 12, to: 24 });
+    expect(hourRange(at(7, 18), null, 12)).toEqual({ from: 6, to: 20 });
+  });
+
   it('fait la moyenne du lever et du coucher sur la période', () => {
     const sun = periodSun(new Date('2026-12-08T00:00:00'), new Date('2026-12-14T12:00:00'), 48.85, 2.35)!;
     // Paris in December: around 8:40 and 16:55.
@@ -99,12 +107,14 @@ describe('comptes', () => {
     expect(hours[23]).toBe(1);
   });
 
-  it('commence la semaine le lundi', () => {
-    // 7 December 2026 is a Monday.
-    const grid = weekHourGrid(visits);
+  it('range par mois et par heure, janvier d’abord, seulement les mois avec des visites', () => {
+    const grid = monthHourGrid([...visits, visit('2027-01-05T09:30:00'), visit('2025-12-20T08:05:00')]);
 
-    expect(grid[0]![8]).toBe(2);
-    expect(grid[2]![14]).toBe(1);
+    expect(grid.map(row => row.month)).toEqual([0, 11]);
+    // The years add up.
+    expect(grid[1]!.values[8]).toBe(3);
+    expect(grid[1]!.values[14]).toBe(1);
+    expect(grid[0]!.values[9]).toBe(1);
   });
 
   it('ne compte pas de présence pour une visite en cours', () => {
