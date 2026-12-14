@@ -39,7 +39,7 @@ export default defineNuxtConfig({
         // Added to the home screen, the application opens without the browser bar.
         { name: 'apple-mobile-web-app-capable', content: 'yes' },
         { name: 'apple-mobile-web-app-status-bar-style', content: 'black' },
-        { name: 'theme-color', content: '#000000' },
+        { name: 'theme-color', content: '#244331' },
         // Private instance: kept out of search engines (with `robots.txt` and the `X-Robots-Tag` header).
         { name: 'robots', content: 'noindex, nofollow' },
       ],
