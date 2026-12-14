@@ -198,6 +198,63 @@ describe('identification', () => {
     expect(requested).toContain('/api/events/c/snapshot-clean.png');
   });
 
+  it('ne recadre pas sur un enregistrement d’où l’oiseau est parti, même quand le décor y est le même', async () => {
+    // Sky and grass, and a bird as bright as the grass: in grey, a frame without it is almost the same.
+    const image = (scale: number, bird: boolean) =>
+      sharp({ create: { width: 640 * scale, height: 360 * scale, channels: 3, background: '#2e6b2e' } })
+        .composite([
+          {
+            input: { create: { width: 640 * scale, height: 180 * scale, channels: 3, background: '#d8dde2' } },
+            left: 0,
+            top: 0,
+          },
+          ...(bird
+            ? [
+                {
+                  input: { create: { width: 40 * scale, height: 30 * scale, channels: 3, background: '#7d4428' } },
+                  left: 110 * scale,
+                  top: 185 * scale,
+                },
+              ]
+            : []),
+        ])
+        .jpeg()
+        .toBuffer();
+    const [clean, empty] = await Promise.all([image(1, true), image(2, false)]);
+    const box = [100 / 640, 160 / 360, 60 / 640, 60 / 360];
+    const requested: string[] = [];
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (input: URL, init?: RequestInit) => {
+        if (init?.method === 'POST') return new Response('{}');
+        const path = input.pathname + input.search;
+        requested.push(path);
+        if (path === '/api/events/a') return Response.json({ data: { box, snapshot_frame_time: 1_765_000_000.5 } });
+        // The bird has flown off in every frame of the recording.
+        if (path.startsWith('/api/mangeoire/recordings/')) return new Response(new Uint8Array(empty));
+        if (path.endsWith('snapshot-clean.webp')) return new Response(new Uint8Array(clean));
+        return new Response('', { status: 404 });
+      }),
+    );
+    const sizes: number[] = [];
+    vi.mocked(classifyBird).mockImplementation(async picture => {
+      sizes.push((await sharp(picture).metadata()).width!);
+      return [{ index: classOf('Mésange bleue'), score: 0.9 }];
+    });
+
+    ingestDetection(detection('a', 0, 2));
+    await identifyPending();
+    // Every half second, then the quarters between them, then the clean snapshot, at its own resolution.
+    expect(requested.filter(path => path.includes('/recordings/'))).toEqual([
+      '/api/mangeoire/recordings/1765000000.5/snapshot.jpg',
+      '/api/mangeoire/recordings/1765000000/snapshot.jpg',
+      '/api/mangeoire/recordings/1764999999.5/snapshot.jpg',
+      '/api/mangeoire/recordings/1765000000.25/snapshot.jpg',
+      '/api/mangeoire/recordings/1764999999.75/snapshot.jpg',
+    ]);
+    expect(sizes[0]).toBe(Math.round(60 * 1.3));
+  });
+
   it('ne retient pas une espèce sous le seuil de 40 %', async () => {
     ingestDetection(detection('a', 0, 10));
     predict('a', 'Pie bavarde', 0.39);

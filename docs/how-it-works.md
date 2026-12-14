@@ -107,9 +107,13 @@ detection frame, so birds side by side would all be identified on the same pictu
 the same frame taken from the recording, at the record stream's resolution
 (`/api/{camera}/recordings/{time}/snapshot.jpg`) when Frigate gives the snapshot's time (`data.snapshot_frame_time`,
 Frigate 0.17 and later, kept in `detection.snapshot_at`). The recording's clock is not quite the detection stream's
-(often half a second late), enough for a bird to have left its box: the frames around that time are compared with the
-snapshot around the bird, and one is only used if it matches. The shift found is remembered per camera and tried first.
-Without a box, Frigate's crop is used. The English (IOC) name and the score are written as a sub-label in Frigate, whatever the language of the
+(often half a second late), enough for a bird to have left its box: the frames around that time (every half second,
+then every quarter if none matches) are compared with the snapshot, and one is only used if it passes two checks: the
+grey likeness of the square around the bird (the same place), and the share of the box's colors found again (the bird
+itself). The first alone is not enough: the background, which does not move, makes most of it, and a bird that flew
+off, blurred and as bright as the grass behind it, left a frame 0.99 alike. Its colors went with it: 0.95 to 0.99 of
+the box's colors are found again when the bird is there, even moved a little or behind rain drops, 0.54 to 0.88 when it
+is gone. The shift found is remembered per camera and tried first. Without a box, Frigate's crop is used. The English (IOC) name and the score are written as a sub-label in Frigate, whatever the language of the
 interface.
 
 **The model** is downloaded from the wizard or Settings > Identification and visits (114 MB), into `models/birds.onnx`

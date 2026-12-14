@@ -1,6 +1,6 @@
 import sharp from 'sharp';
 import { describe, expect, it } from 'vitest';
-import { cropToBox, likeness, squareAround } from '../../server/utils/crop';
+import { colorLikeness, cropToBox, likeness, squareAround } from '../../server/utils/crop';
 
 describe('recadrage sur l’oiseau', () => {
   it('garde un carré serré autour de la boîte, avec une marge', () => {
@@ -51,5 +51,43 @@ describe('ressemblance de deux images autour de l’oiseau', () => {
 
   it('voit que l’oiseau a bougé', async () => {
     expect(await likeness(await frame(100), await frame(130, 2), box)).toBeLessThan(0.95);
+  });
+});
+
+describe('couleurs de l’oiseau dans sa boîte', () => {
+  // Sky and grass, and a bird as bright as the grass: in grey, it hardly shows.
+  const scene = (bird: { left: number; top: number } | null, scale = 1) =>
+    sharp({ create: { width: 640 * scale, height: 360 * scale, channels: 3, background: '#2e6b2e' } })
+      .composite([
+        {
+          input: { create: { width: 640 * scale, height: 180 * scale, channels: 3, background: '#d8dde2' } },
+          left: 0,
+          top: 0,
+        },
+        ...(bird
+          ? [
+              {
+                input: { create: { width: 40 * scale, height: 30 * scale, channels: 3, background: '#7d4428' } },
+                left: bird.left * scale,
+                top: bird.top * scale,
+              },
+            ]
+          : []),
+      ])
+      .jpeg()
+      .toBuffer();
+  const box: [number, number, number, number] = [100 / 640, 160 / 360, 60 / 640, 60 / 360];
+
+  it('retrouve l’oiseau à une autre résolution, même un peu déplacé dans sa boîte', async () => {
+    const snapshot = await scene({ left: 110, top: 185 });
+    expect(await colorLikeness(snapshot, await scene({ left: 110, top: 185 }, 2), box)).toBeGreaterThan(0.92);
+    expect(await colorLikeness(snapshot, await scene({ left: 120, top: 185 }, 2), box)).toBeGreaterThan(0.92);
+  });
+
+  it('voit qu’il est parti, même quand le décor autour de lui est le même', async () => {
+    const snapshot = await scene({ left: 110, top: 185 });
+    const empty = await scene(null, 2);
+    expect(await likeness(snapshot, empty, box)).toBeGreaterThan(0.95);
+    expect(await colorLikeness(snapshot, empty, box)).toBeLessThan(0.8);
   });
 });
