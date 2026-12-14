@@ -9,8 +9,11 @@ import { detectionImagePath, fileExists } from './media-store';
 const SIDE = 320;
 /** Share of each edge left out: the bird is in the middle of its crop, the background around it. */
 const EDGE = 0.15;
-/** Colorfulness from which an image counts as fully in color (an ordinary daylight photo is well above). */
-const FULL_COLOR = 40;
+/**
+ * Colorfulness from which an image counts as fully in color: a feeder camera's daylight photos measure 25 to 50, a
+ * grey (infrared) one 0.
+ */
+const FULL_COLOR = 20;
 /** Crops scored per run of the media task, for those copied before scores existed. */
 const BATCH = 300;
 
