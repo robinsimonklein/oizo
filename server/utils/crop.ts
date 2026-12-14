@@ -114,7 +114,7 @@ const SAME_FRAME = 0.95;
 const CLEARLY_SAME = 0.98;
 /**
  * Share of the colors of the bird's box found again in the recording above which the bird is still there. Measured on a
- * feeder camera, rain drops on the lens included: 0.95 to 0.99 when it is, even moved a little, 0.54 to 0.88 when it is
+ * feeder camera, rain drops on the lens included: 0.95 to 0.98 when it is, even moved a little, 0.54 to 0.88 when it is
  * gone.
  */
 const SAME_BIRD = 0.92;

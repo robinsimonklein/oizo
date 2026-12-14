@@ -111,7 +111,7 @@ Frigate 0.17 and later, kept in `detection.snapshot_at`). The recording's clock 
 then every quarter if none matches) are compared with the snapshot, and one is only used if it passes two checks: the
 grey likeness of the square around the bird (the same place), and the share of the box's colors found again (the bird
 itself). The first alone is not enough: the background, which does not move, makes most of it, and a bird that flew
-off, blurred and as bright as the grass behind it, left a frame 0.99 alike. Its colors went with it: 0.95 to 0.99 of
+off, blurred and as bright as the grass behind it, left a frame 0.99 alike. Its colors went with it: 0.95 to 0.98 of
 the box's colors are found again when the bird is there, even moved a little or behind rain drops, 0.54 to 0.88 when it
 is gone. The shift found is remembered per camera and tried first. Without a box, Frigate's crop is used. The English (IOC) name and the score are written as a sub-label in Frigate, whatever the language of the
 interface.
