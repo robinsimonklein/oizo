@@ -88,7 +88,7 @@ export const purgeOldClips = (now = Date.now()) => {
 
   // Exhausted attempts keep it from being copied again from Frigate, which might still have it.
   db.update(visitTable)
-    .set({ clipSavedAt: null, clipAttempts: MAX_MEDIA_ATTEMPTS })
+    .set({ clipSavedAt: null, clipRecordings: null, clipAttempts: MAX_MEDIA_ATTEMPTS })
     .where(inArray(visitTable.id, old))
     .run();
   for (const id of old) removeFile(clipPath(id));
