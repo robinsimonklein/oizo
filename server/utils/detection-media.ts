@@ -166,7 +166,8 @@ export const serveVisitVideo = (
   }
 
   const camera = visit.detections[0]?.camera.frigateName;
-  if (!camera || !VIDEO_FILE.test(file)) throw new HTTPError({ status: 404 });
+  // `export.mp4` is the video to keep, with its overlay: it has its own route, for signed-in accounts only.
+  if (!camera || !VIDEO_FILE.test(file) || file === 'export.mp4') throw new HTTPError({ status: 404 });
 
   const start = visit.startedAt.getTime() / 1000 - VIDEO_PADDING;
   const end = (visit.endedAt?.getTime() ?? Date.now()) / 1000 + VIDEO_PADDING;

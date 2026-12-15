@@ -370,6 +370,25 @@ Retention and storage: video copying, retention (30 days by default, except favo
 used. Images follow the retention of visits. Order of magnitude: 100 detections a day, 10 to 20 MB of images; ~1 MB per
 10 s video visit, so ~30 GB for 30 days at 1,000 visits a day.
 
+**Keeping a video**: a finished visit's "…" menu saves its video (`app/composables/useVideoExport.ts`), named after
+the visit's moment (`oizo-2026-12-15-1432.mp4`). On a phone or a tablet it is handed to the system's share sheet, the
+only way a web page has to put a video in the gallery ("Save Video" on iOS); with a mouse it is downloaded. When
+getting it took longer than the browser remembers the press, a message offers to save it with one more press.
+
+The file (`/api/visits/:id/video/export.mp4`, signed-in accounts only: a shared link does not give it) is the copy, or
+the same cut asked from Frigate while it is not copied, with an overlay burnt in (`server/utils/video-export.ts`): the
+species on screen in the top left corner, a pill each with its color and the number of its birds, as the player names
+them; the day and time in the bottom left corner, in the browser's time zone and the account's language, jumping over
+what was not recorded; the application's name in the bottom right corner. Sizes follow the video's height (text at 4 %
+of it), to stay readable on a phone held upright; the text is in the interface's font, Geist Medium, bundled with
+the server (`server/assets/fonts/`, with its license; on macOS, where sharp only draws with the system's fonts, it is
+in the system's sans-serif unless Geist is installed). The overlay is drawn as images (sharp, `server/utils/video-overlay.ts`)
+each shown for its part of the video, and laid over it by `ffmpeg`, which encodes the result (H.264, sound kept as it
+is): a few seconds for a short visit, about a quarter of its length for a long one in 1080p on a recent machine, one
+video at a time. The file made is kept a day in the cache (`exports/`), in case it is asked again. `ffmpeg` and
+`ffprobe` come with the Docker image; on a machine without them, or when the encoding fails, the video is given as it
+is, without overlay.
+
 **Optimized images**: Nuxt Image (`oizo` provider, `app/providers/oizo.ts`) requests
 `/api/detections/:id/snapshot.jpg?w=640&f=webp`, and the endpoint resizes with IPX/sharp (`server/utils/image.ts`) from
 the copied original, which stays intact. Served widths: 160, 320, 640, 960, 1280; immutable browser cache. No public

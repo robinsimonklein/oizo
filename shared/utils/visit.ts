@@ -151,6 +151,24 @@ export const videoPosition = (recordings: Recording[], visitStart: number, at: n
 };
 
 /**
+ * The instant shown at a position of the video, in seconds: the reverse of `videoPosition`. Past the last recording,
+ * the clock goes on from its end.
+ */
+export const videoInstant = (recordings: Recording[], visitStart: number, seconds: number) => {
+  const from = visitStart - VIDEO_PADDING * 1000;
+  let left = seconds * 1000;
+  let at = from;
+  for (const { start, end } of recordings) {
+    const begin = Math.max(start, from);
+    if (end <= begin) continue;
+    if (left <= end - begin) return begin + left;
+    left -= end - begin;
+    at = end;
+  }
+  return at + left;
+};
+
+/**
  * Length the video should have, in seconds, once the visit is over: the recordings between its padded start and end.
  * Frigate cuts the end where asked, but starts on the key frame before the asked start (a key frame every few seconds,
  * depending on the camera): the video's real length minus this one is what Frigate added at the start.

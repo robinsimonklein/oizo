@@ -260,6 +260,7 @@ const correct = async (speciesId: number) => {
 };
 
 const shareOpen = ref(false);
+const { save: saveVideo, saving: savingVideo } = useVideoExport();
 
 // "Not a bird" for the birds of one species to review (unnamed for `null`): the rest of the visit stays.
 const dismissGroup = async (from: number | null) => {
@@ -308,6 +309,15 @@ const dismiss = async () => {
 const menu = computed<DropdownMenuItem[][]>(() => {
   const { previousId, nextId } = visit.value!;
   return [
+    [
+      {
+        label: t('visit.saveVideo'),
+        icon: 'i-ph-download-simple',
+        // A visit in progress has no whole video yet.
+        disabled: !visit.value!.endedAt || savingVideo.value,
+        onSelect: () => void saveVideo(visit.value!),
+      },
+    ],
     [
       {
         label: t('visit.mergePrevious'),
