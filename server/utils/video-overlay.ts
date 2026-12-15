@@ -93,14 +93,14 @@ export const clockParts = (visit: Pick<TimelineVisit, 'startedAt' | 'recordings'
   return parts;
 };
 
-/** Sizes of the overlay for a video: they follow its height, large enough to be read on a phone held upright. */
+/** Sizes of the overlay for a video: they follow its height, discreet yet readable on a phone held upright. */
 export const overlayMetrics = (width: number, height: number) => {
-  const size = Math.max(Math.round(height * 0.04), 10);
+  const size = Math.max(Math.round(height * 0.026), 10);
   return {
     width,
     height,
     size,
-    margin: Math.round(size * 0.9),
+    margin: size,
     padding: Math.round(size * 0.7),
     pill: Math.round(size * 1.8),
     gap: Math.round(size * 0.45),
@@ -229,24 +229,13 @@ export const renderClock = async (labels: string[], metrics: Metrics) => {
   );
 };
 
-/** The application's name, in a pill as the clock it sits across from: readable on a bright image too. */
+/** The application's name, as a watermark: no backdrop, partly transparent, on the line of the clock across from it. */
 export const renderSignature = async (metrics: Metrics) => {
-  const { size, padding, pill } = metrics;
-  const text = await textImage(white('oizo', 85), size);
-  const width = text.width + padding * 2;
-  return canvas(width, pill)
-    .composite([
-      {
-        input: shape(
-          width,
-          pill,
-          `<rect width="${width}" height="${pill}" rx="${pill / 2}" fill="#000" fill-opacity="0.6"/>`,
-        ),
-        left: 0,
-        top: 0,
-      },
-      { input: text.input, left: padding, top: Math.round((pill - text.height) / 2) },
-    ])
+  const { size, pill } = metrics;
+  // A little larger than the rest, to stay legible without its backdrop.
+  const text = await textImage(white('oizo', 65), Math.round(size * 1.2));
+  return canvas(text.width, pill)
+    .composite([{ input: text.input, left: 0, top: Math.round((pill - text.height) / 2) }])
     .png()
     .toBuffer();
 };

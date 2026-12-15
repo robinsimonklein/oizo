@@ -28,7 +28,7 @@ const logger = consola.withTag('export');
 const run = promisify(execFile);
 
 // Bump it when the overlay is drawn differently: the videos already made are then made again.
-const OVERLAY_VERSION = 1;
+const OVERLAY_VERSION = 2;
 // A video made is kept a day: asked again (a share closed without saving), it is not encoded twice.
 const KEPT = 24 * 3600_000;
 const ENCODING_TIMEOUT = 10 * 60_000;
