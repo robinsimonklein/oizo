@@ -660,7 +660,18 @@
     }
   },
   "model": {
-    "description": "Elige el modelo que identifica las aves europeas a partir de las imágenes de Frigate.",
+    "description": "Elige el modelo que identifica las aves a partir de las imágenes de Frigate.",
+    "region": {
+      "europe": {
+        "name": "Europa",
+        "description": "707 especies de Europa y del Mediterráneo. Los más precisos para los jardines de allí."
+      },
+      "world": {
+        "name": "Mundo",
+        "description": "1486 especies de aves de todos los continentes, las más observadas en iNaturalist. Menos completos en los trópicos."
+      }
+    },
+    "recommended": "Recomendado para tus lugares",
     "tier": {
       "light": {
         "name": "Ligero",
@@ -688,8 +699,8 @@
     "download": "Descargar el modelo",
     "progress": "{received} de {total}",
     "downloadFailed": "La descarga ha fallado.",
-    "importFile": "O importar un archivo birds.onnx",
-    "chooseModel": "Elegir birds.onnx",
+    "importFile": "O importar un archivo de modelo (.onnx)",
+    "chooseModel": "Elegir un archivo .onnx",
     "chooseFile": "Elegir el archivo",
     "import": "Importar",
     "installed": "Modelo instalado: las aves en espera se identificarán.",

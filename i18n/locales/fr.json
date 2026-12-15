@@ -660,7 +660,18 @@
     }
   },
   "model": {
-    "description": "Choisissez le modèle qui identifie les oiseaux d’Europe à partir des images de Frigate.",
+    "description": "Choisissez le modèle qui identifie les oiseaux à partir des images de Frigate.",
+    "region": {
+      "europe": {
+        "name": "Europe",
+        "description": "707 espèces d’Europe et du pourtour méditerranéen. Les plus précis pour les jardins de ces régions."
+      },
+      "world": {
+        "name": "Monde",
+        "description": "1 486 espèces d’oiseaux de tous les continents, les plus observées sur iNaturalist. Moins complets sous les tropiques."
+      }
+    },
+    "recommended": "Recommandé pour vos sites",
     "tier": {
       "light": {
         "name": "Léger",
@@ -688,8 +699,8 @@
     "download": "Télécharger le modèle",
     "progress": "{received} sur {total}",
     "downloadFailed": "Le téléchargement a échoué.",
-    "importFile": "Ou importer un fichier birds.onnx",
-    "chooseModel": "Choisir birds.onnx",
+    "importFile": "Ou importer un fichier de modèle (.onnx)",
+    "chooseModel": "Choisir un fichier .onnx",
     "chooseFile": "Choisir le fichier",
     "import": "Importer",
     "installed": "Modèle installé : les oiseaux en attente vont être identifiés.",

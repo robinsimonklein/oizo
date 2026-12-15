@@ -45,11 +45,11 @@ export const detection = (
   ...rest,
 });
 
-/** The model class matching a French name. */
-export const classOf = (frenchName: string) => {
-  const index = species.findIndex(label => label.fr === frenchName);
-  if (index < 0) throw new Error(`Espèce inconnue : ${frenchName}`);
-  return index;
+/** The English name of a species (the one the models' classes give), from its French name. */
+export const englishOf = (frenchName: string) => {
+  const entry = species.find(label => label.fr === frenchName);
+  if (!entry) throw new Error(`Espèce inconnue : ${frenchName}`);
+  return entry.en;
 };
 
 export const emptyDatabase = () => {

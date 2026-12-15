@@ -1,20 +1,20 @@
 # Builds an identification model (Birder weights → ONNX), checks it and publishes it in a release.
-# Manual run: Actions > Model > Run workflow, with the model (light, default, accurate) and the tag name (e.g. models-birds-v1).
+# Manual run: Actions > Model > Run workflow, with the model (europe-light, europe, europe-accurate, world,
+# world-accurate) and the tag name (e.g. models-world-v1); several models can go into one release.
 name: Model
 
 on:
   workflow_dispatch:
     inputs:
-      tier:
+      model:
         description: Model to build (an entry of scripts/model/models.json)
         required: true
-        default: default
+        default: europe
         type: choice
-        options: [light, default, accurate]
+        options: [europe-light, europe, europe-accurate, world, world-accurate]
       tag:
-        description: Tag of the release to create
+        description: Tag of the release to create or add to
         required: true
-        default: models-birds-v1
 
 permissions:
   contents: write
@@ -24,36 +24,41 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     env:
-      TIER: ${{ inputs.tier }}
+      MODEL: ${{ inputs.model }}
     steps:
       - uses: actions/checkout@v7
       - name: Birder weights
         run: |
           # Pinned weights: Hugging Face revision and SHA-256 of the file, from scripts/model/models.json.
-          eval "$(jq -r '.[env.TIER] | "REPO=\(.repo) FILE=\(.file) REVISION=\(.revision) SHA256=\(.sha256)"' scripts/model/models.json)"
+          eval "$(jq -r '.[env.MODEL] | "REPO=\(.repo) FILE=\(.file) REVISION=\(.revision) SHA256=\(.sha256) CLASSES=\(.classes)"' scripts/model/models.json)"
           mkdir -p dl out
           curl -fL -o "dl/$FILE" "https://huggingface.co/birder-project/${REPO}/resolve/${REVISION}/${FILE}"
           echo "${SHA256}  dl/${FILE}" | sha256sum -c -
-          echo "REPO=$REPO" >> "$GITHUB_ENV"
-          echo "REVISION=$REVISION" >> "$GITHUB_ENV"
+          echo "CLASSES=$CLASSES" >> "$GITHUB_ENV"
       - name: Conversion image
         run: docker build -t oizo-convert scripts/model
       - name: Export and verification
         run: |
-          docker run --rm --network none -e MODEL_TIER="$TIER" \
+          docker run --rm --network none -e MODEL="$MODEL" \
             -v "$PWD/dl:/dl:ro" -v "$PWD/out:/out" \
             -v "$PWD/scripts/model/export.py:/export.py:ro" \
             -v "$PWD/scripts/model/models.json:/models.json:ro" \
-            -v "$PWD/server/database/species.json:/species.json:ro" \
+            -v "$PWD/server/database/classes/$CLASSES.json:/classes.json:ro" \
             oizo-convert python /export.py
           cp scripts/model/NOTICE.md out/NOTICE.md
-          cd out && sha256sum *.onnx | tee onnx.sha256
+          # One checksum file per model: several models go into one release.
+          cd out && for file in *.onnx; do sha256sum "$file" | tee "$file.sha256"; done
       - name: Release
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ inputs.tag }}
         run: |
-          # The release may already exist (one per model, or several models in one): add to it.
-          NOTES="Birder ${REPO} (707 species of Europe) exported to ONNX. Apache 2.0 license, see NOTICE.md. Built by the Model workflow from the weights pinned at revision \`$REVISION\`; checksums in onnx.sha256."
+          # The release may already exist (one per model, or several models in one): add to it. Its notes are written
+          # by the first model, so they name none: each one's weights are in its report.
+          case "$CLASSES" in
+            europe) SPECIES='707 species of Europe' ;;
+            world) SPECIES='the 1,486 bird species of iNaturalist 2021, every continent' ;;
+          esac
+          NOTES="Birder models (${SPECIES}) exported to ONNX by the Model workflow. Each \`.onnx\` comes with its SHA-256 (\`.onnx.sha256\`, for \`sha256sum -c\`) and its export report (\`.report.json\`: Birder weights and pinned revision, classes, difference with PyTorch, checksum and size). Apache 2.0 license, see NOTICE.md."
           gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --title "Identification models ($TAG)" --notes "$NOTES"
-          gh release upload "$TAG" out/*.onnx out/onnx.sha256 out/report.json out/NOTICE.md --clobber
+          gh release upload "$TAG" out/*.onnx out/*.onnx.sha256 out/*.report.json out/NOTICE.md --clobber

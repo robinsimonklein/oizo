@@ -2,12 +2,13 @@ import { and, eq, isNotNull, isNull } from 'drizzle-orm';
 import { z } from 'zod';
 import { compareNames } from '../../shared/utils/format';
 import { DEFAULT_LOCALE, type Locale, type Translate } from '../../shared/utils/locale';
+import type { ModelRegion } from '../../shared/utils/model';
 import { areaCoordinate, type SiteSpecies } from '../../shared/utils/site';
 import gbif from '../database/gbif.json';
 import { siteSpeciesTable, siteTable, speciesTable } from '../database/schema';
-import species from '../database/species.json';
 import { useDrizzle } from './drizzle';
-import { ALL_CLASSES } from './prediction';
+import { selectedSpec } from './model-catalog';
+import { regionSpecies } from './model-classes';
 import { speciesName } from './species';
 import { translator } from './i18n';
 
@@ -15,15 +16,14 @@ import { translator } from './i18n';
 // 25 km, at least 20 times to rule out typos and strays. The model then only chooses
 // among them. Without coordinates, or until GBIF has answered, no region is assumed: every species of the model is allowed. Choices
 // made by hand always take precedence. The same observations month by month say how common a species is around the site
-// at a time of year (`seasonal-rarity.ts`).
+// at a time of year (`seasonal-rarity.ts`). They are kept for every species of the reference, whichever model is chosen:
+// a species set by hand, or seen with another model, keeps them.
 
 export const RADIUS_KM = 25;
 export const MIN_OCCURRENCES = 20;
 const SINCE_YEAR = 2015;
 
 const gbifKeys = gbif as Record<string, number>;
-const classIndex = new Map(species.map(({ en }, index) => [en, index]));
-const UNKNOWN = classIndex.get('Unknown')!;
 
 const occurrencesSchema = z.object({
   count: z.number(),
@@ -74,7 +74,7 @@ export const fetchMonthlyOccurrences = async (latitude: number, longitude: numbe
   return { totals: answers.map(({ total }) => total), bySpecies };
 };
 
-let cache = new Map<number, number[]>();
+let cache = new Map<string, ReadonlySet<string> | undefined>();
 
 /**
  * Fetches from GBIF the species observed around the site. Without coordinates, every species of the model is allowed. Choices
@@ -150,8 +150,12 @@ export const refreshMissingMonths = async () => {
   return failures;
 };
 
-/** The reference species, and which ones the model can suggest on this site. */
-export const listSiteSpecies = (siteId: number, locale: Locale = DEFAULT_LOCALE): SiteSpecies[] => {
+/** The species the models of a region know (the chosen model's by default), and which ones it can suggest on this site. */
+export const listSiteSpecies = (
+  siteId: number,
+  locale: Locale = DEFAULT_LOCALE,
+  region: ModelRegion = selectedSpec().region,
+): SiteSpecies[] => {
   const db = useDrizzle();
   const site = db.select().from(siteTable).where(eq(siteTable.id, siteId)).get();
   if (!site) return [];
@@ -166,11 +170,13 @@ export const listSiteSpecies = (siteId: number, locale: Locale = DEFAULT_LOCALE)
   );
   const local = site.speciesFetchedAt !== null;
   const compare = compareNames(locale);
+  const known = regionSpecies(region);
 
   return db
     .select()
     .from(speciesTable)
     .all()
+    .filter(({ englishName }) => known.has(englishName))
     .map(({ id, englishName, scientificName, ...names }) => {
       const row = rows.get(id);
       const occurrences = row?.occurrences ?? 0;
@@ -203,10 +209,13 @@ export const setSiteSpecies = (siteId: number, speciesId: number, allowed: boole
   return true;
 };
 
-/** The model classes allowed on a site, "Unknown" included. */
-export const allowedClasses = (siteId: number) => {
-  const known = cache.get(siteId);
-  if (known) return known;
+/**
+ * The species the models of a region may suggest on a site (the chosen model's by default), by English name; undefined
+ * when they all may.
+ */
+export const allowedSpecies = (siteId: number, region: ModelRegion = selectedSpec().region) => {
+  const key = `${siteId}:${region}`;
+  if (cache.has(key)) return cache.get(key);
 
   const names = new Map(
     useDrizzle()
@@ -215,15 +224,12 @@ export const allowedClasses = (siteId: number) => {
       .all()
       .map(row => [row.id, row.englishName]),
   );
-  const allowed = [
-    ...listSiteSpecies(siteId).flatMap(item =>
-      item.allowed ? [classIndex.get(names.get(item.id) ?? '')].filter(index => index !== undefined) : [],
-    ),
-    UNKNOWN,
-  ];
-  // A site without any species would be left with only "Unknown": the full model list takes over again.
-  const result = allowed.length > 1 ? allowed : ALL_CLASSES;
-  cache.set(siteId, result);
+  const allowed = new Set(
+    listSiteSpecies(siteId, DEFAULT_LOCALE, region).flatMap(item => (item.allowed ? [names.get(item.id)!] : [])),
+  );
+  // A site without any species would leave the model nothing to say: the full list takes over again.
+  const result = allowed.size ? allowed : undefined;
+  cache.set(key, result);
   return result;
 };
 

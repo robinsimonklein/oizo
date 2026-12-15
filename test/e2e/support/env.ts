@@ -30,9 +30,9 @@ export const topicPrefix = (browser: string) => `frigate-${browser}`;
 export const ADMIN = { username: 'admin', password: 'oizo-e2e-password' };
 
 /** Where the user's device is, for the "Use my position" button. */
-export const POSITION = { latitude: 48.8566, longitude: 2.3522 };
-/** That position as a site keeps it: 3 decimals. */
-export const POSITION_KEPT = { latitude: '48.857', longitude: '2.352' };
+export const POSITION = { latitude: 48.856614, longitude: 2.352222 };
+/** That position as a site keeps it: 5 decimals. */
+export const POSITION_KEPT = { latitude: '48.85661', longitude: '2.35222' };
 
 /** The environment of the application started for one browser. */
 export const appEnv = (browser: string) => ({

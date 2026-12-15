@@ -1,5 +1,5 @@
 # Ready-to-use image: data (database, settings, secret) in the /data volume, everything else is set in the
-# application. The identification model is bundled if present in `models/` at build time.
+# application. An identification model is bundled if present in `models/` at build time (`birds-<id>.onnx`).
 
 FROM node:26-bookworm-slim AS build
 WORKDIR /app

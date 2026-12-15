@@ -1,5 +1,6 @@
 # Converts the Birder model to ONNX and matches its 707 classes with the IOC list (Latin, French, German, Spanish names).
-# Inputs: /dl (.pt model) and /ioc (multilingual list). Outputs: /out. See README.md.
+# Inputs: /dl (.pt model) and /ioc (multilingual list). Outputs: /out (birds-europe.onnx, europe.json: the classes, species.json:
+# the European species of the reference, which world.py then completes). See README.md.
 import json, re, unicodedata
 import numpy as np, openpyxl, torch, onnxruntime
 from birder.common import fs_ops
@@ -10,9 +11,9 @@ x = torch.randn(1, 3, 256, 256)
 with torch.no_grad():
     y = net(x)
 print('sortie', tuple(y.shape), 'somme', float(y.sum()), 'min', float(y.min()))
-torch.onnx.export(net, x, '/out/birds.onnx', input_names=['image'], output_names=['output'],
+torch.onnx.export(net, x, '/out/birds-europe.onnx', input_names=['image'], output_names=['output'],
                   dynamic_axes={'image': {0: 'batch'}, 'output': {0: 'batch'}}, opset_version=18, dynamo=False)
-session = onnxruntime.InferenceSession('/out/birds.onnx')
+session = onnxruntime.InferenceSession('/out/birds-europe.onnx')
 print('écart torch/onnx', float(np.abs(session.run(None, {'image': x.numpy()})[0] - y.numpy()).max()))
 
 key = lambda s: re.sub(r'[^a-z]', '', unicodedata.normalize('NFKD', s).lower().replace('gray', 'grey'))
@@ -57,7 +58,10 @@ for name, index in sorted(info.class_to_idx.items(), key=lambda i: i[1]):
     if not french:
         missing.append(name)
     species.append({'en': name, 'scientific': latin, 'fr': french, 'de': german, 'es': spanish})
-json.dump(species, open('/out/species.json', 'w'), ensure_ascii=False, indent=1)
+# One entry per class; "Unknown" is a class of the model, not a species.
+classes = [{'class': name, 'species': name if entry['fr'] else None} for name, entry in zip((s['en'] for s in species), species)]
+json.dump(classes, open('/out/europe.json', 'w'), ensure_ascii=False, indent=2)
+json.dump([s for s in species if s['fr']], open('/out/species.json', 'w'), ensure_ascii=False, indent=2)
 print('normalisation', info.rgb_stats)
 print(len(species), 'espèces,', len(missing), 'sans correspondance IOC')
 print(missing)

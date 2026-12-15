@@ -5,6 +5,7 @@ import { definePlugin } from 'nitro';
 import { useRuntimeConfig } from 'nitro/runtime-config';
 import { useStorage } from 'nitro/storage';
 import fsDriver from 'unstorage/drivers/fs';
+import { renameOldModelFiles } from '../utils/classifier';
 import { cacheDir, dataDir, modelsDir } from '../utils/dirs';
 
 const logger = consola.withTag('storage');
@@ -34,5 +35,13 @@ export default definePlugin(() => {
       rmSync(modelsDir(), { recursive: true, force: true });
       logger.warn(`Could not move the model, the old location stays in use: ${error}`);
     }
+  }
+
+  // The European models' files now have the region in their names, like the other ones.
+  try {
+    const renamed = renameOldModelFiles();
+    if (renamed.length) logger.info(`Model files renamed: ${renamed.map(id => `birds-${id}.onnx`).join(', ')}`);
+  } catch (error) {
+    logger.warn(`Could not rename the model files: ${error}`);
   }
 });

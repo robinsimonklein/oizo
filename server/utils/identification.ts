@@ -1,12 +1,11 @@
 import { and, asc, eq, isNotNull, isNull, lt, sql } from 'drizzle-orm';
 import { consola } from 'consola';
 import { cameraTable, detectionTable, speciesTable } from '../database/schema';
-import species from '../database/species.json';
 import { classifyBird } from './classifier';
 import { detectionFrame, fetchBirdImage, type Frame } from './crop';
 import { useDrizzle } from './drizzle';
 import { getSettings } from './settings';
-import { allowedClasses } from './site-species';
+import { allowedSpecies } from './site-species';
 import { seedSpecies, subLabelName } from './species';
 import { writeSubLabel } from './sub-label';
 import { regroupVisits } from './visits';
@@ -48,26 +47,23 @@ const recognize = async (frigateUrl: string, detection: Detection, minSpeciesSco
     const camera = db.select().from(cameraTable).where(eq(cameraTable.id, detection.cameraId)).get();
     const [best, ...others] = await classifyBird(
       Buffer.from(await response.arrayBuffer()),
-      camera ? allowedClasses(camera.siteId) : undefined,
+      camera ? allowedSpecies(camera.siteId) : undefined,
     );
     // The model's best species, known in the reference, kept to offer them when reviewing.
-    const known = (index: number) => {
-      const label = species[index];
-      return label?.fr ? db.select().from(speciesTable).where(eq(speciesTable.englishName, label.en)).get() : undefined;
-    };
+    const known = (species: string | null) =>
+      species === null ? undefined : db.select().from(speciesTable).where(eq(speciesTable.englishName, species)).get();
     const alternatives = [best!, ...others]
       .filter(({ score }) => score >= MIN_ALTERNATIVE_SCORE)
-      .flatMap(({ index, score }) => {
-        const row = known(index);
+      .flatMap(({ species, score }) => {
+        const row = known(species);
         return row ? [{ speciesId: row.id, score }] : [];
       });
 
-    const { index, score } = best!;
-    const label = species[index];
-    if (!label?.fr || score < minSpeciesScore) return { status: 'done', alternatives, frame };
+    const { species, score } = best!;
+    if (species === null || score < minSpeciesScore) return { status: 'done', alternatives, frame };
 
-    const match = known(index);
-    if (!match) throw new Error(`Species missing from the reference: ${label.en}`);
+    const match = known(species);
+    if (!match) throw new Error(`Species missing from the reference: ${species}`);
     await writeSubLabel(frigateUrl, detection.id, subLabelName(match), score);
     return { status: 'done', match: { speciesId: match.id, score }, alternatives, frame };
   } catch (error) {

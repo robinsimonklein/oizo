@@ -18,7 +18,7 @@ const INFO: BannerInfo = {
   frigateUrl: 'http://frigate.local:5000/?token=abc',
   readOnly: true,
   readOnlyLocked: true,
-  model: 'default',
+  model: 'europe',
   modelReady: true,
   setupNeeded: false,
 };
@@ -41,7 +41,7 @@ describe('startup banner', () => {
     for (const text of ['http://0.0.0.0:3000', '/data/db.sqlite', '/data/media', '/data/cache', 'frigate/events'])
       expect(message).toContain(text);
     expect(message).toContain('read-only (OIZO_FRIGATE_READ_ONLY)');
-    expect(message).toContain('default · ready');
+    expect(message).toContain('europe · ready');
     expect(message).not.toContain('/setup');
   });
 
@@ -49,7 +49,7 @@ describe('startup banner', () => {
     const message = bannerMessage({ ...INFO, mqttUrl: '', frigateUrl: '', modelReady: false, setupNeeded: true });
     expect(message).toMatch(/MQTT\s+not configured/);
     expect(message).toMatch(/Frigate\s+not configured/);
-    expect(message).toContain('default · missing');
+    expect(message).toContain('europe · missing');
     expect(message).toContain('open /setup');
   });
 

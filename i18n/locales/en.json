@@ -660,7 +660,18 @@
     }
   },
   "model": {
-    "description": "Choose the model that identifies European birds from Frigate’s images.",
+    "description": "Choose the model that identifies birds from Frigate’s images.",
+    "region": {
+      "europe": {
+        "name": "Europe",
+        "description": "707 species of Europe and the Mediterranean. The most accurate for gardens there."
+      },
+      "world": {
+        "name": "World",
+        "description": "1,486 bird species from every continent, the most observed on iNaturalist. Less complete in the tropics."
+      }
+    },
+    "recommended": "Recommended for your sites",
     "tier": {
       "light": {
         "name": "Light",
@@ -688,8 +699,8 @@
     "download": "Download the model",
     "progress": "{received} of {total}",
     "downloadFailed": "The download failed.",
-    "importFile": "Or import a birds.onnx file",
-    "chooseModel": "Choose birds.onnx",
+    "importFile": "Or import a model file (.onnx)",
+    "chooseModel": "Choose an .onnx file",
     "chooseFile": "Choose the file",
     "import": "Import",
     "installed": "Model installed: waiting birds will be identified.",

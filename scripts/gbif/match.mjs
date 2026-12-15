@@ -9,13 +9,31 @@ const output = new URL('../../server/database/gbif.json', import.meta.url);
 // Recent IOC names that GBIF only knows under their former genus.
 const SYNONYMS = {
   'Anarhynchus atrifrons': 'Charadrius atrifrons',
+  'Anarhynchus bicinctus': 'Charadrius bicinctus',
+  'Anarhynchus collaris': 'Charadrius collaris',
+  'Anarhynchus marginatus': 'Charadrius marginatus',
   'Anarhynchus mongolus': 'Charadrius mongolus',
+  'Anarhynchus nivosus': 'Charadrius nivosus',
+  'Anarhynchus obscurus': 'Charadrius obscurus',
   'Anarhynchus pecuarius': 'Charadrius pecuarius',
+  'Anarhynchus ruficapillus': 'Charadrius ruficapillus',
+  'Anarhynchus wilsonia': 'Charadrius wilsonia',
+  'Astur cooperii': 'Accipiter cooperii',
   'Astur gentilis': 'Accipiter gentilis',
+  'Botaurus exilis': 'Ixobrychus exilis',
   'Botaurus minutus': 'Ixobrychus minutus',
+  'Botaurus sinensis': 'Ixobrychus sinensis',
   'Cecropis rufula': 'Hirundo daurica',
+  'Daptrius chimachima': 'Milvago chimachima',
+  'Daptrius chimango': 'Milvago chimango',
+  'Driophlox fuscicauda': 'Habia fuscicauda',
+  'Hesperoburhinus bistriatus': 'Burhinus bistriatus',
+  'Lophospiza trivirgata': 'Accipiter trivirgatus',
+  'Tachyspiza badia': 'Accipiter badius',
   'Tachyspiza brevipes': 'Accipiter brevipes',
   'Thinornis dubius': 'Charadrius dubius',
+  'Thinornis melanops': 'Elseyornis melanops',
+  'Thinornis tricollaris': 'Charadrius tricollaris',
 };
 
 const match = async name => {
