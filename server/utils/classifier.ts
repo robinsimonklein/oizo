@@ -8,7 +8,7 @@ import { TranslatedError } from './i18n';
 import { DEFAULT_MODEL, type ModelId } from '../../shared/utils/model';
 import { defaultSpec, type ModelSpec, modelSpec, selectedModel } from './model-catalog';
 import { modelClasses } from './model-classes';
-import { topSpecies } from './prediction';
+import { rankSpecies } from './prediction';
 
 // ONNX Runtime sends usage telemetry to Microsoft (and keeps a device identifier) unless told not to: nothing of the
 // sort leaves a feeder. It reads the variable when it starts, at the first model loaded, so after this module is.
@@ -122,7 +122,7 @@ const toTensor = async (image: Buffer, { input: SIZE, mean: MEAN, std: STD }: Mo
 
 /**
  * The most probable allowed species for a cropped bird image, best first, with their probabilities (see
- * `topSpecies`). `allowed` holds English names: it applies whichever model is chosen.
+ * `rankSpecies`). `allowed` holds English names: it applies whichever model is chosen.
  */
 export const classifyBird = async (image: Buffer, allowed?: ReadonlySet<string>) => {
   const id = selectedModel();
@@ -131,5 +131,5 @@ export const classifyBird = async (image: Buffer, allowed?: ReadonlySet<string>)
   // The input is called `image` in our conversion and `input` in other exports: we take the only one there is.
   const { output } = await model.run({ [model.inputNames[0]!]: await toTensor(image, spec) });
 
-  return topSpecies(output!.data as Float32Array, modelClasses(spec.region), allowed, 3);
+  return rankSpecies(output!.data as Float32Array, modelClasses(spec.region), allowed, 3);
 };

@@ -9,7 +9,7 @@ export type Prediction = { species: string | null; score: number };
  *
  * `classes` gives the species of each output (`model-classes.ts`); without `allowed`, every species is.
  */
-export const topSpecies = (
+export const rankSpecies = (
   logits: ArrayLike<number>,
   classes: readonly (string | null)[],
   allowed?: ReadonlySet<string>,
