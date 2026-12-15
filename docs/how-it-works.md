@@ -370,6 +370,12 @@ Retention and storage: video copying, retention (30 days by default, except favo
 used. Images follow the retention of visits. Order of magnitude: 100 detections a day, 10 to 20 MB of images; ~1 MB per
 10 s video visit, so ~30 GB for 30 days at 1,000 visits a day.
 
+**Keeping a video**: a finished visit's "…" menu saves its video (`app/composables/useVideoExport.ts`). The file
+(`/api/visits/:id/video/export.mp4`) is the copy, or the same cut asked from Frigate while it is not copied; it is
+named after the visit's moment (`oizo-2026-12-15-1432.mp4`). On a phone or a tablet it is handed to the system's share
+sheet, the only way a web page has to put a video in the gallery ("Save Video" on iOS); with a mouse it is downloaded.
+When fetching it took longer than the browser remembers the press, a message offers to save it with one more press.
+
 **Optimized images**: Nuxt Image (`oizo` provider, `app/providers/oizo.ts`) requests
 `/api/detections/:id/snapshot.jpg?w=640&f=webp`, and the endpoint resizes with IPX/sharp (`server/utils/image.ts`) from
 the copied original, which stays intact. Served widths: 160, 320, 640, 960, 1280; immutable browser cache. No public

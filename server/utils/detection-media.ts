@@ -153,16 +153,21 @@ const VIDEO_TYPES: Record<string, string> = {
   m4s: 'video/iso.segment',
 };
 
-/** A visit's video: `clip.mp4` copied into the application, or the HLS cut by Frigate from its recordings. */
-export const serveVisitVideo = (
+/**
+ * A visit's video: `clip.mp4` copied into the application, the HLS cut by Frigate from its recordings, or `export.mp4`,
+ * the whole video as one file to keep (the copy, or cut by Frigate while it is not copied).
+ */
+export const serveVisitVideo = async (
   event: H3Event,
   visit: { id: number; startedAt: Date; endedAt: Date | null; detections: { camera: { frigateName: string } }[] },
   file: string,
 ) => {
-  if (file === 'clip.mp4') {
-    const path = clipPath(visit.id);
+  const path = clipPath(visit.id);
+  if (file === 'clip.mp4' || (file === 'export.mp4' && fileExists(path))) {
     if (!fileExists(path)) throw new HTTPError({ status: 404 });
-    return serveFile(path, 'video/mp4', event.req.headers.get('range'), 'private, max-age=3600');
+    const response = serveFile(path, 'video/mp4', event.req.headers.get('range'), 'private, max-age=3600');
+    if (file === 'export.mp4') response.headers.set('content-disposition', 'attachment');
+    return response;
   }
 
   const camera = visit.detections[0]?.camera.frigateName;
@@ -170,6 +175,19 @@ export const serveVisitVideo = (
 
   const start = visit.startedAt.getTime() / 1000 - VIDEO_PADDING;
   const end = (visit.endedAt?.getTime() ?? Date.now()) / 1000 + VIDEO_PADDING;
+
+  if (file === 'export.mp4') {
+    // A visit in progress has no whole video yet.
+    if (!visit.endedAt) throw new HTTPError({ status: 409 });
+    const response = await relayFrigate(
+      event,
+      `api/${encodeURIComponent(camera)}/start/${start}/end/${end}/clip.mp4`,
+      'video/mp4',
+      'no-store',
+    );
+    response.headers.set('content-disposition', 'attachment');
+    return response;
+  }
 
   return relayFrigate(
     event,
