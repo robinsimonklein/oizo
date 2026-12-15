@@ -354,6 +354,14 @@ the bird is) and the video of each visit finished for 2 min (a few MB; copied ag
 They are served from this storage, and from Frigate while they are not copied yet. Detections that still exist in
 Frigate at first startup are caught up the same way.
 
+**Recordings of a video**: Frigate's video of a visit joins its recordings end to end, skipping what was not
+recorded, so the player, the timeline and the saved video's overlay need the list of those recordings
+(`GET /api/{camera}/recordings`) to put each moment at the right place. It is asked once, when the video is copied, and
+kept with it (`visit.clip_recordings`): a visit's page does not wait for Frigate, and the gaps stay known after Frigate
+has purged its recordings. Videos copied before the list was kept, or while Frigate did not answer, get it from the
+same task, 50 a run. A video not copied yet asks Frigate on each request, waiting 3 s at most; without an answer, the
+video is taken as having no gap.
+
 **The crop** (`crop.jpg`) is cut as for identification (see "Species identification"), from the recording's frame when
 it can be had, and kept at that frame's resolution: as large as the bird is in it (up to 1080 pixels on a 1080p
 recording, three times what a 640×360 detection stream gives), never enlarged. Lists ask for it reduced (`?w=320`),

@@ -6,18 +6,24 @@ import { serveVisitVideo } from '../../server/utils/detection-media';
 import { serveRawExport } from '../../server/utils/video-export';
 import { useDrizzle } from '../../server/utils/drizzle';
 import { ingestDetection } from '../../server/utils/ingest';
-import { copyDetectionImages, copyVisitClips } from '../../server/utils/media-copy';
+import { copyDetectionImages, copyVisitClips, fillClipRecordings } from '../../server/utils/media-copy';
 import { clipPath, detectionImagePath } from '../../server/utils/media-store';
 import { purgeOldClips, purgeOldVisits } from '../../server/utils/retention';
 import { resetSettingsCache, saveSettings } from '../../server/utils/settings';
+import { visitRecordings } from '../../server/utils/visit';
 import { at, detection, emptyDatabase } from '../helpers';
 
 const DAY = 24 * 3600;
 let status = 200;
+let recordingsStatus = 200;
 const requested: string[] = [];
 
 const fakeFrigate = vi.fn(async (input: URL) => {
   requested.push(input.pathname + input.search);
+  if (input.pathname.endsWith('/recordings')) {
+    const after = Number(input.searchParams.get('after'));
+    return Response.json([{ start_time: after, end_time: after + 5 }], { status: recordingsStatus });
+  }
   return new Response(`média ${input.pathname}`, { status });
 });
 
@@ -29,6 +35,7 @@ beforeEach(() => {
   resetSettingsCache();
   emptyDatabase();
   status = 200;
+  recordingsStatus = 200;
   requested.length = 0;
   vi.stubGlobal('fetch', fakeFrigate);
 });
@@ -109,6 +116,47 @@ describe('copie des vidéos', () => {
     expect(await copyVisitClips('http://frigate.test:5000', NOW)).toBe(1);
   });
 
+  it('garde les enregistrements de la vidéo copiée, sans redemander à Frigate', async () => {
+    ingestDetection(detection('a', 0, 10));
+    await copyVisitClips('http://frigate.test:5000', NOW);
+
+    const visit = visits()[0]!;
+    expect(requested[1]).toMatch(/\/api\/mangeoire\/recordings\?/);
+    expect(visit.clipRecordings).toHaveLength(1);
+
+    requested.length = 0;
+    const recordings = await visitRecordings({ ...visit, detections: [{ camera: { frigateName: 'mangeoire' } }] });
+    expect(recordings).toEqual(visit.clipRecordings);
+    expect(requested).toHaveLength(0);
+  });
+
+  it('demande à Frigate les enregistrements d’une vidéo pas encore copiée', async () => {
+    saveSettings({ frigateUrl: 'http://frigate.test:5000' });
+    ingestDetection(detection('a', 0, 10));
+
+    const recordings = await visitRecordings({
+      ...visits()[0]!,
+      detections: [{ camera: { frigateName: 'mangeoire' } }],
+    });
+    expect(recordings).toHaveLength(1);
+    expect(requested[0]).toMatch(/\/api\/mangeoire\/recordings\?/);
+  });
+
+  it('complète plus tard les enregistrements que Frigate n’a pas donnés à la copie', async () => {
+    recordingsStatus = 500;
+    ingestDetection(detection('a', 0, 10));
+    await copyVisitClips('http://frigate.test:5000', NOW);
+    expect(visits()[0]!.clipSavedAt).toBeInstanceOf(Date);
+    expect(visits()[0]!.clipRecordings).toBeNull();
+
+    // Still unreachable: kept for the next run.
+    expect(await fillClipRecordings('http://frigate.test:5000')).toBe(0);
+    recordingsStatus = 200;
+    expect(await fillClipRecordings('http://frigate.test:5000')).toBe(1);
+    expect(visits()[0]!.clipRecordings).toHaveLength(1);
+    expect(await fillClipRecordings('http://frigate.test:5000')).toBe(0);
+  });
+
   it('ne copie rien si c’est désactivé', async () => {
     saveSettings({ saveClips: false });
     ingestDetection(detection('a', 0, 10));
@@ -179,6 +227,7 @@ describe('rétention des médias', () => {
     expect(existsSync(clipPath(plain!.id))).toBe(false);
     expect(existsSync(clipPath(favorite!.id))).toBe(true);
     expect(existsSync(clipPath(reviewed!.id))).toBe(true);
+    expect(visits().find(visit => visit.id === plain!.id)!.clipRecordings).toBeNull();
 
     // Not copied again from Frigate, which might still have it.
     expect(await copyVisitClips('http://frigate.test:5000', at(10 * DAY).getTime())).toBe(0);

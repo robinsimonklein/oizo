@@ -2,6 +2,7 @@ import { DEFAULT_LOCALE, type Locale } from '../../shared/utils/locale';
 import {
   awaitsIdentification,
   maxSimultaneous,
+  type Recording,
   VIDEO_PADDING,
   type Visit,
   type VisitDetail,
@@ -139,21 +140,41 @@ export const toVisitDetections = (
  * Frigate's recordings that make up a visit's video. Without them (Frigate unreachable, or gone) the page stays
  * readable, only a bird's place in the video is less precise.
  */
-export const visitRecordings = async (visit: {
-  startedAt: Date;
-  endedAt: Date | null;
-  detections: { camera: { frigateName: string } }[];
-}) => {
-  const { frigateUrl } = getSettings();
-  const camera = visit.detections[0]?.camera.frigateName;
-  if (!frigateUrl || !camera) return [];
+/** How long a visit's page waits for Frigate's recordings: without them, its video is taken as having no gap. */
+const RECORDINGS_TIMEOUT = 3000;
+
+/** The Frigate recordings a visit's video joins end to end, between its padded start and end. */
+export const recordingsBetween = (
+  frigateUrl: string,
+  camera: string,
+  startedAt: Date,
+  endedAt: Date | null,
+  timeout?: number,
+) => {
   const padding = VIDEO_PADDING * 1000;
   return fetchRecordings(
     frigateUrl,
     camera,
-    new Date(visit.startedAt.getTime() - padding),
-    new Date((visit.endedAt?.getTime() ?? Date.now()) + padding),
-  ).catch(() => []);
+    new Date(startedAt.getTime() - padding),
+    new Date((endedAt?.getTime() ?? Date.now()) + padding),
+    timeout,
+  );
+};
+
+export const visitRecordings = async (visit: {
+  startedAt: Date;
+  endedAt: Date | null;
+  clipSavedAt: Date | null;
+  clipRecordings: Recording[] | null;
+  detections: { camera: { frigateName: string } }[];
+}) => {
+  // A copied video came with its recordings: Frigate is only asked about a video it still cuts itself.
+  if (visit.clipSavedAt && visit.clipRecordings) return visit.clipRecordings;
+
+  const { frigateUrl } = getSettings();
+  const camera = visit.detections[0]?.camera.frigateName;
+  if (!frigateUrl || !camera) return [];
+  return recordingsBetween(frigateUrl, camera, visit.startedAt, visit.endedAt, RECORDINGS_TIMEOUT).catch(() => []);
 };
 
 export type VisitFilter = {

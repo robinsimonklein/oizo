@@ -162,12 +162,18 @@ export const fetchDetections = async (frigateUrl: string, after?: Date): Promise
 const recordingSchema = z.object({ start_time: z.number(), end_time: z.number() });
 
 /** A camera's recordings between two moments, from oldest to most recent. */
-export const fetchRecordings = async (frigateUrl: string, camera: string, after: Date, before: Date) => {
+export const fetchRecordings = async (
+  frigateUrl: string,
+  camera: string,
+  after: Date,
+  before: Date,
+  timeout = 10_000,
+) => {
   const url = frigateEndpoint(frigateUrl, `api/${encodeURIComponent(camera)}/recordings`);
   url.searchParams.set('after', String(after.getTime() / 1000));
   url.searchParams.set('before', String(before.getTime() / 1000));
 
-  const response = await fetch(url, { signal: AbortSignal.timeout(10_000) });
+  const response = await fetch(url, { signal: AbortSignal.timeout(timeout) });
   if (!response.ok) throw new Error(`Frigate answered ${response.status}`);
 
   return z

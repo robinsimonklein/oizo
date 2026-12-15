@@ -265,6 +265,9 @@ export const visitTable = snakeCase.table(
     clipStartedAt: integer({ mode: 'timestamp_ms' }),
     clipEndedAt: integer({ mode: 'timestamp_ms' }),
     clipAttempts: integer().notNull().default(0),
+    // The Frigate recordings the copied video joins end to end (in milliseconds), asked once as it is copied: its
+    // page then knows where the gaps are without waiting for Frigate, even after Frigate has purged them.
+    clipRecordings: text({ mode: 'json' }).$type<{ start: number; end: number }[]>(),
   },
   t => [index('visit_site_id_started_at_idx').on(t.siteId, t.startedAt)],
 );

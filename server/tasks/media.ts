@@ -1,5 +1,5 @@
 import { defineTask } from 'nitro/task';
-import { copyDetectionImages, copyVisitClips } from '../utils/media-copy';
+import { copyDetectionImages, copyVisitClips, fillClipRecordings } from '../utils/media-copy';
 import { scoreCopiedPhotos } from '../utils/photo-score';
 import { getSettings } from '../utils/settings';
 
@@ -17,7 +17,13 @@ export default defineTask({
       const scored = await scoreCopiedPhotos();
       const { frigateUrl } = getSettings();
       if (!frigateUrl) return { result: scored };
-      return { result: scored + (await copyDetectionImages(frigateUrl)) + (await copyVisitClips(frigateUrl)) };
+      return {
+        result:
+          scored +
+          (await copyDetectionImages(frigateUrl)) +
+          (await copyVisitClips(frigateUrl)) +
+          (await fillClipRecordings(frigateUrl)),
+      };
     } finally {
       running = false;
     }
