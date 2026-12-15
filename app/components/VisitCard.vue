@@ -33,6 +33,7 @@
       />
     </p>
     <p class="text-muted text-xs tabular-nums">
+      <template v-if="!today"><DayLabel :at="visit.startedAt" short />, </template>
       <TimeOfDay :at="visit.startedAt" />
       <template v-if="visit.endedAt"> · {{ formatDuration(visit.startedAt, visit.endedAt) }}</template>
       <template v-if="site"> · {{ visit.site }}</template>
@@ -41,9 +42,12 @@
 </template>
 
 <script setup lang="ts">
-// A visit as a card: its bird in large, then its species and when it happened.
-defineProps<{ visit: Visit; /** Names the site, when several are shown. */ site?: boolean }>();
+// A visit as a card: its bird in large, then its species and when it happened. The latest visits can span several
+// days: the day is said unless it is today ("Yesterday, 13:42").
+const props = defineProps<{ visit: Visit; /** Names the site, when several are shown. */ site?: boolean }>();
 
 const t = useTranslate();
 const { formatDuration } = useFormat();
+// In the browser: the day depends on its clock and time zone.
+const today = computed(() => new Date(props.visit.startedAt).toDateString() === new Date().toDateString());
 </script>
