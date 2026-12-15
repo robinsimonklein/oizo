@@ -51,14 +51,15 @@ article under that name, the others only differing by "grey" and "gray".
 
 ## Producing the published models
 
-Five models are offered by the administration: in Europe, `light` (regnet_y_1_6g, 256 px), `default`
-(convnext_v2_tiny, 256 px) and `accurate` (rope_vit_reg4_b14, 336 px); in the world, `world` (hieradet_d_small,
-256 px) and `world-accurate` (rope_vit_reg4_b14, 336 px). They are listed in `scripts/model/models.json` (classes,
+Five models are offered by the administration: in Europe, `europe-light` (regnet_y_1_6g, 256 px), `europe`
+(convnext_v2_tiny, 256 px) and `europe-accurate` (rope_vit_reg4_b14, 336 px); in the world, `world` (hieradet_d_small,
+256 px) and `world-accurate` (rope_vit_reg4_b14, 336 px). Each one is `birds-<id>.onnx`. They are listed in `scripts/model/models.json` (classes,
 Birder repository, file, network, input size, outputs kept, pinned Hugging Face revision and SHA-256 of the weights).
 
 Each one is produced by the **Model** GitHub workflow (`.github/workflows/model.yml`), run by hand with the model and the
-release tag name (`models-birds-v1` for the European ones, `models-world-v1` for the world ones; several models can go
-into the same release). It fetches the weights at the pinned revision (checksum verified), exports them to ONNX in the
+release tag name (several models can go into the same release). The European models were published in
+`models-birds-v1` under their names of the time (`birds.onnx`, `birds-light.onnx`, `birds-accurate.onnx`), the world
+ones in `models-world-v1`. It fetches the weights at the pinned revision (checksum verified), exports them to ONNX in the
 `scripts/model/` image (pinned versions) with `export.py`, cuts the last layer down to the birds for the world models,
 checks that the classes are those of `server/database/classes/` and that the outputs match PyTorch's, then publishes in
 the release the `.onnx`, its SHA-256 (`<file>.onnx.sha256`, for `sha256sum -c`), its report (`<file>.report.json`: the

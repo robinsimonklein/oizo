@@ -1,5 +1,5 @@
 import source from '../database/models.json';
-import type { ModelId, ModelRegion, ModelTier } from '../../shared/utils/model';
+import { DEFAULT_MODEL, type ModelId, type ModelRegion, type ModelTier } from '../../shared/utils/model';
 import { getSettings } from './settings';
 
 /**
@@ -27,12 +27,12 @@ export const MODEL_CATALOG = source.models as ModelSpec[];
 export const modelSpec = (id: ModelId) => MODEL_CATALOG.find(model => model.id === id);
 
 /** The default model is always published: the other ones are added once they are. */
-export const defaultSpec = () => modelSpec('default')!;
+export const defaultSpec = () => modelSpec(DEFAULT_MODEL)!;
 
 /** The model chosen in the administration, the default one if the chosen one is not published (any more). */
 export const selectedModel = (): ModelId => {
   const { identificationModel } = getSettings();
-  return modelSpec(identificationModel) ? identificationModel : 'default';
+  return modelSpec(identificationModel) ? identificationModel : DEFAULT_MODEL;
 };
 
 export const selectedSpec = () => modelSpec(selectedModel())!;

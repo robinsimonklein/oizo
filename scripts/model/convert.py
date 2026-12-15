@@ -1,5 +1,5 @@
 # Converts the Birder model to ONNX and matches its 707 classes with the IOC list (Latin, French, German, Spanish names).
-# Inputs: /dl (.pt model) and /ioc (multilingual list). Outputs: /out (birds.onnx, europe.json: the classes, species.json:
+# Inputs: /dl (.pt model) and /ioc (multilingual list). Outputs: /out (birds-europe.onnx, europe.json: the classes, species.json:
 # the European species of the reference, which world.py then completes). See README.md.
 import json, re, unicodedata
 import numpy as np, openpyxl, torch, onnxruntime
@@ -11,9 +11,9 @@ x = torch.randn(1, 3, 256, 256)
 with torch.no_grad():
     y = net(x)
 print('sortie', tuple(y.shape), 'somme', float(y.sum()), 'min', float(y.min()))
-torch.onnx.export(net, x, '/out/birds.onnx', input_names=['image'], output_names=['output'],
+torch.onnx.export(net, x, '/out/birds-europe.onnx', input_names=['image'], output_names=['output'],
                   dynamic_axes={'image': {0: 'batch'}, 'output': {0: 'batch'}}, opset_version=18, dynamo=False)
-session = onnxruntime.InferenceSession('/out/birds.onnx')
+session = onnxruntime.InferenceSession('/out/birds-europe.onnx')
 print('écart torch/onnx', float(np.abs(session.run(None, {'image': x.numpy()})[0] - y.numpy()).max()))
 
 key = lambda s: re.sub(r'[^a-z]', '', unicodedata.normalize('NFKD', s).lower().replace('gray', 'grey'))

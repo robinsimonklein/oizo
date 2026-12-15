@@ -113,7 +113,8 @@ export default defineNuxtConfig({
     pushContact: '',
     // Frigate API (`OIZO_FRIGATE_URL`): history, images and videos.
     frigateUrl: '',
-    // Identification model (`OIZO_MODEL_PATH`), `models/birds.onnx` next to the database by default.
+    // Identification model (`OIZO_MODEL_PATH`), used whatever the chosen one; by default `cache/models/birds-<id>.onnx`
+    // next to the database.
     modelPath: '',
   },
 });

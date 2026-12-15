@@ -13,11 +13,14 @@ export const MODEL_TIERS = ['light', 'default', 'accurate'] as const;
 export type ModelTier = (typeof MODEL_TIERS)[number];
 
 /**
- * The identification models offered by the application. The European ones are named after their tier alone (they came
- * first, and the setting and the files keep these names).
+ * The identification models offered by the application: the region, then the tier unless it is the default one. The
+ * model is `birds-<id>.onnx` in the cache folder.
  */
-export const MODEL_IDS = ['light', 'default', 'accurate', 'world', 'world-accurate'] as const;
+export const MODEL_IDS = ['europe-light', 'europe', 'europe-accurate', 'world', 'world-accurate'] as const;
 export type ModelId = (typeof MODEL_IDS)[number];
+
+/** The model of a new installation, and the one used when the chosen one is not published (any more). */
+export const DEFAULT_MODEL: ModelId = 'europe';
 
 export type ModelDownload =
   | { status: 'idle' }

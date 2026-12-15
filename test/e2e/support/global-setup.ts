@@ -19,8 +19,8 @@ export default async function globalSetup() {
   for (const browser of BROWSERS) {
     const directory = join(dataDir(browser), 'cache', 'models');
     mkdirSync(directory, { recursive: true });
-    for (const { id, version } of models.models.filter(({ id }) => id === 'default' || id === 'light')) {
-      const file = id === 'default' ? 'birds' : `birds-${id}`;
+    for (const { id, version } of models.models.filter(({ id }) => id === 'europe' || id === 'europe-light')) {
+      const file = `birds-${id}`;
       writeFileSync(join(directory, `${file}.onnx`), model);
       // The published version: the model counts as installed and up to date.
       writeFileSync(join(directory, `${file}.json`), JSON.stringify({ version }));

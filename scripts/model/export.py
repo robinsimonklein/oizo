@@ -1,17 +1,17 @@
 # Exports Birder weights to ONNX and checks the result. Inputs: /dl (.pt weights), /classes.json (the application's
 # classes for this model's region, server/database/classes/), /models.json (the manifest), the MODEL environment variable
-# (light, default, accurate, world or world-accurate), /ref (optional: a reference model to compare with). Outputs:
-# /out/<file>.onnx (birds.onnx, birds-light.onnx, birds-world.onnx...) and its report, /out/<file>.report.json. Each
+# (europe-light, europe, europe-accurate, world or world-accurate), /ref (optional: a reference model to compare with).
+# Outputs: /out/birds-<model>.onnx (birds-europe.onnx, birds-world.onnx...) and its report, /out/birds-<model>.report.json. Each
 # model has its own files: several models go into one release. See README.md.
 # Unlike convert.py and world.py, it does not touch the class lists: they are versioned with the application.
 import copy, hashlib, json, os, sys
 import numpy as np, onnx, onnxruntime, torch
 from birder.common import fs_ops
 
-MODEL = os.environ.get('MODEL', 'default')
+MODEL = os.environ.get('MODEL', 'europe')
 SPEC = json.load(open('/models.json'))[MODEL]
 SIZE = SPEC['size']
-OUT = '/out/birds.onnx' if MODEL == 'default' else f'/out/birds-{MODEL}.onnx'
+OUT = f'/out/birds-{MODEL}.onnx'
 REPORT = OUT.removesuffix('.onnx') + '.report.json'
 
 WEIGHTS = f"/dl/{SPEC['file']}"

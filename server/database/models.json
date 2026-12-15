@@ -1,7 +1,7 @@
 {
   "models": [
     {
-      "id": "light",
+      "id": "europe-light",
       "region": "europe",
       "tier": "light",
       "version": "regnet_y_1_6g_eu-common",
@@ -22,7 +22,7 @@
       ]
     },
     {
-      "id": "default",
+      "id": "europe",
       "region": "europe",
       "tier": "default",
       "version": "convnext_v2_tiny_eu-common256px",
@@ -43,7 +43,7 @@
       ]
     },
     {
-      "id": "accurate",
+      "id": "europe-accurate",
       "region": "europe",
       "tier": "accurate",
       "version": "rope_vit_reg4_b14_capi-intermediate-eu-common",

@@ -81,7 +81,7 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.unstubAllGlobals();
-  saveSettings({ identificationModel: 'default' });
+  saveSettings({ identificationModel: 'europe' });
 });
 
 describe('espèces d’un site', () => {

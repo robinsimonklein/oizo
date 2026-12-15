@@ -1,6 +1,6 @@
 # Builds an identification model (Birder weights → ONNX), checks it and publishes it in a release.
-# Manual run: Actions > Model > Run workflow, with the model (light, default, accurate, world, world-accurate) and the tag
-# name (e.g. models-birds-v1 for the European models, models-world-v1 for the world ones).
+# Manual run: Actions > Model > Run workflow, with the model (europe-light, europe, europe-accurate, world,
+# world-accurate) and the tag name (e.g. models-world-v1); several models can go into one release.
 name: Model
 
 on:
@@ -9,13 +9,12 @@ on:
       model:
         description: Model to build (an entry of scripts/model/models.json)
         required: true
-        default: default
+        default: europe
         type: choice
-        options: [light, default, accurate, world, world-accurate]
+        options: [europe-light, europe, europe-accurate, world, world-accurate]
       tag:
-        description: Tag of the release to create
+        description: Tag of the release to create or add to
         required: true
-        default: models-birds-v1
 
 permissions:
   contents: write

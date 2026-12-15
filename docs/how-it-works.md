@@ -137,7 +137,10 @@ recommended. Over a whole area, the European species make 99 % of the bird obser
 97 %; in the United States, 24 % and 99 %; in Australia, 7 % and 79 %; in Brazil, 4 % and 59 %.
 
 A model is downloaded from the wizard or Settings > Identification and visits, into `models/` of the cache folder (next
-to the database by default, see "Storage"): `birds.onnx` for the default one, `birds-<id>.onnx` for the others. Its
+to the database by default, see "Storage"), as `birds-<id>.onnx`: the id is the region, then the tier unless it is the
+default one (`birds-europe-light.onnx`, `birds-europe.onnx`, `birds-world-accurate.onnx`…). The European models' files
+had no region in their names before the world ones came (`birds.onnx`, `birds-light.onnx`, `birds-accurate.onnx`): they
+are renamed at startup, and the chosen model follows. Its
 source, SHA-256 and version are in `server/database/models.json`: the file comes from the releases of the Oizo
 repository (see `scripts/model/README.md`). It is checked (one output per class of its region) then loaded as a trial
 before replacing the previous one, and the administration offers the update when `models.json` changes. A file can also

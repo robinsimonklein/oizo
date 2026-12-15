@@ -1,5 +1,5 @@
 {
-  "light": {
+  "europe-light": {
     "classes": "europe",
     "repo": "regnet_y_1_6g_eu-common",
     "file": "regnet_y_1_6g_eu-common.pt",
@@ -20,7 +20,7 @@
       ]
     }
   },
-  "default": {
+  "europe": {
     "classes": "europe",
     "repo": "convnext_v2_tiny_eu-common",
     "file": "convnext_v2_tiny_eu-common256px.pt",
@@ -41,7 +41,7 @@
       ]
     }
   },
-  "accurate": {
+  "europe-accurate": {
     "classes": "europe",
     "repo": "rope_vit_reg4_b14_capi-intermediate-eu-common",
     "file": "rope_vit_reg4_b14_capi-intermediate-eu-common.pt",

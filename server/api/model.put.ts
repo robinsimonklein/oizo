@@ -10,8 +10,8 @@ import { modelClasses } from '../utils/model-classes';
 import { recordModelVersion } from '../utils/model-download';
 
 /**
- * Imports the identification model (`birds.onnx`, ~110 MB) into the volume, from the administration. The file is
- * written separately, checked, then replaces the old one.
+ * Imports the chosen identification model (`birds-<id>.onnx`, 44 to 356 MB) into the cache folder, from the
+ * administration. The file is written separately, checked, then replaces the old one.
  */
 export default defineHandler(async event => {
   await requireAdmin(event);
