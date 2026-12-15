@@ -1,6 +1,6 @@
 # Plan: the Oizo agent, capture next to the cameras
 
-Status: draft, not started (2026-12-15).
+Status: draft, set aside for later (2026-12-15). Nothing is started.
 
 ## Goal
 
@@ -153,6 +153,17 @@ It would be assembled from proven parts rather than written whole:
 - **Detector model**: Oizo is MIT and its classifiers Apache 2.0, so Ultralytics YOLO models (AGPL-3.0) are ruled out.
   Candidates under Apache 2.0, to check variant by variant: D-FINE, RT-DETR, RF-DETR, YOLOX.
 
+**What a bird-only engine can do that a general one does not.** Ideas, none measured yet:
+
+- analyse the feeder's area only: the scene is fixed, so that area can be cut out at the stream's full resolution, which
+  gives small birds more pixels and the detector less to do;
+- decode almost nothing while idle: only the stream's keyframes (one every second or two) while nothing moves, then
+  every frame as soon as something does; the buffer of segments covers the visit's first seconds. Probably the largest
+  saving of CPU;
+- one class to detect: a small detector is enough, and it could be fine-tuned on frames of feeders;
+- identify a bird on several of its frames rather than on one;
+- no interface, no database, no continuous recording.
+
 **What to take from Frigate.** Frigate is MIT: its code can be read, ported, and copied with its copyright notice (in a
 `NOTICE` file, to create then). Before writing each part, read how Frigate handles it and which cases its code and
 issues name:
@@ -229,6 +240,11 @@ Optional, decided after phase 6:
    detections go to a separate table, not into visits. Exit criterion: over a week of real data, as many visits as
    Frigate, no more false visits, less memory, CPU no higher.
 9. **Own engine, selectable.** Recordings, media and live from the own engine; an agent chooses its engine.
+
+**Prototype first, as an alternative order.** Phases 7 and 8 do not need the agent: a standalone program on the
+maintainer's Pi, reading one camera next to Frigate, is enough to compare the detections and the load. If the own engine
+is what motivates the work, it can be tried before phase 2, so the agent is built knowing which engine it will mainly
+drive.
 
 ## Rust
 
