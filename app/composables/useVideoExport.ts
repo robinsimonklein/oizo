@@ -48,12 +48,16 @@ export const useVideoExport = () => {
     }
   };
 
-  const save = async (visit: { id: number; startedAt: string }, url = `/api/visits/${visit.id}/video/export.mp4`) => {
+  const save = async (visit: { id: number; startedAt: string }) => {
     if (saving.value) return;
     saving.value = true;
     const progress = toast.add({ title: t('visit.savingVideo'), icon: 'i-ph-circle-notch', duration: 0, close: false });
     try {
-      const blob = await $fetch<Blob>(url, { responseType: 'blob' });
+      // The server burns who is on screen and the time into the video: the clock is in this browser's time zone.
+      const blob = await $fetch<Blob>(`/api/visits/${visit.id}/video/export.mp4`, {
+        query: { tz: Intl.DateTimeFormat().resolvedOptions().timeZone },
+        responseType: 'blob',
+      });
       const file = new File([blob], videoFileName(visit.startedAt), { type: 'video/mp4' });
       toast.remove(progress.id);
       // With a mouse, a file in the downloads folder is what is expected, even where files can be shared.

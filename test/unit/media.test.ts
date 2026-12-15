@@ -3,6 +3,7 @@ import { eq } from 'drizzle-orm';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { detectionTable, settingTable, visitTable } from '../../server/database/schema';
 import { serveVisitVideo } from '../../server/utils/detection-media';
+import { serveRawExport } from '../../server/utils/video-export';
 import { useDrizzle } from '../../server/utils/drizzle';
 import { ingestDetection } from '../../server/utils/ingest';
 import { copyDetectionImages, copyVisitClips } from '../../server/utils/media-copy';
@@ -115,7 +116,7 @@ describe('copie des vidéos', () => {
   });
 });
 
-describe('export de la vidéo', () => {
+describe('export de la vidéo sans overlay', () => {
   const event = { req: { headers: new Headers() } } as never;
   const camera = { camera: { frigateName: 'mangeoire' } };
   const visit = () => ({ ...visits()[0]!, detections: [camera] });
@@ -125,7 +126,7 @@ describe('export de la vidéo', () => {
     await copyVisitClips('http://frigate.test:5000', at(DAY).getTime());
     requested.length = 0;
 
-    const response = await serveVisitVideo(event, visit(), 'export.mp4');
+    const response = await serveRawExport(event, visit());
     expect(response.headers.get('content-disposition')).toBe('attachment');
     expect(response.headers.get('content-type')).toBe('video/mp4');
     expect(await response.text()).toMatch(/clip\.mp4$/);
@@ -136,14 +137,19 @@ describe('export de la vidéo', () => {
     saveSettings({ frigateUrl: 'http://frigate.test:5000' });
     ingestDetection(detection('a', 0, 10));
 
-    const response = await serveVisitVideo(event, visit(), 'export.mp4');
+    const response = await serveRawExport(event, visit());
     expect(response.headers.get('content-disposition')).toBe('attachment');
     expect(requested[0]).toMatch(/\/api\/mangeoire\/start\/.+\/end\/.+\/clip\.mp4$/);
   });
 
+  it('n’est pas donnée par la route de lecture, que les liens partagés ont aussi', () => {
+    ingestDetection(detection('a', 0, 10));
+    expect(() => serveVisitVideo(event, visit(), 'export.mp4')).toThrow(expect.objectContaining({ status: 404 }));
+  });
+
   it('refuse une visite en cours', async () => {
     ingestDetection(detection('a', 0, 10));
-    await expect(serveVisitVideo(event, { ...visit(), endedAt: null }, 'export.mp4')).rejects.toMatchObject({
+    await expect(serveRawExport(event, { ...visit(), endedAt: null })).rejects.toMatchObject({
       status: 409,
     });
   });
