@@ -63,7 +63,7 @@ into the same release). It fetches the weights at the pinned revision (checksum 
 checks that the classes are those of `server/database/classes/` and that the outputs match PyTorch's, then publishes the
 `.onnx`, its SHA-256, a report and `NOTICE.md` (Apache 2.0) in the release. The export is reproducible on the
 workflow's runner: two runs give the same file, byte for byte. A local export on another architecture (an ARM Mac) gives
-a file of the same size and the same outputs, but not the same bytes.
+a file of the same size and the same outputs, but not always the same bytes.
 
 To publish a model: run the workflow, then copy the address, checksum, size, input size, mean and standard deviation
 (from the weights' normalization) into `server/database/models.json`, with its region and tier; the administration then

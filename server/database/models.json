@@ -91,7 +91,7 @@
       "version": "rope_vit_reg4_b14_capi-inat21",
       "name": "rope_vit_reg4_b14_capi-inat21",
       "url": "https://github.com/robinsimonklein/oizo/releases/download/models-world-v1/birds-world-accurate.onnx",
-      "sha256": "673e5e2547e6c8fb03cb289dff234588ed57f9072c9c5736ab6e883a8487b9d8",
+      "sha256": "250d4143b376b5243cf02f3280917f0dcfd40ad090cff8f3660c0014f0809d3b",
       "size": 355755205,
       "input": 336,
       "mean": [
