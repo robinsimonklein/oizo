@@ -56,8 +56,8 @@ let otherMarkers: Marker[] = [];
 // Once the user has moved the map, the region guessed from the time zone no longer applies.
 let moved = false;
 const PLACED_ZOOM = 14;
-// Less than half the rounding step: the pin is not moved back to the rounded position.
-const SAME_PLACE = 0.0006;
+// A little more than half the rounding step (`roundCoordinate`): rounding alone does not move the pin.
+const SAME_PLACE = 0.000006;
 
 const showPin = (lngLat: [number, number]) => {
   if (!map || !pin.value) return;

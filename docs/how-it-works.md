@@ -28,10 +28,10 @@ screens that show it (`LazySiteMap`). A search finds a town or an address ([Phot
 the server: `/api/places`); "Use my position" takes the device's (https or localhost only); "Same place as" copies
 another site's; the coordinates can still be typed. The position is optional and never guessed: without one, the map
 starts on the region of the browser's time zone (its city, found by the search), but only the user places the pin.
-Placing it on the map, from the device or by a search keeps 3 decimals (about 100 m): enough for the weather, the sun
-and the species of the region. Without WebGL, or when the map's style cannot be loaded (no internet), the coordinates
-take the map's place. The browser loads the tiles itself, so OpenFreeMap sees the area shown; the server sends the
-position to Open-Meteo and GBIF.
+Placing it on the map, from the device or by a search keeps 5 decimals (about 1 m), so the pin stays where it was
+dropped. Without WebGL, or when the map's style cannot be loaded (no internet), the coordinates take the map's place.
+The browser loads the tiles itself, so OpenFreeMap sees the area shown; the server sends the position to Open-Meteo
+and GBIF with 3 decimals only (about 100 m): enough for the weather and the species of the region.
 
 ## Detections and visits
 

@@ -46,10 +46,16 @@ export type Place = GeoPoint & {
 };
 
 /**
- * Coordinates kept with 3 decimals, about 100 m: enough for the weather, the sun and the species of the region,
- * without recording where the feeder stands exactly.
+ * Coordinates kept with 5 decimals, about 1 m: less than a pixel at the map's closest zoom, so the pin stays where it
+ * was dropped once saved.
  */
-export const roundCoordinate = (value: number) => Math.round(value * 1000) / 1000;
+export const roundCoordinate = (value: number) => Math.round(value * 100_000) / 100_000;
+
+/**
+ * Coordinates sent to Open-Meteo and GBIF, with 3 decimals (about 100 m): enough for the weather and the species of
+ * the region, without telling them where the feeder stands exactly.
+ */
+export const areaCoordinate = (value: number) => Math.round(value * 1000) / 1000;
 
 /** The position typed in a form (text), if both coordinates are numbers within bounds. */
 export const parsePosition = (latitude: string, longitude: string): GeoPoint | null => {

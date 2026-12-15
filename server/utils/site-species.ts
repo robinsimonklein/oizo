@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { compareNames } from '../../shared/utils/format';
 import { DEFAULT_LOCALE, type Locale, type Translate } from '../../shared/utils/locale';
 import type { ModelRegion } from '../../shared/utils/model';
-import type { SiteSpecies } from '../../shared/utils/site';
+import { areaCoordinate, type SiteSpecies } from '../../shared/utils/site';
 import gbif from '../database/gbif.json';
 import { siteSpeciesTable, siteTable, speciesTable } from '../database/schema';
 import { useDrizzle } from './drizzle';
@@ -33,7 +33,7 @@ const occurrencesSchema = z.object({
 /** Bird observations around a point (`total`), and those of each species (GBIF key), over the years or in one month. */
 const searchGbif = async (latitude: number, longitude: number, month?: number) => {
   const url = new URL('https://api.gbif.org/v1/occurrence/search');
-  url.searchParams.set('geoDistance', `${latitude},${longitude},${RADIUS_KM}km`);
+  url.searchParams.set('geoDistance', `${areaCoordinate(latitude)},${areaCoordinate(longitude)},${RADIUS_KM}km`);
   // Class of birds in GBIF's taxonomy.
   url.searchParams.set('classKey', '212');
   url.searchParams.set('year', `${SINCE_YEAR},${new Date().getFullYear()}`);
