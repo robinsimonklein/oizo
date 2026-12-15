@@ -60,13 +60,15 @@ Each one is produced by the **Model** GitHub workflow (`.github/workflows/model.
 release tag name (`models-birds-v1` for the European ones, `models-world-v1` for the world ones; several models can go
 into the same release). It fetches the weights at the pinned revision (checksum verified), exports them to ONNX in the
 `scripts/model/` image (pinned versions) with `export.py`, cuts the last layer down to the birds for the world models,
-checks that the classes are those of `server/database/classes/` and that the outputs match PyTorch's, then publishes the
-`.onnx`, its SHA-256, a report and `NOTICE.md` (Apache 2.0) in the release. The export is reproducible on the
+checks that the classes are those of `server/database/classes/` and that the outputs match PyTorch's, then publishes in
+the release the `.onnx`, its SHA-256 (`<file>.onnx.sha256`, for `sha256sum -c`), its report (`<file>.report.json`: the
+Birder weights and their pinned revision, the classes, the difference with PyTorch, the checksum and the size) and
+`NOTICE.md` (Apache 2.0). Each model has its own files, so a release can hold several. The export is reproducible on the
 workflow's runner: two runs give the same file, byte for byte. A local export on another architecture (an ARM Mac) gives
 a file of the same size and the same outputs, but not always the same bytes.
 
-To publish a model: run the workflow, then copy the address, checksum, size, input size, mean and standard deviation
-(from the weights' normalization) into `server/database/models.json`, with its region and tier; the administration then
+To publish a model: run the workflow, then copy the address, checksum and size (from its report), input size, mean and
+standard deviation (from the weights' normalization) into `server/database/models.json`, with its region and tier; the administration then
 offers the download or the update. A model absent from that catalog is not offered (not to be confused with
 `scripts/model/models.json`, the build manifest of the weights). To test locally, see the header of `export.py`
 (`docker run` with `MODEL`, `/dl`, `/out`, `/models.json` and `/classes.json`).

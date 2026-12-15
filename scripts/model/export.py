@@ -1,7 +1,8 @@
 # Exports Birder weights to ONNX and checks the result. Inputs: /dl (.pt weights), /classes.json (the application's
 # classes for this model's region, server/database/classes/), /models.json (the manifest), the MODEL environment variable
 # (light, default, accurate, world or world-accurate), /ref (optional: a reference model to compare with). Outputs:
-# /out/<file>.onnx (birds.onnx, birds-light.onnx, birds-world.onnx...) and /out/report.json. See README.md.
+# /out/<file>.onnx (birds.onnx, birds-light.onnx, birds-world.onnx...) and its report, /out/<file>.report.json. Each
+# model has its own files: several models go into one release. See README.md.
 # Unlike convert.py and world.py, it does not touch the class lists: they are versioned with the application.
 import copy, hashlib, json, os, sys
 import numpy as np, onnx, onnxruntime, torch
@@ -11,6 +12,7 @@ MODEL = os.environ.get('MODEL', 'default')
 SPEC = json.load(open('/models.json'))[MODEL]
 SIZE = SPEC['size']
 OUT = '/out/birds.onnx' if MODEL == 'default' else f'/out/birds-{MODEL}.onnx'
+REPORT = OUT.removesuffix('.onnx') + '.report.json'
 
 WEIGHTS = f"/dl/{SPEC['file']}"
 net, info = fs_ops.load_model(torch.device('cpu'), SPEC['network'], path=WEIGHTS, inference=True, **SPEC.get('options', {}))
@@ -63,6 +65,8 @@ with torch.no_grad():
 report = {
     'model': MODEL,
     'file': os.path.basename(OUT),
+    # The weights it comes from: a release holds several models, its notes cannot name them all.
+    'weights': {'repo': SPEC['repo'], 'file': SPEC['file'], 'revision': SPEC['revision']},
     'input': SIZE,
     'classes': len(classes),
     'max_diff_torch': max(float(np.abs(a - b).max()) for a, b in zip(ours, expected_out)),
@@ -80,7 +84,7 @@ except IndexError:
 h = hashlib.sha256(open(OUT, 'rb').read())
 report['sha256'] = h.hexdigest()
 report['size'] = len(open(OUT, 'rb').read())
-json.dump(report, open('/out/report.json', 'w'), indent=1)
+json.dump(report, open(REPORT, 'w'), indent=1)
 print(json.dumps(report, indent=1))
 if report['max_diff_torch'] > 1e-4 or report.get('max_diff_reference', 0) > 1e-3 or report.get('same_top1_as_reference') is False:
-    sys.exit('écart trop grand')
+    sys.exit('the outputs differ too much')
