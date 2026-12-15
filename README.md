@@ -244,6 +244,8 @@ stream (`docker compose up -d --build`).
   station (the Netatmo logo in the settings is Netatmo's trademark, used only to identify the integration).
 - Species photos and descriptions: [Wikipedia](https://www.wikipedia.org) (in the language of the account) and
   [Wikidata](https://www.wikidata.org).
+- Font: [Geist](https://github.com/vercel/geist-font) (SIL Open Font License 1.1), bundled for the text burnt into
+  saved videos (`server/assets/fonts/`).
 - Screenshot photos: [Wikimedia Commons](https://commons.wikimedia.org) contributors, see
   [credits](docs/screenshots/CREDITS.md).
 

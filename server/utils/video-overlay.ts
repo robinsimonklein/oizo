@@ -1,5 +1,9 @@
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { useStorage } from 'nitro/storage';
 import sharp from 'sharp';
 import type { Translate } from '../../shared/utils/locale';
+import { cacheDir } from './dirs';
 import { type TimelineVisit, videoInstant, videoPosition } from '../../shared/utils/visit';
 
 // The colors of the species in the interface (`--species-*` in `main.css`), which a video cannot read.
@@ -105,8 +109,21 @@ export const overlayMetrics = (width: number, height: number) => {
 };
 type Metrics = ReturnType<typeof overlayMetrics>;
 
-// The interface's font where it is installed, then the one the Docker image brings, then whatever the system has.
-const FONT = 'Geist, Inter, sans-serif';
+// The interface's font, bundled with the server (`server/assets/fonts/`, under the SIL Open Font License next to it).
+// Pango needs it as a file: it is written once in the cache folder. On macOS sharp only draws with the system's fonts:
+// there, and without the file, the system's sans-serif is used unless Geist is installed.
+const FONT = 'Geist, sans-serif';
+let fontFile: Promise<string | undefined> | undefined;
+const geist = () =>
+  (fontFile ??= (async () => {
+    const data = await useStorage('assets:server').getItemRaw<Uint8Array>('fonts/Geist-Medium.ttf');
+    if (!data) return undefined;
+    const path = join(cacheDir(), 'fonts', 'Geist-Medium.ttf');
+    mkdirSync(dirname(path), { recursive: true });
+    writeFileSync(path, Buffer.from(data));
+    return path;
+  })().catch(() => undefined));
+
 const escape = (text: string) => text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
 
 /** A line of text as an image. `markup` is Pango's: colors and figures of one width (`tnum`). */
@@ -114,6 +131,7 @@ const textImage = async (markup: string, size: number) => {
   const { data, info } = await sharp({
     text: {
       text: `<span font_desc="${FONT} Medium ${size}px" font_features="tnum">${markup}</span>`,
+      fontfile: await geist(),
       rgba: true,
       dpi: 72,
     },

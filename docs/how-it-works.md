@@ -380,7 +380,9 @@ the same cut asked from Frigate while it is not copied, with an overlay burnt in
 species on screen in the top left corner, a pill each with its color and the number of its birds, as the player names
 them; the day and time in the bottom left corner, in the browser's time zone and the account's language, jumping over
 what was not recorded; the application's name in the bottom right corner. Sizes follow the video's height (text at 4 %
-of it), to stay readable on a phone held upright. The overlay is drawn as images (sharp, `server/utils/video-overlay.ts`)
+of it), to stay readable on a phone held upright; the text is in the interface's font, Geist Medium, bundled with
+the server (`server/assets/fonts/`, with its license; on macOS, where sharp only draws with the system's fonts, it is
+in the system's sans-serif unless Geist is installed). The overlay is drawn as images (sharp, `server/utils/video-overlay.ts`)
 each shown for its part of the video, and laid over it by `ffmpeg`, which encodes the result (H.264, sound kept as it
 is): a few seconds for a short visit, about a quarter of its length for a long one in 1080p on a recent machine, one
 video at a time. The file made is kept a day in the cache (`exports/`), in case it is asked again. `ffmpeg` and
