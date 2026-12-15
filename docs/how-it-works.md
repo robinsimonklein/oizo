@@ -91,9 +91,9 @@ On an iPhone, full screen is the system's own video player. Closing it, or comin
 while, makes the page refresh its touch handling (`useNativeFullscreen`), since WebKit can otherwise leave a home screen
 app that no longer takes taps; the live view uses the same code.
 
-The same address serves images, live view (go2rtc's H.264 stream over MSE, relayed by websocket, cut after 5 min;
-iOS 17.1 or later on iPhone) and videos (HLS), relayed by the application to signed-in accounts: the browser does not
-need to reach Frigate. They disappear with Frigate's retention.
+The same address serves images, live view (go2rtc's H.264 stream over MSE, relayed by websocket, with an infinite
+duration so that native players show it as live, cut after 5 min; iOS 17.1 or later on iPhone) and videos (HLS),
+relayed by the application to signed-in accounts: the browser does not need to reach Frigate. They disappear with Frigate's retention.
 
 ## Species identification
 

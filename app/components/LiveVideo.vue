@@ -57,6 +57,8 @@ const start = () => {
         const ranges = buffer.buffered;
         if (ranges.length) {
           const end = ranges.end(ranges.length - 1);
+          // With an infinite duration, what can be sought is only what is declared here: the buffered window.
+          source.setLiveSeekableRange?.(ranges.start(0), end);
           // Stay as close as possible to the live edge, and keep memory from growing.
           if (end - element.currentTime > MAX_DELAY) element.currentTime = end - 0.3;
           if (element.currentTime - ranges.start(0) > KEEP * 2) {
@@ -76,6 +78,9 @@ const start = () => {
           const message = JSON.parse(event.data) as { type: string; value: string };
           if (message.type !== 'mse') return;
           buffer = source.addSourceBuffer(message.value);
+          // A live stream has no end: without this, the duration follows the buffer and the native player (iPhone
+          // fullscreen) shows a progress bar that fills up every second, instead of its "Live" indicator.
+          source.duration = Infinity;
           buffer.mode = 'segments';
           buffer.addEventListener('updateend', flush);
           return;
