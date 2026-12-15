@@ -89,21 +89,34 @@ export type SunMoment = {
   minutes: number;
 };
 
-/** Places an instant relative to the sun: the nearest sunrise or sunset in daytime, the last or next one at night. */
+/**
+ * Places an instant relative to the nearer of the two moments around it: after sunrise until the middle of the day, then
+ * before sunset; after sunset until the middle of the night, then before sunrise.
+ */
 export const sunMoment = (at: Date, latitude: number, longitude: number): SunMoment | null => {
   const day = sunDay(at, latitude, longitude);
   if (!day) return null;
   const { sunrise, sunset } = day;
   const minutes = (from: Date) => Math.round(Math.abs(at.getTime() - from.getTime()) / MINUTE);
+  // The day before or after, by the calendar: a day is not always 24 hours long.
+  const sunOf = (days: number) => {
+    const date = new Date(at);
+    date.setDate(date.getDate() + days);
+    return sunDay(date, latitude, longitude);
+  };
 
-  if (at < sunrise) return { phase: 'night', event: 'sunrise', relation: 'before', minutes: minutes(sunrise) };
-  if (at >= sunset) return { phase: 'night', event: 'sunset', relation: 'after', minutes: minutes(sunset) };
-  // In daytime: relative to the nearest moment.
-  const fromSunrise = minutes(sunrise);
-  const toSunset = minutes(sunset);
-  return fromSunrise <= toSunset
-    ? { phase: 'day', event: 'sunrise', relation: 'after', minutes: fromSunrise }
-    : { phase: 'day', event: 'sunset', relation: 'before', minutes: toSunset };
+  // At night, the evening's sunset and the morning's sunrise; one of them may be missing on the edge of a polar night.
+  const [phase, last, next] =
+    at < sunrise
+      ? (['night', sunOf(-1)?.sunset, sunrise] as const)
+      : at >= sunset
+        ? (['night', sunset, sunOf(1)?.sunrise] as const)
+        : (['day', sunrise, sunset] as const);
+  const [since, until] = phase === 'day' ? (['sunrise', 'sunset'] as const) : (['sunset', 'sunrise'] as const);
+  if (last && (!next || minutes(last) <= minutes(next))) {
+    return { phase, event: since, relation: 'after', minutes: minutes(last) };
+  }
+  return { phase, event: until, relation: 'before', minutes: minutes(next!) };
 };
 
 /** "25 min after sunrise" ("25 min après le lever du soleil"). */

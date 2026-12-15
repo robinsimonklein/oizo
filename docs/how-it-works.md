@@ -225,7 +225,7 @@ page (new, uncommon or rare in the sector); the hours of the eight most present 
 The home page has two parts. "Right now": the camera of the selected site (otherwise the most recently active one),
 with the visit in progress or the time since the last one written over it, and next to it the site's conditions: the
 sky as a colored icon (Meteocons), the current quarter hour's temperature, wind and humidity, the rain since midnight,
-and the sun on its arc with the time left before it sets or rises. Around sunrise and sunset the sky lights up behind
+and the sun on its arc with where it is in its course (see below: since it rose, then until it sets). Around sunrise and sunset the sky lights up behind
 the arc, from the horizon and around the sun, with colors that follow its actual height (`suncalc`): an ember glow
 under a night blue in twilight, amber then gold under a day blue while it is low, with a touch of rose in between
 (more at dawn than at dusk), nothing at night or once it is 10° high. Every fade follows a smooth curve, since the eye sees a line where a linear one stops. The
@@ -267,7 +267,9 @@ come from `getmeasure` at 30 minutes, for the outdoor module (temperature, humid
 anemometer. Tokens are kept in the database; Netatmo rotates the refresh token on every refresh.
 
 Sunrise and sunset are computed locally (`suncalc`): a visit is placed "25 min after sunrise", and the stats give the
-usual time of the first bird relative to sunrise.
+usual time of the first bird relative to sunrise. A moment is said relative to the nearer of the two around it: after
+sunrise until the middle of the day, then before sunset; after sunset until the middle of the night (halfway to the
+next sunrise, not midnight), then before sunrise. The home page says the same of the current moment.
 
 ## Data
 

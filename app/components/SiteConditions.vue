@@ -35,7 +35,7 @@
       :altitude="sunAltitude(now, site.latitude, site.longitude)"
       :class="{ 'border-default border-t pt-4': weather }"
     >
-      {{ sun.next }}
+      {{ sun.label }}
     </SunArc>
   </section>
 </template>
@@ -51,9 +51,7 @@ const props = defineProps<{
 }>();
 
 const t = useTranslate();
-const { formatGap, formatList, formatPercent, formatRainfall, formatTemperature, formatWind } = useFormat();
-
-const MINUTE = 60_000;
+const { formatList, formatPercent, formatRainfall, formatTemperature, formatWind, sunMomentLabel } = useFormat();
 
 const today = computed(() => sunDay(props.now, props.site.latitude, props.site.longitude));
 const night = computed(() => !!today.value && (props.now < today.value.sunrise || props.now >= today.value.sunset));
@@ -77,17 +75,12 @@ const stationSource = computed(() => {
   return { label, detail: t('weather.sourceDetail', { fields, source: label }) };
 });
 
-// The sun on its arc from sunrise to sunset, and how long until it sets, or rises again.
+// The sun on its arc from sunrise to sunset, and where it is in its course (`sunMoment`): since it rose, then from the
+// middle of the day until it sets; since it set, then from the middle of the night until it rises again.
 const sun = computed(() => {
   if (!today.value) return null;
   const { sunrise, sunset } = today.value;
-  const gap = (until: Date) => formatGap(Math.max(1, Math.round((until.getTime() - props.now.getTime()) / MINUTE)));
-
-  if (night.value) {
-    const tomorrow = new Date(props.now.getTime() + 24 * 60 * MINUTE);
-    const next = props.now < sunrise ? sunrise : sunDay(tomorrow, props.site.latitude, props.site.longitude)?.sunrise;
-    return { sunrise, sunset, next: next ? t('sun.before.sunrise', { gap: gap(next) }) : '' };
-  }
-  return { sunrise, sunset, next: t('sun.before.sunset', { gap: gap(sunset) }) };
+  const moment = sunMoment(props.now, props.site.latitude, props.site.longitude);
+  return { sunrise, sunset, label: moment ? sunMomentLabel({ ...moment, minutes: Math.max(1, moment.minutes) }) : '' };
 });
 </script>
