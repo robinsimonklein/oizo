@@ -3,6 +3,7 @@ import sharp from 'sharp';
 import { z } from 'zod';
 import { cameraTable, detectionTable } from '../database/schema';
 import { useDrizzle } from './drizzle';
+import { PREVIEW_IMAGE } from '../../shared/utils/share';
 import type { Box } from '../../shared/utils/visit';
 import { frigateEndpoint } from './frigate';
 
@@ -36,6 +37,39 @@ export const cropToBox = async (image: Buffer, box: Box, height?: number, margin
 
   const cropped = sharp(image).extract(squareAround(box, width, imageHeight, margin));
   return (height ? cropped.resize({ height, withoutEnlargement: true }) : cropped).jpeg({ quality: 90 }).toBuffer();
+};
+
+/**
+ * The largest frame of an image in the proportions of a link's preview (`PREVIEW_IMAGE`), centered on the bird as far
+ * as the image allows, or on the image without a box: platforms crop a wider image in its middle, and could cut it off.
+ */
+export const previewFrame = (box: Box | null, width: number, height: number) => {
+  const ratio = PREVIEW_IMAGE.width / PREVIEW_IMAGE.height;
+  const frameWidth = Math.min(width, Math.round(height * ratio));
+  const frameHeight = Math.min(height, Math.round(width / ratio));
+  const [x, y, w, h] = box ?? [0, 0, 1, 1];
+  const clamp = (value: number, max: number) => Math.min(Math.max(Math.round(value), 0), max);
+  return {
+    left: clamp((x + w / 2) * width - frameWidth / 2, width - frameWidth),
+    top: clamp((y + h / 2) * height - frameHeight / 2, height - frameHeight),
+    width: frameWidth,
+    height: frameHeight,
+  };
+};
+
+/**
+ * A detection's image framed for a link's preview: always `PREVIEW_IMAGE`'s size, so the page can announce it, and a
+ * JPEG of good quality, which every platform reads, light enough for those that refuse heavy images.
+ */
+export const previewImage = async (image: Buffer, box: Box | null) => {
+  const { width, height } = await sharp(image).metadata();
+  if (!width || !height) throw new Error('Unreadable image');
+
+  return sharp(image)
+    .extract(previewFrame(box, width, height))
+    .resize(PREVIEW_IMAGE.width, PREVIEW_IMAGE.height, { fit: 'fill' })
+    .jpeg({ quality: 85, mozjpeg: true })
+    .toBuffer();
 };
 
 const eventSchema = z.object({
@@ -243,24 +277,27 @@ const matchingRecording = async (
 let cleanCopy: string | undefined;
 
 /**
- * The image of a detection cropped on its bird, or Frigate's own crop without a box. The bird is cropped from the
- * recording's frame that matches the snapshot when Frigate gives the snapshot's time (Frigate 0.17 and later) and keeps
- * recordings, otherwise from the clean snapshot. `null` when Frigate cannot be reached, otherwise the response, whose
- * body is replaced by the crop. A 404 means Frigate no longer has the event's images.
+ * Where a detection's bird is seen best: `recording` is the recording's frame that matches the snapshot, `snapshot` the
+ * clean snapshot, `unchecked` the recording at the snapshot's time when there is no clean snapshot (the bird may have
+ * moved).
  */
-export const fetchBirdImage = async (
+export type BirdSource = 'recording' | 'snapshot' | 'unchecked';
+
+/**
+ * Cuts a detection's bird out of the best frame Frigate has: the recording's frame that matches the snapshot when
+ * Frigate gives the snapshot's time (Frigate 0.17 and later) and keeps recordings, otherwise the clean snapshot. A frame
+ * `cut` cannot read gives way to the next one. `null` when Frigate cannot be reached, otherwise its failed response (a
+ * 404 means it no longer has the event's images).
+ */
+const cutBird = async <T>(
   frigateUrl: string,
   detection: { id: string; cameraId: number },
-  frame: Frame | null,
-  { height, timeout = 30_000 }: { height?: number; timeout?: number } = {},
-) => {
+  frame: Frame,
+  timeout: number,
+  cut: (_image: Buffer, _source: BirdSource) => Promise<T>,
+): Promise<T | Response | null> => {
   const get = (path: string, limit = timeout) =>
     fetch(frigateEndpoint(frigateUrl, path), { signal: AbortSignal.timeout(limit) }).catch(() => null);
-  if (!frame) return get(frigateCropPath(detection.id, height));
-  const crop = async (image: Buffer, margin?: number) =>
-    new Response(new Uint8Array(await cropToBox(image, frame.box, height, margin)), {
-      headers: { 'content-type': 'image/jpeg' },
-    });
 
   const row = frame.snapshotAt
     ? useDrizzle().select().from(cameraTable).where(eq(cameraTable.id, detection.cameraId)).get()
@@ -286,9 +323,9 @@ export const fetchBirdImage = async (
     try {
       if (camera && frame.snapshotAt) {
         const recording = await matchingRecording(frigateUrl, camera, frame.snapshotAt, snapshot, frame.box, timeout);
-        if (recording) return await crop(recording);
+        if (recording) return await cut(recording, 'recording');
       }
-      const result = await crop(snapshot);
+      const result = await cut(snapshot, 'snapshot');
       if (!last) cleanCopy = path.slice(path.lastIndexOf('/') + 1);
       return result;
     } catch (error) {
@@ -297,14 +334,60 @@ export const fetchBirdImage = async (
     }
   }
 
-  // No clean snapshot: the recording at the snapshot's time, unchecked, with a wider margin.
+  // No clean snapshot: the recording at the snapshot's time, unchecked.
   if (camera && frame.snapshotAt) {
     const shift = recordingShifts.get(camera.id) ?? 0;
     const response = await get(
       recordingPath(camera.name, frame.snapshotAt.getTime() + shift),
       Math.min(timeout, 15_000),
     );
-    if (response?.ok) return crop(Buffer.from(await response.arrayBuffer()), RECORDING_MARGIN);
+    if (response?.ok) return cut(Buffer.from(await response.arrayBuffer()), 'unchecked');
   }
   return failure;
 };
+
+/**
+ * The image of a detection cropped on its bird (see `cutBird`, with a wider margin on an unchecked recording frame), or
+ * Frigate's own crop without a box. `null` when Frigate cannot be reached, otherwise the response, whose body is
+ * replaced by the crop. A 404 means Frigate no longer has the event's images.
+ */
+export const fetchBirdImage = async (
+  frigateUrl: string,
+  detection: { id: string; cameraId: number },
+  frame: Frame | null,
+  { height, timeout = 30_000 }: { height?: number; timeout?: number } = {},
+) => {
+  if (!frame) {
+    return fetch(frigateEndpoint(frigateUrl, frigateCropPath(detection.id, height)), {
+      signal: AbortSignal.timeout(timeout),
+    }).catch(() => null);
+  }
+  return cutBird(
+    frigateUrl,
+    detection,
+    frame,
+    timeout,
+    async (image, source) =>
+      new Response(
+        new Uint8Array(
+          await cropToBox(image, frame.box, height, source === 'unchecked' ? RECORDING_MARGIN : undefined),
+        ),
+        { headers: { 'content-type': 'image/jpeg' } },
+      ),
+  );
+};
+
+/**
+ * A detection's image framed for a link's preview (`previewImage`), from the best frame Frigate has (see `cutBird`): the
+ * recording's is often several times larger than the snapshot. `null` or Frigate's failed response as for `cutBird`.
+ */
+export const fetchPreviewImage = (
+  frigateUrl: string,
+  detection: { id: string; cameraId: number },
+  frame: Frame,
+  timeout = 10_000,
+) =>
+  cutBird(frigateUrl, detection, frame, timeout, async (image, source) => ({
+    data: await previewImage(image, frame.box),
+    source,
+  }));

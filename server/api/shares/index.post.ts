@@ -1,7 +1,7 @@
 import { defineHandler, readValidatedBody } from 'nitro/h3';
 import { ADMIN_ROLE } from '../../../shared/utils/account';
 import { shareFormSchema } from '../../../shared/utils/share';
-import { createShare, listShares } from '../../utils/share';
+import { createShare, listShares, prepareSharePreview } from '../../utils/share';
 
 /** Creates a read-only public link: a visit (any account) or a whole site (administrators). */
 export default defineHandler(async event => {
@@ -12,6 +12,8 @@ export default defineHandler(async event => {
 
   const share = await createShare(body, session.user.id);
   if (!share) throw httpError(event, 404, body.visitId ? 'errors.visitNotFound' : 'errors.siteNotFound');
+  // Not awaited: the link is ready at once, its preview's image a few seconds later.
+  void prepareSharePreview(share).catch(() => {});
 
   const shares = await listShares(
     share.visitId ? { visitId: share.visitId } : { siteId: share.siteId! },

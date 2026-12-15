@@ -32,7 +32,6 @@
 definePageMeta({ auth: false, layout: 'public' });
 
 const t = useTranslate();
-const { formatList } = useFormat();
 const route = useRoute();
 const token = String(route.params.token);
 const base = `/api/public/${token}`;
@@ -43,22 +42,15 @@ const [{ data: page }, { data: visit, error }] = await Promise.all([
 ]);
 const site = computed(() => (page.value?.kind === 'site' ? page.value.site : null));
 
-const origin = useRequestURL({ xForwardedHost: true, xForwardedProto: true }).origin;
-const title = computed(() =>
-  visit.value
-    ? visitSpeciesLabel(t, formatList, { species: visit.value.species, identifying: false })
-    : t('public.notFoundTitle'),
-);
-useSeoMeta({
-  title: () => `${title.value} · Oizo`,
-  ogTitle: () => title.value,
-  ogDescription: () =>
-    visit.value && site.value
-      ? t('public.visitDescription', { species: title.value, site: page.value?.placeLabel ?? site.value.name })
-      : undefined,
-  ogSiteName: 'Oizo',
-  ogImage: () =>
-    visit.value?.coverId ? `${origin}${base}/detections/${visit.value.coverId}/snapshot.jpg?w=1280&f=jpeg` : undefined,
-  twitterCard: () => (visit.value?.coverId ? 'summary_large_image' : 'summary'),
+// What a link's preview says of the page: the visit, from its site's link.
+const { locale } = useI18n();
+useSharePreview(base, () => {
+  const value = page.value;
+  if (!visit.value || !value) return null;
+  return visitPreview(locale.value as Locale, t, {
+    visit: visit.value,
+    site: value.kind === 'site' ? value.site.name : value.site,
+    placeLabel: value.placeLabel,
+  });
 });
 </script>

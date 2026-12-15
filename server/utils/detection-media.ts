@@ -1,8 +1,12 @@
+import { readFile } from 'node:fs/promises';
 import { relative } from 'node:path';
+import { setTimeout as sleep } from 'node:timers/promises';
 import { HTTPError, type H3Event } from 'nitro/h3';
+import { useStorage } from 'nitro/storage';
 import { VIDEO_PADDING } from '../../shared/utils/visit';
 import type { detectionTable } from '../database/schema';
-import { fetchBirdImage } from './crop';
+import { fetchBirdImage, fetchPreviewImage, previewImage } from './crop';
+import { frigateEndpoint } from './frigate';
 import { pickFormat, pickWidth, resizeMedia } from './image';
 import { relayFrigate } from './media';
 import {
@@ -74,6 +78,71 @@ export const serveDetectionImage = async (event: H3Event, detection: DetectionRo
     type,
     'private, max-age=3600',
   );
+};
+
+// Frigate's snapshot of a detection, as it is: without a box to find its bird in the recording.
+const frigateSnapshot = async (id: string) => {
+  const { frigateUrl } = getSettings();
+  if (!frigateUrl) return null;
+  const response = await fetch(frigateEndpoint(frigateUrl, `api/events/${encodeURIComponent(id)}/snapshot.jpg`), {
+    signal: AbortSignal.timeout(5_000),
+  }).catch(() => null);
+  return response?.ok ? Buffer.from(await response.arrayBuffer()) : null;
+};
+
+/** How long a link's preview waits for Frigate's recording before making do with the snapshot, in milliseconds. */
+export const PREVIEW_WAIT = 4_000;
+
+/**
+ * A detection's image framed for a link's preview (`previewImage`). From the recording's frame while Frigate keeps it,
+ * often several times larger than the snapshot: made once, then kept in the cache (`kept`). Otherwise from the clean
+ * snapshot, the copied one or Frigate's, made again each time: the recording may be reachable the next time. `wait`
+ * bounds how long Frigate is waited for (platforms do not wait long for a preview): a recording found later is still
+ * kept for the next request.
+ */
+export const sharePreviewImage = async (
+  detection: DetectionRow,
+  { wait }: { wait?: number } = {},
+): Promise<{ data: Buffer; kept: boolean } | null> => {
+  const cache = useStorage('cache');
+  const key = `images:previews:${detection.id}.jpg`;
+  const cached = await cache.getItemRaw<Uint8Array>(key).catch(() => null);
+  if (cached) return { data: Buffer.from(cached), kept: true };
+
+  const { frigateUrl } = getSettings();
+  const frame = detection.box && { box: detection.box, snapshotAt: detection.snapshotAt };
+  const fromFrigate =
+    frigateUrl && frame
+      ? fetchPreviewImage(frigateUrl, detection, frame)
+          .then(async fetched => {
+            if (fetched && !(fetched instanceof Response) && fetched.source === 'recording')
+              await cache.setItemRaw(key, fetched.data).catch(() => {});
+            return fetched;
+          })
+          .catch(() => null)
+      : null;
+  const fetched =
+    fromFrigate && (await (wait === undefined ? fromFrigate : Promise.race([fromFrigate, sleep(wait, null)])));
+  if (fetched && !(fetched instanceof Response)) return { data: fetched.data, kept: fetched.source === 'recording' };
+
+  // Frigate unreachable, slow or without the event any more: the copied snapshot.
+  const path = detectionImagePath(detection.id, 'snapshot.jpg');
+  const snapshot = fileExists(path) ? await readFile(path!) : await frigateSnapshot(detection.id);
+  const data = snapshot && (await previewImage(snapshot, detection.box).catch(() => null));
+  return data ? { data, kept: false } : null;
+};
+
+/** The image of a link's preview (see `sharePreviewImage`), in the private cache of a link's other images. */
+export const servePreviewImage = async (detection: DetectionRow) => {
+  const image = await sharePreviewImage(detection, { wait: PREVIEW_WAIT });
+  if (!image) throw new HTTPError({ status: 404 });
+
+  return new Response(new Uint8Array(image.data), {
+    headers: {
+      'content-type': 'image/jpeg',
+      'cache-control': image.kept ? 'private, max-age=31536000, immutable' : 'private, max-age=3600',
+    },
+  });
 };
 
 // The HLS playlist and the segments it points to.

@@ -20,6 +20,12 @@ const dayFormat = memo(intl => new Intl.DateTimeFormat(intl, { weekday: 'long', 
 const shortDayFormat = memo(intl => new Intl.DateTimeFormat(intl, { day: 'numeric', month: 'short' }));
 const monthFormat = memo(intl => new Intl.DateTimeFormat(intl, { month: 'long' }));
 const dayMonthFormat = memo(intl => new Intl.DateTimeFormat(intl, { day: 'numeric', month: 'long' }));
+const dayYearFormat = memo(
+  intl => new Intl.DateTimeFormat(intl, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }),
+);
+const dayMonthYearFormat = memo(
+  intl => new Intl.DateTimeFormat(intl, { day: 'numeric', month: 'long', year: 'numeric' }),
+);
 const shortMonthFormat = memo(intl => new Intl.DateTimeFormat(intl, { month: 'short' }));
 const relativeFormat = memo(intl => new Intl.RelativeTimeFormat(intl, { numeric: 'auto' }));
 const collator = memo(intl => new Intl.Collator(intl, { sensitivity: 'base' }));
@@ -51,6 +57,21 @@ export const describeDay = (locale: Locale, date: string | Date, now = new Date(
 /** "Today", "Yesterday" or "Monday 7 December". */
 export const formatDay = (locale: Locale, date: string | Date, now = new Date()) =>
   capitalize(describeDay(locale, date, now).text);
+
+/**
+ * A day said for good, never relative to today: "Monday 7 December", or "7 December" without `weekday`, with the year
+ * when it is not this one. For a text read long after it is written, such as a link's preview.
+ */
+export const formatDate = (
+  locale: Locale,
+  date: string | Date,
+  { weekday = true, now = new Date() }: { weekday?: boolean; now?: Date } = {},
+) => {
+  const day = new Date(date);
+  const sameYear = day.getFullYear() === now.getFullYear();
+  const format = weekday ? (sameYear ? dayFormat : dayYearFormat) : sameYear ? dayMonthFormat : dayMonthYearFormat;
+  return capitalize(format(locale).format(day));
+};
 
 /** A day in a sentence: "yesterday", or "on Monday 7 December" ("le lundi 7 décembre"). */
 export const formatDayInSentence = (locale: Locale, t: Translate, date: string | Date, now = new Date()) => {

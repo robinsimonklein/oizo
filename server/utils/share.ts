@@ -10,10 +10,12 @@ import {
   type Share,
   type ShareForm,
   shareFormSchema,
+  previewImageId,
 } from '../../shared/utils/share';
 import { sunMoment } from '../../shared/utils/sun';
 import type { Visit } from '../../shared/utils/visit';
 import { shareTable, visitTable } from '../database/schema';
+import { sharePreviewImage } from './detection-media';
 import { useDrizzle } from './drizzle';
 import { clipPath, fileExists } from './media-store';
 import { listSeenSpecies, speciesImages } from './seen-species';
@@ -276,4 +278,15 @@ export const shareDetection = async (share: ShareRow, detectionId: string) => {
 export const shareCamera = async (share: ShareRow) => {
   if (!share.showLive || share.siteId === null) return;
   return useDrizzle().query.cameraTable.findFirst({ where: { siteId: share.siteId }, orderBy: { id: 'asc' } });
+};
+
+/**
+ * Makes the image of a link's preview ahead (`sharePreviewImage`), while Frigate still has the recording to make it
+ * from: ready when the link is pasted, for platforms that do not wait long.
+ */
+export const prepareSharePreview = async (share: ShareRow) => {
+  const page = await publicShare(share);
+  const id = page && previewImageId(page);
+  const detection = id && (await shareDetection(share, id));
+  if (detection) await sharePreviewImage(detection);
 };

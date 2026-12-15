@@ -899,8 +899,13 @@
     "latestVisits": "Letzte Besuche",
     "live": "Live",
     "liveUnavailable": "Bild nicht verfügbar",
-    "visitDescription": "{species} bei {site}",
-    "siteDescription": "Die bei {site} beobachteten Vögel",
+    "preview": {
+      "imageAlt": "{species} bei {site}",
+      "duration": "Besuch von {duration}",
+      "inProgress": "Besuch läuft",
+      "totals": "{visits} und {species} seit dem {day}",
+      "seenMost": "Am häufigsten: {species}"
+    },
     "allVisits": "Zurück zu {site}"
   },
   "player": {

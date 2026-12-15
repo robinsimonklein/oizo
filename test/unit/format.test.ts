@@ -4,6 +4,7 @@ import {
   compareNames,
   describeDay,
   formatBytes,
+  formatDate,
   formatDay,
   formatDayInSentence,
   formatGap,
@@ -96,6 +97,13 @@ describe('jours', () => {
     expect(formatDayInSentence('fr', translator('fr'), saturday, NOW)).toBe('le samedi 5 décembre');
     expect(formatDayInSentence('en', translator('en'), saturday, NOW)).toBe('on Saturday 5 December');
     expect(formatDayInSentence('en', translator('en'), NOW, NOW)).toBe('today');
+  });
+
+  it('writes a day for good, with its year when it is not this one', () => {
+    expect(formatDate('en', NOW, { now: NOW })).toBe('Wednesday 9 December');
+    expect(formatDate('fr', '2025-03-03T09:00:00', { now: NOW })).toBe('Lundi 3 mars 2025');
+    expect(formatDate('fr', '2026-03-03T09:00:00', { weekday: false, now: NOW })).toBe('3 mars');
+    expect(formatDate('en', '2025-03-03T09:00:00', { weekday: false, now: NOW })).toBe('3 March 2025');
   });
 
   it('abrège un jour et nomme les mois, janvier d’abord', () => {
