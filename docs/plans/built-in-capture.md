@@ -1,21 +1,26 @@
-# Plan: built-in capture, without Frigate
+# Plan: the Oizo agent, capture next to the cameras
 
 Status: draft, not started (2026-12-15).
 
 ## Goal
 
-Let Oizo handle the whole chain, from the camera to the visit: read the streams, find and track the birds, record the
-videos, show the live view. Frigate stays supported as a source, for installations that already have it; nothing of
-what Oizo does once a detection arrives changes (visits, identification, review, notifications, statistics).
+Make capture a part of Oizo: one thing to install next to the cameras, configured from Oizo's own settings, that reads
+the streams, finds and tracks the birds, records the videos and shows the live view. Media stay where disk is cheap, and
+nothing of what Oizo does once a detection arrives changes (visits, identification, review, notifications, statistics).
 
-Not a goal: replacing Frigate for anything else than birds (people, cars, a general NVR).
+Frigate is not thrown away: it becomes the first **engine** inside the agent, started and configured by it, so nobody
+has to write its configuration or set up a broker. An engine of Oizo's own is a later, optional step, taken only if
+measurements justify it.
+
+Not a goal: a general NVR (people, cars), or beating Frigate at what it already does well.
 
 ## Two components: an agent and a server
 
 Capture has to happen next to the cameras; the application does not have to. Oizo is split in two:
 
-- **The agent** (new) runs next to the cameras: reads the streams, detects and tracks the birds, records the video,
-  keeps the media on its own disk, runs the live view (go2rtc). It has no interface and no database of visits.
+- **The agent** (new) runs next to the cameras: it drives a capture engine (streams, detection, tracking, recording,
+  live), keeps the media on its own disk, and talks to the server. It has no interface and no database of visits. One
+  site, one agent, in the usual case.
 - **The server** is today's application: database, visits, identification, interface, notifications, encoding of the
   saved videos. It configures its agents and asks them for media.
 
@@ -48,30 +53,43 @@ outside thus crosses the home's upload; a short visit is a few MB.
 
 **Pairing**: an administrator adds an agent in Settings, which shows a one-time code; the agent is started with the
 server's address and the code, trades it for its own token (stored hashed on the server, revocable), and appears with
-its cameras. Agents are a table of their own (`agent`: name, token hash, last seen, version, clock offset).
+its cameras. Agents are a table of their own (`agent`: name, token hash, last seen, version, engine, clock offset).
 
 ### Protocol
 
-JSON messages with a type and a version, their schemas in `shared/` (zod), used by both sides.
+JSON messages with a type and a version, their schemas in `shared/` (zod), used by both sides. The protocol says
+nothing of the engine: the server does not know whether Frigate or another one made a detection.
 
-- `hello` (agent → server): agent version, protocol version, clock, last acknowledged sequence. The server answers with
-  the configuration, or refuses an unsupported protocol version with a message the agent logs. The server accepts the
-  current protocol version and the previous one, so the two can be updated one after the other.
-- `config` (server → agent): cameras (stream URLs, frame rate, mask, thresholds), the detector model, retention. The
-  agent keeps the last one on disk and starts with it when the server cannot be reached.
-- `event` (agent → server): a detection started, updated or ended, a recording segment written, with a sequence number.
-  Events are written to the agent's journal before being sent; the server acknowledges the highest sequence it
-  ingested, and the agent sends everything after it on reconnection. Ingestion is idempotent (a detection is updated by
-  its identifier), as it is today for Frigate's history. This replaces Frigate's backfill.
-- `status` (agent → server, every 30 s): per camera, connected or not, frames per second, decode and inference times,
-  last error; disk used and free.
+- `hello` (agent → server): agent version, protocol version, engine and its version, clock, last acknowledged sequence.
+  The server answers with the configuration, or refuses an unsupported protocol version with a message the agent logs.
+  The server accepts the current protocol version and the previous one, so the two can be updated one after the other.
+- `config` (server → agent): cameras (stream URLs, frame rate, mask, thresholds), hardware choices, retention. The agent
+  keeps the last one on disk and starts with it when the server cannot be reached.
+- `event` (agent → server): a detection started, updated or ended, with a sequence number. Events are written to the
+  agent's journal before being sent; the server acknowledges the highest sequence it ingested, and the agent sends
+  everything after it on reconnection. Ingestion is idempotent (a detection is updated by its identifier). This
+  replaces the server's backfill from Frigate.
+- `status` (agent → server, every 30 s): per camera, connected or not, frames per second, last error; the engine's
+  state; disk used and free.
 - `request` / `response` (server → agent → server): an image, a frame of the recording at a time, a visit's video
-  between two times, the live stream. Answers are streamed in chunks.
+  between two times and its recordings, the live stream. Answers are streamed in chunks.
+
+### Why not MQTT between agent and server
+
+MQTT stays where it is Frigate's interface: inside the agent, on a local broker that is not exposed. It is not the link
+to the server:
+
+- a broker both sides can reach would have to be exposed to the internet, or put behind a VPN;
+- it does not carry images and videos, so a second channel to the agent would be needed anyway;
+- a broker's queue for an offline client is not a journal: a long cut needs the acknowledged sequence above.
+
+Publishing Oizo's own events (visits, species) to a broker, for Home Assistant and the like, is a possible feature of
+the server, apart from this plan.
 
 ### Media: who keeps what
 
-The agent is where the media live: every frame and every video starts there, and stays there until its own retention
-(by age and by disk space) removes it.
+The agent is where the media live: every frame and every video starts there, and stays there until the engine's
+retention (by age and by disk space) removes it.
 
 The server copies (`media-copy.ts`, as today with Frigate):
 
@@ -85,83 +103,86 @@ video from the agent, then encodes it on the server, as today.
 
 ## The agent
 
-A separate package in the repository (`agent/`, pnpm workspace), its own Docker image (`oizo-agent`: Node, ffmpeg,
-go2rtc, ONNX Runtime), its own version, released with the server. It supervises one capture worker per camera.
+A separate package in the repository (`agent/`, pnpm workspace), its own Docker image (`oizo-agent`), its own version,
+released with the server. It holds the link to the server (pairing, journal, requests) and drives one engine through a
+`CaptureEngine` interface: apply a configuration, emit detections, give an image, a frame of the recording, a video and
+its recordings, a live stream, a state.
 
-### One connection per camera
+### First engine: Frigate, embedded
 
-One `ffmpeg` per camera reads the stream once and writes two outputs:
+The agent's Compose file runs three services: the agent, Frigate (a pinned version, MIT) and Mosquitto, the last two
+reachable from the agent only.
 
-1. the recording, without re-encoding: `-c copy -f segment -segment_time 10 -reset_timestamps 1`, MP4 segments named
-   after their wall-clock start;
-2. frames for detection, decoded, scaled to 640 px wide and thinned to a few per second (`fps=5`), as raw RGB on a pipe.
+- **Configuration**: the agent writes Frigate's `config.yml` from Oizo's configuration and restarts Frigate when it
+  changes: cameras and their streams (detection on the sub stream, recording on the main one), `bird` as the only
+  tracked object, masks, recording around detections with the retention asked, go2rtc streams for the live view, the
+  local broker. Nobody edits this file by hand; it says so at its top.
+- **Hardware**: Frigate's detectors and decoding presets, offered as a short list in Oizo's settings (CPU, Coral,
+  Hailo, OpenVINO; the decoding preset of the machine). This is what an engine of Oizo's own would not have.
+- **Events**: the agent listens to `frigate/events` on the local broker, and re-reads Frigate's history on start from
+  its last event (today's `mqtt.ts`, `parseDetection` and `backfill.ts`, moved into the agent), then writes them to its
+  journal.
+- **Media**: requests from the server are answered from Frigate's API (today's `crop.ts`, `detection-media.ts` and
+  `fetchRecordings` logic, with the frame matching between Frigate's two clocks).
+- **Live**: Frigate's go2rtc, relayed through the websocket.
+- **Versions**: an agent release names the Frigate version it was tested with; a Frigate upgrade comes with an agent
+  release, since the generated configuration follows Frigate's format.
 
-Both come from the same stream, so they share one clock: the snapshot's frame is the recording's frame, and the frame
-matching of `crop.ts` (made for Frigate's two clocks) is not needed. A snapshot's full frame is taken from its segment
-(`ffmpeg -ss … -frames:v 1`), at the record resolution.
+**An existing Frigate**: an agent can also attach to a Frigate that is already there and used for other things, given
+its address and broker, without writing its configuration ("external" engine). The media then still stay next to
+Frigate, and the link's journal still applies.
 
-Decoding the main stream costs more than a sub stream (see "Hardware"). A camera can give a second URL, its sub stream,
-for detection; the two clocks then differ again, and the existing matching applies.
+### Second engine: Oizo's own (optional, later)
 
-When go2rtc runs, ffmpeg reads its restream (`rtsp://127.0.0.1:8554/<camera>`) rather than the camera, which then has a
-single client.
+Decided after the agent is in use, on measurements. What it would bring: less memory and fewer parts than Frigate, one
+clock for detection and recording (no frame matching), a snapshot chosen for identification, several frames of a bird
+identified rather than one. What it would cost: no accelerator beyond what ONNX Runtime supports, and a capture engine
+to maintain.
 
-### Detection pipeline
+It would be assembled from proven parts rather than written whole:
 
-For each frame of the pipe:
+- **Streams and live**: go2rtc (MIT), its configuration generated from the cameras; the camera has a single client.
+- **Recording**: one `ffmpeg` per camera, reading go2rtc's restream, with two outputs: the recording without
+  re-encoding (`-c copy -f segment`, 10 s MP4 segments named after their wall-clock start) and frames for detection
+  (640 px wide, a few per second, raw on a pipe). MediaMTX (MIT) is an alternative for the recording part. A 10-minute
+  buffer of segments, those overlapping a visit kept for the retention, the oldest removed first under 10 % of free
+  disk.
+- **Detection**: motion first (grey, reduced, compared with a running average of the background, after the mask), then
+  an ONNX detector on its `bird` class, then tracking by overlap of the boxes; a bird seen on fewer than 3 frames is
+  dropped. The best frame of each bird is kept with its box, cut from its segment at the record resolution.
+- **Detector model**: Oizo is MIT and its classifiers Apache 2.0, so Ultralytics YOLO models (AGPL-3.0) are ruled out.
+  Candidates under Apache 2.0, to check variant by variant: D-FINE, RT-DETR, RF-DETR, YOLOX.
 
-1. **Motion**: grey, reduced (160 px wide), compared with a running average of the background; the areas that changed,
-   after the camera's mask. No motion and no bird tracked: the frame stops here, which keeps the CPU low most of the
-   day.
-2. **Detector**: an ONNX object detector, its `bird` class only, on the whole frame when there is motion or a bird
-   being tracked.
-3. **Tracking**: boxes matched with the birds being tracked by overlap (IoU, then the distance between centers for a
-   bird that moved fast). A bird not matched for `max_disappeared` frames ends; a bird seen on fewer than 3 frames is
-   dropped as a false positive.
-4. **Snapshot**: the frame where the bird is best seen (score weighted by the box's size, a bird cut by the edge counts
-   less), with its box and time, sent when the bird ends or after a few seconds, so identification can start while the
-   bird is still there.
+**What to take from Frigate.** Frigate is MIT: its code can be read, ported, and copied with its copyright notice (in a
+`NOTICE` file, to create then). Before writing each part, read how Frigate handles it and which cases its code and
+issues name:
 
-Detection identifiers keep the format `isPlausible` accepts (`<start seconds>.<micro>-<random>`).
+- the ffmpeg watchdog: a stream that freezes without closing, restarts, the per-platform decoding presets;
+- motion: sudden changes of the whole image (a cloud, the infrared switching on), contrast, calibration;
+- the regions sent to the detector, rather than the whole frame;
+- tracking: birds that stay still for a long time, `max_disappeared`, scores taken over several frames to drop false
+  positives;
+- recording: segments checked before being kept, gaps, timestamps that jump.
 
-### Detector model
+Reading the code does not replace its years of use: the same cases can come back in another shape, which is what the
+shadow run of the phases is for.
 
-Oizo is MIT and its classifiers Apache 2.0. Ultralytics YOLO models (v5, v8, 11) are AGPL-3.0 and are ruled out.
-Candidates under Apache 2.0, to check variant by variant: D-FINE, RT-DETR, RF-DETR, YOLOX. COCO's `bird` class is
-enough: the classifier names the species.
+### Alternatives considered
 
-Criteria, on frames of real feeders (day, dusk, infrared, rain, several birds, a bird half hidden by the feeder): recall
-on small birds, false positives (leaves, squirrels, the feeder itself), time per frame on the target machines. The
-chosen file is distributed like the classifiers (release, `models.json`, SHA-256), downloaded by the agent when its
-configuration names it.
-
-### Recordings and retention
-
-- Segments are kept for a short buffer (10 minutes) whatever happens, so a visit's video can start a few seconds before
-  its first bird.
-- A segment that overlaps a visit (plus padding) is kept for the agent's retention; others are deleted once older than
-  the buffer. Continuous recording for N hours is an option, off by default.
-- Retention by age (90 days by default) and by disk: under 10 % free, the oldest segments go first, favorites and
-  confirmed visits last. The server tells the agent which visits are favorites or confirmed.
-- A visit's video: the segments that cover it, joined with the concat demuxer, without re-encoding. The list of segments
-  gives `visit.clip_recordings` (the gaps) directly.
-
-### Live
-
-go2rtc (MIT, a single Go binary) runs inside the agent's image, its configuration generated from the cameras. The live
-stream goes through the websocket to the server, which relays it as today (`api/cameras/[id]/live.ts`); the browser
-never reaches the agent.
+As a ready-made engine, nothing replaces Frigate for "detect a bird, track it, record, tell": Viseron (MIT) is the
+closest, with a much smaller community; Shinobi and ZoneMinder are general NVRs where detection is an add-on; Scrypted
+NVR, Agent DVR and Blue Iris are partly or wholly proprietary; Motion only detects motion. Moonfire NVR (Rust, GPL,
+recording only) and Kerberos Agent (MIT, one agent per camera and a hub, motion only) are worth reading for their
+design. Licences and states quoted from memory: to check again before relying on one.
 
 ### Hardware
 
-Estimates, to be measured in phase 4:
+Estimates, to be measured:
 
-- **Raspberry Pi 5**: no hardware H.264 decoder or encoder (the Pi 4 had a decoder). Decoding a 1080p stream at its full
-  rate (every frame must be decoded, not only the 5 analysed) takes about one core: one or two cameras. The detector
-  on CPU, a few tenths of a second per frame, fits thanks to motion gating. A Coral or a Hailo, if any, is not usable
-  through ONNX Runtime.
-- **Intel N100 mini PC**: H.264 decoding and encoding in hardware (Quick Sync), ONNX Runtime with OpenVINO: comfortable
-  for all-in-one with several cameras.
+- **Raspberry Pi 5**: no hardware H.264 decoder or encoder (the Pi 4 had a decoder). Decoding takes CPU whatever the
+  engine: detection on the sub stream keeps it low. With Frigate as the engine, a Coral or a Hailo is usable.
+- **Intel N100 mini PC**: H.264 decoding and encoding in hardware (Quick Sync), OpenVINO for detection: comfortable for
+  all-in-one with several cameras.
 - **Server on a VPS**: identification (a few tenths of a second per bird) and the saved videos' encoding, as today.
 
 Identification stays on the server. Running it on the agent (a powerful home machine, a weak VPS) is a possible later
@@ -169,15 +190,15 @@ option, not part of this plan.
 
 ## The server
 
-- **Sources**: a `CaptureSource` interface in `server/utils/capture/`, with `frigate` (today's code, moved) and `agent`.
-  Each camera says its source (`camera.source`) and, for an agent, which one (`camera.agent_id`); `camera.frigate_name`
-  becomes nullable. `Detection.frigateId` becomes `id`. Frigate-only features (sub-labels, read-only mode,
-  `checkFrigate`) stay with that source and are hidden for agent cameras.
-- **Settings and wizard**: "Frigate" or "Oizo agent" as the source; adding an agent (the code to give it); per camera: a
-  name, an RTSP URL (the password in it is a secret, never sent back to the browser), an optional sub stream, a test
-  that shows one frame, the frame rate, the sensitivity, a mask drawn on the frame, the site.
-- **Health**: each agent's state in Settings > About and in the banner (offline since, version, clock offset, disk),
-  and a notification to administrators when an agent has been offline for 10 minutes.
+- **Sources**: a `CaptureSource` interface in `server/utils/capture/`, with `frigate` (today's direct link, kept while
+  installations use it) and `agent`. Each camera says its source (`camera.source`) and, for an agent, which one
+  (`camera.agent_id`); `camera.frigate_name` becomes nullable. `Detection.frigateId` becomes `id`. Writing species
+  sub-labels to Frigate becomes a request to the agent, for the engines that support it.
+- **Settings and wizard**: adding an agent (the code to give it); per camera: a name, an RTSP URL (the password in it
+  is a secret, never sent back to the browser), an optional sub stream, a test that shows one frame, the sensitivity, a
+  mask drawn on the frame, the site; per agent: its hardware choices and retention.
+- **Health**: each agent's state in Settings > About and in the banner (offline since, version, engine, clock offset,
+  disk), and a notification to administrators when an agent has been offline for 10 minutes.
 - Every text in the four languages, and `docs/how-it-works.md` updated in the same change as each phase.
 
 ## Phases
@@ -186,44 +207,50 @@ Each phase ends in a usable state and is merged on its own.
 
 1. **Source interface.** Today's Frigate code behind `CaptureSource`, `camera.source`, `frigateId` renamed. No change in
    behavior.
-2. **Detector choice.** A script that runs the candidate models on frames exported from Frigate (real visits, and frames
-   without birds) and reports recall, false positives and time per frame on a Pi 5 and an x86 machine. Ends with the
-   chosen model, exported to ONNX and published.
-3. **Agent and protocol.** The `agent/` package, pairing, the websocket, `hello` / `config` / `status`, the journal with
-   acknowledgements, the agent's state in Settings. A fake camera that emits detections stands in for capture, and the
+2. **Agent and protocol.** The `agent/` package, pairing, the websocket, `hello` / `config` / `status`, the journal with
+   acknowledgements, the agent's state in Settings. A fake engine that emits detections stands in for capture, and the
    tests cut the link at every step.
-4. **Capture in shadow mode.** The capture worker, on the maintainer's Pi next to Frigate, on the same camera: its
-   detections go to a separate table, not into visits. A comparison: the visits Frigate made versus the ones the agent
-   would make, the birds one saw and the other missed, the times. Exit criterion: over a week of real data, as many
-   visits as Frigate, no more false visits, CPU, temperature and memory acceptable on the Pi.
-5. **Recordings and media.** Segments, retention, media requests through the websocket, a visit's video and its
-   recordings from the segments, the snapshot's full frame from its segment, the copy policy on the server.
-6. **Agent source.** Agent cameras feed visits for real: wizard, settings, health, offline handling in the interface. A
-   site can move from Frigate to an agent.
-7. **Live.** go2rtc in the agent, the live stream through the websocket.
-8. **All-in-one.** A Compose file with both services and a shared volume, the server reading the agent's files directly
+3. **Frigate engine, external.** The agent attached to an existing Frigate: events, history, media and live through the
+   link. Tried on the maintainer's installation, next to today's direct link, on a second server instance (read-only
+   Frigate).
+4. **Agent source.** Agent cameras feed visits for real: settings, health, the copy policy, offline handling in the
+   interface. A site can move from the direct link to an agent.
+5. **Frigate engine, embedded.** The generated configuration, the Compose file with Frigate and Mosquitto, hardware
+   choices, cameras added from Oizo's wizard.
+6. **All-in-one.** A Compose file with the server and the agent's services, a shared volume the server reads directly
    when it can, documentation (README, `how-it-works.md`, upgrade notes), screenshots retaken if the wizard or settings
    change noticeably.
 
+Optional, decided after phase 6:
+
+7. **Detector choice.** A script that runs the candidate models on frames of real visits, and frames without birds, and
+   reports recall, false positives and time per frame on a Pi 5 and an x86 machine.
+8. **Own engine in shadow mode.** Inside the same agent, next to the Frigate engine and on the same camera: its
+   detections go to a separate table, not into visits. Exit criterion: over a week of real data, as many visits as
+   Frigate, no more false visits, less memory, CPU no higher.
+9. **Own engine, selectable.** Recordings, media and live from the own engine; an agent chooses its engine.
+
 ## Rust
 
-The agent is written in TypeScript first: decoding (ffmpeg) and inference (ONNX Runtime) are native code already, and
-Node only moves buffers between them at a few frames per second. Phase 4 measures it on a Pi 5. If the capture worker
-is the bottleneck, it is rewritten in Rust (`ort`, ffmpeg or GStreamer bindings) behind the same protocol, without
-touching the server. The cost to weigh then: a second toolchain, arm64 builds, a second set of tests.
+It only concerns the own engine. It would be written in TypeScript first: decoding (ffmpeg) and inference (ONNX
+Runtime) are native code already, and Node only moves buffers between them at a few frames per second. Phase 8
+measures it. If the engine is the bottleneck, it is rewritten in Rust (`ort`, ffmpeg or GStreamer bindings) behind the
+`CaptureEngine` interface, without touching the rest of the agent or the server. The cost to weigh then: a second
+toolchain, arm64 builds, a second set of tests.
 
 ## Risks
 
-- **RTSP in the real world**: cameras that drop, streams that freeze without closing, timestamps that jump. The worker
-  needs a watchdog (no frame for N seconds: restart ffmpeg) and tests against recorded streams.
-- **Detection quality**: a feeder has small, partly hidden birds. Phase 4 is there to know before anything depends on it.
+- **Generating Frigate's configuration**: its format changes between versions; the agent pins the version it writes
+  for, and tests the generated file against it.
 - **Two components to keep in step**: protocol versions, released together, the server accepting the previous version.
 - **The home's upload**: watching videos from outside depends on it when they are not copied to the server.
+- **Own engine**: RTSP in the real world and detection quality on small, partly hidden birds; phase 8 is there to know
+  before anything depends on it.
 
 ## Open questions
 
 - The maintainer's hardware: which Pi, an accelerator or not, how many cameras, at what resolution?
-- One Docker image with both components for all-in-one, or always two services in a Compose file?
-- Keep Frigate as a source for good, or deprecate it once the agent is proven?
+- Keep the server's direct link to Frigate for good, or deprecate it once the agent is proven?
+- All-in-one: always a Compose file with several services, or one image that holds the server and the agent?
 - Continuous recording at all, or only around visits?
 - A mask per camera, or zones per site (the feeder, the bath)?
