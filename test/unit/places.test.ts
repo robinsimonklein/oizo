@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { placesOf, searchPlaces } from '../../server/utils/places';
-import { parsePosition, placedSites, roundCoordinate } from '../../shared/utils/site';
+import { areaCoordinate, parsePosition, placedSites, roundCoordinate } from '../../shared/utils/site';
 
 // Shaped like Photon's answers (https://photon.komoot.io/api/?q=Paris).
 const feature = (properties: Record<string, unknown>, coordinates: [number, number]) => ({
@@ -70,9 +70,15 @@ describe('place search', () => {
 });
 
 describe('site position', () => {
-  it('keeps about 100 m of precision', () => {
-    expect(roundCoordinate(48.85661)).toBe(48.857);
-    expect(roundCoordinate(-0.00049)).toBe(-0);
+  it('keeps about 1 m of precision', () => {
+    expect(roundCoordinate(48.8566123)).toBe(48.85661);
+    expect(roundCoordinate(2.3522219)).toBe(2.35222);
+    expect(roundCoordinate(-0.0000049)).toBe(-0);
+  });
+
+  it('tells outside services the area only, about 100 m', () => {
+    expect(areaCoordinate(48.85661)).toBe(48.857);
+    expect(areaCoordinate(-0.00049)).toBe(-0);
   });
 
   it('reads both coordinates of a form, or none', () => {

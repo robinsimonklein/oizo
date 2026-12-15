@@ -1,5 +1,6 @@
 import { and, eq, gte, inArray, isNotNull, lt, min } from 'drizzle-orm';
 import { z } from 'zod';
+import { areaCoordinate } from '../../shared/utils/site';
 import type { StationField, WeatherSourceName } from '../../shared/utils/weather';
 import { siteTable, visitTable, weatherTable } from '../database/schema';
 import { useDrizzle } from './drizzle';
@@ -57,8 +58,8 @@ const rowsOf = (series: Series, cloudCover?: (time: number) => number | null): W
 export const fetchWeather = async (latitude: number, longitude: number, pastDays: number): Promise<WeatherHour[]> => {
   const url = new URL(FORECAST_URL);
   url.search = new URLSearchParams({
-    latitude: String(latitude),
-    longitude: String(longitude),
+    latitude: String(areaCoordinate(latitude)),
+    longitude: String(areaCoordinate(longitude)),
     hourly: VARIABLES.join(','),
     minutely_15: QUARTER_VARIABLES.join(','),
     past_days: String(Math.min(Math.max(pastDays, 1), MAX_PAST_DAYS)),
