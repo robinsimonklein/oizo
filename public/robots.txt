@@ -1,3 +1,7 @@
-# Private instance: nothing to index.
+# Private instance: nothing to index. Shared links stay open to the platforms that preview them (some honor this file),
+# with the images they show: their pages still ask not to be indexed (`noindex`), which a crawler only reads if it may
+# fetch them.
 User-agent: *
+Allow: /s/
+Allow: /api/public/
 Disallow: /

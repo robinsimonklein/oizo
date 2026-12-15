@@ -375,6 +375,21 @@ used. Images follow the retention of visits. Order of magnitude: 100 detections 
 the copied original, which stays intact. Served widths: 160, 320, 640, 960, 1280; immutable browser cache. No public
 `/_ipx`: images stay behind the session. An image not copied yet is relayed as is from Frigate.
 
+**Link previews**: a shared link's pages are rendered on the server with the tags that messaging apps and social
+networks read (Open Graph, X cards; `app/composables/useSharePreview.ts`, texts in `shared/utils/share.ts`). A visit:
+its species as the title, then its day and where the sun was (not an hour: the server would write it in its own time
+zone, not the site's; neither without times), the site and the link's place, how long it lasted and the weather. A
+site: its type (unless its name says it) and place, its visits and species since its first visit, the three species
+seen most, its live image. The image is the visit's own (its cover), or the best image of the most seen species of the
+site, framed by `/api/public/:token/detections/:id/preview.jpg`: 1200×630 (the 1.91:1 that platforms show large,
+announced in the page), cut around the bird so that their own crop does not lose it, JPEG at quality 85. It is made
+from the recording's frame that matches the snapshot, found as for the crop (often several times the snapshot's
+pixels: a 640×360 snapshot would only be enlarged), then kept in the cache; while Frigate cannot give it (unreachable,
+no recording any more), from the snapshot, made again on each request. Platforms do not wait long for an image: the
+endpoint waits 4 s for Frigate, then answers with the snapshot, and keeps the recording's when it comes. It is made
+ahead when the link is created. Without an image, the application's icon. `robots.txt` lets crawlers into `/s/` and
+`/api/public/` only (some preview platforms honor it); the pages still ask not to be indexed.
+
 ## Tests
 
 Two sets: `test/unit/` for server and shared logic, on a temporary SQLite database created from `schema.ts`, with

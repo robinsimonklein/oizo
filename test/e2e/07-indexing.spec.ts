@@ -4,10 +4,13 @@ import { expect, test } from './support/fixtures';
 test.describe('search engines', () => {
   test.use({ storageState: { cookies: [], origins: [] } });
 
-  test('are disallowed by robots.txt', async ({ request }) => {
+  test('are disallowed by robots.txt, but for shared links, which link previews read', async ({ request }) => {
     const response = await request.get('/robots.txt');
     expect(response.headers()['x-robots-tag']).toBe('noindex, nofollow');
-    expect(await response.text()).toMatch(/^Disallow: \/$/m);
+    const rules = await response.text();
+    expect(rules).toMatch(/^Disallow: \/$/m);
+    expect(rules).toMatch(/^Allow: \/s\/$/m);
+    expect(rules).toMatch(/^Allow: \/api\/public\/$/m);
   });
 
   test('are asked not to index pages, API responses and files', async ({ request }) => {

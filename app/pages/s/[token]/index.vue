@@ -113,7 +113,7 @@ const base = `/api/public/${token}`;
 // Rendered on the server: link previews (messaging apps, websites) read the page's title and image.
 const { data: page, error } = await useFetch<PublicShare>(base, { key: `share:${token}` });
 
-const { formatList, formatShortDay } = useFormat();
+const { formatShortDay } = useFormat();
 const figures = computed(() => {
   if (page.value?.kind !== 'site') return [];
   const { totals } = page.value.site;
@@ -164,34 +164,14 @@ useIntervalFn(() => {
   if (document.visibilityState === 'visible') liveTick.value = Date.now();
 }, 10_000);
 
-const origin = useRequestURL({ xForwardedHost: true, xForwardedProto: true }).origin;
-const preview = computed(() => {
+// What a link's preview says of the page: the visit, or the site.
+const { locale } = useI18n();
+useSharePreview(base, () => {
   const value = page.value;
-  if (!value) return { title: t('public.notFoundTitle'), description: undefined, image: undefined };
-  if (value.kind === 'visit') {
-    const species = visitSpeciesLabel(t, formatList, { species: value.visit.species, identifying: false });
-    return {
-      title: species,
-      description: t('public.visitDescription', { species, site: value.placeLabel ?? value.site }),
-      image: value.visit.coverId,
-    };
-  }
-  return {
-    title: value.site.name,
-    description: t('public.siteDescription', { site: value.placeLabel ?? value.site.name }),
-    image: value.site.species[0]?.coverId ?? null,
-  };
-});
-
-useSeoMeta({
-  title: () => `${preview.value.title} · Oizo`,
-  ogTitle: () => preview.value.title,
-  ogDescription: () => preview.value.description,
-  description: () => preview.value.description,
-  ogSiteName: 'Oizo',
-  ogType: 'website',
-  ogImage: () =>
-    preview.value.image ? `${origin}${base}/detections/${preview.value.image}/snapshot.jpg?w=1280&f=jpeg` : undefined,
-  twitterCard: () => (preview.value.image ? 'summary_large_image' : 'summary'),
+  if (!value) return null;
+  const current = locale.value as Locale;
+  return value.kind === 'visit'
+    ? visitPreview(current, t, { visit: value.visit, site: value.site, placeLabel: value.placeLabel })
+    : sitePreview(current, t, { site: value.site, placeLabel: value.placeLabel });
 });
 </script>

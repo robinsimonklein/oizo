@@ -899,8 +899,13 @@
     "latestVisits": "Últimas visitas",
     "live": "En directo",
     "liveUnavailable": "Imagen no disponible",
-    "visitDescription": "{species} en {site}",
-    "siteDescription": "Las aves observadas en {site}",
+    "preview": {
+      "imageAlt": "{species} en {site}",
+      "duration": "Visita de {duration}",
+      "inProgress": "Visita en curso",
+      "totals": "{visits} y {species} desde el {day}",
+      "seenMost": "Más vistas: {species}"
+    },
     "allVisits": "Volver a {site}"
   },
   "player": {
