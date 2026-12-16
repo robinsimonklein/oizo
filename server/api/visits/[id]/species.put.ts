@@ -13,7 +13,10 @@ export default defineHandler(async event => {
 
   const body = await readValidatedBody(event, bodySchema, refusedAs(event, 'errors.speciesMissing'));
 
-  const done = await reviewVisit(await routeId(event), body.from, body.speciesId, body.all);
+  const id = await routeId(event);
+  const changed = visitChange(id);
+  const done = await reviewVisit(id, body.from, body.speciesId, body.all);
   if (!done) throw httpError(event, 404, 'errors.visitOrSpeciesNotFound');
+  changed();
   return { ok: true };
 });

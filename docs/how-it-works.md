@@ -95,6 +95,34 @@ The same address serves images, live view (go2rtc's H.264 stream over MSE, relay
 duration so that native players show it as live, cut after 5 min; iOS 17.1 or later on iPhone) and videos (HLS),
 relayed by the application to signed-in accounts: the browser does not need to reach Frigate. They disappear with Frigate's retention.
 
+### Live updates
+
+The home page, the visits list, a visit's page, the species and the statistics follow the visits as they happen. Each
+signed-in browser tab holds one stream of server-sent events (`/api/events`, opened by `app/plugins/events.client.ts`),
+which lives as long as its session. An event only says where visits changed (`{ type: 'visits', siteId, visitIds }`),
+never what they hold: the page then asks its usual routes again, with its own rights. A visit's page only does so for
+events that name it.
+
+The server says so when a detection is saved or completed (a new bird, a bird that left) and when one is identified
+(`server/utils/events.ts`). A site speaks at once, then at most once every 2 seconds, since Frigate completes a
+detection with many messages; above 50 visits changed at once (a backfill), the event names none and means the whole
+site. So does a change made by hand (a species corrected, a visit merged, split, removed or made a favorite), since
+its birds may have moved to other visits: the account's other tabs and devices, and the other accounts, follow it.
+Events stay in memory: one process, no broker.
+
+The same stream says when the detection listener's state changes (`{ type: 'status' }`: connecting, connected,
+unreachable), which the Frigate settings show without asking every few seconds, and how far a model's download is
+(`{ type: 'model' }`, once a second while it lasts, then when it ends or fails): the administration then asks for the
+models' state again, in any tab that shows it.
+
+A comment goes through the stream every 25 seconds, so that no proxy closes it as idle, and checks the session. The
+browser reconnects by itself after a cut (and the page every 15 seconds after a refusal, such as a proxy answering
+while the server restarts), then fetches everything again, since events may have been missed. Every page still
+fetches again every 5 minutes, whatever the stream says. A hidden page asks nothing, events or not, and fetches again
+at once when shown: so does everything else that refreshes at intervals (`useRefresh`: the camera's image, the
+weather).
+The "To review" queue is frozen on opening and does not follow the stream.
+
 ## Species identification
 
 Every minute, finished detections are identified, each on a crop of its own bird, with the chosen model (see below).

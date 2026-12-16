@@ -129,10 +129,11 @@ const site = useSiteQuery();
 const { data: sites } = useSites();
 const selected = computed(() => sites.value.find(item => item.id === site.value));
 const { data, error, refresh } = useFetch<StatsData>('/api/stats', { query: { since, site }, server: false });
-useRefresh(() => {
+useRefresh(() => (now.value = new Date()), 60_000);
+useVisitEvents(() => {
   now.value = new Date();
   refresh();
-}, 60_000);
+});
 
 const visits = computed(() => data.value?.visits ?? []);
 const ranking = computed(() => (data.value ? topSpecies(data.value) : []));

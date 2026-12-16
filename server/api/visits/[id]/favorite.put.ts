@@ -9,8 +9,11 @@ export default defineHandler(async event => {
 
   const body = await readValidatedBody(event, bodySchema);
 
-  if (!setFavorite(await routeId(event), body.favorite)) {
+  const id = await routeId(event);
+  const changed = visitChange(id);
+  if (!setFavorite(id, body.favorite)) {
     throw httpError(event, 404, 'errors.visitNotFound');
   }
+  changed();
   return { ok: true };
 });

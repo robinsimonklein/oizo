@@ -160,9 +160,7 @@ const days = computed(() => {
 // The camera's image, renewed every 10 seconds while the page is visible.
 const liveTick = ref(Date.now());
 const liveFailed = ref(false);
-useIntervalFn(() => {
-  if (document.visibilityState === 'visible') liveTick.value = Date.now();
-}, 10_000);
+useRefresh(() => (liveTick.value = Date.now()), 10_000);
 
 // What a link's preview says of the page: the visit, or the site.
 const { locale } = useI18n();

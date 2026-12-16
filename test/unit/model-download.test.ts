@@ -2,6 +2,7 @@ import { existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { modelPath, renameOldModelFiles, uploadedModelPath } from '../../server/utils/classifier';
+import { onAppEvent } from '../../server/utils/events';
 import { MODEL_IMPORTED, type ModelId } from '../../shared/utils/model';
 import { translator } from '../../server/utils/i18n';
 import { MODEL_CATALOG } from '../../server/utils/model-catalog';
@@ -64,6 +65,20 @@ describe('téléchargement du modèle', () => {
       error: 'le serveur répond 404',
     });
     expect(modelDownload()).toEqual({ status: 'failed', model: 'europe', error: 'the server answered 404' });
+  });
+
+  it('announces its start and its end to the browsers that follow it', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => new Response('Not Found', { status: 404 })),
+    );
+    const events: string[] = [];
+    const stop = onAppEvent(event => events.push(event.type));
+    startModelDownload();
+    await settle();
+    stop();
+
+    expect(events).toEqual(['model', 'model']);
   });
 
   it('va chercher la version annoncée', async () => {

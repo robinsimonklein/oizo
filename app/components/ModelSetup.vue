@@ -181,17 +181,16 @@ watch(
   { immediate: true },
 );
 
-// Follows the download while it lasts.
-const { pause, resume } = useIntervalFn(refresh, 1000, { immediate: false });
+// Follows the download while it lasts: the server says how far it is, here or started from another tab.
+useEvents(['model'], () => refresh());
 let downloading: ModelId | undefined;
 watch(
   () => state.value?.download,
   async (download, before) => {
     if (download?.status === 'downloading') {
       downloading = download.model;
-      return resume();
+      return;
     }
-    pause();
     if (before?.status !== 'downloading' || !state.value) return;
     const model = state.value.models.find(({ id }) => id === downloading);
     if (download?.status === 'idle' && model?.upToDate) {

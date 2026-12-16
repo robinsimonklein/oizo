@@ -10,8 +10,11 @@ export default defineHandler(async event => {
 
   const body = await readValidatedBody(event, bodySchema);
 
-  if (!mergeVisits(await routeId(event), body.otherId)) {
+  const id = await routeId(event);
+  const changed = visitChange(id);
+  if (!mergeVisits(id, body.otherId)) {
     throw httpError(event, 409, 'errors.cannotMerge');
   }
+  changed();
   return { ok: true };
 });

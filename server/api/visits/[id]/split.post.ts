@@ -10,7 +10,10 @@ export default defineHandler(async event => {
 
   const body = await readValidatedBody(event, bodySchema);
 
-  const id = splitVisit(await routeId(event), body.detectionId);
+  const visitId = await routeId(event);
+  const changed = visitChange(visitId);
+  const id = splitVisit(visitId, body.detectionId);
   if (id === undefined) throw httpError(event, 409, 'errors.cannotSplit');
+  changed();
   return { id };
 });

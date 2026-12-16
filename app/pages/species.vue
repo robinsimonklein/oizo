@@ -79,7 +79,7 @@ const {
   server: false,
   default: () => [],
 });
-useRefresh(refresh, 60_000);
+useVisitEvents(() => refresh());
 
 const sort = ref('visits');
 const sorts = computed(() => [

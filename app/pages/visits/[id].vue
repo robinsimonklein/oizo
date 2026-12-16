@@ -150,8 +150,8 @@ const route = useRoute();
 useHead({ title: () => `${t('visit.title')} · Oizo` });
 
 const { data: visit, error, refresh } = useFetch<VisitDetail>(`/api/visits/${route.params.id}`, { server: false });
-// While a detection waits for its identification, the detail view updates itself.
-useRefresh(() => visit.value?.detections.some(detection => detection.identifying) && refresh(), 5000);
+// The detail view updates itself when the visit changes: a new bird, a bird that left, a species found.
+useVisitEvents(event => (!event || concernsVisit(event, Number(route.params.id))) && refresh());
 
 // The visits above and below this one in the list alongside, as it is filtered.
 const { data: listed } = useNuxtData<Visit[]>('visits');

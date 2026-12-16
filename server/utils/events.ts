@@ -1,0 +1,111 @@
+import { eq } from 'drizzle-orm';
+import type { AppEvent } from '../../shared/utils/events';
+import { cameraTable, detectionTable, visitTable } from '../database/schema';
+import { useDrizzle } from './drizzle';
+
+// The application's events, for the browsers that listen to them (`/api/events`). One process, one SQLite database:
+// they stay in memory.
+
+// eslint-disable-next-line no-unused-vars
+type Listener = (event: AppEvent) => void;
+
+/**
+ * A site says at most once per window that its visits changed: Frigate completes a detection with many messages, and
+ * a backfill brings hundreds at once.
+ */
+export const EVENT_WINDOW_MS = 2000;
+/** Above this many visits changed in one window, the event lists none: the whole site changed. */
+export const MAX_EVENT_VISITS = 50;
+
+/** What changed on a site: some visits, or `null` when any of them may have. */
+type Changed = Set<number> | null;
+
+const listeners = new Set<Listener>();
+const windows = new Map<number, { visitIds: Changed; changed: boolean }>();
+
+const emit = (event: AppEvent) => {
+  for (const listener of listeners) listener(event);
+};
+
+const emitVisits = (siteId: number, visitIds: Changed) =>
+  emit({ type: 'visits', siteId, visitIds: !visitIds || visitIds.size > MAX_EVENT_VISITS ? [] : [...visitIds] });
+
+const openWindow = (siteId: number) => {
+  windows.set(siteId, { visitIds: new Set(), changed: false });
+  setTimeout(() => {
+    const open = windows.get(siteId);
+    windows.delete(siteId);
+    if (!open?.changed || !listeners.size) return;
+    // What changed meanwhile is said at once, and opens the next window.
+    emitVisits(siteId, open.visitIds);
+    openWindow(siteId);
+  }, EVENT_WINDOW_MS).unref();
+};
+
+/** Listens to the events; the function returned stops listening. */
+export const onAppEvent = (listener: Listener) => {
+  listeners.add(listener);
+  return () => void listeners.delete(listener);
+};
+
+/**
+ * Says that visits of a site changed: at once, then at most once per window. `visitId` names the one that did, `null`
+ * says that any of them may have.
+ */
+export const visitsChanged = (siteId: number, visitId: number | null) => {
+  if (!listeners.size) return;
+
+  const open = windows.get(siteId);
+  if (open) {
+    open.changed = true;
+    if (visitId === null) open.visitIds = null;
+    else open.visitIds?.add(visitId);
+    return;
+  }
+  emitVisits(siteId, visitId === null ? null : new Set([visitId]));
+  openWindow(siteId);
+};
+
+/**
+ * For a visit changed by hand (corrected, merged, split, removed): returns what says so once done. Its site is read
+ * before the change, since the visit may be gone after it; the whole site is announced, since its birds may have moved
+ * to other visits.
+ */
+export const visitChange = (visitId: number) => {
+  const visit = useDrizzle()
+    .select({ siteId: visitTable.siteId })
+    .from(visitTable)
+    .where(eq(visitTable.id, visitId))
+    .get();
+  return () => visit && visitsChanged(visit.siteId, null);
+};
+
+/** Says that the detection listener's state changed. */
+export const statusChanged = () => emit({ type: 'status' });
+
+/** Says that a model's download started, went on or ended. */
+export const modelChanged = () => emit({ type: 'model' });
+
+/** Says that a detection changed (new, completed, identified): its visit, where it is now. */
+export const detectionChanged = (detectionId: string) => {
+  if (!listeners.size) return;
+
+  const row = useDrizzle()
+    .select({ siteId: cameraTable.siteId, visitId: detectionTable.visitId })
+    .from(detectionTable)
+    .innerJoin(cameraTable, eq(cameraTable.id, detectionTable.cameraId))
+    .where(eq(detectionTable.id, detectionId))
+    .get();
+  if (row) visitsChanged(row.siteId, row.visitId);
+};
+
+/** For a detection changed by hand: as `visitChange`. */
+export const detectionChange = (detectionId: string) => {
+  const row = useDrizzle()
+    .select({ siteId: cameraTable.siteId })
+    .from(detectionTable)
+    .innerJoin(cameraTable, eq(cameraTable.id, detectionTable.cameraId))
+    .where(eq(detectionTable.id, detectionId))
+    .get();
+  return () => row && visitsChanged(row.siteId, null);
+};
