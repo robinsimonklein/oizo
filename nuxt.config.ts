@@ -7,7 +7,22 @@ export default defineNuxtConfig({
   // Nuxt 5 behaviors enabled early, with Nitro 3 (enabled by the `nitro` dependency).
   future: { compatibilityVersion: 5 },
 
-  modules: ['@nuxt/eslint', '@nuxt/ui', '@nuxt/image', '@nuxtjs/i18n', '@vueuse/nuxt'],
+  modules: ['@nuxt/eslint', '@nuxt/ui', '@nuxt/image', '@nuxtjs/i18n', '@vueuse/nuxt', '@vite-pwa/nuxt'],
+  // The installed application's service worker (`/sw.js`, from `service-worker/sw.js`): the build writes the list of the
+  // application's scripts and styles in it, so that it changes with every version. A page learns from it that a new
+  // version is there, and `app/plugins/update.client.ts` chooses when to move to it. Nothing is kept for offline use.
+  pwa: {
+    // The manifest is a route of the server, in the language of the request (`server/routes/manifest.webmanifest.ts`).
+    manifest: false,
+    strategies: 'buildSW',
+    filename: 'sw.js',
+    registerType: 'prompt',
+    // The worker is never read from the browser's cache: a new version is seen at once.
+    updateViaCache: 'none',
+    buildSW: { swSrc: 'service-worker/sw.js', globPatterns: ['_nuxt/**/*.{js,css}'] },
+    // In development too, so that notifications can be tried there.
+    devOptions: { enabled: true },
+  },
   // Interface in English, French, German and Spanish, no route prefix (private application): the language comes from the
   // `oizo-locale` cookie, first guessed from the browser, then aligned with the account's setting (`user.locale`).
   // Messages: `i18n/locales/`, also read by the server (`server/utils/i18n.ts`). Add a language: see README.
