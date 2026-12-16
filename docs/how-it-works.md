@@ -370,7 +370,7 @@ is expanded. So the texts are written for iOS first:
 
 Where the device can (Android, Windows), a visit's notification also shows the crop of the visit's best detection of
 the species (`notification.image`), as large icon and as picture. The images are behind the session: the service worker
-(`public/sw.js`) fetches the photo with it and hands it over as a `data:` URL, waits 5 seconds at most, and goes without
+(`service-worker/sw.js`) fetches the photo with it and hands it over as a `data:` URL, waits 5 seconds at most, and goes without
 on failure; it does not even try on Safari, which shows no picture. The badge of Android's status bar
 (`public/badge-96.png`) is the favicon's bird in white on transparency, as Android only keeps its shape.
 
@@ -458,3 +458,23 @@ Frigate, GBIF, Open-Meteo and the model simulated; `test/nuxt/` for components, 
 The version is in `package.json`, shown in Settings > About (`runtimeConfig.public.version`). To release:
 `npm version <patch|minor|major> --no-git-tag-version`, commit, then tag `vX.Y.Z`; the tag triggers the Docker image
 build on GHCR.
+
+### Moving to a new version
+
+An open page does not move to a new version by reloading at any moment. An installed application is rarely started
+again: the phone brings back the page it kept, sometimes for days. So the service worker tells the page.
+
+The worker (`/sw.js`, built from `service-worker/sw.js` by `@vite-pwa/nuxt`, `pwa` in `nuxt.config.ts`) carries the
+list of the application's scripts and styles and the build's identifier, which the build writes in it: it changes with
+every build. It keeps nothing for offline use, and serves no page, script or media itself: everything comes from the
+server. The browser fetches it again on each load, and the page asks for it each time it is shown again
+(`app/plugins/update.client.ts`). A new worker waits, and the page knows a new version is there (`$pwa.needRefresh`).
+
+The page then moves to it without interrupting anyone:
+
+- on the next change of page, which becomes a full load;
+- or as soon as it is hidden, by reloading, unless a video is playing (on iPhone the native player hides the page), the
+  page is in full screen, or a field is being filled.
+
+Nuxt's own check stays as a second way: an open page asks for the build's identifier every hour, and reloads on the
+next change of page.

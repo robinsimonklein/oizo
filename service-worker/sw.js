@@ -1,5 +1,14 @@
-// Oizo's service worker: it only serves Web Push notifications.
-self.addEventListener('install', () => self.skipWaiting());
+// Oizo's service worker (`/sw.js`): Web Push notifications, and the signal that a new version is there. Nothing is
+// kept for offline use: pages, scripts and media always come from the server.
+
+// The build writes here the application's scripts and styles, with their hashes (`pwa` in `nuxt.config.ts`): this file
+// changes with every version, which is how an open page learns that a new one waits.
+self.oizoFiles = self.__WB_MANIFEST;
+
+// A new worker waits until the page says when to move to the new version (`app/plugins/update.client.ts`).
+self.addEventListener('message', event => {
+  if (event.data && event.data.type === 'SKIP_WAITING') self.skipWaiting();
+});
 self.addEventListener('activate', event => event.waitUntil(self.clients.claim()));
 
 /** A photo is not worth holding a notification back longer than this. */
