@@ -2,7 +2,14 @@ import { describe, expect, it } from 'vitest';
 import type { TimelineVisit } from '../../shared/utils/visit';
 import { VIDEO_PADDING } from '../../shared/utils/visit';
 import { translator } from '../../server/utils/i18n';
-import { clockParts, overlayPresent, overlayRows, presenceParts } from '../../server/utils/video-overlay';
+import { SKY_ICON_BODIES } from '../../server/utils/sky-icons';
+import {
+  clockParts,
+  overlayPresent,
+  overlayRows,
+  overlayWeather,
+  presenceParts,
+} from '../../server/utils/video-overlay';
 
 const START = Date.UTC(2026, 11, 13, 8, 15, 0);
 const iso = (seconds: number) => new Date(START + seconds * 1000).toISOString();
@@ -105,5 +112,34 @@ describe('overlay de la vidéo exportée', () => {
     const jumping = clockParts({ startedAt: visit.startedAt, recordings }, 15, 0);
     const seconds = jumping.map(part => (part.at - from) / 1000);
     expect(seconds).toEqual([0, 1, 2, 3, 4, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69]);
+  });
+
+  it('dit la météo du début de la visite : le ciel en icône et la température', () => {
+    const t = translator('en');
+    expect(overlayWeather({ temperature: 7.4, weatherCode: 61 }, false, 'en', t)).toEqual({
+      icon: 'cloud-rain',
+      label: '7°C',
+    });
+    // By night, a sky drawn with a sun is drawn with a moon; the others stay.
+    expect(overlayWeather({ temperature: -2, weatherCode: 0 }, true, 'fr', t)?.icon).toBe('moon');
+    expect(overlayWeather({ temperature: -2, weatherCode: 2 }, true, 'fr', t)?.icon).toBe('cloud-moon');
+    expect(overlayWeather({ temperature: -2, weatherCode: 3 }, true, 'fr', t)?.icon).toBe('cloud');
+    // Without a temperature, the sky in words; without a sky, the temperature alone; without either, no pill.
+    expect(overlayWeather({ temperature: null, weatherCode: 71 }, false, 'en', t)).toEqual({
+      icon: 'cloud-snow',
+      label: t('weather.sky.snow'),
+    });
+    expect(overlayWeather({ temperature: 12, weatherCode: null }, false, 'en', t)?.icon).toBeNull();
+    expect(overlayWeather({ temperature: null, weatherCode: null }, false, 'en', t)).toBeNull();
+    expect(overlayWeather(null, false, 'en', t)).toBeNull();
+  });
+
+  it('a le dessin de chaque ciel', () => {
+    for (const code of [0, 1, 3, 45, 51, 61, 71, 95]) {
+      for (const night of [false, true]) {
+        const icon = overlayWeather({ temperature: 5, weatherCode: code }, night, 'en', translator('en'))!.icon!;
+        expect(SKY_ICON_BODIES[icon], icon).toBeTruthy();
+      }
+    }
   });
 });

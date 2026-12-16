@@ -1,7 +1,10 @@
 import { defineHandler, getValidatedQuery } from 'nitro/h3';
 import { z } from 'zod';
+import { sunMoment } from '../../../../../shared/utils/sun';
 import { toVisit, toVisitDetections, visitRecordings, visitWith } from '../../../../utils/visit';
 import { serveVisitExport } from '../../../../utils/video-export';
+import { overlayWeather } from '../../../../utils/video-overlay';
+import { weatherAt } from '../../../../utils/weather';
 
 const isTimeZone = (value: string) => {
   try {
@@ -14,7 +17,7 @@ const isTimeZone = (value: string) => {
 // The browser's time zone: the clock burnt into the video shows the time its viewer knows, not the server's.
 const querySchema = z.object({ tz: z.string().max(64).refine(isTimeZone).optional() });
 
-/** A visit's video to keep, with who is on screen and the time burnt in (see `serveVisitExport`). */
+/** A visit's video to keep, with who is on screen, the time and the weather burnt in (see `serveVisitExport`). */
 export default defineHandler(async event => {
   await requireSession(event);
   const locale = requestLocale(event);
@@ -29,6 +32,17 @@ export default defineHandler(async event => {
   });
   if (!visit) throw httpError(event, 404, 'errors.visitNotFound');
 
+  // The weather when the visit began, as on its page: only a placed site has one.
+  const { latitude, longitude } = visit.site;
+  const placed = latitude !== null && longitude !== null;
+  const night = placed && sunMoment(visit.startedAt, latitude, longitude)?.phase === 'night';
+  const weather = overlayWeather(
+    placed ? weatherAt(visit.siteId, visit.startedAt) : null,
+    night,
+    locale,
+    translatorFor(event),
+  );
+
   const { startedAt, endedAt, identifying, species } = toVisit(visit, locale);
   return serveVisitExport(
     event,
@@ -41,6 +55,6 @@ export default defineHandler(async event => {
       detections: toVisitDetections(visit.detections, locale),
       recordings: await visitRecordings(visit),
     },
-    { locale, timeZone: tz },
+    { locale, timeZone: tz, weather },
   );
 });

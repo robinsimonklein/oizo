@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { promisify } from 'node:util';
 import { consola } from 'consola';
+import sharp from 'sharp';
 import { HTTPError, type H3Event } from 'nitro/h3';
 import { INTL_LOCALES, type Locale } from '../../shared/utils/locale';
 import { type TimelineVisit, VIDEO_PADDING, videoLength } from '../../shared/utils/visit';
@@ -22,6 +23,7 @@ import {
   renderClock,
   renderPresence,
   renderSignature,
+  renderWeather,
 } from './video-overlay';
 
 const logger = consola.withTag('export');
@@ -39,6 +41,9 @@ type ExportVisit = {
   endedAt: Date | null;
   detections: { camera: { frigateName: string } }[];
 };
+
+/** How the overlay is written: its language, the clock's time zone, and the weather when the visit began, if known. */
+type ExportOptions = { locale: Locale; timeZone?: string; weather?: { icon: string | null; label: string } | null };
 
 const exportsDir = () => join(cacheDir(), 'exports');
 
@@ -129,12 +134,7 @@ const inTurn = <T>(task: () => Promise<T>) => {
  * left one, the application's name in the bottom right one. The overlay is drawn as images (sharp), each shown for its
  * part of the video, and laid over it by ffmpeg, which encodes the result. Returns the file made, kept in the cache.
  */
-const burnOverlay = async (
-  source: string,
-  key: string,
-  timeline: TimelineVisit,
-  options: { locale: Locale; timeZone?: string },
-) => {
+const burnOverlay = async (source: string, key: string, timeline: TimelineVisit, options: ExportOptions) => {
   const { width, height, duration } = await probe(source);
   // Frigate starts on the key frame before the asked start: the video's extra length is all at its start.
   const expected = videoLength(timeline.recordings, Date.parse(timeline.startedAt), Date.parse(timeline.endedAt!));
@@ -148,7 +148,19 @@ const burnOverlay = async (
   const labels = clock.map(({ at }) => `${day.format(at)} · ${time.format(at)}`);
 
   const hash = createHash('sha256')
-    .update(JSON.stringify([OVERLAY_VERSION, key, statSync(source).size, width, height, presence, clock, labels]))
+    .update(
+      JSON.stringify([
+        OVERLAY_VERSION,
+        key,
+        statSync(source).size,
+        width,
+        height,
+        presence,
+        clock,
+        labels,
+        options.weather ?? null,
+      ]),
+    )
     .digest('hex')
     .slice(0, 16);
   mkdirSync(exportsDir(), { recursive: true });
@@ -156,16 +168,17 @@ const burnOverlay = async (
   if (fileExists(target)) return target;
 
   const metrics = overlayMetrics(width, height);
-  const { margin, pill } = metrics;
+  const { margin, pill, gap } = metrics;
   const work = mkdtempSync(join(tmpdir(), 'oizo-export-'));
   try {
-    const [presenceImages, clockImages, signature] = await Promise.all([
+    const [presenceImages, clockImages, signature, weather] = await Promise.all([
       renderPresence(
         presence.map(part => part.present),
         metrics,
       ),
       renderClock(labels, metrics),
       renderSignature(metrics),
+      options.weather ? renderWeather(options.weather, metrics) : null,
     ]);
     const presenceList = slideshow(
       work,
@@ -180,6 +193,9 @@ const burnOverlay = async (
       clock.map(part => part.duration),
     );
     writeFileSync(join(work, 'signature.png'), signature);
+    // The weather sits right after the clock, whose pill keeps one width.
+    const clockWidth = (await sharp(clockImages[0]!).metadata()).width;
+    if (weather) writeFileSync(join(work, 'weather.png'), weather);
 
     const bottom = height - margin - pill;
     // Next to its final place, never half-written there: the temporary folder may be on another volume.
@@ -192,11 +208,13 @@ const burnOverlay = async (
         ...['-f', 'concat', '-safe', '0', '-i', presenceList],
         ...['-f', 'concat', '-safe', '0', '-i', clockList],
         ...['-i', join(work, 'signature.png')],
+        ...(weather ? ['-i', join(work, 'weather.png')] : []),
         '-filter_complex',
         [
           `[0:v][1:v]overlay=${margin}:${margin}[a]`,
           `[a][2:v]overlay=${margin}:${bottom}[b]`,
-          `[b][3:v]overlay=W-w-${margin}:${bottom}[v]`,
+          `[b][3:v]overlay=W-w-${margin}:${bottom}[${weather ? 'c' : 'v'}]`,
+          ...(weather ? [`[c][4:v]overlay=${margin + clockWidth + gap}:${bottom}[v]`] : []),
         ].join(';'),
         ...['-map', '[v]', '-map', '0:a?'],
         // Close to the source in quality, and quick: the person is waiting for the file.
@@ -222,7 +240,7 @@ export const serveVisitExport = async (
   event: H3Event,
   visit: ExportVisit,
   timeline: TimelineVisit,
-  options: { locale: Locale; timeZone?: string },
+  options: ExportOptions,
 ) => {
   if (!visit.endedAt) throw new HTTPError({ status: 409 });
 

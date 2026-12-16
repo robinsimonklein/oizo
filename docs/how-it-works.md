@@ -387,7 +387,9 @@ The file (`/api/visits/:id/video/export.mp4`, signed-in accounts only: a shared 
 the same cut asked from Frigate while it is not copied, with an overlay burnt in (`server/utils/video-export.ts`): the
 species on screen in the top left corner, a pill each with its color and the number of its birds, as the player names
 them; the day and time in the bottom left corner, in the browser's time zone and the account's language, jumping over
-what was not recorded; the application's name in the bottom right corner, as a watermark (no pill, white at 65 %
+what was not recorded; right after it, in a pill of its own, the weather when the visit began (the sky as the
+interface's small icon, drawn with a moon by night, then the temperature; nothing for a site that is not placed);
+the application's name in the bottom right corner, as a watermark (no pill, white at 65 %
 opacity, a little larger than the rest). Sizes follow the video's height (text at 2.6 % of it), discreet yet readable
 on a phone held upright; the text is in the interface's font, Geist Medium, bundled with
 the server (`server/assets/fonts/`, with its license; on macOS, where sharp only draws with the system's fonts, it is

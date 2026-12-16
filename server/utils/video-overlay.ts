@@ -2,8 +2,11 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { useStorage } from 'nitro/storage';
 import sharp from 'sharp';
-import type { Translate } from '../../shared/utils/locale';
+import type { Locale, Translate } from '../../shared/utils/locale';
+import { formatTemperature } from '../../shared/utils/format';
+import { skyOf, type Weather } from '../../shared/utils/weather';
 import { cacheDir } from './dirs';
+import { SKY_ICON_BODIES } from './sky-icons';
 import { type TimelineVisit, videoInstant, videoPosition } from '../../shared/utils/visit';
 
 // The colors of the species in the interface (`--species-*` in `main.css`), which a video cannot read.
@@ -91,6 +94,27 @@ export const clockParts = (visit: Pick<TimelineVisit, 'startedAt' | 'recordings'
     else parts.push({ duration, at });
   }
   return parts;
+};
+
+// By night, the skies drawn with a sun are drawn with a moon.
+const NIGHT_ICONS: Record<string, string> = { sun: 'moon', 'cloud-sun': 'cloud-moon' };
+
+/**
+ * The weather when the visit began, as its pill says it: the sky as the interface's small icon, and the temperature;
+ * without a temperature, the sky in words. Null when neither is known.
+ */
+export const overlayWeather = (
+  weather: Pick<Weather, 'temperature' | 'weatherCode'> | null,
+  night: boolean,
+  locale: Locale,
+  t: Translate,
+): { icon: string | null; label: string } | null => {
+  if (!weather) return null;
+  const sky = skyOf(weather.weatherCode);
+  const day = sky?.icon.replace(/^i-ph-/, '');
+  const icon = day ? (night && NIGHT_ICONS[day]) || day : null;
+  if (weather.temperature !== null) return { icon, label: formatTemperature(locale, weather.temperature) };
+  return sky ? { icon, label: t(`weather.sky.${sky.kind}`) } : null;
 };
 
 /** Sizes of the overlay for a video: they follow its height, discreet yet readable on a phone held upright. */
@@ -227,6 +251,43 @@ export const renderClock = async (labels: string[], metrics: Metrics) => {
         .toBuffer(),
     ),
   );
+};
+
+/** The weather when the visit began, in a pill of its own next to the clock: the sky's icon, then the temperature. */
+export const renderWeather = async ({ icon, label }: { icon: string | null; label: string }, metrics: Metrics) => {
+  const { size, padding, pill, gap } = metrics;
+  const text = await textImage(white(label), size);
+  const body = icon ? SKY_ICON_BODIES[icon] : undefined;
+  // A little larger than the text, as an icon sits next to it in the interface.
+  const drawn = body ? Math.round(size * 1.25) : 0;
+  const width = padding + (drawn ? drawn + gap : 0) + text.width + padding;
+
+  return canvas(width, pill)
+    .composite([
+      {
+        input: shape(
+          width,
+          pill,
+          `<rect width="${width}" height="${pill}" rx="${pill / 2}" fill="#000" fill-opacity="0.6"/>`,
+        ),
+        left: 0,
+        top: 0,
+      },
+      ...(body
+        ? [
+            {
+              input: Buffer.from(
+                `<svg xmlns="http://www.w3.org/2000/svg" width="${drawn}" height="${drawn}" viewBox="0 0 256 256" color="#fff">${body}</svg>`,
+              ),
+              left: padding,
+              top: Math.round((pill - drawn) / 2),
+            },
+          ]
+        : []),
+      { input: text.input, left: width - padding - text.width, top: Math.round((pill - text.height) / 2) },
+    ])
+    .png()
+    .toBuffer();
 };
 
 /** The application's name, as a watermark: no backdrop, partly transparent, on the line of the clock across from it. */
