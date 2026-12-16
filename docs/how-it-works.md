@@ -110,8 +110,10 @@ site. Events stay in memory: one process, no broker.
 
 A comment goes through the stream every 25 seconds, so that no proxy closes it as idle, and checks the session. The
 browser reconnects by itself after a cut (and the page every 15 seconds after a refusal, such as a proxy answering
-while the server restarts), then fetches everything again, since events may have been missed. A hidden page fetches
-nothing and catches up when shown again, and every page still fetches again every 5 minutes, whatever the stream says.
+while the server restarts), then fetches everything again, since events may have been missed. Every page still
+fetches again every 5 minutes, whatever the stream says. A hidden page asks nothing, events or not, and fetches again
+at once when shown: so does everything else that refreshes at intervals (`useRefresh`: the camera's image, the
+weather, the broker's status).
 The "To review" queue is frozen on opening and does not follow the stream. What an account changes by hand is not
 announced to its other tabs.
 

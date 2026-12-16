@@ -60,19 +60,11 @@ export const closeEvents = () => {
  */
 export const useVisitEvents = (refresh: Listener) => {
   const visibility = useDocumentVisibility();
-  let missed = false;
 
-  const listener: Listener = event => {
-    if (visibility.value === 'hidden') missed = true;
-    else refresh(event);
-  };
+  // What a hidden page misses, `useRefresh` fetches when it is shown again.
+  const listener: Listener = event => visibility.value !== 'hidden' && refresh(event);
   onMounted(() => listeners.add(listener));
   onUnmounted(() => listeners.delete(listener));
 
-  watch(visibility, value => {
-    if (value !== 'visible' || !missed) return;
-    missed = false;
-    refresh();
-  });
-  useIntervalFn(() => listener(), SAFETY_MS);
+  useRefresh(() => refresh(), SAFETY_MS);
 };
