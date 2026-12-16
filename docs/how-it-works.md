@@ -106,16 +106,20 @@ events that name it.
 The server says so when a detection is saved or completed (a new bird, a bird that left) and when one is identified
 (`server/utils/events.ts`). A site speaks at once, then at most once every 2 seconds, since Frigate completes a
 detection with many messages; above 50 visits changed at once (a backfill), the event names none and means the whole
-site. Events stay in memory: one process, no broker.
+site. So does a change made by hand (a species corrected, a visit merged, split, removed or made a favorite), since
+its birds may have moved to other visits: the account's other tabs and devices, and the other accounts, follow it.
+Events stay in memory: one process, no broker.
+
+The same stream says when the detection listener's state changes (`{ type: 'status' }`: connecting, connected,
+unreachable), which the Frigate settings show without asking every few seconds.
 
 A comment goes through the stream every 25 seconds, so that no proxy closes it as idle, and checks the session. The
 browser reconnects by itself after a cut (and the page every 15 seconds after a refusal, such as a proxy answering
 while the server restarts), then fetches everything again, since events may have been missed. Every page still
 fetches again every 5 minutes, whatever the stream says. A hidden page asks nothing, events or not, and fetches again
 at once when shown: so does everything else that refreshes at intervals (`useRefresh`: the camera's image, the
-weather, the broker's status).
-The "To review" queue is frozen on opening and does not follow the stream. What an account changes by hand is not
-announced to its other tabs.
+weather).
+The "To review" queue is frozen on opening and does not follow the stream.
 
 ## Species identification
 

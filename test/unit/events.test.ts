@@ -1,11 +1,19 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { EVENT_WINDOW_MS, MAX_EVENT_VISITS, onAppEvent, visitsChanged } from '../../server/utils/events';
+import {
+  EVENT_WINDOW_MS,
+  MAX_EVENT_VISITS,
+  onAppEvent,
+  statusChanged,
+  visitChange,
+  visitsChanged,
+} from '../../server/utils/events';
 import { ingestDetection } from '../../server/utils/ingest';
-import type { VisitsEvent } from '../../shared/utils/events';
+import { dismissVisit } from '../../server/utils/visit-actions';
+import type { AppEvent, VisitsEvent } from '../../shared/utils/events';
 import { concernsVisit } from '../../shared/utils/events';
 import { detection, emptyDatabase, visits } from '../helpers';
 
-let events: VisitsEvent[];
+let events: AppEvent[];
 let stop: () => void;
 
 beforeEach(() => {
@@ -50,7 +58,7 @@ describe('events', () => {
     visitsChanged(1, 7);
     visitsChanged(2, 9);
 
-    expect(events.map(event => event.siteId)).toEqual([1, 2]);
+    expect(events).toMatchObject([{ siteId: 1 }, { siteId: 2 }]);
   });
 
   it('names no visit when too many changed', () => {
@@ -59,8 +67,8 @@ describe('events', () => {
     vi.advanceTimersByTime(EVENT_WINDOW_MS);
 
     expect(events.at(-1)).toEqual({ type: 'visits', siteId: 1, visitIds: [] });
-    expect(concernsVisit(events.at(-1)!, 1234)).toBe(true);
-    expect(concernsVisit(events[0]!, 1234)).toBe(false);
+    expect(concernsVisit(events.at(-1) as VisitsEvent, 1234)).toBe(true);
+    expect(concernsVisit(events[0] as VisitsEvent, 1234)).toBe(false);
   });
 
   it('stops when nobody listens', () => {
@@ -75,5 +83,36 @@ describe('events', () => {
 
     const [visit] = await visits();
     expect(events).toMatchObject([{ type: 'visits', visitIds: [visit!.id] }]);
+  });
+
+  it('means the whole site once any visit may have changed', () => {
+    visitsChanged(1, 7);
+    visitsChanged(1, null);
+    visitsChanged(1, 8);
+    vi.advanceTimersByTime(EVENT_WINDOW_MS);
+
+    expect(events.at(-1)).toEqual({ type: 'visits', siteId: 1, visitIds: [] });
+  });
+
+  it('announces the site of a visit removed by hand', async () => {
+    ingestDetection(detection('a', 0, 10));
+    const [visit] = await visits();
+    vi.advanceTimersByTime(EVENT_WINDOW_MS * 2);
+    events = [];
+    stop();
+    stop = onAppEvent(event => events.push(event));
+
+    const changed = visitChange(visit!.id);
+    expect(dismissVisit(visit!.id)).toBeTruthy();
+    changed();
+
+    expect(await visits()).toEqual([]);
+    expect(events).toMatchObject([{ type: 'visits', visitIds: [] }]);
+  });
+
+  it('says that the listener changed state', () => {
+    statusChanged();
+
+    expect(events).toEqual([{ type: 'status' }]);
   });
 });

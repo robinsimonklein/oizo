@@ -1,6 +1,7 @@
 import { consola } from 'consola';
 import mqtt, { type IClientOptions, type MqttClient } from 'mqtt';
 import { backfillDetections } from './backfill';
+import { statusChanged } from './events';
 import { parseDetection } from './frigate';
 import { ingestDetection } from './ingest';
 import type { Settings } from '../../shared/utils/settings';
@@ -15,6 +16,13 @@ let client: MqttClient | undefined;
 const status: BrokerStatus = { state: 'off', error: null, lastMessageAt: null };
 
 export const brokerStatus = (): BrokerStatus => ({ ...status });
+
+// A change of state is told to the browsers that show it; a new attempt failing the same way is not one.
+const setStatus = (changes: Pick<BrokerStatus, 'state'> & Partial<BrokerStatus>) => {
+  const same = changes.state === status.state && (changes.error === undefined || changes.error === status.error);
+  Object.assign(status, changes);
+  if (!same) statusChanged();
+};
 
 /**
  * A broker address as connection options. mqtt.js would parse it with `url.parse()`, which Node reports as deprecated
@@ -49,7 +57,7 @@ export const brokerKey = ({ mqttUrl, mqttUsername, mqttPassword, mqttTopicPrefix
 export const stopIngestion = async () => {
   const current = client;
   client = undefined;
-  Object.assign(status, { state: 'off', error: null });
+  setStatus({ state: 'off', error: null });
   await current?.endAsync(true);
 };
 
@@ -68,7 +76,7 @@ export const startIngestion = async () => {
     reconnectPeriod: 5000,
   });
   client = current;
-  Object.assign(status, { state: 'connecting', error: null });
+  setStatus({ state: 'connecting', error: null });
 
   // Events from a client replaced in the meantime are ignored.
   const isCurrent = () => client === current;
@@ -100,7 +108,7 @@ export const startIngestion = async () => {
 
   current.on('connect', () => {
     if (!isCurrent()) return;
-    Object.assign(status, { state: 'connected', error: null });
+    setStatus({ state: 'connected', error: null });
     backfill();
     current.subscribe(topic, error => {
       if (error) logger.error(`Subscription to ${topic} refused: ${error.message}`);
@@ -112,13 +120,13 @@ export const startIngestion = async () => {
   current.on('error', error => {
     if (!isCurrent()) return;
     if (status.state !== 'error') logger.error(`Connection failed: ${error.message}`);
-    Object.assign(status, { state: 'error', error: error.message });
+    setStatus({ state: 'error', error: error.message });
   });
 
   current.on('offline', () => {
     if (!isCurrent()) return;
     if (status.state === 'connected') logger.warn('Connection lost, retrying every 5 s');
-    if (status.state !== 'error') Object.assign(status, { state: 'connecting' });
+    if (status.state !== 'error') setStatus({ state: 'connecting' });
   });
 
   current.on('message', (_topic, payload) => {

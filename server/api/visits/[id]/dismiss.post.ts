@@ -11,8 +11,11 @@ export default defineHandler(async event => {
 
   const body = await readValidatedBody(event, bodySchema, refusedAs(event, 'errors.choiceInvalid'));
 
-  if (!dismissVisit(await routeId(event), body?.from)) {
+  const id = await routeId(event);
+  const changed = visitChange(id);
+  if (!dismissVisit(id, body?.from)) {
     throw httpError(event, 404, 'errors.visitNotFound');
   }
+  changed();
   return { ok: true };
 });

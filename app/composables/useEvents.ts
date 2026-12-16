@@ -1,4 +1,4 @@
-// The tab's events stream (`/api/events`): one connection, shared by every component that follows the visits.
+// The tab's events stream (`/api/events`): one connection, shared by every component that follows what changes.
 
 /** Without any event, what is displayed is still fetched again this often: a stream can stay silent for a reason. */
 const SAFETY_MS = 5 * 60_000;
@@ -6,7 +6,7 @@ const SAFETY_MS = 5 * 60_000;
 const RETRY_MS = 15_000;
 
 // eslint-disable-next-line no-unused-vars
-type Listener = (event?: VisitsEvent) => unknown;
+type Listener = (event?: AppEvent) => unknown;
 
 const listeners = new Set<Listener>();
 let source: EventSource | undefined;
@@ -15,7 +15,7 @@ let wanted = false;
 // Events may have been missed while the stream was down: once it is back, everything is fetched again.
 let lost = false;
 
-const notify = (event?: VisitsEvent) => listeners.forEach(listener => listener(event));
+const notify = (event?: AppEvent) => listeners.forEach(listener => listener(event));
 
 const connect = () => {
   source = new EventSource('/api/events');
@@ -25,7 +25,7 @@ const connect = () => {
   };
   source.onmessage = ({ data }) => {
     try {
-      const event = visitsEventSchema.safeParse(JSON.parse(data));
+      const event = appEventSchema.safeParse(JSON.parse(data));
       if (event.success) notify(event.data);
     } catch {
       // Not an event of ours.
@@ -55,16 +55,30 @@ export const closeEvents = () => {
 };
 
 /**
- * Calls `refresh` when visits changed, while the component is displayed: with the event, or without one when anything
- * may have changed (stream back after a cut, page shown again, safety interval). A hidden page waits to be shown.
+ * Calls `refresh` when an event of one of `types` comes, while the component is displayed: with the event, or without
+ * one when anything may have changed (stream back after a cut, page shown again, safety interval). A hidden page
+ * waits to be shown.
  */
-export const useVisitEvents = (refresh: Listener) => {
+export const useEvents = <T extends AppEvent['type']>(
+  types: T[],
+  // eslint-disable-next-line no-unused-vars
+  refresh: (event?: Extract<AppEvent, { type: T }>) => unknown,
+) => {
   const visibility = useDocumentVisibility();
+  const wanted = (event: AppEvent): event is Extract<AppEvent, { type: T }> => types.includes(event.type as T);
 
   // What a hidden page misses, `useRefresh` fetches when it is shown again.
-  const listener: Listener = event => visibility.value !== 'hidden' && refresh(event);
+  const listener: Listener = event => {
+    if (visibility.value === 'hidden') return;
+    if (!event) refresh();
+    else if (wanted(event)) refresh(event);
+  };
   onMounted(() => listeners.add(listener));
   onUnmounted(() => listeners.delete(listener));
 
   useRefresh(() => refresh(), SAFETY_MS);
 };
+
+/** Calls `refresh` when visits changed: see `useEvents`. */
+// eslint-disable-next-line no-unused-vars
+export const useVisitEvents = (refresh: (event?: VisitsEvent) => unknown) => useEvents(['visits'], refresh);
