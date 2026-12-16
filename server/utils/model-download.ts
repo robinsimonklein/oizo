@@ -7,6 +7,7 @@ import type { ReadableStream } from 'node:stream/web';
 import { MODEL_IMPORTED, type ModelDownload, type ModelId, type ModelState } from '../../shared/utils/model';
 import type { Translate } from '../../shared/utils/locale';
 import { checkModel, modelPath, resetModel, uploadedModelPath } from './classifier';
+import { modelChanged } from './events';
 import { errorMessage, TranslatedError, translator } from './i18n';
 import { MODEL_CATALOG, modelSpec, selectedModel } from './model-catalog';
 import { modelClasses } from './model-classes';
@@ -24,7 +25,14 @@ type Progress =
   | { status: 'downloading'; model: ModelId; received: number; total: number }
   | { status: 'failed'; model: ModelId; error: unknown };
 
+/** A download says how far it is this often, to the browsers that follow it. */
+export const PROGRESS_EVENT_MS = 1000;
+
 let download: Progress = { status: 'idle' };
+const setDownload = (progress: Progress) => {
+  download = progress;
+  modelChanged();
+};
 export const modelDownload = (t: Translate = translator()): ModelDownload =>
   download.status === 'failed' ? { ...download, error: errorMessage(download.error, t) } : download;
 
@@ -84,10 +92,10 @@ export const uninstallModel = (id: ModelId) => {
 export const startModelDownload = (id: ModelId = selectedModel()) => {
   const spec = modelSpec(id);
   if (!spec || download.status === 'downloading') return;
-  download = { status: 'downloading', model: id, received: 0, total: spec.size };
+  setDownload({ status: 'downloading', model: id, received: 0, total: spec.size });
   downloadModel(id).then(
-    () => (download = { status: 'idle' }),
-    (error: unknown) => (download = { status: 'failed', model: id, error }),
+    () => setDownload({ status: 'idle' }),
+    (error: unknown) => setDownload({ status: 'failed', model: id, error }),
   );
 };
 
@@ -102,10 +110,15 @@ const downloadModel = async (id: ModelId) => {
     if (!response.ok || !response.body) throw new TranslatedError('errors.modelServer', { status: response.status });
 
     const hash = createHash('sha256');
+    let said = Date.now();
     const progress = new Transform({
       transform(chunk: Buffer, _encoding, callback) {
         hash.update(chunk);
         if (download.status === 'downloading') download.received += chunk.length;
+        if (Date.now() - said >= PROGRESS_EVENT_MS) {
+          said = Date.now();
+          modelChanged();
+        }
         callback(null, chunk);
       },
     });

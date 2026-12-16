@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   EVENT_WINDOW_MS,
   MAX_EVENT_VISITS,
+  modelChanged,
   onAppEvent,
   statusChanged,
   visitChange,
@@ -110,9 +111,10 @@ describe('events', () => {
     expect(events).toMatchObject([{ type: 'visits', visitIds: [] }]);
   });
 
-  it('says that the listener changed state', () => {
+  it('says that the listener changed state, and that a download went on', () => {
     statusChanged();
+    modelChanged();
 
-    expect(events).toEqual([{ type: 'status' }]);
+    expect(events).toEqual([{ type: 'status' }, { type: 'model' }]);
   });
 });

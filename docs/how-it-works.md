@@ -111,7 +111,9 @@ its birds may have moved to other visits: the account's other tabs and devices, 
 Events stay in memory: one process, no broker.
 
 The same stream says when the detection listener's state changes (`{ type: 'status' }`: connecting, connected,
-unreachable), which the Frigate settings show without asking every few seconds.
+unreachable), which the Frigate settings show without asking every few seconds, and how far a model's download is
+(`{ type: 'model' }`, once a second while it lasts, then when it ends or fails): the administration then asks for the
+models' state again, in any tab that shows it.
 
 A comment goes through the stream every 25 seconds, so that no proxy closes it as idle, and checks the session. The
 browser reconnects by itself after a cut (and the page every 15 seconds after a refusal, such as a proxy answering

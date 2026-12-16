@@ -83,6 +83,9 @@ export const visitChange = (visitId: number) => {
 /** Says that the detection listener's state changed. */
 export const statusChanged = () => emit({ type: 'status' });
 
+/** Says that a model's download started, went on or ended. */
+export const modelChanged = () => emit({ type: 'model' });
+
 /** Says that a detection changed (new, completed, identified): its visit, where it is now. */
 export const detectionChanged = (detectionId: string) => {
   if (!listeners.size) return;

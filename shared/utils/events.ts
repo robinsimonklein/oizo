@@ -13,7 +13,10 @@ export const visitsEventSchema = z.object({
 /** The detection listener's state changed (`BrokerStatus`). */
 export const statusEventSchema = z.object({ type: z.literal('status') });
 
-export const appEventSchema = z.discriminatedUnion('type', [visitsEventSchema, statusEventSchema]);
+/** A model's download started, went on or ended (`ModelState`). */
+export const modelEventSchema = z.object({ type: z.literal('model') });
+
+export const appEventSchema = z.discriminatedUnion('type', [visitsEventSchema, statusEventSchema, modelEventSchema]);
 
 export type VisitsEvent = z.infer<typeof visitsEventSchema>;
 export type AppEvent = z.infer<typeof appEventSchema>;
