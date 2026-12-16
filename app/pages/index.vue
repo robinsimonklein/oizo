@@ -223,11 +223,13 @@ const activity = computed(() => {
   return { live: false, text: t('today.lastVisit', { gap: formatGap(Math.max(1, minutes)) }) };
 });
 
-useRefresh(() => {
+// Durations ("3 min ago") follow the clock; the visits follow the events.
+useRefresh(() => (now.value = new Date()), 30_000);
+useVisitEvents(() => {
   now.value = new Date();
   refreshStats();
   refreshDay();
   refreshLatest();
-}, 30_000);
+});
 useRefresh(refreshWeather, 5 * 60_000);
 </script>

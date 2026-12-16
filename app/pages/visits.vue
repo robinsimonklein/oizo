@@ -90,7 +90,7 @@ const {
   default: () => [],
 });
 
-useRefresh(refresh, 30_000);
+useVisitEvents(() => refresh());
 
 // The filtered species' name, read from a visit of the list: each one has it among its species.
 const speciesName = computed(

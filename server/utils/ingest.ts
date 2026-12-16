@@ -1,6 +1,7 @@
 import { eq } from 'drizzle-orm';
 import { cameraTable, detectionTable, siteTable } from '../database/schema';
 import { useDrizzle } from './drizzle';
+import { detectionChanged } from './events';
 import type { Detection } from './frigate';
 import { regroupVisits } from './visits';
 
@@ -32,4 +33,5 @@ export const ingestDetection = ({ frigateId, camera: frigateName, ...detection }
     }
     regroupVisits(tx, frigateId);
   });
+  detectionChanged(frigateId);
 };

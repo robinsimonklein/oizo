@@ -4,6 +4,7 @@ import { cameraTable, detectionTable, speciesTable } from '../database/schema';
 import { classifyBird } from './classifier';
 import { detectionFrame, fetchBirdImage, type Frame } from './crop';
 import { useDrizzle } from './drizzle';
+import { detectionChanged } from './events';
 import { getSettings } from './settings';
 import { allowedSpecies } from './site-species';
 import { seedSpecies, subLabelName } from './species';
@@ -125,6 +126,8 @@ export const identifyPending = async () => {
         .set({ identificationAttempts: sql`${detectionTable.identificationAttempts} + 1` })
         .where(eq(detectionTable.id, detection.id))
         .run();
+      // After its last attempt, the detection no longer waits for its species: its visit says so.
+      detectionChanged(detection.id);
     };
 
     const outcome = await recognize(frigateUrl, detection, minSpeciesScore);
@@ -143,6 +146,7 @@ export const identifyPending = async () => {
       fail(error);
       continue;
     }
+    detectionChanged(detection.id);
     done++;
   }
 
