@@ -474,9 +474,19 @@ try {
 // A device for the "System" screen: the camera's computer, with a day of measurements (warmer in the afternoon).
 const seedDevice = () => {
   const report = { cpu: 0, memory: 0, disk: 41.2, temperature: 0, uptime: 6 * 86_400 };
-  const insertSample = db.prepare(
-    'INSERT OR IGNORE INTO device_sample (device_id, time, cpu, memory, disk, temperature) VALUES (?, ?, ?, ?, ?, ?)',
+  const insertMetric = db.prepare(
+    'INSERT OR IGNORE INTO device_metric (device_id, name, instance, time, value) VALUES (?, ?, ?, ?, ?)',
   );
+  const insertTrend = db.prepare(
+    'INSERT OR IGNORE INTO device_trend (device_id, name, instance, time, sum, count) VALUES (?, ?, ?, ?, ?, ?)',
+  );
+  const warmthAt = time => Math.max(0, Math.sin(((new Date(time).getHours() - 8) / 12) * Math.PI));
+  const measuresAt = time => ({
+    cpu: round(between(18, 30) + warmthAt(time) * 10),
+    memory: round(between(52, 55)),
+    disk: report.disk,
+    temperature: round(44 + warmthAt(time) * 9 + between(0, 1.5)),
+  });
   db.prepare('INSERT INTO device (id, kind, name, last_seen_at, latest, created_at) VALUES (?, ?, ?, ?, ?, ?)').run(
     'camera-demo',
     'agent',
@@ -486,13 +496,17 @@ const seedDevice = () => {
     now,
   );
   const minute = Math.floor(now / 60_000) * 60_000;
+  // A day by the minute, and a week by slice of ten minutes (the minutes of the last day are in both).
+  for (let ago = 7 * 24 * 6; ago >= 0; ago--) {
+    const time = Math.floor(now / 600_000) * 600_000 - ago * 600_000;
+    for (const [name, value] of Object.entries(measuresAt(time)))
+      insertTrend.run('camera-demo', name, '', time, value, 1);
+  }
   for (let ago = 24 * 60; ago >= 0; ago--) {
     const time = minute - ago * 60_000;
-    const warmth = Math.max(0, Math.sin(((new Date(time).getHours() - 8) / 12) * Math.PI));
-    report.cpu = round(between(18, 30) + warmth * 10);
-    report.memory = round(between(52, 55));
-    report.temperature = round(44 + warmth * 9 + between(0, 1.5));
-    insertSample.run('camera-demo', time, report.cpu, report.memory, report.disk, report.temperature);
+    Object.assign(report, measuresAt(time));
+    for (const [name, value] of Object.entries(report).filter(([name]) => name !== 'uptime'))
+      insertMetric.run('camera-demo', name, '', time, value);
   }
   const gigabyte = 1024 ** 3;
   const latest = {

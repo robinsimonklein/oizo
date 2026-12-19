@@ -1,21 +1,25 @@
-import { and, asc, avg, count, eq, gte, lt, sql } from 'drizzle-orm';
+import { and, asc, count, eq, gte, lt, sql } from 'drizzle-orm';
 import {
   agentReportSchema,
   type Device,
   DEVICE_ID,
   DEVICE_TOPIC,
   historySlice,
+  isFineHistory,
+  metricsOf,
+  MINUTE_RETENTION,
   type DeviceKind,
   type DeviceReport,
-  type DeviceSample,
+  type DeviceSeries,
   MAX_AGENT_DEVICES,
   MAX_REPORT_SIZE,
   OFFLINE_AFTER,
   reportOfAgent,
   RESERVED_DEVICE_IDS,
-  SAMPLE_RETENTION,
+  TREND_RETENTION,
+  TREND_SLICE,
 } from '../../shared/utils/device';
-import { deviceSampleTable, deviceTable } from '../database/schema';
+import { deviceMetricTable, deviceTable, deviceTrendTable } from '../database/schema';
 import { useDrizzle } from './drizzle';
 
 const MINUTE = 60_000;
@@ -41,7 +45,8 @@ export const onDeviceReport = (listener: (_device: Device) => void) => {
 };
 
 /**
- * Keeps what a device just said: its last report, and one sample per minute at most. `false` when the device is one
+ * Keeps what a device just said: its last report, and each measure once per minute at most, by the minute for a day
+ * and averaged by slice of ten minutes for a week. `false` when the device is one
  * agent too many and was ignored.
  */
 export const recordReport = (id: string, kind: DeviceKind, name: string, report: DeviceReport, now = new Date()) => {
@@ -56,17 +61,24 @@ export const recordReport = (id: string, kind: DeviceKind, name: string, report:
       .values({ id, kind, name, lastSeenAt: now, latest: report, createdAt: now })
       .onConflictDoUpdate({ target: deviceTable.id, set: { kind, name, lastSeenAt: now, latest: report } })
       .run();
-    tx.insert(deviceSampleTable)
-      .values({
-        deviceId: id,
-        time: new Date(Math.floor(now.getTime() / MINUTE) * MINUTE),
-        cpu: report.cpu ?? null,
-        memory: report.memory ?? null,
-        disk: report.disk ?? null,
-        temperature: report.temperature ?? null,
-      })
-      .onConflictDoNothing()
-      .run();
+    const minute = Math.floor(now.getTime() / MINUTE) * MINUTE;
+    const slice = Math.floor(now.getTime() / TREND_SLICE) * TREND_SLICE;
+    for (const { name, instance, value } of metricsOf(report)) {
+      const written = tx
+        .insert(deviceMetricTable)
+        .values({ deviceId: id, name, instance, time: new Date(minute), value })
+        .onConflictDoNothing()
+        .run();
+      // A second report within the minute does not count twice in the slice.
+      if (!written.changes) continue;
+      tx.insert(deviceTrendTable)
+        .values({ deviceId: id, name, instance, time: new Date(slice), sum: value, count: 1 })
+        .onConflictDoUpdate({
+          target: [deviceTrendTable.deviceId, deviceTrendTable.name, deviceTrendTable.instance, deviceTrendTable.time],
+          set: { sum: sql`${deviceTrendTable.sum} + ${value}`, count: sql`${deviceTrendTable.count} + 1` },
+        })
+        .run();
+    }
     return true;
   });
 
@@ -115,25 +127,40 @@ export const listDevices = (now = Date.now()): Device[] =>
     .sort((a, b) => KIND_ORDER[a.kind] - KIND_ORDER[b.kind] || a.name.localeCompare(b.name))
     .map(device => toDevice(device, now));
 
-/** A device's history over the last hours, averaged by slice, from oldest to most recent. */
-export const deviceSamples = (id: string, hours: number, now = Date.now()): DeviceSample[] => {
-  const slice = historySlice(hours);
+/**
+ * A device's measures over the last hours, averaged by slice of `historySlice(hours)`, one series per measure and
+ * instance. A day or less comes from the minutes, a week from the slices of ten minutes.
+ */
+export const deviceHistory = (id: string, hours: number, now = Date.now()): DeviceSeries[] => {
+  const db = useDrizzle();
+  const from = new Date(now - hours * 3600_000);
   // Written into the query: a bound number is a real for SQLite, and the division would not round down.
-  const width = sql.raw(String(slice));
-  const start = sql<number>`${deviceSampleTable.time} / ${width} * ${width}`;
-  return useDrizzle()
-    .select({
-      time: start,
-      cpu: avg(deviceSampleTable.cpu).mapWith(Number),
-      memory: avg(deviceSampleTable.memory).mapWith(Number),
-      disk: avg(deviceSampleTable.disk).mapWith(Number),
-      temperature: avg(deviceSampleTable.temperature).mapWith(Number),
-    })
-    .from(deviceSampleTable)
-    .where(and(eq(deviceSampleTable.deviceId, id), gte(deviceSampleTable.time, new Date(now - hours * 3600_000))))
-    .groupBy(start)
-    .orderBy(asc(start))
+  const width = sql.raw(String(historySlice(hours)));
+
+  const table = isFineHistory(hours) ? deviceMetricTable : deviceTrendTable;
+  const start = sql<number>`${table.time} / ${width} * ${width}`;
+  const total = isFineHistory(hours)
+    ? sql<number>`avg(${deviceMetricTable.value})`
+    : sql<number>`sum(${deviceTrendTable.sum}) / sum(${deviceTrendTable.count})`;
+
+  const rows = db
+    .select({ name: table.name, instance: table.instance, time: start, value: total.mapWith(Number) })
+    .from(table)
+    .where(and(eq(table.deviceId, id), gte(table.time, from)))
+    .groupBy(table.name, table.instance, start)
+    .orderBy(asc(table.name), asc(table.instance), asc(start))
     .all();
+
+  const series: DeviceSeries[] = [];
+  for (const { name, instance, time, value } of rows) {
+    let current = series.at(-1);
+    if (current?.name !== name || current.instance !== instance) {
+      current = { name, instance, points: [] };
+      series.push(current);
+    }
+    current.points.push([time, Math.round(value * 10) / 10]);
+  }
+  return series;
 };
 
 export const findDevice = (id: string) =>
@@ -144,11 +171,16 @@ export const deleteDevice = (id: string) => {
   useDrizzle().delete(deviceTable).where(eq(deviceTable.id, id)).run();
 };
 
-/** Deletes the samples beyond their retention. */
-export const purgeSamples = (now = Date.now()) =>
-  Number(
-    useDrizzle()
-      .delete(deviceSampleTable)
-      .where(lt(deviceSampleTable.time, new Date(now - SAMPLE_RETENTION)))
-      .run().changes,
-  );
+/** Deletes the measures beyond their retention. */
+export const purgeMetrics = (now = Date.now()) => {
+  const db = useDrizzle();
+  const minutes = db
+    .delete(deviceMetricTable)
+    .where(lt(deviceMetricTable.time, new Date(now - MINUTE_RETENTION)))
+    .run().changes;
+  const trends = db
+    .delete(deviceTrendTable)
+    .where(lt(deviceTrendTable.time, new Date(now - TREND_RETENTION)))
+    .run().changes;
+  return Number(minutes) + Number(trends);
+};

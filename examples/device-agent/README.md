@@ -83,7 +83,8 @@ on `oizo/devices/<id>`, at least every three minutes for the device to stay onli
   "memory": { "used": 232448000, "total": 437248000 },
   "disk": { "used": 4123456789, "total": 31268536320 },
   "temperature": 48.3,
-  "uptime": 123457
+  "uptime": 123457,
+  "metrics": { "fan_rpm": 2400 }
 }
 ```
 
@@ -95,6 +96,10 @@ on `oizo/devices/<id>`, at least every three minutes for the device to stay onli
 | `disk`        | Bytes in use and in total                                            |
 | `temperature` | °C                                                                   |
 | `uptime`      | Seconds since start-up                                               |
+| `metrics`     | Your own measures: `{ "<name>": <number> }`, 12 at most (see below)  |
+
+`metrics` names are lowercase letters, digits, `.`, `_` and `-`, 32 characters at most, starting with a letter. Each one
+is kept over time like the others and gets a chart of its own on the screen, titled by its name.
 
 Every field is optional: a device gives what it has, and Oizo shows only that. Other fields are ignored. A message
 that is not valid (a figure out of range, more than 4096 bytes) is ignored as a whole. The identifiers `oizo` and

@@ -272,7 +272,11 @@ line at the present time; the day's species are shown as portraits whose dot is 
 
 The "System" screen (administrators) shows the machines an installation runs on: processor, memory, storage and
 temperature, each as a chart over the last hour, 24 hours or 7 days, with the latest value. A device is one machine,
-and gives what it has: a measurement it does not report is simply not shown.
+and gives what it has: a measurement it does not report is simply not shown. Only what helps is plotted: the machine's
+processor (with Oizo's own share on top of it), memory and temperature; the storage as a gauge, and as a chart only over
+a week, since it barely moves in a day; the identification queue (detections waiting for a species, which grows when
+the classifier or Frigate falls behind); the detectors' inference time and the graphics or neural processors' load (one
+series each); the frames per second of every camera on one chart. Reconnections and uptime are figures, not curves.
 
 | Device                          | How it is read                                             | What it gives                                                                                                                     |
 | ------------------------------- | ---------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
@@ -295,11 +299,17 @@ Limits to know:
 service in one command, a compose service for a machine that runs Docker, and describes the message.
 The identifier is the last level of the topic (letters, digits, `-` and `_`, 64 at most; `oizo` and `frigate` are
 taken). Every field is optional: `name`, `cpu` (percentage of the whole machine), `memory` and `disk`
-(`{ "used", "total" }` in bytes), `temperature` (°C), `uptime` (seconds). Anyone on the broker can publish: a message
+(`{ "used", "total" }` in bytes), `temperature` (°C), `uptime` (seconds), `metrics` (a number by name of your own). Anyone on the broker can publish: a message
 that is not a plausible report is ignored, as is a 33rd device. The topic does not follow the Frigate topic prefix.
 
-One sample per device and minute is kept (`device_sample` table), a week long; the nightly purge removes the older
-ones. Charts over 24 hours and 7 days average them by slices of 5 and 34 minutes. A device that has not reported for
+The history is kept by the server, from the first report, whether or not a screen is open. Each report writes its
+measures (`metricsOf` in `shared/utils/device.ts`: a name, an instance such as a camera or a detector, a value) once
+per minute in `device_metric`, kept a day, and into `device_trend`, which averages them by slice of ten minutes
+(sum and count, updated as the minutes come, so that no job has to fold them) and keeps them a week; the nightly purge
+removes the older rows. A day or less is read from the minutes, a week from the slices; charts average them again by
+slices of 1 minute, 5 minutes and 30 minutes (one hour, 24 hours, 7 days). Adding a measure to a device is adding it to
+`metricsOf` and to `DEVICE_CHARTS` (`app/utils/device-charts.ts`): no table changes. An agent can add its own, which
+get a chart each (see `examples/device-agent/README.md`). A device that has not reported for
 3 minutes is shown offline, with its last values; an agent's device that is gone can then be forgotten (it comes back
 if it reports again). The screen follows the reports live, over server-sent events (`GET /api/devices/events`): each
 one updates the figures and adds its point to the charts.

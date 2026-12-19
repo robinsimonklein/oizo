@@ -2,9 +2,7 @@
   "version": "7",
   "dialect": "sqlite",
   "id": "fa773db6-1424-4a41-b826-6d3c0106769b",
-  "prevIds": [
-    "4e1e8662-399d-44f8-8352-78a49ee8333e"
-  ],
+  "prevIds": ["4e1e8662-399d-44f8-8352-78a49ee8333e"],
   "ddl": [
     {
       "name": "account",
@@ -1765,13 +1763,9 @@
     {
       "table": "account",
       "name": "fk_account_user_id_user_id_fk",
-      "columns": [
-        "user_id"
-      ],
+      "columns": ["user_id"],
       "tableTo": "user",
-      "columnsTo": [
-        "id"
-      ],
+      "columnsTo": ["id"],
       "onUpdate": "NO ACTION",
       "onDelete": "CASCADE",
       "nameExplicit": false,
@@ -1780,13 +1774,9 @@
     {
       "table": "camera",
       "name": "fk_camera_site_id_site_id_fk",
-      "columns": [
-        "site_id"
-      ],
+      "columns": ["site_id"],
       "tableTo": "site",
-      "columnsTo": [
-        "id"
-      ],
+      "columnsTo": ["id"],
       "onUpdate": "NO ACTION",
       "onDelete": "CASCADE",
       "nameExplicit": false,
@@ -1795,13 +1785,9 @@
     {
       "table": "detection",
       "name": "fk_detection_camera_id_camera_id_fk",
-      "columns": [
-        "camera_id"
-      ],
+      "columns": ["camera_id"],
       "tableTo": "camera",
-      "columnsTo": [
-        "id"
-      ],
+      "columnsTo": ["id"],
       "onUpdate": "NO ACTION",
       "onDelete": "CASCADE",
       "nameExplicit": false,
@@ -1810,13 +1796,9 @@
     {
       "table": "detection",
       "name": "fk_detection_visit_id_visit_id_fk",
-      "columns": [
-        "visit_id"
-      ],
+      "columns": ["visit_id"],
       "tableTo": "visit",
-      "columnsTo": [
-        "id"
-      ],
+      "columnsTo": ["id"],
       "onUpdate": "NO ACTION",
       "onDelete": "SET NULL",
       "nameExplicit": false,
@@ -1825,13 +1807,9 @@
     {
       "table": "detection",
       "name": "fk_detection_species_id_species_id_fk",
-      "columns": [
-        "species_id"
-      ],
+      "columns": ["species_id"],
       "tableTo": "species",
-      "columnsTo": [
-        "id"
-      ],
+      "columnsTo": ["id"],
       "onUpdate": "NO ACTION",
       "onDelete": "NO ACTION",
       "nameExplicit": false,
@@ -1840,13 +1818,9 @@
     {
       "table": "notification_preference",
       "name": "fk_notification_preference_user_id_user_id_fk",
-      "columns": [
-        "user_id"
-      ],
+      "columns": ["user_id"],
       "tableTo": "user",
-      "columnsTo": [
-        "id"
-      ],
+      "columnsTo": ["id"],
       "onUpdate": "NO ACTION",
       "onDelete": "CASCADE",
       "nameExplicit": false,
@@ -1855,13 +1829,9 @@
     {
       "table": "notification",
       "name": "fk_notification_user_id_user_id_fk",
-      "columns": [
-        "user_id"
-      ],
+      "columns": ["user_id"],
       "tableTo": "user",
-      "columnsTo": [
-        "id"
-      ],
+      "columnsTo": ["id"],
       "onUpdate": "NO ACTION",
       "onDelete": "CASCADE",
       "nameExplicit": false,
@@ -1870,13 +1840,9 @@
     {
       "table": "push_subscription",
       "name": "fk_push_subscription_user_id_user_id_fk",
-      "columns": [
-        "user_id"
-      ],
+      "columns": ["user_id"],
       "tableTo": "user",
-      "columnsTo": [
-        "id"
-      ],
+      "columnsTo": ["id"],
       "onUpdate": "NO ACTION",
       "onDelete": "CASCADE",
       "nameExplicit": false,
@@ -1885,13 +1851,9 @@
     {
       "table": "session",
       "name": "fk_session_user_id_user_id_fk",
-      "columns": [
-        "user_id"
-      ],
+      "columns": ["user_id"],
       "tableTo": "user",
-      "columnsTo": [
-        "id"
-      ],
+      "columnsTo": ["id"],
       "onUpdate": "NO ACTION",
       "onDelete": "CASCADE",
       "nameExplicit": false,
@@ -1900,13 +1862,9 @@
     {
       "table": "site_species",
       "name": "fk_site_species_site_id_site_id_fk",
-      "columns": [
-        "site_id"
-      ],
+      "columns": ["site_id"],
       "tableTo": "site",
-      "columnsTo": [
-        "id"
-      ],
+      "columnsTo": ["id"],
       "onUpdate": "NO ACTION",
       "onDelete": "CASCADE",
       "nameExplicit": false,
@@ -1915,13 +1873,9 @@
     {
       "table": "site_species",
       "name": "fk_site_species_species_id_species_id_fk",
-      "columns": [
-        "species_id"
-      ],
+      "columns": ["species_id"],
       "tableTo": "species",
-      "columnsTo": [
-        "id"
-      ],
+      "columnsTo": ["id"],
       "onUpdate": "NO ACTION",
       "onDelete": "CASCADE",
       "nameExplicit": false,
@@ -1930,13 +1884,9 @@
     {
       "table": "species_info",
       "name": "fk_species_info_species_id_species_id_fk",
-      "columns": [
-        "species_id"
-      ],
+      "columns": ["species_id"],
       "tableTo": "species",
-      "columnsTo": [
-        "id"
-      ],
+      "columnsTo": ["id"],
       "onUpdate": "NO ACTION",
       "onDelete": "CASCADE",
       "nameExplicit": false,
@@ -1945,13 +1895,9 @@
     {
       "table": "visit",
       "name": "fk_visit_site_id_site_id_fk",
-      "columns": [
-        "site_id"
-      ],
+      "columns": ["site_id"],
       "tableTo": "site",
-      "columnsTo": [
-        "id"
-      ],
+      "columnsTo": ["id"],
       "onUpdate": "NO ACTION",
       "onDelete": "CASCADE",
       "nameExplicit": false,
@@ -1960,13 +1906,9 @@
     {
       "table": "visit",
       "name": "fk_visit_species_id_species_id_fk",
-      "columns": [
-        "species_id"
-      ],
+      "columns": ["species_id"],
       "tableTo": "species",
-      "columnsTo": [
-        "id"
-      ],
+      "columnsTo": ["id"],
       "onUpdate": "NO ACTION",
       "onDelete": "NO ACTION",
       "nameExplicit": false,
@@ -1975,13 +1917,9 @@
     {
       "table": "weather_station_reading",
       "name": "fk_weather_station_reading_station_id_weather_station_id_fk",
-      "columns": [
-        "station_id"
-      ],
+      "columns": ["station_id"],
       "tableTo": "weather_station",
-      "columnsTo": [
-        "id"
-      ],
+      "columnsTo": ["id"],
       "onUpdate": "NO ACTION",
       "onDelete": "CASCADE",
       "nameExplicit": false,
@@ -1990,13 +1928,9 @@
     {
       "table": "weather_station",
       "name": "fk_weather_station_site_id_site_id_fk",
-      "columns": [
-        "site_id"
-      ],
+      "columns": ["site_id"],
       "tableTo": "site",
-      "columnsTo": [
-        "id"
-      ],
+      "columnsTo": ["id"],
       "onUpdate": "NO ACTION",
       "onDelete": "CASCADE",
       "nameExplicit": false,
@@ -2005,13 +1939,9 @@
     {
       "table": "weather",
       "name": "fk_weather_site_id_site_id_fk",
-      "columns": [
-        "site_id"
-      ],
+      "columns": ["site_id"],
       "tableTo": "site",
-      "columnsTo": [
-        "id"
-      ],
+      "columnsTo": ["id"],
       "onUpdate": "NO ACTION",
       "onDelete": "CASCADE",
       "nameExplicit": false,
@@ -2020,248 +1950,189 @@
     {
       "table": "site_species",
       "name": "site_species_pk",
-      "columns": [
-        "site_id",
-        "species_id"
-      ],
+      "columns": ["site_id", "species_id"],
       "nameExplicit": false,
       "entityType": "pks"
     },
     {
       "table": "species_info",
       "name": "species_info_pk",
-      "columns": [
-        "species_id",
-        "locale"
-      ],
+      "columns": ["species_id", "locale"],
       "nameExplicit": false,
       "entityType": "pks"
     },
     {
       "table": "weather_station_reading",
       "name": "weather_station_reading_pk",
-      "columns": [
-        "station_id",
-        "time"
-      ],
+      "columns": ["station_id", "time"],
       "nameExplicit": false,
       "entityType": "pks"
     },
     {
       "table": "weather",
       "name": "weather_pk",
-      "columns": [
-        "site_id",
-        "time"
-      ],
+      "columns": ["site_id", "time"],
       "nameExplicit": false,
       "entityType": "pks"
     },
     {
       "table": "account",
       "name": "account_pk",
-      "columns": [
-        "id"
-      ],
+      "columns": ["id"],
       "nameExplicit": false,
       "entityType": "pks"
     },
     {
       "table": "camera",
       "name": "camera_pk",
-      "columns": [
-        "id"
-      ],
+      "columns": ["id"],
       "nameExplicit": false,
       "entityType": "pks"
     },
     {
       "table": "detection",
       "name": "detection_pk",
-      "columns": [
-        "id"
-      ],
+      "columns": ["id"],
       "nameExplicit": false,
       "entityType": "pks"
     },
     {
       "table": "integration",
       "name": "integration_pk",
-      "columns": [
-        "key"
-      ],
+      "columns": ["key"],
       "nameExplicit": false,
       "entityType": "pks"
     },
     {
       "table": "notification_preference",
       "name": "notification_preference_pk",
-      "columns": [
-        "user_id"
-      ],
+      "columns": ["user_id"],
       "nameExplicit": false,
       "entityType": "pks"
     },
     {
       "table": "notification",
       "name": "notification_pk",
-      "columns": [
-        "id"
-      ],
+      "columns": ["id"],
       "nameExplicit": false,
       "entityType": "pks"
     },
     {
       "table": "push_subscription",
       "name": "push_subscription_pk",
-      "columns": [
-        "id"
-      ],
+      "columns": ["id"],
       "nameExplicit": false,
       "entityType": "pks"
     },
     {
       "table": "session",
       "name": "session_pk",
-      "columns": [
-        "id"
-      ],
+      "columns": ["id"],
       "nameExplicit": false,
       "entityType": "pks"
     },
     {
       "table": "setting",
       "name": "setting_pk",
-      "columns": [
-        "key"
-      ],
+      "columns": ["key"],
       "nameExplicit": false,
       "entityType": "pks"
     },
     {
       "table": "site",
       "name": "site_pk",
-      "columns": [
-        "id"
-      ],
+      "columns": ["id"],
       "nameExplicit": false,
       "entityType": "pks"
     },
     {
       "table": "species",
       "name": "species_pk",
-      "columns": [
-        "id"
-      ],
+      "columns": ["id"],
       "nameExplicit": false,
       "entityType": "pks"
     },
     {
       "table": "user",
       "name": "user_pk",
-      "columns": [
-        "id"
-      ],
+      "columns": ["id"],
       "nameExplicit": false,
       "entityType": "pks"
     },
     {
       "table": "verification",
       "name": "verification_pk",
-      "columns": [
-        "id"
-      ],
+      "columns": ["id"],
       "nameExplicit": false,
       "entityType": "pks"
     },
     {
       "table": "visit",
       "name": "visit_pk",
-      "columns": [
-        "id"
-      ],
+      "columns": ["id"],
       "nameExplicit": false,
       "entityType": "pks"
     },
     {
       "table": "weather_station",
       "name": "weather_station_pk",
-      "columns": [
-        "id"
-      ],
+      "columns": ["id"],
       "nameExplicit": false,
       "entityType": "pks"
     },
     {
       "table": "notification",
       "name": "notification_user_id_key_unique",
-      "columns": [
-        "user_id",
-        "key"
-      ],
+      "columns": ["user_id", "key"],
       "nameExplicit": false,
       "entityType": "uniques"
     },
     {
       "table": "camera",
       "name": "camera_frigate_name_unique",
-      "columns": [
-        "frigate_name"
-      ],
+      "columns": ["frigate_name"],
       "nameExplicit": false,
       "entityType": "uniques"
     },
     {
       "table": "push_subscription",
       "name": "push_subscription_endpoint_unique",
-      "columns": [
-        "endpoint"
-      ],
+      "columns": ["endpoint"],
       "nameExplicit": false,
       "entityType": "uniques"
     },
     {
       "table": "session",
       "name": "session_token_unique",
-      "columns": [
-        "token"
-      ],
+      "columns": ["token"],
       "nameExplicit": false,
       "entityType": "uniques"
     },
     {
       "table": "species",
       "name": "species_english_name_unique",
-      "columns": [
-        "english_name"
-      ],
+      "columns": ["english_name"],
       "nameExplicit": false,
       "entityType": "uniques"
     },
     {
       "table": "user",
       "name": "user_email_unique",
-      "columns": [
-        "email"
-      ],
+      "columns": ["email"],
       "nameExplicit": false,
       "entityType": "uniques"
     },
     {
       "table": "user",
       "name": "user_username_unique",
-      "columns": [
-        "username"
-      ],
+      "columns": ["username"],
       "nameExplicit": false,
       "entityType": "uniques"
     },
     {
       "table": "weather_station",
       "name": "weather_station_site_id_unique",
-      "columns": [
-        "site_id"
-      ],
+      "columns": ["site_id"],
       "nameExplicit": false,
       "entityType": "uniques"
     }

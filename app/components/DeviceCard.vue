@@ -33,31 +33,18 @@
       </UTooltip>
     </header>
 
-    <p v-if="!metrics.length" class="text-muted text-sm">{{ t('system.noMeasure') }}</p>
+    <p v-if="!charts.length" class="text-muted text-sm">{{ t('system.noMeasure') }}</p>
     <div v-else class="grid gap-x-6 gap-y-5 sm:grid-cols-2">
-      <section v-for="metric in metrics" :key="metric.key" class="min-w-0 space-y-1">
-        <header class="flex items-baseline justify-between gap-3">
-          <h3 class="text-muted text-sm">{{ metric.label }}</h3>
-          <p class="min-w-0 truncate text-sm tabular-nums">
-            <span v-if="metric.detail" class="text-muted">{{ metric.detail }} · </span>
-            <span class="text-base font-semibold" :class="metric.tone">{{ metric.value ?? '–' }}</span>
-          </p>
-        </header>
-        <UChart
-          v-if="metric.data.length > 1"
-          type="area"
-          :data="metric.data"
-          index="label"
-          :categories="[{ key: 'value', label: metric.label }]"
-          :legend="false"
-          :x-axis="false"
-          :format="metric.format"
-          :transition="false"
-          :height="96"
-          :aria-label="t('system.historyAria', { metric: metric.label, device: device.name })"
-        />
-        <p v-else class="text-dimmed flex h-24 items-center text-xs">{{ t('system.noHistory') }}</p>
-      </section>
+      <DeviceMetricChart
+        v-for="chart in charts"
+        :key="chart.id"
+        :chart="chart"
+        :series="seriesOf(chart)"
+        :device="device.name"
+        :now="current.get(keyOf(chart.names[0]!, ''))"
+        :hours="hours"
+        :detail="detail(chart)"
+      />
     </div>
 
     <dl v-if="facts.length" class="border-default border-t pt-3 text-sm">
@@ -78,7 +65,7 @@ const props = defineProps<{
 const emit = defineEmits<{ forgotten: [] }>();
 
 const t = useTranslate();
-const { intlLocale, formatBytes, formatNumber, formatPercent, formatTemperature, formatUptime } = useFormat();
+const { intlLocale, formatBytes, formatPercent, formatUptime } = useFormat();
 
 const icon = computed(
   () => ({ oizo: 'i-ph-hard-drives', frigate: 'i-ph-video-camera', agent: 'i-ph-cpu' })[props.device.kind],
@@ -87,93 +74,33 @@ const icon = computed(
 // A device that reports again comes back: only one that stopped can be forgotten.
 const forgettable = computed(() => props.device.kind === 'agent' && !props.device.online);
 
-const { data: samples } = useFetch<DeviceSample[]>(
-  () => `/api/devices/${encodeURIComponent(props.device.id)}/samples`,
-  {
-    query: { hours: () => props.hours },
-    server: false,
-  },
+const history = useDeviceHistory(
+  () => props.device,
+  () => props.hours,
 );
 
-// Each report that comes in live adds its point, without asking for the history again. Within a slice that already
-// has its point, the chart waits for the next one.
-watch(
-  () => props.device.lastSeenAt,
-  seenAt => {
-    const rows = samples.value;
-    if (!rows) return;
-    const slice = historySlice(props.hours);
-    const time = Math.floor(new Date(seenAt).getTime() / slice) * slice;
-    if (rows.length && rows.at(-1)!.time >= time) return;
-
-    const { cpu = null, memory = null, disk = null, temperature = null } = props.device.report;
-    const start = time - props.hours * 3600_000;
-    samples.value = [...rows.filter(row => row.time >= start), { time, cpu, memory, disk, temperature }];
-  },
+const keyOf = (name: string, instance: string) => `${name}|${instance}`;
+// What the device says now, by measure and instance.
+const current = computed(
+  () => new Map(metricsOf(props.device.report).map(({ name, instance, value }) => [keyOf(name, instance), value])),
 );
+
+// Measures with a value now or a history: what a device stopped saying still has its curve.
+const charts = computed(() =>
+  chartsFor([
+    ...(history.value ?? []).filter(item => item.points.length).map(item => item.name),
+    ...metricsOf(props.device.report).map(item => item.name),
+  ]),
+);
+const seriesOf = (chart: DeviceChart) => (history.value ?? []).filter(item => chart.names.includes(item.name));
 
 const usage = ({ used, total }: Usage) => t('system.usage', { used: formatBytes(used), total: formatBytes(total) });
 const percent = (value: number) => formatPercent(value / 100);
-const tone = (value: number | undefined, warning: number, error: number) =>
-  value === undefined || value < warning ? 'text-highlighted' : value < error ? 'text-warning' : 'text-error';
-
-const metrics = computed(() => {
-  const { cpu, memory, disk, temperature, memoryBytes, diskBytes } = props.device.report;
-  const rows = samples.value ?? [];
-  const time = new Intl.DateTimeFormat(intlLocale.value, {
-    ...(props.hours > 24 && { weekday: 'short' }),
-    hour: '2-digit',
-    minute: '2-digit',
-  });
-  const labels = rows.map(row => time.format(row.time));
-
-  type Metric = {
-    key: 'cpu' | 'memory' | 'disk' | 'temperature';
-    label: string;
-    format: (_value: number) => string;
-    now?: number;
-    tone: string;
-    detail?: string;
-  };
-  const list: Metric[] = [
-    { key: 'cpu', label: t('system.cpu'), format: percent, now: cpu, tone: tone(cpu, 80, 95) },
-    {
-      key: 'memory',
-      label: t('system.memory'),
-      format: percent,
-      now: memory,
-      tone: tone(memory, 85, 95),
-      detail: memoryBytes && usage(memoryBytes),
-    },
-    {
-      key: 'disk',
-      label: t('system.disk'),
-      format: percent,
-      now: disk,
-      tone: tone(disk, 80, 92),
-      detail: diskBytes && usage(diskBytes),
-    },
-    // A Raspberry Pi slows itself down from 80 °C.
-    {
-      key: 'temperature',
-      label: t('system.temperature'),
-      format: formatTemperature,
-      now: temperature,
-      tone: tone(temperature, 70, 80),
-    },
-  ];
-
-  return list
-    .map(metric => ({
-      ...metric,
-      value: metric.now === undefined ? undefined : metric.format(metric.now),
-      data: rows.flatMap((row, index) => {
-        const value = row[metric.key];
-        return value === null ? [] : [{ label: labels[index]!, value: Math.round(value * 10) / 10 }];
-      }),
-    }))
-    .filter(metric => metric.now !== undefined || metric.data.length > 1);
-});
+const detail = (chart: DeviceChart) => {
+  const { memoryBytes, diskBytes } = props.device.report;
+  const bytes = chart.id === 'memory' ? memoryBytes : chart.id === 'disk' ? diskBytes : undefined;
+  return bytes && usage(bytes);
+};
 
 const facts = computed(() => {
   const { report, kind } = props.device;
@@ -203,31 +130,13 @@ const facts = computed(() => {
     }
   }
 
-  for (const detector of report.detectors ?? []) {
-    const parts = [
-      detector.inferenceSpeed !== undefined &&
-        t('system.milliseconds', { value: formatNumber(detector.inferenceSpeed, 1) }),
-      detector.temperature !== undefined && formatTemperature(detector.temperature),
-    ].filter(Boolean);
-    if (parts.length) rows.push({ label: t('system.detector', { name: detector.name }), value: parts.join(' · ') });
-  }
-  for (const gpu of report.gpus ?? []) {
-    const parts = [
-      gpu.usage !== undefined && percent(gpu.usage),
-      gpu.temperature !== undefined && formatTemperature(gpu.temperature),
-    ].filter(Boolean);
-    if (parts.length) rows.push({ label: gpu.name, value: parts.join(' · ') });
-  }
+  // The frame rate and the detectors have their charts; a camera that had to reconnect is worth a line.
   for (const camera of report.cameras ?? []) {
-    rows.push({
-      label: t('system.camera', { name: camera.name }),
-      value: [
-        t('system.fps', { value: formatNumber(camera.fps, 1) }),
-        !!camera.reconnects && t('system.reconnects', { count: camera.reconnects }),
-      ]
-        .filter(Boolean)
-        .join(' · '),
-    });
+    if (camera.reconnects)
+      rows.push({
+        label: t('system.camera', { name: camera.name }),
+        value: t('system.reconnects', { count: camera.reconnects }),
+      });
   }
   return rows;
 });

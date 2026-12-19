@@ -3,6 +3,7 @@ import { cpus, freemem, totalmem, uptime } from 'node:os';
 import { useRuntimeConfig } from 'nitro/runtime-config';
 import { type DeviceReport, type DeviceVolume, percentOf, type Usage } from '../../../shared/utils/device';
 import { cacheDir, dataDir } from '../dirs';
+import { identificationQueue } from '../identification';
 import { mediaDir, mediaUsage } from '../media-store';
 
 /** Processor time since start-up, all cores together: what was spent working, and the whole. */
@@ -154,6 +155,7 @@ export const hostReport = (now = Date.now()): DeviceReport => {
       memory: process.memoryUsage().rss,
       database: fileSize(dbFile) + fileSize(`${dbFile}-wal`),
       media: cachedMediaSize(now),
+      queue: identificationQueue(),
     },
   };
 };

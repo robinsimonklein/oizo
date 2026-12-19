@@ -16,8 +16,13 @@ export const MAX_AGENT_DEVICES = 32;
 export const MAX_REPORT_SIZE = 4096;
 /** Without a report for this long, a device is shown as offline. */
 export const OFFLINE_AFTER = 3 * 60_000;
-/** Samples are kept this long. */
-export const SAMPLE_RETENTION = 7 * 24 * 3600_000;
+/** Measures are kept by the minute this long. */
+export const MINUTE_RETENTION = 24 * 3600_000;
+/** After that they are kept by slice of `TREND_SLICE`, this long. */
+export const TREND_RETENTION = 7 * 24 * 3600_000;
+export const TREND_SLICE = 10 * 60_000;
+/** Most custom measures an agent can add to its report. */
+export const MAX_CUSTOM_METRICS = 12;
 
 /** Bytes used out of a total. */
 export type Usage = { used: number; total: number };
@@ -42,7 +47,7 @@ export type DeviceReport = {
   version?: string;
   volumes?: DeviceVolume[];
   /** Oizo's own share: CPU as a percentage of the machine, the rest in bytes. */
-  own?: { cpu?: number; memory: number; database: number; media: number };
+  own?: { cpu?: number; memory: number; database: number; media: number; queue?: number };
   /** Frigate's detectors: inference time in milliseconds. */
   detectors?: { name: string; inferenceSpeed?: number; temperature?: number }[];
   /** Frigate's graphics and neural processors. */
@@ -52,6 +57,8 @@ export type DeviceReport = {
    * connect to the camera again over the last hour.
    */
   cameras?: { name: string; fps: number; detectionFps?: number; reconnects?: number }[];
+  /** Measures an agent adds to the usual ones, by name (see `CUSTOM_METRIC`). */
+  custom?: Record<string, number>;
 };
 
 export type Device = {
@@ -64,24 +71,54 @@ export type Device = {
   report: DeviceReport;
 };
 
-/** A point of a device's history: averages over a slice of time. */
-export type DeviceSample = {
-  /** Start of the slice, in milliseconds. */
-  time: number;
-  cpu: number | null;
-  memory: number | null;
-  disk: number | null;
-  temperature: number | null;
+/**
+ * What a device measures over time. `instance` tells apart what a device has several of: a detector, a camera.
+ * Measures an agent adds itself are named `custom:<name>`.
+ */
+export type DeviceMetric = { name: string; instance: string; value: number };
+
+/** One measure over time: `[time in milliseconds, value]`, from oldest to most recent. */
+export type DeviceSeries = { name: string; instance: string; points: [number, number][] };
+
+/** The name of a measure an agent adds to the usual ones. */
+export const CUSTOM_METRIC = /^[a-z][\w.-]{0,31}$/;
+
+const round = (value: number) => Math.round(value * 10) / 10;
+
+/** The measures of a report that are kept over time. */
+export const metricsOf = (report: DeviceReport): DeviceMetric[] => {
+  const list: DeviceMetric[] = [];
+  const add = (name: string, value: number | undefined, instance = '') => {
+    if (value !== undefined && Number.isFinite(value)) list.push({ name, instance, value: round(value) });
+  };
+
+  add('cpu', report.cpu);
+  add('memory', report.memory);
+  add('disk', report.disk);
+  add('temperature', report.temperature);
+  add('ownCpu', report.own?.cpu);
+  add('queue', report.own?.queue);
+  for (const detector of report.detectors ?? []) add('inference', detector.inferenceSpeed, detector.name);
+  for (const gpu of report.gpus ?? []) add('gpu', gpu.usage, gpu.name);
+  for (const camera of report.cameras ?? []) add('fps', camera.fps, camera.name);
+  for (const [name, value] of Object.entries(report.custom ?? {})) add(`custom:${name}`, value);
+  return list;
 };
 
 /** Hours of history a chart can ask for. */
 export const HISTORY_HOURS = [1, 24, 168] as const;
 
+/** Whether a span of history is read from the measures by the minute (a day at most), or by slice of ten minutes. */
+export const isFineHistory = (hours: number) => hours * 3600_000 <= MINUTE_RETENTION;
+
 /**
  * Width of a slice of history, in milliseconds: a chart has about three hundred points at most whatever its span,
- * and a point per minute over an hour.
+ * and a point per minute over an hour. Over a week, slices are whole numbers of the ten minutes that are kept.
  */
-export const historySlice = (hours: number) => Math.max(1, Math.round((hours * 60) / 300)) * 60_000;
+export const historySlice = (hours: number) => {
+  const minutes = Math.max(1, Math.round((hours * 60) / 300));
+  return isFineHistory(hours) ? minutes * 60_000 : Math.max(1, Math.round(minutes / 10)) * TREND_SLICE;
+};
 
 const usage = z
   .object({
@@ -98,6 +135,8 @@ export const agentReportSchema = z.object({
   disk: usage.optional(),
   temperature: z.number().min(-50).max(150).optional(),
   uptime: z.number().min(0).max(1e10).optional(),
+  /** Anything else an agent measures, by name: shown as a chart of its own. */
+  metrics: z.record(z.string().regex(CUSTOM_METRIC), z.number().min(-1e12).max(1e12)).optional(),
 });
 
 export type AgentReport = z.infer<typeof agentReportSchema>;
@@ -106,10 +145,14 @@ export type AgentReport = z.infer<typeof agentReportSchema>;
 export const percentOf = ({ used, total }: Usage) => (total > 0 ? Math.round((used / total) * 1000) / 10 : undefined);
 
 /** An agent's message as a report: the percentages come from the bytes it gives. */
-export const reportOfAgent = ({ cpu, memory, disk, temperature, uptime }: AgentReport): DeviceReport => ({
+export const reportOfAgent = ({ cpu, memory, disk, temperature, uptime, metrics }: AgentReport): DeviceReport => ({
   ...(cpu !== undefined && { cpu }),
   ...(memory && { memory: percentOf(memory), memoryBytes: memory }),
   ...(disk && { disk: percentOf(disk), diskBytes: disk }),
   ...(temperature !== undefined && { temperature }),
   ...(uptime !== undefined && { uptime }),
+  ...(metrics &&
+    Object.keys(metrics).length && {
+      custom: Object.fromEntries(Object.entries(metrics).slice(0, MAX_CUSTOM_METRICS)),
+    }),
 });

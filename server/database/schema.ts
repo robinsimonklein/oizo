@@ -356,20 +356,37 @@ export const deviceTable = snakeCase.table('device', {
   createdAt: integer({ mode: 'timestamp_ms' }).notNull(),
 });
 
-// What a device measured, one row per minute at most, kept a week. Percentages, and °C.
-export const deviceSampleTable = snakeCase.table(
-  'device_sample',
+// What a device measured, one value per measure, instance and minute at most, kept a day (`shared/utils/device.ts`
+// lists the measures). `instance` tells apart what a device has several of (a camera, a detector): empty otherwise.
+export const deviceMetricTable = snakeCase.table(
+  'device_metric',
   {
     deviceId: text()
       .notNull()
       .references(() => deviceTable.id, { onDelete: 'cascade' }),
+    name: text().notNull(),
+    instance: text().notNull().default(''),
     time: integer({ mode: 'timestamp_ms' }).notNull(),
-    cpu: real(),
-    memory: real(),
-    disk: real(),
-    temperature: real(),
+    value: real().notNull(),
   },
-  t => [primaryKey({ columns: [t.deviceId, t.time] })],
+  t => [primaryKey({ columns: [t.deviceId, t.name, t.instance, t.time] })],
+);
+
+// The same measures averaged by slice of ten minutes, kept a week: what the minutes become once they are a day old.
+// Written together with the minutes, so that no job has to fold them afterwards.
+export const deviceTrendTable = snakeCase.table(
+  'device_trend',
+  {
+    deviceId: text()
+      .notNull()
+      .references(() => deviceTable.id, { onDelete: 'cascade' }),
+    name: text().notNull(),
+    instance: text().notNull().default(''),
+    time: integer({ mode: 'timestamp_ms' }).notNull(),
+    sum: real().notNull(),
+    count: integer().notNull(),
+  },
+  t => [primaryKey({ columns: [t.deviceId, t.name, t.instance, t.time] })],
 );
 
 // Application settings, changed in the administration: one row per setting, value as JSON.

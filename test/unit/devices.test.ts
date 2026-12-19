@@ -1,13 +1,19 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { MAX_AGENT_DEVICES, OFFLINE_AFTER, SAMPLE_RETENTION } from '../../shared/utils/device';
-import { deviceSampleTable } from '../../server/database/schema';
+import {
+  MAX_AGENT_DEVICES,
+  metricsOf,
+  MINUTE_RETENTION,
+  OFFLINE_AFTER,
+  TREND_RETENTION,
+} from '../../shared/utils/device';
+import { deviceMetricTable, deviceTrendTable } from '../../server/database/schema';
 import {
   agentIdOf,
   deleteDevice,
-  deviceSamples,
+  deviceHistory,
   listDevices,
   onDeviceReport,
-  purgeSamples,
+  purgeMetrics,
   recordAgentMessage,
   recordReport,
 } from '../../server/utils/devices';
@@ -19,7 +25,14 @@ import { at, emptyDatabase } from '../helpers';
 const GIGABYTE = 1024 ** 3;
 const publish = (topic: string, message: unknown, seconds = 0) =>
   recordAgentMessage(topic, typeof message === 'string' ? message : JSON.stringify(message), at(seconds));
-const samples = () => useDrizzle().select().from(deviceSampleTable).all();
+const metrics = (name: string) =>
+  useDrizzle()
+    .select()
+    .from(deviceMetricTable)
+    .all()
+    .filter(row => row.name === name)
+    .map(row => row.value);
+const trends = () => useDrizzle().select().from(deviceTrendTable).all();
 
 beforeEach(emptyDatabase);
 
@@ -69,7 +82,8 @@ describe("an agent's message", () => {
     publish('oizo/devices/shed', { temperature: 31 });
 
     expect(listDevices()[0]).toMatchObject({ name: 'shed', report: { temperature: 31 } });
-    expect(samples()[0]).toMatchObject({ cpu: null, memory: null, disk: null, temperature: 31 });
+    expect(metrics('temperature')).toEqual([31]);
+    expect(metrics('cpu')).toEqual([]);
   });
 
   it('is ignored when it is not a plausible report', () => {
@@ -111,12 +125,14 @@ describe('devices', () => {
     expect(seen).toEqual(['camera-pi 10 true', 'camera-pi 20 true']);
   });
 
-  it('keeps one sample per device and minute, and the last report whatever the minute', () => {
+  it('keeps each measure once per minute, and the last report whatever the minute', () => {
     publish('oizo/devices/camera-pi', { cpu: 10 }, 0);
     publish('oizo/devices/camera-pi', { cpu: 20 }, 30);
     publish('oizo/devices/camera-pi', { cpu: 30 }, 60);
 
-    expect(samples().map(sample => sample.cpu)).toEqual([10, 30]);
+    expect(metrics('cpu')).toEqual([10, 30]);
+    // The slice of ten minutes averages the two minutes, not the three reports.
+    expect(trends().map(({ sum, count }) => [sum, count])).toEqual([[40, 2]]);
     expect(listDevices()[0]!.report.cpu).toBe(30);
   });
 
@@ -136,31 +152,83 @@ describe('devices', () => {
     expect(listDevices().map(device => device.id)).toEqual(['oizo', 'frigate', 'b', 'zebra']);
   });
 
-  it('averages the history by slice, leaving out what was not measured', () => {
+  it('averages the history by slice, one series per measure, leaving out what was not measured', () => {
     // Five-minute slices over a day: the first three minutes share one.
     publish('oizo/devices/camera-pi', { cpu: 10, temperature: 40 }, 0);
     publish('oizo/devices/camera-pi', { cpu: 20 }, 60);
     publish('oizo/devices/camera-pi', { cpu: 60 }, 120);
     publish('oizo/devices/camera-pi', { cpu: 50 }, 600);
 
-    const history = deviceSamples('camera-pi', 24, at(900).getTime());
+    const history = deviceHistory('camera-pi', 24, at(900).getTime());
     expect(history).toEqual([
-      { time: at(0).getTime(), cpu: 30, memory: null, disk: null, temperature: 40 },
-      { time: at(600).getTime(), cpu: 50, memory: null, disk: null, temperature: null },
+      {
+        name: 'cpu',
+        instance: '',
+        points: [
+          [at(0).getTime(), 30],
+          [at(600).getTime(), 50],
+        ],
+      },
+      { name: 'temperature', instance: '', points: [[at(0).getTime(), 40]] },
     ]);
-    expect(deviceSamples('camera-pi', 24, at(25 * 3600).getTime())).toEqual([]);
+    expect(deviceHistory('camera-pi', 24, at(25 * 3600).getTime())).toEqual([]);
   });
 
-  it('forgets a device with its history, and old samples by themselves', () => {
+  it('reads a week from the slices of ten minutes, which outlive the minutes', () => {
+    publish('oizo/devices/camera-pi', { cpu: 10 }, 0);
+    publish('oizo/devices/camera-pi', { cpu: 30 }, 60);
+    publish('oizo/devices/camera-pi', { cpu: 50 }, 3 * 3600);
+
+    // Two days later the minutes are gone, the slices are still there.
+    const later = at(0).getTime() + 2 * 24 * 3600_000;
+    purgeMetrics(later);
+    expect(metrics('cpu')).toEqual([]);
+    expect(deviceHistory('camera-pi', 168, later)[0]).toEqual({
+      name: 'cpu',
+      instance: '',
+      // Half-hour slices: the first two readings share one.
+      points: [
+        [at(0).getTime(), 20],
+        [at(3 * 3600).getTime(), 50],
+      ],
+    });
+  });
+
+  it('tells apart what a device has several of, and keeps the measures an agent adds', () => {
+    publish('oizo/devices/camera-pi', { cpu: 5, metrics: { fan_rpm: 1200, Bad: 3 } });
+    expect(listDevices()).toHaveLength(0);
+
+    publish('oizo/devices/camera-pi', { cpu: 5, metrics: { fan_rpm: 1200 } });
+    expect(
+      metricsOf({
+        cameras: [
+          { name: 'a', fps: 5.04 },
+          { name: 'b', fps: 6 },
+        ],
+        detectors: [{ name: 'cpu1', inferenceSpeed: 9 }],
+      }),
+    ).toEqual([
+      { name: 'inference', instance: 'cpu1', value: 9 },
+      { name: 'fps', instance: 'a', value: 5 },
+      { name: 'fps', instance: 'b', value: 6 },
+    ]);
+    expect(deviceHistory('camera-pi', 1, at(60).getTime()).map(item => item.name)).toEqual(['cpu', 'custom:fan_rpm']);
+  });
+
+  it('forgets a device with its history, and old measures by themselves', () => {
     publish('oizo/devices/camera-pi', { cpu: 10 }, 0);
     publish('oizo/devices/camera-pi', { cpu: 20 }, 3600);
     publish('oizo/devices/shed', { cpu: 10 }, 0);
 
-    expect(purgeSamples(at(1800).getTime() + SAMPLE_RETENTION)).toBe(2);
-    expect(samples().map(sample => sample.cpu)).toEqual([20]);
+    // The minutes of the first hour go after a day, the slices after a week.
+    expect(purgeMetrics(at(1800).getTime() + MINUTE_RETENTION)).toBe(2);
+    expect(metrics('cpu')).toEqual([20]);
+    // The slices of the first hour (two devices), and the last minute that is now a week old.
+    expect(purgeMetrics(at(1800).getTime() + TREND_RETENTION)).toBe(3);
+    expect(trends().map(row => row.sum)).toEqual([20]);
 
     deleteDevice('camera-pi');
-    expect(samples()).toEqual([]);
+    expect(trends()).toEqual([]);
     expect(listDevices().map(device => device.id)).toEqual(['shed']);
   });
 });

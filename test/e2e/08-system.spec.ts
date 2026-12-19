@@ -13,9 +13,9 @@ test('shows the machines of the installation, and a device as soon as it reports
   // Read at start-up: the application's own server, and Frigate's.
   const card = (name: string) => page.locator('section').filter({ has: page.getByRole('heading', { name, level: 2 }) });
   await expect(card('Oizo').getByText(text('system.kind.oizo'))).toBeVisible();
-  await expect(card('Oizo').getByRole('heading', { name: text('system.memory') })).toBeVisible();
+  await expect(card('Oizo').getByRole('heading', { name: text('system.metric.memory') })).toBeVisible();
   await expect(card('Frigate').getByText(FRIGATE_VERSION)).toBeVisible();
-  await expect(card('Frigate').getByText(text('system.camera', { name: 'mangeoire' }))).toBeVisible();
+  await expect(card('Frigate').getByRole('heading', { name: text('system.metric.fps') })).toBeVisible();
   await expect(page.getByText(text('system.addDevice'))).toBeVisible();
 
   // A device with an agent appears by itself, without reloading the page.
@@ -29,6 +29,7 @@ test('shows the machines of the installation, and a device as soon as it reports
         cpu,
         memory: { used: 200_000_000, total: 400_000_000 },
         temperature: 48.3,
+        metrics: { fan_rpm: 2400 },
       }),
       { qos: 1 },
     );
@@ -37,6 +38,8 @@ test('shows the machines of the installation, and a device as soon as it reports
   await expect(agent.getByText(text('system.online'))).toBeVisible();
   await expect(agent.getByText('12%')).toBeVisible();
   await expect(agent.getByText('48°C')).toBeVisible();
+  // A measure the agent adds gets its own chart.
+  await expect(agent.getByRole('heading', { name: 'fan_rpm' })).toBeVisible();
 
   // Its next report replaces the figures.
   await report(34);

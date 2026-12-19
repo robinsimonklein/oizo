@@ -1,7 +1,7 @@
 <template>
   <nav
     :aria-label="t('nav.main')"
-    class="border-default bg-default grid shrink-0 grid border-t pb-[env(safe-area-inset-bottom)] md:hidden"
+    class="border-default bg-default grid shrink-0 border-t pb-[env(safe-area-inset-bottom)] md:hidden"
     :style="{ gridTemplateColumns: `repeat(${items.length}, minmax(0, 1fr))` }"
   >
     <ULink
