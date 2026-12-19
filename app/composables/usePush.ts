@@ -21,7 +21,7 @@ const sameKey = (key: ArrayBuffer | null | undefined, publicKey: string) => {
 export const syncPushSubscription = async () => {
   try {
     if (!('serviceWorker' in navigator) || !('PushManager' in window) || Notification.permission !== 'granted') return;
-    const worker = await navigator.serviceWorker.getRegistration('/sw.js');
+    const worker = await navigator.serviceWorker.getRegistration();
     let subscription = await worker?.pushManager.getSubscription();
     if (!worker || !subscription) return;
     const { publicKey } = await $fetch<{ publicKey: string }>('/api/notifications/vapid');
@@ -45,13 +45,20 @@ export const usePush = () => {
   const subscribed = ref(false);
   const busy = ref(false);
 
-  const registration = () => navigator.serviceWorker.register('/sw.js').then(() => navigator.serviceWorker.ready);
+  // The worker is registered by the PWA module (`pwa` in `nuxt.config.ts`); without one after a while, we give up.
+  const registration = () =>
+    Promise.race([
+      navigator.serviceWorker.ready,
+      new Promise<never>((_resolve, reject) => setTimeout(() => reject(new Error('No service worker')), 10_000)),
+    ]);
 
   onMounted(async () => {
     supported.value = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
     if (!supported.value) return;
     permission.value = Notification.permission;
-    subscribed.value = !!(await (await registration()).pushManager.getSubscription());
+    subscribed.value = await registration()
+      .then(async worker => !!(await worker.pushManager.getSubscription()))
+      .catch(() => false);
   });
 
   const subscribe = async () => {
