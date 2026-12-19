@@ -1,6 +1,7 @@
 import species from '../server/database/species.json';
 import {
   cameraTable,
+  deviceTable,
   detectionTable,
   siteSpeciesTable,
   speciesInfoTable,
@@ -55,6 +56,7 @@ export const englishOf = (frenchName: string) => {
 export const emptyDatabase = () => {
   const db = useDrizzle();
   for (const table of [
+    deviceTable,
     shareTable,
     notificationTable,
     notificationPreferenceTable,

@@ -1,4 +1,5 @@
 import { index, integer, primaryKey, real, snakeCase, text, unique } from 'drizzle-orm/sqlite-core';
+import type { DeviceKind, DeviceReport } from '../../shared/utils/device';
 
 // better-auth tables (https://better-auth.com/docs/concepts/database), with the fields of the
 // `username` and `admin` plugins, and the `locale` additional field.
@@ -340,6 +341,52 @@ export const detectionTable = snakeCase.table(
     photoScore: real(),
   },
   t => [index('detection_visit_id_idx').on(t.visitId)],
+);
+
+// A machine of the installation, watched on the "System" screen: the application's own server (`oizo`), Frigate's
+// (`frigate`), or any device that publishes its measurements on the broker (`agent`, see `server/utils/devices.ts`).
+export const deviceTable = snakeCase.table('device', {
+  // `oizo`, `frigate`, or the identifier an agent publishes under.
+  id: text().primaryKey(),
+  kind: text().$type<DeviceKind>().notNull(),
+  name: text().notNull(),
+  lastSeenAt: integer({ mode: 'timestamp_ms' }).notNull(),
+  // The whole last report: the measurements, their totals in bytes and the details of its kind.
+  latest: text({ mode: 'json' }).$type<DeviceReport>().notNull(),
+  createdAt: integer({ mode: 'timestamp_ms' }).notNull(),
+});
+
+// What a device measured, one value per measure, instance and minute at most, kept a day (`shared/utils/device.ts`
+// lists the measures). `instance` tells apart what a device has several of (a camera, a detector): empty otherwise.
+export const deviceMetricTable = snakeCase.table(
+  'device_metric',
+  {
+    deviceId: text()
+      .notNull()
+      .references(() => deviceTable.id, { onDelete: 'cascade' }),
+    name: text().notNull(),
+    instance: text().notNull().default(''),
+    time: integer({ mode: 'timestamp_ms' }).notNull(),
+    value: real().notNull(),
+  },
+  t => [primaryKey({ columns: [t.deviceId, t.name, t.instance, t.time] })],
+);
+
+// The same measures averaged by slice of ten minutes, kept a week: what the minutes become once they are a day old.
+// Written together with the minutes, so that no job has to fold them afterwards.
+export const deviceTrendTable = snakeCase.table(
+  'device_trend',
+  {
+    deviceId: text()
+      .notNull()
+      .references(() => deviceTable.id, { onDelete: 'cascade' }),
+    name: text().notNull(),
+    instance: text().notNull().default(''),
+    time: integer({ mode: 'timestamp_ms' }).notNull(),
+    sum: real().notNull(),
+    count: integer().notNull(),
+  },
+  t => [primaryKey({ columns: [t.deviceId, t.name, t.instance, t.time] })],
 );
 
 // Application settings, changed in the administration: one row per setting, value as JSON.

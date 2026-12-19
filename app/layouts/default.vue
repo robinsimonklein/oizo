@@ -27,6 +27,7 @@
 
 <script setup lang="ts">
 const t = useTranslate();
+const { isAdmin } = useUserSession();
 const passwordOpen = usePasswordModal();
 
 // This device's notifications follow the session it is signed in with.
@@ -34,7 +35,7 @@ onMounted(syncPushSubscription);
 
 const route = useRoute();
 const navItems = computed(() =>
-  NAV_ITEMS.map(({ key, icon, activeIcon, to }) => ({
+  navItemsFor(isAdmin.value).map(({ key, icon, activeIcon, to }) => ({
     to,
     icon: isNavActive(to, route.path) ? activeIcon : icon,
     label: t(`nav.${key}`),

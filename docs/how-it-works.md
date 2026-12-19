@@ -16,7 +16,8 @@ share the real Frigate and broker without polluting them. `OIZO_FRIGATE_READ_ONL
 setting, and the switch is then locked. A "Read-only" badge appears at the top of every page while it is active. Keep
 the broker account of such an instance read-only as well (`frigate/#`), since Oizo never publishes to it.
 
-Plan a dedicated Mosquitto account for the application (read access to `frigate/#`).
+Plan a dedicated Mosquitto account for the application (read access to `frigate/#`, and to `oizo/devices/#` for the
+devices of the "System" screen).
 
 Sites and cameras: each Frigate camera is put on a site. The site selector filters Today, Visits, Species and Statistics; it
 only appears from two sites. Settings > About shows the state of each component (Frigate, MQTT, model, database).
@@ -266,6 +267,52 @@ the first time, otherwise the largest group of one species, otherwise the most s
 compared with the day before over the same duration, the species and what is left to review. The chart has one bar
 per clock hour, stacked by the main species of each visit (the one with the most birds), with the twilight tinted and a
 line at the present time; the day's species are shown as portraits whose dot is their color in the chart.
+
+## System
+
+The "System" screen (administrators) shows the machines an installation runs on: processor, memory, storage and
+temperature, each as a chart over the last hour, 24 hours or 7 days, with the latest value. A device is one machine,
+and gives what it has: a measurement it does not report is simply not shown. Only what helps is plotted: the machine's
+processor (with Oizo's own share on top of it), memory and temperature; the storage as a gauge, and as a chart only over
+a week, since it barely moves in a day; the identification queue (detections waiting for a species, which grows when
+the classifier or Frigate falls behind); the detectors' inference time and the graphics or neural processors' load (one
+series each); the frames per second of every camera on one chart. Reconnections and uptime are figures, not curves.
+
+| Device                          | How it is read                                             | What it gives                                                                                                                     |
+| ------------------------------- | ---------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| The server running Oizo         | By the application itself, every minute (`monitor` task)   | Processor, memory and disk of the host, its temperature when it has a sensor; Oizo's own processor share, memory, database, media |
+| The machine running Frigate     | Frigate's `GET /api/stats`, every minute (same task)       | Processor and memory of the machine, the recordings disk, the detectors' inference time, each camera's frames per second          |
+| Any other device, with an agent | The device publishes on the broker, on `oizo/devices/<id>` | Processor, memory, disk, temperature, time since start-up                                                                         |
+
+Limits to know:
+
+- Frigate does not know the temperature of its machine's processor, only that of what it computes with (Coral,
+  some graphics processors). To get it, run the agent on that machine too: it shows as a device of its own.
+- A virtual server has no temperature sensor.
+- In Docker, the application reads the host's processor and memory, and the disks its volumes are on. On a server
+  shared with other applications, "Oizo itself" tells its own share apart.
+- A camera that cannot run a script (an off-the-shelf IP camera) only shows through Frigate: its frames per second,
+  and how many times Frigate had to connect to it again over the last hour.
+
+**The agent** is anything that publishes a JSON message on `oizo/devices/<id>`, on the broker Oizo already listens to:
+`examples/device-agent/` has a shell script that does it every minute, an installer that sets it up as a systemd
+service in one command, a compose service for a machine that runs Docker, and describes the message.
+The identifier is the last level of the topic (letters, digits, `-` and `_`, 64 at most; `oizo` and `frigate` are
+taken). Every field is optional: `name`, `cpu` (percentage of the whole machine), `memory` and `disk`
+(`{ "used", "total" }` in bytes), `temperature` (°C), `uptime` (seconds), `metrics` (a number by name of your own). Anyone on the broker can publish: a message
+that is not a plausible report is ignored, as is a 33rd device. The topic does not follow the Frigate topic prefix.
+
+The history is kept by the server, from the first report, whether or not a screen is open. Each report writes its
+measures (`metricsOf` in `shared/utils/device.ts`: a name, an instance such as a camera or a detector, a value) once
+per minute in `device_metric`, kept a day, and into `device_trend`, which averages them by slice of ten minutes
+(sum and count, updated as the minutes come, so that no job has to fold them) and keeps them a week; the nightly purge
+removes the older rows. A day or less is read from the minutes, a week from the slices; charts average them again by
+slices of 1 minute, 5 minutes and 30 minutes (one hour, 24 hours, 7 days). Adding a measure to a device is adding it to
+`metricsOf` and to `DEVICE_CHARTS` (`app/utils/device-charts.ts`): no table changes. An agent can add its own, which
+get a chart each (see `examples/device-agent/README.md`). A device that has not reported for
+3 minutes is shown offline, with its last values; an agent's device that is gone can then be forgotten (it comes back
+if it reports again). The screen follows the reports live, over server-sent events (`GET /api/devices/events`): each
+one updates the figures and adds its point to the charts.
 
 ## Weather and sun
 

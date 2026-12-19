@@ -18,6 +18,7 @@ export const useFormat = () => {
     formatDuration: (from: string | Date, to: string | Date) => formatDuration(locale.value, from, to),
     formatPresence: (milliseconds: number) => formatPresence(locale.value, milliseconds),
     formatGap: (minutes: number) => formatGap(locale.value, minutes),
+    formatUptime: (seconds: number) => formatUptime(locale.value, seconds),
     formatBytes: (bytes: number) => formatBytes(locale.value, bytes),
     formatNumber: (value: number, digits = 0) => formatNumber(locale.value, value, digits),
     formatPercent: (ratio: number) => formatPercent(locale.value, ratio),

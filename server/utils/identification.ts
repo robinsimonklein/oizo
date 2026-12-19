@@ -1,4 +1,4 @@
-import { and, asc, eq, isNotNull, isNull, lt, sql } from 'drizzle-orm';
+import { and, asc, count, eq, isNotNull, isNull, lt, sql } from 'drizzle-orm';
 import { consola } from 'consola';
 import { cameraTable, detectionTable, speciesTable } from '../database/schema';
 import { classifyBird } from './classifier';
@@ -95,6 +95,19 @@ const seedIfEmpty = () => {
 };
 
 /** Identifies finished detections that have not been yet, from their snapshot cropped on the bird. */
+// Detections that wait for a species: the identification queue.
+const waitingForIdentification = and(
+  isNull(detectionTable.identifiedAt),
+  isNull(detectionTable.dismissedAt),
+  isNotNull(detectionTable.endedAt),
+  eq(detectionTable.hasSnapshot, true),
+  lt(detectionTable.identificationAttempts, MAX_ATTEMPTS),
+);
+
+/** How many detections wait to be identified. */
+export const identificationQueue = () =>
+  useDrizzle().select({ total: count() }).from(detectionTable).where(waitingForIdentification).get()?.total ?? 0;
+
 export const identifyPending = async () => {
   const { frigateUrl, minSpeciesScore } = getSettings();
   if (!frigateUrl) return 0;
@@ -105,15 +118,7 @@ export const identifyPending = async () => {
   const pending = db
     .select()
     .from(detectionTable)
-    .where(
-      and(
-        isNull(detectionTable.identifiedAt),
-        isNull(detectionTable.dismissedAt),
-        isNotNull(detectionTable.endedAt),
-        eq(detectionTable.hasSnapshot, true),
-        lt(detectionTable.identificationAttempts, MAX_ATTEMPTS),
-      ),
-    )
+    .where(waitingForIdentification)
     .orderBy(asc(detectionTable.startedAt))
     .limit(BATCH)
     .all();

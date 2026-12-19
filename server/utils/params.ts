@@ -1,8 +1,13 @@
 import { getValidatedQuery, getValidatedRouterParams, type H3Event } from 'nitro/h3';
 import { z } from 'zod';
+import { DEVICE_ID } from '../../shared/utils/device';
 
 /** A database identifier as it comes in a URL: a positive integer. */
 export const idSchema = z.coerce.number().int().positive();
+
+/** The identifier of a device as it comes in a URL. */
+export const deviceRoute = async (event: H3Event) =>
+  (await getValidatedRouterParams(event, z.object({ id: z.string().regex(DEVICE_ID) }))).id;
 
 /** An optional identifier of a query: absent, or left empty. */
 export const optionalIdSchema = z.preprocess(value => (value === '' ? undefined : value), idSchema.optional());

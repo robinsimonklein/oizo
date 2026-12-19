@@ -143,6 +143,13 @@ export const formatGap = (locale: Locale, totalMinutes: number) => {
   return `${hours(locale, Math.floor(totalMinutes / 60))}${rest ? ` ${minutes(locale, rest)}` : ''}`;
 };
 
+/** How long a machine has been running, from seconds: "12 min", "5 hr", "3 days". */
+export const formatUptime = (locale: Locale, totalSeconds: number) => {
+  if (totalSeconds < 3600) return minutes(locale, Math.max(1, Math.round(totalSeconds / 60)));
+  if (totalSeconds < 48 * 3600) return hours(locale, Math.round(totalSeconds / 3600));
+  return unit(locale, 'day', { unitDisplay: 'long' }).format(Math.round(totalSeconds / 86_400));
+};
+
 /** "820 B", "12.4 MB" ("820 o", "12,4 Mo"). */
 export const formatBytes = (locale: Locale, bytes: number) => {
   const names = ['byte', 'kilobyte', 'megabyte', 'gigabyte'] as const;

@@ -4,6 +4,7 @@
     "visits": "Visites",
     "species": "Espèces",
     "stats": "Statistiques",
+    "system": "Système",
     "settings": "Réglages",
     "main": "Navigation principale"
   },
@@ -74,7 +75,9 @@
     "stationNotConnected": "Le service de cette station météo n’est pas connecté.",
     "detectionOrSpeciesNotFound": "Détection ou espèce introuvable.",
     "shareNotFound": "Ce lien n’existe pas ou n’est plus valide.",
-    "placesUnavailable": "La recherche de lieux est indisponible."
+    "placesUnavailable": "La recherche de lieux est indisponible.",
+    "deviceNotFound": "Appareil introuvable.",
+    "deviceBuiltIn": "Cet appareil fait partie de l’installation et ne peut pas être oublié."
   },
   "validation": {
     "required": "Requis",
@@ -766,6 +769,51 @@
     "visitsPerHourByTemperature": "Visites par heure selon la température",
     "presence": "Présence",
     "maxCount": "Effectif max"
+  },
+  "system": {
+    "loadFailed": "Impossible de charger les appareils.",
+    "kind": {
+      "oizo": "Serveur d’Oizo",
+      "frigate": "Machine de Frigate",
+      "agent": "Appareil"
+    },
+    "online": "En ligne",
+    "offline": "Hors ligne",
+    "lastReport": "dernier relevé {time}",
+    "noMeasure": "Aucune mesure pour l’instant.",
+    "metric": {
+      "cpu": "Processeur",
+      "ownCpu": "Oizo lui-même",
+      "memory": "Mémoire",
+      "temperature": "Température",
+      "disk": "Stockage",
+      "queue": "File d’identification",
+      "inference": "Temps d’inférence du détecteur",
+      "gpu": "Processeur graphique ou neuronal",
+      "fps": "Images par seconde des caméras"
+    },
+    "usage": "{used} sur {total}",
+    "version": "Version",
+    "uptime": "En marche depuis",
+    "ownProcess": "Oizo lui-même (processeur · mémoire)",
+    "volume": "Stockage : {name}",
+    "folder": {
+      "data": "données",
+      "media": "médias",
+      "cache": "cache"
+    },
+    "milliseconds": "{value} ms",
+    "camera": "Caméra {name}",
+    "fps": "{value} i/s",
+    "reconnects": "{count} reconnexion dans l’heure | {count} reconnexions dans l’heure",
+    "last1h": "1 heure",
+    "last24h": "24 heures",
+    "last7d": "7 jours",
+    "noHistory": "Pas encore assez de mesures.",
+    "historyAria": "{metric} de {device} au fil du temps",
+    "forget": "Oublier cet appareil",
+    "addDevice": "Surveiller une autre machine",
+    "addDeviceHint": "Un appareil qui porte une caméra, ou la machine de Frigate pour la température de son processeur, apparaît ici dès qu’il publie ses mesures sur le broker MQTT, sur {topic}. Un script prêt à l’emploi se trouve dans le dossier examples/device-agent du dépôt."
   },
   "review": {
     "confirm": "C’est bien ça",
