@@ -2,10 +2,27 @@
   <UDashboardPanel id="visit-detail">
     <template #header>
       <AppNavbar :title="t('visit.title')" back="/visits" back-until="detail">
-        <template v-if="visit" #title><DayLabel :at="visit.startedAt" /></template>
         <template v-if="visit">
+          <!-- To the visit above or below in the list, as it is filtered. -->
           <UButton
-            icon="i-lucide-star"
+            icon="i-ph-caret-up"
+            color="neutral"
+            variant="ghost"
+            :to="neighbors.newer ? { path: `/visits/${neighbors.newer}`, query: route.query } : undefined"
+            :disabled="!neighbors.newer"
+            :aria-label="t('visit.newer')"
+          />
+          <UButton
+            icon="i-ph-caret-down"
+            color="neutral"
+            variant="ghost"
+            :to="neighbors.older ? { path: `/visits/${neighbors.older}`, query: route.query } : undefined"
+            :disabled="!neighbors.older"
+            :aria-label="t('visit.older')"
+          />
+          <USeparator orientation="vertical" class="mx-1 h-5" />
+          <UButton
+            :icon="visit.favorite ? 'i-ph-star-fill' : 'i-ph-star'"
             :color="visit.favorite ? 'warning' : 'neutral'"
             :variant="visit.favorite ? 'soft' : 'ghost'"
             :aria-label="t(visit.favorite ? 'visit.removeFavorite' : 'visit.addFavorite')"
@@ -14,7 +31,7 @@
           />
           <UTooltip :text="t('share.action')">
             <UButton
-              icon="i-lucide-share-2"
+              icon="i-ph-share-network"
               color="neutral"
               variant="ghost"
               :aria-label="t('share.visitTitle')"
@@ -22,7 +39,7 @@
             />
           </UTooltip>
           <UDropdownMenu :items="menu" :content="{ align: 'end' }">
-            <UButton icon="i-lucide-ellipsis" color="neutral" variant="ghost" :aria-label="t('visit.moreActions')" />
+            <UButton icon="i-ph-dots-three" color="neutral" variant="ghost" :aria-label="t('visit.moreActions')" />
           </UDropdownMenu>
         </template>
       </AppNavbar>
@@ -31,74 +48,70 @@
     <template #body>
       <UAlert v-if="error" color="error" variant="subtle" :title="t('visit.loadFailed')" />
 
-      <div v-else-if="visit" class="mx-auto w-full max-w-3xl space-y-6">
-        <section class="space-y-1">
-          <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
-            <h2 class="text-highlighted text-2xl font-semibold tracking-tight">
-              <VisitSpeciesNames :species="visit.species" :identifying="visit.identifying" />
-            </h2>
-            <UBadge v-if="visit.toReview" :label="t('visits.toReview')" color="warning" variant="subtle" />
-          </div>
-          <p v-if="scientificNames" class="text-muted text-sm italic">{{ scientificNames }}</p>
-          <p class="text-muted text-sm">
-            {{ visit.site }}
-            <template v-if="visit.birds > 1"> · {{ t('visit.together', { count: visit.birds }) }}</template>
+      <div v-else-if="visit" class="mx-auto w-full max-w-3xl space-y-7">
+        <!-- When and where above, as the day on the today page; then who came. -->
+        <header>
+          <p class="text-muted text-sm tabular-nums">
+            <DayLabel :at="visit.startedAt" /> · <TimeOfDay :at="visit.startedAt" />
+            <template v-if="visit.endedAt">
+              → <TimeOfDay :at="visit.endedAt" /> · {{ formatDuration(visit.startedAt, visit.endedAt) }}
+            </template>
+            <template v-else> · {{ lowercase(t('visits.inProgress')) }}</template>
+            · {{ visit.site }}
           </p>
-        </section>
+          <h2 class="text-highlighted mt-1 text-2xl font-semibold tracking-tight text-balance">
+            <VisitSpeciesNames :species="visit.species" :identifying="visit.identifying" />
+          </h2>
+        </header>
 
-        <!-- The video and, in the same block and as wide as it, who was there when. -->
-        <VisitPlayer
-          ref="player"
-          v-model:detailed="detailed"
-          v-model:playback="playback"
-          :visit="visit"
-          :highlight="toReview && keyOf(toReview)"
-          :src="`/api/visits/${visit.id}/video/${visit.clip ? 'clip.mp4' : 'index.m3u8'}`"
-          :poster="
-            visit.coverId
-              ? img(`/api/detections/${visit.coverId}/snapshot.jpg`, { width: 960, format: 'webp' })
-              : undefined
-          "
-          :frame="visit.coverBox"
-          :length="length"
-        >
-          <VisitTimeline
-            v-model:selected="selected"
-            v-model:reviewing="reviewing"
+        <!-- Pinned at the top while the species below are looked at and corrected: the video gives their context. -->
+        <VideoDock>
+          <VisitPlayer
+            ref="player"
+            v-model:playback="playback"
             :visit="visit"
-            :playback="playback"
-            editable
-            @seek="seconds => player?.seek(seconds)"
-            @scrub="seconds => player?.scrub(seconds)"
-            @change="group => (changing = group)"
-            @correct="id => (correcting = id)"
-            @split="split"
+            :highlight="toReview && keyOf(toReview)"
+            :src="`/api/visits/${visit.id}/video/${visit.clip ? 'clip.mp4' : 'index.m3u8'}`"
+            :poster="
+              visit.coverId
+                ? img(`/api/detections/${visit.coverId}/snapshot.jpg`, { width: 960, format: 'webp' })
+                : undefined
+            "
+            :frame="visit.coverBox"
+            :length="length"
           />
-          <!-- The species to review, one at a time, in one line under the image. -->
+        </VideoDock>
+
+        <!-- Its species, each with its birds along the video: there they are reviewed and corrected. -->
+        <VisitTimeline
+          v-model:selected="selected"
+          v-model:reviewing="reviewing"
+          :visit="visit"
+          :playback="playback"
+          :asking="toReview && keyOf(toReview)"
+          editable
+          title
+          @seek="seconds => player?.seek(seconds)"
+          @scrub="seconds => player?.scrub(seconds)"
+          @change="group => (changing = group)"
+          @correct="id => (correcting = id)"
+          @split="split"
+        >
           <template v-if="toReview" #review>
             <VisitReview
               :key="String(toReview.id)"
               :visit="visit"
               :group="toReview"
-              :position="pending.indexOf(toReview) + 1"
-              :count="pending.length"
-              @go="go"
               @reviewed="onSpeciesReviewed"
               @play="seconds => player?.seek(seconds)"
               @dismiss="dismissGroup(toReview.id)"
             />
           </template>
-        </VisitPlayer>
+        </VisitTimeline>
 
-        <VisitFacts
-          :started-at="visit.startedAt"
-          :ended-at="visit.endedAt"
-          :duration="visit.endedAt ? formatDuration(visit.startedAt, visit.endedAt) : null"
-          :weather="visit.weather"
-          :sun="visit.sun"
-          times
-        />
+        <VisitConditions :weather="visit.weather" :sun="visit.sun" :at="visit.startedAt" :place="place" />
       </div>
+      <LoadingSkeleton v-else kind="visit" :count="2" />
 
       <ShareModal v-if="visit" v-model:open="shareOpen" :target="{ visitId: visit.id }" />
 
@@ -132,20 +145,33 @@ import type { DropdownMenuItem } from '@nuxt/ui';
 const img = useImage();
 
 const t = useTranslate();
-const { formatDuration } = useFormat();
+const { formatDuration, lowercase } = useFormat();
 const route = useRoute();
 
 useHead({ title: () => `${t('visit.title')} · Oizo` });
 
 const { data: visit, error, refresh } = useFetch<VisitDetail>(`/api/visits/${route.params.id}`, { server: false });
-// While a detection waits for its identification, the detail view updates itself.
-useRefresh(() => visit.value?.detections.some(detection => detection.identifying) && refresh(), 5000);
+// The detail view updates itself when the visit changes: a new bird, a bird that left, a species found.
+useVisitEvents(event => (!event || concernsVisit(event, Number(route.params.id))) && refresh());
 
-const scientificNames = computed(() => visit.value?.species.flatMap(group => group.scientificName ?? []).join(', '));
+// The visits above and below this one in the list alongside, as it is filtered.
+const { data: listed } = useNuxtData<Visit[]>('visits');
+const neighbors = computed(() => {
+  const list = listed.value ?? [];
+  const index = list.findIndex(item => item.id === visit.value?.id);
+  return index < 0 ? {} : { newer: list[index - 1]?.id, older: list[index + 1]?.id };
+});
 
-// The detailed timeline under the video, closed until asked for: the bar over the video says the essential.
-const detailed = ref(false);
-// The species asked about under the video: the one chosen in the timeline, else the first one to review.
+// Where the site is, for the sun's course that day.
+const { data: sites } = useSites();
+const place = computed(() => {
+  const site = sites.value.find(item => item.id === visit.value?.siteId);
+  return site?.latitude != null && site.longitude != null
+    ? { latitude: site.latitude, longitude: site.longitude }
+    : null;
+});
+
+// The species asked about, in its row: the one chosen in the list, else the first one to review.
 const reviewing = ref<string>();
 const keyOf = (group: VisitSpecies) => String(group.id ?? 'unknown');
 const pending = computed(() => {
@@ -153,12 +179,6 @@ const pending = computed(() => {
   return !value || value.identifying ? [] : value.species.filter(group => group.toReview);
 });
 const toReview = computed(() => pending.value.find(group => keyOf(group) === reviewing.value) ?? pending.value[0]);
-// From one species to review to another, round and round.
-const go = (step: number) => {
-  const list = pending.value;
-  const next = list[(list.indexOf(toReview.value!) + step + list.length) % list.length];
-  if (next) reviewing.value = keyOf(next);
-};
 // One species settled, the next one to review takes its place.
 const onSpeciesReviewed = async () => {
   await onReviewed();
@@ -241,6 +261,7 @@ const correct = async (speciesId: number) => {
 };
 
 const shareOpen = ref(false);
+const { save: saveVideo, saving: savingVideo } = useVideoExport();
 
 // "Not a bird" for the birds of one species to review (unnamed for `null`): the rest of the visit stays.
 const dismissGroup = async (from: number | null) => {
@@ -291,14 +312,23 @@ const menu = computed<DropdownMenuItem[][]>(() => {
   return [
     [
       {
+        label: t('visit.saveVideo'),
+        icon: 'i-ph-download-simple',
+        // A visit in progress has no whole video yet.
+        disabled: !visit.value!.endedAt || savingVideo.value,
+        onSelect: () => void saveVideo(visit.value!),
+      },
+    ],
+    [
+      {
         label: t('visit.mergePrevious'),
-        icon: 'i-lucide-arrow-up-to-line',
+        icon: 'i-ph-arrow-line-up',
         disabled: !previousId,
         onSelect: () => void merge(previousId!, false),
       },
       {
         label: t('visit.mergeNext'),
-        icon: 'i-lucide-arrow-down-to-line',
+        icon: 'i-ph-arrow-line-down',
         disabled: !nextId,
         onSelect: () => void merge(nextId!, true),
       },
@@ -306,7 +336,7 @@ const menu = computed<DropdownMenuItem[][]>(() => {
     [
       {
         label: t('visit.notABird'),
-        icon: 'i-lucide-ban',
+        icon: 'i-ph-prohibit',
         color: 'error' as const,
         onSelect: () => (dismissOpen.value = true),
       },

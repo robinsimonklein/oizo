@@ -1,15 +1,16 @@
 import { and, eq, gte, inArray, isNull, lte, or } from 'drizzle-orm';
-import { cameraTable, detectionTable, visitSpeciesTable, visitTable } from '../database/schema';
+import { cameraTable, detectionTable, siteTable, visitSpeciesTable, visitTable } from '../database/schema';
 import type { useDrizzle } from './drizzle';
-import { endOf, groupSightings, MAX_OPEN, presencesOf } from './grouping';
-import { getSettings } from './settings';
+import { endOf, groupSightings, MAX_OPEN, presencesOf, reachOf } from './grouping';
+import { visitGapOf } from './visit-gap';
 
-type Transaction = Parameters<Parameters<ReturnType<typeof useDrizzle>['transaction']>[0]>[0];
+export type Transaction = Parameters<Parameters<ReturnType<typeof useDrizzle>['transaction']>[0]>[0];
 type DetectionRow = typeof detectionTable.$inferSelect;
+type VisitRow = typeof visitTable.$inferSelect;
 
 // SQLite binds at most 32,766 parameters per statement: long lists go in slices.
-const CHUNK = 500;
-const chunks = <T>(items: T[]) =>
+export const CHUNK = 500;
+export const chunks = <T>(items: T[]) =>
   Array.from({ length: Math.ceil(items.length / CHUNK) }, (_, index) =>
     items.slice(index * CHUNK, (index + 1) * CHUNK),
   );
@@ -18,8 +19,8 @@ const earliest = (values: number[], initial: number) =>
 const latest = (values: number[], initial: number) =>
   values.reduce((max, value) => (value > max ? value : max), initial);
 
-// The period of continuous presence around a detection: nothing outside it is within the gap. It is therefore all
-// that a change to this detection can move.
+// The period of continuous presence around a detection: nothing outside it is within reach (the gap, longer for a
+// returning species). It is therefore all that a change to this detection can move.
 const presenceAround = (tx: Transaction, cameraIds: number[], detection: DetectionRow, gap: number) => {
   let start = detection.startedAt.getTime();
   let end = endOf(detection);
@@ -74,8 +75,9 @@ export const regroupVisits = (tx: Transaction, detectionId: string) => {
     .all()
     .map(({ id }) => id);
 
-  const { visitGapSeconds } = getSettings();
-  const around = presenceAround(tx, cameraIds, detection, visitGapSeconds * 1000);
+  const site = tx.select().from(siteTable).where(eq(siteTable.id, camera.siteId)).get();
+  const gap = visitGapOf(site);
+  const around = presenceAround(tx, cameraIds, detection, reachOf(gap));
   const known = new Map(
     chunks([...new Set(around.flatMap(item => item.visitId ?? []))])
       .flatMap(ids => tx.select().from(visitTable).where(inArray(visitTable.id, ids)).all())
@@ -83,12 +85,24 @@ export const regroupVisits = (tx: Transaction, detectionId: string) => {
   );
   // Locked visits stay as they are.
   const found = around.filter(item => item.visitId === null || !known.get(item.visitId)?.lockedAt);
-  const previous = new Set(found.flatMap(item => item.visitId ?? []));
+  writeVisits(tx, camera.siteId, groupSightings(found, gap), known);
+};
+
+/**
+ * Writes the visits of a site from groups of its detections (none from a locked visit). The largest groups choose
+ * first: a visit keeps its identifier (hence its address). `known` holds the visits these detections belonged to;
+ * those left without any detection disappear.
+ */
+export const writeVisits = (
+  tx: Transaction,
+  siteId: number,
+  groups: DetectionRow[][],
+  known: Map<number, VisitRow>,
+) => {
+  const previous = new Set(groups.flat().flatMap(item => item.visitId ?? []));
   const kept = new Set<number>();
 
-  // The largest groups choose first: a visit keeps its identifier (hence its address).
-  const groups = groupSightings(found, visitGapSeconds * 1000).sort((a, b) => b.length - a.length);
-  for (const group of groups) {
+  for (const group of [...groups].sort((a, b) => b.length - a.length)) {
     const counts = new Map<number, number>();
     for (const { visitId } of group) {
       if (visitId === null || kept.has(visitId)) continue;
@@ -98,7 +112,7 @@ export const regroupVisits = (tx: Transaction, detectionId: string) => {
     // A favorite stays one when its visit changes shape.
     const favorites = group.flatMap(item => known.get(item.visitId ?? -1)?.favoriteAt?.getTime() ?? []);
     const values = {
-      siteId: camera.siteId,
+      siteId,
       favoriteAt: favorites.length ? new Date(latest(favorites, -Infinity)) : null,
       ...timesOf(group),
     };
@@ -108,7 +122,9 @@ export const regroupVisits = (tx: Transaction, detectionId: string) => {
     else tx.update(visitTable).set(values).where(eq(visitTable.id, visitId)).run();
     kept.add(visitId);
 
-    for (const ids of chunks(group.map(item => item.id)))
+    // Detections already in place are left alone: on a whole history, most are.
+    const moved = group.filter(item => item.visitId !== visitId).map(item => item.id);
+    for (const ids of chunks(moved))
       tx.update(detectionTable).set({ visitId }).where(inArray(detectionTable.id, ids)).run();
     writeSpecies(tx, visitId, group);
   }

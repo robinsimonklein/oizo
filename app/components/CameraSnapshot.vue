@@ -28,14 +28,14 @@
       @error="failed = true"
     />
     <div v-if="!camera || failed" class="absolute flex items-center gap-2">
-      <UIcon name="i-lucide-video-off" class="size-6" />
+      <UIcon name="i-ph-video-camera-slash" class="size-6" />
       <span class="text-sm">{{ t('camera.unavailable') }}</span>
     </div>
 
     <UButton
       v-if="camera"
       :label="live ? t('camera.live') : t('camera.watchLive')"
-      :icon="live ? 'i-lucide-radio' : 'i-lucide-play'"
+      :icon="live ? 'i-ph-broadcast' : 'i-ph-play'"
       :color="live ? 'error' : 'neutral'"
       variant="solid"
       size="xs"
@@ -45,7 +45,7 @@
     />
     <UButton
       v-if="camera && (canFullscreen || live)"
-      :icon="fullscreen ? 'i-lucide-minimize' : 'i-lucide-maximize'"
+      :icon="fullscreen ? 'i-ph-corners-in' : 'i-ph-corners-out'"
       :aria-label="t(fullscreen ? 'camera.exitFullscreen' : 'camera.fullscreen')"
       color="neutral"
       variant="solid"
@@ -53,6 +53,10 @@
       class="absolute top-2 right-2"
       @click="toggleFullscreen"
     />
+    <!-- What is happening on the site, over the bottom of the image. -->
+    <div v-if="$slots.default && camera && !fullscreen" class="absolute inset-x-2 bottom-2 flex">
+      <slot />
+    </div>
   </div>
 </template>
 
@@ -99,6 +103,8 @@ watch(live, value => !value && (nativeFullscreen.value = false));
 const visibility = useDocumentVisibility();
 const pageHidden = () => visibility.value === 'hidden' && !nativeFullscreen.value && (live.value = false);
 watch([visibility, nativeFullscreen], pageHidden);
+// Its page kept aside while another is shown: the live view stops, as when the page is hidden.
+onDeactivated(() => (live.value = false));
 
 // Fullscreen for the whole frame (image or live view, with our buttons) when the browser allows it. On iPhone, only a
 // video can go fullscreen: the button only appears in live view and opens the native player.

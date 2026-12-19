@@ -14,6 +14,13 @@ better-auth. pnpm, Node 26. Commands are in `README.md`; before handing back: `p
 
 - Server: Nitro helpers are imported explicitly (`nitro`, `nitro/h3`, `nitro/runtime-config`); `server/utils/` stays
   auto-imported.
+- Validation: what a request brings goes through h3's validated readers with a zod schema, never `readBody`,
+  `getQuery` or `getRouterParam` followed by `safeParse`: `readValidatedBody`, `getValidatedQuery`, and for route ids
+  and `?site=` the helpers of `server/utils/params.ts` (`routeId`, `siteQuery`, `idSchema`). A refusal that the
+  interface shows passes `refusedAs(event, 'errors.…')` as third argument to keep its translated message; otherwise
+  h3's default 400 is fine. Exceptions: a handler that answers `{ ok: false, error }` instead of throwing, or that
+  completes the body before validating it (`settings/`). Answers of external APIs are parsed with a schema too, not
+  cast.
 - Accounts: username and password, no email. The first account (`/setup`) is the administrator, no open sign-up.
 - Do not put `allowedHosts: ['*']` in better-auth's `baseURL`: every origin would be accepted.
 - Route names (pages, URL parameters, API) in English; interface texts in English, French, German and Spanish (`i18n/locales/`,

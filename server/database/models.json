@@ -1,6 +1,8 @@
 {
   "models": [
     {
+      "id": "europe-light",
+      "region": "europe",
       "tier": "light",
       "version": "regnet_y_1_6g_eu-common",
       "name": "regnet_y_1_6g_eu-common",
@@ -20,6 +22,8 @@
       ]
     },
     {
+      "id": "europe",
+      "region": "europe",
       "tier": "default",
       "version": "convnext_v2_tiny_eu-common256px",
       "name": "convnext_v2_tiny_eu-common256px",
@@ -39,12 +43,56 @@
       ]
     },
     {
+      "id": "europe-accurate",
+      "region": "europe",
       "tier": "accurate",
       "version": "rope_vit_reg4_b14_capi-intermediate-eu-common",
       "name": "rope_vit_reg4_b14_capi-intermediate-eu-common",
       "url": "https://github.com/robinsimonklein/oizo/releases/download/models-birds-v1/birds-accurate.onnx",
       "sha256": "2579ea01c608cf5f456ce9a1039f834c8029f7b4d79050c74107cdc833e3539d",
       "size": 353359001,
+      "input": 336,
+      "mean": [
+        0.5191,
+        0.5306,
+        0.4877
+      ],
+      "std": [
+        0.2316,
+        0.2304,
+        0.2588
+      ]
+    },
+    {
+      "id": "world",
+      "region": "world",
+      "tier": "default",
+      "version": "hieradet_d_small_dino-v2-inat21-256px",
+      "name": "hieradet_d_small_dino-v2-inat21-256px",
+      "url": "https://github.com/robinsimonklein/oizo/releases/download/models-world-v1/birds-world.onnx",
+      "sha256": "017c94ee6586336f127da9c2de0e7b2144e0293d1fa1ae6a42e433d201edde14",
+      "size": 140651032,
+      "input": 256,
+      "mean": [
+        0.5191,
+        0.5306,
+        0.4877
+      ],
+      "std": [
+        0.2316,
+        0.2304,
+        0.2588
+      ]
+    },
+    {
+      "id": "world-accurate",
+      "region": "world",
+      "tier": "accurate",
+      "version": "rope_vit_reg4_b14_capi-inat21",
+      "name": "rope_vit_reg4_b14_capi-inat21",
+      "url": "https://github.com/robinsimonklein/oizo/releases/download/models-world-v1/birds-world-accurate.onnx",
+      "sha256": "250d4143b376b5243cf02f3280917f0dcfd40ad090cff8f3660c0014f0809d3b",
+      "size": 355755205,
       "input": 336,
       "mean": [
         0.5191,

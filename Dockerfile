@@ -1,5 +1,5 @@
 # Ready-to-use image: data (database, settings, secret) in the /data volume, everything else is set in the
-# application. The identification model is bundled if present in `models/` at build time.
+# application. An identification model is bundled if present in `models/` at build time (`birds-<id>.onnx`).
 
 FROM node:26-bookworm-slim AS build
 WORKDIR /app
@@ -16,6 +16,11 @@ ENV NODE_ENV=production \
     HOST=0.0.0.0 \
     PORT=3000 \
     OIZO_DB_FILE_NAME=/data/db.sqlite
+# ffmpeg burns the overlay into the videos saved from a visit (who is on screen, the time). Without it the video is
+# saved as it is.
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends ffmpeg \
+    && rm -rf /var/lib/apt/lists/*
 COPY --from=build /app/.output ./.output
 # Applied at startup (`server/plugins/01.migrate.ts`), path relative to the working directory.
 COPY --from=build /app/server/database/migrations ./server/database/migrations

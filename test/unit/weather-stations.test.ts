@@ -11,7 +11,13 @@ import {
   saveNetatmoCredentials,
 } from '../../server/utils/integrations/netatmo';
 import { readIntegration, writeIntegration } from '../../server/utils/integrations/store';
-import { netatmoSource, parseMeasures, parseStations } from '../../server/utils/weather-sources/netatmo';
+import {
+  measuresSchema,
+  netatmoSource,
+  parseMeasures,
+  parseStations,
+  stationsDataSchema,
+} from '../../server/utils/weather-sources/netatmo';
 import { linkStation, refreshStation, siteStations } from '../../server/utils/weather-stations';
 import { mergeWeather, weatherAt, weatherBetween } from '../../server/utils/weather';
 import { emptyDatabase } from '../helpers';
@@ -101,7 +107,10 @@ describe('Netatmo connection', () => {
         : Response.json({ body: { devices: [] }, status: 'ok' }),
     );
     // Two calls at once refresh only once: a second refresh would use an invalidated token.
-    await Promise.all([netatmoGet('getstationsdata'), netatmoGet('getstationsdata')]);
+    await Promise.all([
+      netatmoGet('getstationsdata', stationsDataSchema),
+      netatmoGet('getstationsdata', stationsDataSchema),
+    ]);
     expect(calls.filter(call => call.url.pathname === '/oauth2/token')).toHaveLength(1);
     expect(readIntegration<{ refreshToken: string }>('netatmo').config.refreshToken).toBe('refresh-2');
     const api = calls.filter(call => call.url.pathname === '/api/getstationsdata');
@@ -116,7 +125,16 @@ describe('Netatmo connection', () => {
         ? Response.json({ error: { code: 3, message: 'Access token expired' } }, { status: 403 })
         : Response.json({ body: { devices: [] } });
     });
-    await expect(netatmoGet('getstationsdata')).resolves.toEqual({ devices: [] });
+    await expect(netatmoGet('getstationsdata', stationsDataSchema)).resolves.toEqual({ devices: [] });
+  });
+
+  it('refuses an answer that is not the expected one', async () => {
+    await connect();
+    answerFetch(url => (url.pathname === '/oauth2/token' ? tokens('2') : Response.json({ body: { devices: 'none' } })));
+    await expect(netatmoGet('getstationsdata', stationsDataSchema)).rejects.toMatchObject({
+      key: 'errors.netatmoApi',
+      params: { status: 200, message: 'unexpected answer' },
+    });
   });
 
   it('asks to connect again when the refresh token is refused', async () => {
@@ -124,7 +142,9 @@ describe('Netatmo connection', () => {
     writeIntegration('netatmo', { config: { expiresAt: 0 } });
     answerFetch(() => Response.json({ error: 'invalid_grant' }, { status: 400 }));
 
-    await expect(netatmoGet('getstationsdata')).rejects.toMatchObject({ key: 'errors.netatmoReconnect' });
+    await expect(netatmoGet('getstationsdata', stationsDataSchema)).rejects.toMatchObject({
+      key: 'errors.netatmoReconnect',
+    });
     const status = netatmoStatus(translator('en'), REDIRECT);
     expect(status.connected).toBe(false);
     expect(status.lastError).toContain('connect again');
@@ -169,6 +189,12 @@ describe('Netatmo answers', () => {
         config: { deviceId: '70:ee:50:00:00:01', outdoorId: '02:00:00:00:00:01', rainId: '05:00:00:00:00:01' },
       },
     ]);
+  });
+
+  it('reads an empty getmeasure answer, whether an object or a list', () => {
+    expect(measuresSchema.parse([])).toEqual({});
+    expect(measuresSchema.parse({})).toEqual({});
+    expect(measuresSchema.safeParse({ '1765274400': ['3.5'] }).success).toBe(false);
   });
 
   it('reads getmeasure series, value by value in the order of the types', () => {

@@ -1,4 +1,4 @@
-import species from '../../../server/database/species.json' with { type: 'json' };
+import europe from '../../../server/database/classes/europe.json' with { type: 'json' };
 
 /**
  * A tiny ONNX model standing in for the real identification models (100+ MB): whatever the image, it gives a high
@@ -66,16 +66,16 @@ const node = (name: string, op: string, inputs: string[], output: string, attrib
     ),
   );
 
-/** The model's class for an English species name. */
+/** The European models' class for an English species name. */
 export const classIndex = (englishName: string) => {
-  const index = species.findIndex(label => label.en === englishName);
+  const index = europe.findIndex(entry => entry.species === englishName);
   if (index < 0) throw new Error(`Unknown species: ${englishName}`);
   return index;
 };
 
 /** An ONNX model that always recognizes `englishName`, with a probability of about 97 %. */
 export const stubModel = (englishName: string) => {
-  const logits = species.map((_, index) => (index === classIndex(englishName) ? 10 : 0));
+  const logits = europe.map((_, index) => (index === classIndex(englishName) ? 10 : 0));
 
   // output = mean(image) × 0 + logits
   const graph = Buffer.concat([
@@ -84,9 +84,9 @@ export const stubModel = (englishName: string) => {
     node('logits', 'Add', ['silent', 'logits'], 'output'),
     bytes(2, 'oizo-stub'),
     tensor(5, 'zero', [], [0]),
-    tensor(5, 'logits', [1, species.length], logits),
+    tensor(5, 'logits', [1, europe.length], logits),
     valueInfo(11, 'image', [1, 3, 'height', 'width']),
-    valueInfo(12, 'output', [1, species.length]),
+    valueInfo(12, 'output', [1, europe.length]),
   ]);
 
   // ModelProto: ir_version = 1, producer_name = 2, graph = 7, opset_import = 8 (version = 2).

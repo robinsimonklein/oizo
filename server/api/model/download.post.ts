@@ -1,16 +1,17 @@
-import { defineHandler, getQuery } from 'nitro/h3';
-import { MODEL_TIERS, type ModelTier } from '../../../shared/utils/model';
+import { defineHandler, getValidatedQuery } from 'nitro/h3';
+import { z } from 'zod';
+import { MODEL_IDS } from '../../../shared/utils/model';
 import { modelSpec } from '../../utils/model-catalog';
 import { startModelDownload } from '../../utils/model-download';
 
-/** Downloads a published model (`?tier=light|default|accurate`), by default the chosen one. */
+const querySchema = z.object({ model: z.enum(MODEL_IDS).optional() });
+
+/** Downloads a published model (`?model=` one of `MODEL_IDS`), by default the chosen one. */
 export default defineHandler(async event => {
   await requireAdmin(event);
-  const { tier } = getQuery(event);
-  if (tier !== undefined && !MODEL_TIERS.includes(tier as ModelTier))
-    throw httpError(event, 400, 'errors.modelUnknown');
-  if (tier && !modelSpec(tier as ModelTier)) throw httpError(event, 400, 'errors.modelUnknown');
+  const { model } = await getValidatedQuery(event, querySchema, refusedAs(event, 'errors.modelUnknown'));
+  if (model && !modelSpec(model)) throw httpError(event, 400, 'errors.modelUnknown');
 
-  startModelDownload(tier as ModelTier | undefined);
+  startModelDownload(model);
   return { ok: true };
 });

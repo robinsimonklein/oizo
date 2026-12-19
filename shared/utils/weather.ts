@@ -36,18 +36,36 @@ type Sky = { kind: SkyKind; icon: string };
 
 // WMO 4677 codes as Open-Meteo gives them (https://open-meteo.com/en/docs, "WMO Weather interpretation codes").
 const SKIES: [number[], Sky][] = [
-  [[0], { kind: 'clear', icon: 'i-lucide-sun' }],
-  [[1, 2], { kind: 'partly', icon: 'i-lucide-cloud-sun' }],
-  [[3], { kind: 'overcast', icon: 'i-lucide-cloud' }],
-  [[45, 48], { kind: 'fog', icon: 'i-lucide-cloud-fog' }],
-  [[51, 53, 55, 56, 57], { kind: 'drizzle', icon: 'i-lucide-cloud-drizzle' }],
-  [[61, 63, 65, 66, 67, 80, 81, 82], { kind: 'rain', icon: 'i-lucide-cloud-rain' }],
-  [[71, 73, 75, 77, 85, 86], { kind: 'snow', icon: 'i-lucide-cloud-snow' }],
-  [[95, 96, 99], { kind: 'thunderstorm', icon: 'i-lucide-cloud-lightning' }],
+  [[0], { kind: 'clear', icon: 'i-ph-sun' }],
+  [[1, 2], { kind: 'partly', icon: 'i-ph-cloud-sun' }],
+  [[3], { kind: 'overcast', icon: 'i-ph-cloud' }],
+  [[45, 48], { kind: 'fog', icon: 'i-ph-cloud-fog' }],
+  [[51, 53, 55, 56, 57], { kind: 'drizzle', icon: 'i-ph-drop' }],
+  [[61, 63, 65, 66, 67, 80, 81, 82], { kind: 'rain', icon: 'i-ph-cloud-rain' }],
+  [[71, 73, 75, 77, 85, 86], { kind: 'snow', icon: 'i-ph-cloud-snow' }],
+  [[95, 96, 99], { kind: 'thunderstorm', icon: 'i-ph-cloud-lightning' }],
 ];
 
 export const skyOf = (code: number | null): Sky | null =>
   code === null ? null : (SKIES.find(([codes]) => codes.includes(code))?.[1] ?? null);
+
+// Colored drawings of the sky (Meteocons), where the weather is shown large. Those with a sun have a night version.
+const SKY_DRAWINGS: Record<SkyKind, { day: string; night?: string }> = {
+  clear: { day: 'clear-day', night: 'clear-night' },
+  partly: { day: 'partly-cloudy-day', night: 'partly-cloudy-night' },
+  overcast: { day: 'overcast' },
+  fog: { day: 'fog' },
+  drizzle: { day: 'drizzle' },
+  rain: { day: 'rain' },
+  snow: { day: 'snow' },
+  thunderstorm: { day: 'thunderstorms' },
+};
+
+/** The colored icon of a sky, by day or by night. */
+export const skyDrawing = (kind: SkyKind, night = false) => {
+  const { day, night: atNight } = SKY_DRAWINGS[kind];
+  return `i-meteocons-${night && atNight ? atNight : day}-fill`;
+};
 
 /** What falls during the hour: snow wins over rain. The label of each is `weather.precipitation.<kind>`. */
 export type Precipitation = 'dry' | 'rain' | 'snow';

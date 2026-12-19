@@ -48,8 +48,8 @@ export default defineWebSocketHandler({
     const session = await useAuth().api.getSession({ headers: request.headers });
     if (!session) return new Response('Sign-in required.', { status: 401 });
 
-    const id = Number(new URL(request.url).pathname.split('/').at(-2)) || 0;
-    const camera = await useDrizzle().query.cameraTable.findFirst({ where: { id } });
+    const id = idSchema.safeParse(new URL(request.url).pathname.split('/').at(-2));
+    const camera = id.success && (await useDrizzle().query.cameraTable.findFirst({ where: { id: id.data } }));
     const url = camera && liveStreamUrl(getSettings().frigateUrl, camera.frigateName);
     if (!url) return new Response('Camera or Frigate not found.', { status: 404 });
 

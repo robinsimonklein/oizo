@@ -1,7 +1,7 @@
 <template>
   <UDashboardPanel id="settings-empty" class="hidden md:flex">
     <template #body>
-      <UEmpty variant="naked" icon="i-lucide-settings" :description="t('settings.chooseSection')" class="flex-1" />
+      <UEmpty variant="naked" icon="i-ph-gear" :description="t('settings.chooseSection')" class="flex-1" />
     </template>
   </UDashboardPanel>
 </template>

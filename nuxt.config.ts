@@ -7,7 +7,48 @@ export default defineNuxtConfig({
   // Nuxt 5 behaviors enabled early, with Nitro 3 (enabled by the `nitro` dependency).
   future: { compatibilityVersion: 5 },
 
-  modules: ['@nuxt/eslint', '@nuxt/ui', '@nuxt/image', '@nuxtjs/i18n', '@vueuse/nuxt'],
+  modules: ['@nuxt/eslint', '@nuxt/ui', '@nuxt/image', '@nuxtjs/i18n', '@vueuse/nuxt', '@vite-pwa/nuxt'],
+  // The installed application's service worker (`/sw.js`, from `service-worker/sw.js`, with Workbox): the build writes
+  // in it the list of the application's scripts and styles, and of its shell, which it keeps on the device so that a
+  // page opens without waiting for the server; the data always comes from it. The list changes with every version: a
+  // page learns from it that a new one is there, and `app/plugins/update.client.ts` chooses when to move to it.
+  pwa: {
+    // The manifest is a route of the server, in the language of the request (`server/routes/manifest.webmanifest.ts`).
+    manifest: false,
+    strategies: 'buildSW',
+    filename: 'sw.js',
+    registerType: 'prompt',
+    // The worker is never read from the browser's cache: a new version is seen at once.
+    updateViaCache: 'none',
+    buildSW: {
+      swSrc: 'service-worker/sw.js',
+      globPatterns: ['_nuxt/**/*.{js,css}'],
+      // The map and the video player are only fetched when a page needs them (see `vite` below).
+      globIgnores: ['_nuxt/on-demand-*'],
+    },
+    // In development too, so that notifications can be tried there.
+    devOptions: { enabled: true },
+  },
+  $production: {
+    // The shell: the same page for all the application's pages (see `routeRules`), a new one with every build.
+    pwa: { additionalManifestEntries: [{ url: '/', revision: String(Date.now()) }] },
+  },
+  // The largest libraries, which few pages use (the sites' map, the video player outside Safari), are named apart, so
+  // that the service worker does not fetch them ahead with the rest.
+  vite: {
+    $client: {
+      build: {
+        rolldownOptions: {
+          output: {
+            chunkFileNames: chunk =>
+              chunk.moduleIds.some(id => /[\\/]node_modules[\\/].*(maplibre-gl|hls\.js)[\\/]/.test(id))
+                ? '_nuxt/on-demand-[hash].js'
+                : '_nuxt/[hash].js',
+          },
+        },
+      },
+    },
+  },
   // Interface in English, French, German and Spanish, no route prefix (private application): the language comes from the
   // `oizo-locale` cookie, first guessed from the browser, then aligned with the account's setting (`user.locale`).
   // Messages: `i18n/locales/`, also read by the server (`server/utils/i18n.ts`). Add a language: see README.
@@ -39,7 +80,7 @@ export default defineNuxtConfig({
         // Added to the home screen, the application opens without the browser bar.
         { name: 'apple-mobile-web-app-capable', content: 'yes' },
         { name: 'apple-mobile-web-app-status-bar-style', content: 'black' },
-        { name: 'theme-color', content: '#000000' },
+        { name: 'theme-color', content: '#244331' },
         // Private instance: kept out of search engines (with `robots.txt` and the `X-Robots-Tag` header).
         { name: 'robots', content: 'noindex, nofollow' },
       ],
@@ -54,8 +95,12 @@ export default defineNuxtConfig({
 
   // Private instance: every response (pages, API, files) asks search engines not to index or follow it. No response is
   // sniffed into another type, and no page can be framed by another site.
+  // The pages of the application are rendered in the browser: the server sends the same page for all of them, which the
+  // service worker keeps and serves at once (`service-worker/sw.js`), and the data follows. Only shared links are
+  // rendered on the server, for the previews of messaging apps, which read the page without running it.
   routeRules: {
     '/**': {
+      ssr: false,
       headers: {
         'X-Robots-Tag': 'noindex, nofollow',
         'X-Content-Type-Options': 'nosniff',
@@ -63,9 +108,12 @@ export default defineNuxtConfig({
         'X-Frame-Options': 'DENY',
       },
     },
+    '/s/**': { ssr: true },
   },
 
   nitro: {
+    // The application's files are also written compressed (gzip, brotli), and served so to browsers that accept it.
+    compressPublicAssets: true,
     experimental: { tasks: true },
     // Camera live view (`server/api/cameras/[id]/live.ts`).
     features: { websocket: true },
@@ -75,6 +123,8 @@ export default defineNuxtConfig({
       '*/15 * * * *': ['weather'],
       // Local weather stations (Netatmo updates its data every 10 minutes).
       '*/10 * * * *': ['weather-stations'],
+      // Automatic gap between two visits of each site.
+      '7 * * * *': ['visit-gap'],
       '15 4 * * *': ['purge'],
     },
   },
@@ -111,7 +161,8 @@ export default defineNuxtConfig({
     pushContact: '',
     // Frigate API (`OIZO_FRIGATE_URL`): history, images and videos.
     frigateUrl: '',
-    // Identification model (`OIZO_MODEL_PATH`), `models/birds.onnx` next to the database by default.
+    // Identification model (`OIZO_MODEL_PATH`), used whatever the chosen one; by default `cache/models/birds-<id>.onnx`
+    // next to the database.
     modelPath: '',
   },
 });

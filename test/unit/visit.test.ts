@@ -7,6 +7,7 @@ import {
   packLanes,
   speciesLabel,
   VIDEO_PADDING,
+  videoInstant,
   videoLength,
   videoPosition,
   visitSpeciesLabel,
@@ -77,6 +78,21 @@ describe('position dans la vidéo', () => {
 
   it('suit l’horloge sans liste d’enregistrements', () => {
     expect(videoPosition([], start, start + 5_000)).toBe(5 + VIDEO_PADDING);
+  });
+
+  it('retrouve l’instant d’une position, par-dessus ce qui n’a pas été enregistré', () => {
+    const from = start - VIDEO_PADDING * 1000;
+    const recordings = [
+      { start: from - 4_000, end: from + 10_000 },
+      { start: from + 60_000, end: from + 70_000 },
+    ];
+
+    expect(videoInstant(recordings, start, 4)).toBe(from + 4_000);
+    expect(videoInstant(recordings, start, 15)).toBe(from + 65_000);
+    expect(videoPosition(recordings, start, videoInstant(recordings, start, 15))).toBe(15);
+    // Past the last recording, and without any, the clock goes on.
+    expect(videoInstant(recordings, start, 25)).toBe(from + 75_000);
+    expect(videoInstant([], start, 5)).toBe(from + 5_000);
   });
 });
 

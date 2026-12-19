@@ -162,12 +162,18 @@ export const fetchDetections = async (frigateUrl: string, after?: Date): Promise
 const recordingSchema = z.object({ start_time: z.number(), end_time: z.number() });
 
 /** A camera's recordings between two moments, from oldest to most recent. */
-export const fetchRecordings = async (frigateUrl: string, camera: string, after: Date, before: Date) => {
+export const fetchRecordings = async (
+  frigateUrl: string,
+  camera: string,
+  after: Date,
+  before: Date,
+  timeout = 10_000,
+) => {
   const url = frigateEndpoint(frigateUrl, `api/${encodeURIComponent(camera)}/recordings`);
   url.searchParams.set('after', String(after.getTime() / 1000));
   url.searchParams.set('before', String(before.getTime() / 1000));
 
-  const response = await fetch(url, { signal: AbortSignal.timeout(10_000) });
+  const response = await fetch(url, { signal: AbortSignal.timeout(timeout) });
   if (!response.ok) throw new Error(`Frigate answered ${response.status}`);
 
   return z
@@ -175,6 +181,19 @@ export const fetchRecordings = async (frigateUrl: string, camera: string, after:
     .parse(await response.json())
     .map(recording => ({ start: recording.start_time * 1000, end: recording.end_time * 1000 }))
     .sort((a, b) => a.start - b.start);
+};
+
+// `GET /api/stats`, reduced to the frames each camera receives per second.
+const frigateStatsSchema = z.object({
+  cameras: z.record(z.string(), z.object({ camera_fps: z.number() }).loose()),
+});
+
+/** Frames per second each camera receives from its stream, as Frigate counts them. Throws if Frigate does not answer. */
+export const fetchCameraFps = async (frigateUrl: string): Promise<Map<string, number>> => {
+  const response = await fetch(frigateEndpoint(frigateUrl, 'api/stats'), { signal: AbortSignal.timeout(10_000) });
+  if (!response.ok) throw new Error(`Frigate answered ${response.status}`);
+  const stats = frigateStatsSchema.parse(await response.json());
+  return new Map(Object.entries(stats.cameras).map(([name, camera]) => [name, camera.camera_fps]));
 };
 
 const frigateConfigSchema = z.object({

@@ -1,0 +1,86 @@
+<template>
+  <section
+    class="border-default flex flex-col justify-between gap-4 rounded-lg border p-4"
+    :aria-label="t('today.conditions.title', { site: site.name })"
+  >
+    <template v-if="weather">
+      <div class="flex items-center gap-3">
+        <UIcon v-if="sky" :name="skyDrawing(sky.kind, night)" class="size-16 shrink-0" />
+        <div class="min-w-0">
+          <p v-if="weather.temperature !== null" class="text-highlighted text-3xl font-semibold tabular-nums">
+            {{ formatTemperature(weather.temperature) }}
+          </p>
+          <p class="text-muted text-sm">
+            <template v-if="sky">{{ t(`weather.sky.${sky.kind}`) }}</template>
+            <UTooltip v-if="stationSource" :text="stationSource.detail">
+              <span class="text-dimmed"> · {{ t('weather.via', { source: stationSource.label }) }}</span>
+            </UTooltip>
+          </p>
+        </div>
+      </div>
+
+      <dl class="border-default grid grid-cols-3 gap-3 border-t pt-4">
+        <div v-for="fact in facts" :key="fact.label" class="flex flex-col-reverse">
+          <dd class="text-highlighted font-semibold tabular-nums">{{ fact.value }}</dd>
+          <dt class="text-muted text-xs">{{ fact.label }}</dt>
+        </div>
+      </dl>
+    </template>
+
+    <SunArc
+      v-if="sun"
+      :sunrise="sun.sunrise"
+      :sunset="sun.sunset"
+      :at="now"
+      :altitude="sunAltitude(now, site.latitude, site.longitude)"
+      :class="{ 'border-default border-t pt-4': weather }"
+    >
+      {{ sun.label }}
+    </SunArc>
+  </section>
+</template>
+
+<script setup lang="ts">
+// A placed site right now: the sky, what its station or Open-Meteo measures, and where the sun is in its course.
+const props = defineProps<{
+  site: { name: string; latitude: number; longitude: number };
+  weather: Weather | null;
+  /** Rain since midnight, in mm. */
+  rainfall: number | null;
+  now: Date;
+}>();
+
+const t = useTranslate();
+const { formatList, formatPercent, formatRainfall, formatTemperature, formatWind, sunMomentLabel } = useFormat();
+
+const today = computed(() => sunDay(props.now, props.site.latitude, props.site.longitude));
+const night = computed(() => !!today.value && (props.now < today.value.sunrise || props.now >= today.value.sunset));
+const sky = computed(() => skyOf(props.weather?.weatherCode ?? null));
+
+const facts = computed(() => {
+  const { windSpeed, humidity } = props.weather ?? {};
+  return [
+    { label: t('today.conditions.wind'), value: windSpeed == null ? '–' : formatWind(windSpeed) },
+    { label: t('today.conditions.humidity'), value: humidity == null ? '–' : formatPercent(humidity / 100) },
+    { label: t('today.conditions.rain'), value: props.rainfall === null ? '–' : formatRainfall(props.rainfall) },
+  ];
+});
+
+// The site's station replaced some of Open-Meteo's values: a discreet mention, the fields in the tooltip.
+const stationSource = computed(() => {
+  const sources = Object.entries(props.weather?.sources ?? {});
+  if (!sources.length) return null;
+  const label = weatherSourceLabel(sources[0]![1]);
+  const fields = formatList(sources.map(([field]) => t(`weather.fields.${field}`)));
+  return { label, detail: t('weather.sourceDetail', { fields, source: label }) };
+});
+
+// The sun on its arc from sunrise to sunset, and where it is in its course (`sunMoment`): since it rose, then from the
+// middle of the day until it sets; since it set, then from the middle of the night until it rises again.
+const sun = computed(() => {
+  if (!today.value) return null;
+  const { sunrise, sunset } = today.value;
+  const moment = sunMoment(props.now, props.site.latitude, props.site.longitude);
+  return { sunrise, sunset, label: moment ? sunMomentLabel({ ...moment, minutes: Math.max(1, moment.minutes) }) : '' };
+});
+</script>

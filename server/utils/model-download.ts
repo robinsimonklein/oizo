@@ -4,12 +4,14 @@ import { dirname } from 'node:path';
 import { Readable, Transform } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import type { ReadableStream } from 'node:stream/web';
-import species from '../database/species.json';
-import { MODEL_IMPORTED, type ModelDownload, type ModelState, type ModelTier } from '../../shared/utils/model';
+import { MODEL_IMPORTED, type ModelDownload, type ModelId, type ModelState } from '../../shared/utils/model';
 import type { Translate } from '../../shared/utils/locale';
 import { checkModel, modelPath, resetModel, uploadedModelPath } from './classifier';
+import { modelChanged } from './events';
 import { errorMessage, TranslatedError, translator } from './i18n';
-import { MODEL_CATALOG, modelSpec, selectedTier } from './model-catalog';
+import { MODEL_CATALOG, modelSpec, selectedModel } from './model-catalog';
+import { modelClasses } from './model-classes';
+import { recommendedRegion } from './model-region';
 
 /**
  * The identification models are downloaded from the administration: they are too heavy for the Docker image built
@@ -20,78 +22,86 @@ import { MODEL_CATALOG, modelSpec, selectedTier } from './model-catalog';
 // The failure is kept as an error, to be written in the language of whoever asks.
 type Progress =
   | { status: 'idle' }
-  | { status: 'downloading'; tier: ModelTier; received: number; total: number }
-  | { status: 'failed'; tier: ModelTier; error: unknown };
+  | { status: 'downloading'; model: ModelId; received: number; total: number }
+  | { status: 'failed'; model: ModelId; error: unknown };
+
+/** A download says how far it is this often, to the browsers that follow it. */
+export const PROGRESS_EVENT_MS = 1000;
 
 let download: Progress = { status: 'idle' };
+const setDownload = (progress: Progress) => {
+  download = progress;
+  modelChanged();
+};
 export const modelDownload = (t: Translate = translator()): ModelDownload =>
   download.status === 'failed' ? { ...download, error: errorMessage(download.error, t) } : download;
 
 // Next to the model, its version, to know whether it is up to date.
-const versionPath = (tier: ModelTier) => uploadedModelPath(tier).replace(/\.onnx$/, '.json');
+const versionPath = (id: ModelId) => uploadedModelPath(id).replace(/\.onnx$/, '.json');
 
 /** The installed version: the downloaded one, `MODEL_IMPORTED` for a file dropped by hand, null without a model. */
-export const installedModelVersion = (tier: ModelTier = selectedTier()) => {
-  if (!existsSync(modelPath(tier))) return null;
+export const installedModelVersion = (id: ModelId = selectedModel()) => {
+  if (!existsSync(modelPath(id))) return null;
   try {
-    return (JSON.parse(readFileSync(versionPath(tier), 'utf8')) as { version: string }).version;
+    return (JSON.parse(readFileSync(versionPath(id), 'utf8')) as { version: string }).version;
   } catch {
     return MODEL_IMPORTED;
   }
 };
 
-export const recordModelVersion = (tier: ModelTier, version: string | null) => {
-  if (version) writeFileSync(versionPath(tier), JSON.stringify({ version }));
-  else rmSync(versionPath(tier), { force: true });
+export const recordModelVersion = (id: ModelId, version: string | null) => {
+  if (version) writeFileSync(versionPath(id), JSON.stringify({ version }));
+  else rmSync(versionPath(id), { force: true });
 };
 
 /** The state of every published model, for the administration. */
 export const modelState = (t: Translate = translator()): ModelState => ({
-  selected: selectedTier(),
-  models: MODEL_CATALOG.map(({ tier, name, size, version }) => {
-    const installed = installedModelVersion(tier);
-    return { tier, name, size, installed, upToDate: installed === version, removable: !removalBlocker(tier) };
+  selected: selectedModel(),
+  recommended: recommendedRegion(),
+  models: MODEL_CATALOG.map(({ id, region, tier, name, size, version }) => {
+    const installed = installedModelVersion(id);
+    return { id, region, tier, name, size, installed, upToDate: installed === version, removable: !removalBlocker(id) };
   }),
   download: modelDownload(t),
 });
 
-const installedCount = () => MODEL_CATALOG.filter(({ tier }) => installedModelVersion(tier)).length;
+const installedCount = () => MODEL_CATALOG.filter(({ id }) => installedModelVersion(id)).length;
 
 /** Why a model cannot be uninstalled (the translation key of the reason), undefined when it can. */
-export const removalBlocker = (tier: ModelTier) => {
-  if (!modelSpec(tier)) return 'errors.modelUnknown';
-  if (!installedModelVersion(tier)) return 'errors.modelNotInstalled';
+export const removalBlocker = (id: ModelId) => {
+  if (!modelSpec(id)) return 'errors.modelUnknown';
+  if (!installedModelVersion(id)) return 'errors.modelNotInstalled';
   // A file kept elsewhere (OIZO_MODEL_PATH, shipped with the image) is not ours to delete.
-  if (!existsSync(uploadedModelPath(tier))) return 'errors.modelNotRemovable';
-  if (tier === selectedTier()) return 'errors.modelActive';
+  if (!existsSync(uploadedModelPath(id))) return 'errors.modelNotRemovable';
+  if (id === selectedModel()) return 'errors.modelActive';
   if (installedCount() <= 1) return 'errors.modelLast';
-  if (download.status === 'downloading' && download.tier === tier) return 'errors.modelDownloading';
+  if (download.status === 'downloading' && download.model === id) return 'errors.modelDownloading';
   return undefined;
 };
 
 /** Deletes an installed model and its recorded version; the chosen one and the last installed one are kept. */
-export const uninstallModel = (tier: ModelTier) => {
-  const blocker = removalBlocker(tier);
+export const uninstallModel = (id: ModelId) => {
+  const blocker = removalBlocker(id);
   if (blocker) throw new TranslatedError(blocker);
-  rmSync(uploadedModelPath(tier), { force: true });
-  recordModelVersion(tier, null);
+  rmSync(uploadedModelPath(id), { force: true });
+  recordModelVersion(id, null);
   resetModel();
 };
 
 /** Starts the download in the background; the administration follows its progress. One at a time. */
-export const startModelDownload = (tier: ModelTier = selectedTier()) => {
-  const spec = modelSpec(tier);
+export const startModelDownload = (id: ModelId = selectedModel()) => {
+  const spec = modelSpec(id);
   if (!spec || download.status === 'downloading') return;
-  download = { status: 'downloading', tier, received: 0, total: spec.size };
-  downloadModel(tier).then(
-    () => (download = { status: 'idle' }),
-    (error: unknown) => (download = { status: 'failed', tier, error }),
+  setDownload({ status: 'downloading', model: id, received: 0, total: spec.size });
+  downloadModel(id).then(
+    () => setDownload({ status: 'idle' }),
+    (error: unknown) => setDownload({ status: 'failed', model: id, error }),
   );
 };
 
-const downloadModel = async (tier: ModelTier) => {
-  const spec = modelSpec(tier)!;
-  const target = uploadedModelPath(tier);
+const downloadModel = async (id: ModelId) => {
+  const spec = modelSpec(id)!;
+  const target = uploadedModelPath(id);
   const temporary = `${target}.download`;
   mkdirSync(dirname(target), { recursive: true });
 
@@ -100,23 +110,28 @@ const downloadModel = async (tier: ModelTier) => {
     if (!response.ok || !response.body) throw new TranslatedError('errors.modelServer', { status: response.status });
 
     const hash = createHash('sha256');
+    let said = Date.now();
     const progress = new Transform({
       transform(chunk: Buffer, _encoding, callback) {
         hash.update(chunk);
         if (download.status === 'downloading') download.received += chunk.length;
+        if (Date.now() - said >= PROGRESS_EVENT_MS) {
+          said = Date.now();
+          modelChanged();
+        }
         callback(null, chunk);
       },
     });
     await pipeline(Readable.fromWeb(response.body as ReadableStream), progress, createWriteStream(temporary));
 
     if (hash.digest('hex') !== spec.sha256) throw new TranslatedError('errors.modelChecksum');
-    await checkModel(temporary, species.length, spec.input);
+    await checkModel(temporary, modelClasses(spec.region).length, spec.input);
   } catch (error) {
     rmSync(temporary, { force: true });
     throw error;
   }
 
   renameSync(temporary, target);
-  recordModelVersion(tier, spec.version);
+  recordModelVersion(id, spec.version);
   resetModel();
 };

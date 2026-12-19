@@ -20,8 +20,8 @@ describe('traducteur du serveur', () => {
   });
 
   it('remplace les paramètres', () => {
-    expect(translator('fr')('notifications.messages.newSpecies.title', { species: 'Pie bavarde' })).toBe(
-      'Nouvelle espèce : Pie bavarde',
+    expect(translator('fr')('notifications.messages.newSpecies.body', { site: 'Mangeoire', time: '14:32' })).toBe(
+      'Nouvelle espèce sur Mangeoire ! Première visite à 14:32.',
     );
   });
 

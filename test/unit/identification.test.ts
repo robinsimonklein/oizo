@@ -1,6 +1,5 @@
 import sharp from 'sharp';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import species from '../../server/database/species.json';
 import { detectionTable, speciesTable } from '../../server/database/schema';
 import { classifyBird } from '../../server/utils/classifier';
 import { eq } from 'drizzle-orm';
@@ -8,13 +7,14 @@ import { resetRecordingShifts } from '../../server/utils/crop';
 import { useDrizzle } from '../../server/utils/drizzle';
 import { identifyPending } from '../../server/utils/identification';
 import { ingestDetection } from '../../server/utils/ingest';
+import type { Prediction } from '../../server/utils/prediction';
 import { resetSettingsCache, saveSettings } from '../../server/utils/settings';
-import { classOf, detection, emptyDatabase, visits } from '../helpers';
+import { detection, emptyDatabase, englishOf, visits } from '../helpers';
 
 vi.mock('../../server/utils/classifier', () => ({ classifyBird: vi.fn() }));
 
 // The image returned by the fake Frigate contains the detection's identifier: the fake model finds its way from it.
-const predictions = new Map<string, { index: number; score: number }>();
+const predictions = new Map<string, Prediction>();
 const subLabels: { url: string; body: unknown }[] = [];
 let snapshotStatus = 200;
 // Events whose images Frigate no longer has.
@@ -30,7 +30,7 @@ const fakeFrigate = vi.fn(async (input: URL, init?: RequestInit) => {
 });
 
 const predict = (id: string, frenchName: string, score: number) =>
-  predictions.set(id, { index: classOf(frenchName), score });
+  predictions.set(id, { species: englishOf(frenchName), score });
 
 const stored = () => useDrizzle().select().from(detectionTable).all();
 
@@ -118,7 +118,7 @@ describe('identification', () => {
     // The fake model tells the birds apart by the dominant color of what it is shown.
     vi.mocked(classifyBird).mockImplementation(async image => {
       const { dominant } = await sharp(image).stats();
-      return [{ index: classOf(dominant.b > dominant.r ? 'Mésange bleue' : 'Mésange charbonnière'), score: 0.9 }];
+      return [{ species: englishOf(dominant.b > dominant.r ? 'Mésange bleue' : 'Mésange charbonnière'), score: 0.9 }];
     });
 
     ingestDetection(detection('bleu', 0, 30));
@@ -171,7 +171,7 @@ describe('identification', () => {
     const sizes: number[] = [];
     vi.mocked(classifyBird).mockImplementation(async picture => {
       sizes.push((await sharp(picture).metadata()).width!);
-      return [{ index: classOf('Mésange bleue'), score: 0.9 }];
+      return [{ species: englishOf('Mésange bleue'), score: 0.9 }];
     });
 
     ingestDetection(detection('a', 0, 2));
@@ -198,6 +198,63 @@ describe('identification', () => {
     expect(requested).toContain('/api/events/c/snapshot-clean.png');
   });
 
+  it('ne recadre pas sur un enregistrement d’où l’oiseau est parti, même quand le décor y est le même', async () => {
+    // Sky and grass, and a bird as bright as the grass: in grey, a frame without it is almost the same.
+    const image = (scale: number, bird: boolean) =>
+      sharp({ create: { width: 640 * scale, height: 360 * scale, channels: 3, background: '#2e6b2e' } })
+        .composite([
+          {
+            input: { create: { width: 640 * scale, height: 180 * scale, channels: 3, background: '#d8dde2' } },
+            left: 0,
+            top: 0,
+          },
+          ...(bird
+            ? [
+                {
+                  input: { create: { width: 40 * scale, height: 30 * scale, channels: 3, background: '#7d4428' } },
+                  left: 110 * scale,
+                  top: 185 * scale,
+                },
+              ]
+            : []),
+        ])
+        .jpeg()
+        .toBuffer();
+    const [clean, empty] = await Promise.all([image(1, true), image(2, false)]);
+    const box = [100 / 640, 160 / 360, 60 / 640, 60 / 360];
+    const requested: string[] = [];
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (input: URL, init?: RequestInit) => {
+        if (init?.method === 'POST') return new Response('{}');
+        const path = input.pathname + input.search;
+        requested.push(path);
+        if (path === '/api/events/a') return Response.json({ data: { box, snapshot_frame_time: 1_765_000_000.5 } });
+        // The bird has flown off in every frame of the recording.
+        if (path.startsWith('/api/mangeoire/recordings/')) return new Response(new Uint8Array(empty));
+        if (path.endsWith('snapshot-clean.webp')) return new Response(new Uint8Array(clean));
+        return new Response('', { status: 404 });
+      }),
+    );
+    const sizes: number[] = [];
+    vi.mocked(classifyBird).mockImplementation(async picture => {
+      sizes.push((await sharp(picture).metadata()).width!);
+      return [{ species: englishOf('Mésange bleue'), score: 0.9 }];
+    });
+
+    ingestDetection(detection('a', 0, 2));
+    await identifyPending();
+    // Every half second, then the quarters between them, then the clean snapshot, at its own resolution.
+    expect(requested.filter(path => path.includes('/recordings/'))).toEqual([
+      '/api/mangeoire/recordings/1765000000.5/snapshot.jpg',
+      '/api/mangeoire/recordings/1765000000/snapshot.jpg',
+      '/api/mangeoire/recordings/1764999999.5/snapshot.jpg',
+      '/api/mangeoire/recordings/1765000000.25/snapshot.jpg',
+      '/api/mangeoire/recordings/1764999999.75/snapshot.jpg',
+    ]);
+    expect(sizes[0]).toBe(Math.round(60 * 1.3));
+  });
+
   it('ne retient pas une espèce sous le seuil de 40 %', async () => {
     ingestDetection(detection('a', 0, 10));
     predict('a', 'Pie bavarde', 0.39);
@@ -211,10 +268,10 @@ describe('identification', () => {
   it('garde les meilleures propositions du modèle, même sous le seuil', async () => {
     ingestDetection(detection('a', 0, 10));
     vi.mocked(classifyBird).mockResolvedValueOnce([
-      { index: classOf('Pie bavarde'), score: 0.35 },
-      { index: classOf('Geai des chênes'), score: 0.3 },
-      { index: species.findIndex(label => label.en === 'Unknown'), score: 0.2 },
-      { index: classOf('Corneille noire'), score: 0.01 },
+      { species: englishOf('Pie bavarde'), score: 0.35 },
+      { species: englishOf('Geai des chênes'), score: 0.3 },
+      { species: null, score: 0.2 },
+      { species: englishOf('Corneille noire'), score: 0.01 },
     ]);
     await identifyPending();
 
@@ -231,7 +288,7 @@ describe('identification', () => {
 
   it('ignore la classe « Unknown » du modèle', async () => {
     ingestDetection(detection('a', 0, 10));
-    predictions.set('a', { index: species.findIndex(label => label.en === 'Unknown'), score: 0.99 });
+    predictions.set('a', { species: null, score: 0.99 });
     await identifyPending();
 
     expect(await visits()).toMatchObject([{ species: [] }]);

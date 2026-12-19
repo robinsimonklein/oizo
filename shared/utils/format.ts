@@ -18,7 +18,15 @@ const preciseTimeFormat = memo(
 );
 const dayFormat = memo(intl => new Intl.DateTimeFormat(intl, { weekday: 'long', day: 'numeric', month: 'long' }));
 const shortDayFormat = memo(intl => new Intl.DateTimeFormat(intl, { day: 'numeric', month: 'short' }));
-const weekdayFormat = memo(intl => new Intl.DateTimeFormat(intl, { weekday: 'short' }));
+const monthFormat = memo(intl => new Intl.DateTimeFormat(intl, { month: 'long' }));
+const dayMonthFormat = memo(intl => new Intl.DateTimeFormat(intl, { day: 'numeric', month: 'long' }));
+const dayYearFormat = memo(
+  intl => new Intl.DateTimeFormat(intl, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }),
+);
+const dayMonthYearFormat = memo(
+  intl => new Intl.DateTimeFormat(intl, { day: 'numeric', month: 'long', year: 'numeric' }),
+);
+const shortMonthFormat = memo(intl => new Intl.DateTimeFormat(intl, { month: 'short' }));
 const relativeFormat = memo(intl => new Intl.RelativeTimeFormat(intl, { numeric: 'auto' }));
 const collator = memo(intl => new Intl.Collator(intl, { sensitivity: 'base' }));
 
@@ -50,19 +58,40 @@ export const describeDay = (locale: Locale, date: string | Date, now = new Date(
 export const formatDay = (locale: Locale, date: string | Date, now = new Date()) =>
   capitalize(describeDay(locale, date, now).text);
 
+/**
+ * A day said for good, never relative to today: "Monday 7 December", or "7 December" without `weekday`, with the year
+ * when it is not this one. For a text read long after it is written, such as a link's preview.
+ */
+export const formatDate = (
+  locale: Locale,
+  date: string | Date,
+  { weekday = true, now = new Date() }: { weekday?: boolean; now?: Date } = {},
+) => {
+  const day = new Date(date);
+  const sameYear = day.getFullYear() === now.getFullYear();
+  const format = weekday ? (sameYear ? dayFormat : dayYearFormat) : sameYear ? dayMonthFormat : dayMonthYearFormat;
+  return capitalize(format(locale).format(day));
+};
+
 /** A day in a sentence: "yesterday", or "on Monday 7 December" ("le lundi 7 décembre"). */
 export const formatDayInSentence = (locale: Locale, t: Translate, date: string | Date, now = new Date()) => {
   const { relative, text } = describeDay(locale, date, now);
   return relative ? text : t('format.onDay', { day: text });
 };
 
+/** "December", "décembre": a month in a sentence. */
+export const formatMonth = (locale: Locale, date: string | Date) => monthFormat(locale).format(new Date(date));
+
 /** "8 Dec", "8 déc.". */
 export const formatShortDay = (locale: Locale, date: string | Date) => shortDayFormat(locale).format(new Date(date));
 
-/** Short weekday names, Monday first. */
-export const weekdayNames = (locale: Locale) =>
-  // 1 January 2024 was a Monday.
-  Array.from({ length: 7 }, (_, index) => capitalize(weekdayFormat(locale).format(new Date(2024, 0, 1 + index))));
+/** "8 – 14 December", "8–14 décembre": the days of a period, the month said once when they share it. */
+export const formatDayRange = (locale: Locale, from: string | Date, to: string | Date) =>
+  dayMonthFormat(locale).formatRange(new Date(from), new Date(to));
+
+/** Short month names, January first. */
+export const monthNames = (locale: Locale) =>
+  Array.from({ length: 12 }, (_, month) => capitalize(shortMonthFormat(locale).format(new Date(2024, month, 15))));
 
 const unitFormats = new Map<string, Intl.NumberFormat>();
 const unit = (locale: Locale, name: Intl.NumberFormatOptions['unit'], options: Intl.NumberFormatOptions = {}) => {

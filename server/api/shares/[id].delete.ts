@@ -1,4 +1,4 @@
-import { defineHandler, getRouterParam } from 'nitro/h3';
+import { defineHandler } from 'nitro/h3';
 import { ADMIN_ROLE } from '../../../shared/utils/account';
 import { deleteShare, findShareById } from '../../utils/share';
 
@@ -6,7 +6,7 @@ import { deleteShare, findShareById } from '../../utils/share';
 export default defineHandler(async event => {
   const session = await requireSession(event);
 
-  const share = await findShareById(Number(getRouterParam(event, 'id')) || 0);
+  const share = await findShareById(await routeId(event));
   if (!share) throw httpError(event, 404, 'errors.shareNotFound');
   if (share.siteId !== null && session.user.role !== ADMIN_ROLE) throw httpError(event, 403, 'errors.adminOnly');
 

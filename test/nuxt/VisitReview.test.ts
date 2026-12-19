@@ -72,7 +72,7 @@ describe('visit review', () => {
     // Each bird shown, to tell them apart.
     expect(review.findAll('button[aria-label="Play from this bird’s arrival"]')).toHaveLength(2);
     // The picture of the species, taken here.
-    expect(review.find('img[src="/api/detections/reference/crop.jpg"]').exists()).toBe(true);
+    expect(review.find('img[src="/api/detections/reference/crop.jpg?w=640&f=webp"]').exists()).toBe(true);
     // Alone to review: nothing to go through.
     expect(review.find('nav').exists()).toBe(false);
   });
@@ -96,8 +96,8 @@ describe('visit review', () => {
     await second.trigger('click');
     expect(second.attributes('aria-pressed')).toBe('true');
     expect(review.text()).toContain('This bird alone');
-    // The second blue tit arrives 12 s into the visit.
-    expect(review.emitted('play')).toEqual([[14]]);
+    // The second blue tit arrives 12 s into the visit, 14 s into its video: played from 2 s before.
+    expect(review.emitted('play')).toEqual([[12]]);
 
     await review
       .findAll('button')
@@ -112,8 +112,8 @@ describe('visit review', () => {
   it('plays the video from the bird shown', async () => {
     const review = await mount();
     await review.find('button[aria-label="Play from this bird’s arrival"]').trigger('click');
-    // The first blue tit arrives with the visit: 2 s into its video.
-    expect(review.emitted('play')).toEqual([[2]]);
+    // The first blue tit arrives with the visit, 2 s into its video: played from 2 s before, its very start.
+    expect(review.emitted('play')).toEqual([[0]]);
   });
 
   it('only asks to name the birds the model could not name', async () => {

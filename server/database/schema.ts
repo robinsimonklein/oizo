@@ -77,7 +77,7 @@ export const verificationTable = snakeCase.table(
   t => [index('verification_identifier_idx').on(t.identifier)],
 );
 
-// The species the model can recognize, filled at startup from `species.json`.
+// The species the models can recognize, of every region, filled at startup from `species.json`.
 export const speciesTable = snakeCase.table('species', {
   id: integer().primaryKey({ autoIncrement: true }),
   // Name of the class in the model.
@@ -126,6 +126,13 @@ export const siteTable = snakeCase.table('site', {
   // Last local species list obtained from GBIF. Empty: no region is assumed and every species of the model is allowed.
   speciesFetchedAt: integer({ mode: 'timestamp_ms' }),
   createdAt: integer({ mode: 'timestamp_ms' }).notNull(),
+  // Automatic gap between two visits, computed from the site's own detections (`visit-gap.ts`). Empty: too few
+  // detections, or no clear valley between the short and the long absences.
+  visitGapSeconds: integer(),
+  visitGapComputedAt: integer({ mode: 'timestamp_ms' }),
+  // Bird observations in GBIF around the site for each month, January first: what a species' own counts are measured
+  // against to say how common it is at a time of year. Empty until GBIF has answered.
+  monthTotals: text({ mode: 'json' }).$type<number[]>(),
 });
 
 // The species that can be seen on a site: observed nearby according to GBIF, or chosen by hand.
@@ -142,6 +149,8 @@ export const siteSpeciesTable = snakeCase.table(
     occurrences: integer().notNull().default(0),
     // Choice made by hand, which takes precedence over GBIF.
     choice: text({ enum: ['include', 'exclude'] }),
+    // The same observations month by month, January first (see `site.monthTotals`).
+    months: text({ mode: 'json' }).$type<number[]>(),
   },
   t => [primaryKey({ columns: [t.siteId, t.speciesId] })],
 );
@@ -257,6 +266,9 @@ export const visitTable = snakeCase.table(
     clipStartedAt: integer({ mode: 'timestamp_ms' }),
     clipEndedAt: integer({ mode: 'timestamp_ms' }),
     clipAttempts: integer().notNull().default(0),
+    // The Frigate recordings the copied video joins end to end (in milliseconds), asked once as it is copied: its
+    // page then knows where the gaps are without waiting for Frigate, even after Frigate has purged them.
+    clipRecordings: text({ mode: 'json' }).$type<{ start: number; end: number }[]>(),
   },
   t => [index('visit_site_id_started_at_idx').on(t.siteId, t.startedAt)],
 );
@@ -324,6 +336,9 @@ export const detectionTable = snakeCase.table(
     // The last frame the bird was detected on (MQTT only): Frigate ends a detection only after missing the bird on
     // several frames, so `endedAt` comes seconds after it left.
     lastSeenAt: integer({ mode: 'timestamp_ms' }),
+    // How good its crop is as a portrait of its species (`server/utils/photo-score.ts`), higher is better: measured once
+    // the crop is copied. Empty while it is not.
+    photoScore: real(),
   },
   t => [index('detection_visit_id_idx').on(t.visitId)],
 );
@@ -418,6 +433,8 @@ export const notificationTable = snakeCase.table(
     // Empty while the notification waits (quiet hours, cap reached, no subscribed device).
     sentAt: integer({ mode: 'timestamp_ms' }),
     readAt: integer({ mode: 'timestamp_ms' }),
+    // Photo shown where the device can (not on iOS), relative to the application: a detection of the visit.
+    image: text(),
   },
   t => [index('notification_user_id_created_at_idx').on(t.userId, t.createdAt), unique().on(t.userId, t.key)],
 );

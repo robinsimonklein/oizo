@@ -1,7 +1,12 @@
 import { parseJSON } from 'better-auth/client';
 
-// Session without its `token`: it is serialized in the HTML, while its cookie is `httpOnly`.
+// Session without its `token`: it is serialized in the HTML, and kept on the device, while its cookie is `httpOnly`.
 type UserSession = { user: AuthSession['user']; session: Omit<AuthSession['session'], 'token'> };
+
+/** Where the device keeps the account it is signed in with, to open the application without waiting for the server. */
+const STORAGE_KEY = 'oizo:session';
+/** The server's answer about a session kept on the device, while it is awaited (`plugins/auth.ts`). */
+let confirming: Promise<unknown> = Promise.resolve();
 
 export const useUserSession = () => {
   const session = useState<UserSession | null>('auth:session', () => null);
@@ -45,5 +50,44 @@ export const useUserSession = () => {
     await navigateTo('/login');
   };
 
-  return { user, loggedIn, isAdmin, fetchSession, patchUser, signOut };
+  /**
+   * In the browser, the session kept on the device, if any, until the server confirms it (`plugins/auth.ts`). It holds
+   * no secret: only what the pages show of the account, the cookie stays the proof.
+   */
+  const restoreSession = () => {
+    try {
+      const kept = localStorage.getItem(STORAGE_KEY);
+      if (kept) session.value = parseJSON<UserSession>(kept);
+    } catch {
+      localStorage.removeItem(STORAGE_KEY);
+    }
+    return loggedIn.value;
+  };
+
+  /** Asks the server about the session kept on the device; `confirmed` waits for its answer. */
+  const confirmSession = () => (confirming = fetchSession().catch(() => {}));
+  /** Settled once the server has answered about the session kept on the device, if it was asked. */
+  const confirmed = () => confirming;
+
+  /** Keeps the session on the device as it changes: signed in, account changed, signed out. */
+  const keepSession = () =>
+    watch(
+      session,
+      value =>
+        value ? localStorage.setItem(STORAGE_KEY, JSON.stringify(value)) : localStorage.removeItem(STORAGE_KEY),
+      { deep: true },
+    );
+
+  return {
+    user,
+    loggedIn,
+    isAdmin,
+    fetchSession,
+    patchUser,
+    signOut,
+    restoreSession,
+    confirmSession,
+    confirmed,
+    keepSession,
+  };
 };

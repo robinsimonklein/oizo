@@ -2,7 +2,7 @@
   <UDashboardPanel id="settings-sites">
     <template #header>
       <AppNavbar :title="t('settings.sites.title')" back="/settings">
-        <UButton :label="t('common.add')" icon="i-lucide-plus" @click="edit()" />
+        <UButton :label="t('common.add')" icon="i-ph-plus" @click="edit()" />
       </AppNavbar>
     </template>
 
@@ -12,7 +12,7 @@
 
         <ul v-else class="divide-default border-default divide-y rounded-lg border">
           <li v-for="site in sites" :key="site.id" class="flex items-center gap-3 px-4 py-3">
-            <UIcon :name="site.type === 'nestbox' ? 'i-lucide-house' : 'i-lucide-bird'" class="text-muted size-5" />
+            <UIcon :name="site.type === 'nestbox' ? 'i-ph-house' : 'i-ph-bird'" class="text-muted size-5" />
             <div class="min-w-0 grow">
               <p class="text-highlighted">{{ site.name }}</p>
               <p class="text-muted text-sm">
@@ -24,29 +24,29 @@
                 }}
               </p>
               <p v-if="site.weatherStation" class="text-muted flex items-center gap-1.5 text-sm">
-                <UIcon name="i-lucide-thermometer-sun" class="size-4" />
+                <UIcon name="i-ph-thermometer-hot" class="size-4" />
                 {{ site.weatherStation.name }} ({{ weatherSourceLabel(site.weatherStation.provider) }})
                 <UTooltip v-if="site.weatherStation.lastError" :text="site.weatherStation.lastError">
-                  <UIcon name="i-lucide-circle-alert" class="text-error size-4" />
+                  <UIcon name="i-ph-warning-circle" class="text-error size-4" />
                 </UTooltip>
               </p>
             </div>
             <UButton
-              icon="i-lucide-share-2"
+              icon="i-ph-share-network"
               color="neutral"
               variant="ghost"
               :aria-label="t('share.siteTitle', { name: site.name })"
               @click="sharingSiteId = site.id"
             />
             <UButton
-              icon="i-lucide-feather"
+              icon="i-ph-feather"
               color="neutral"
               variant="ghost"
               :aria-label="t('settings.sites.speciesOf', { name: site.name })"
               @click="speciesSiteId = site.id"
             />
             <UButton
-              icon="i-lucide-pencil"
+              icon="i-ph-pencil-simple"
               color="neutral"
               variant="ghost"
               :aria-label="t('settings.sites.edit', { name: site.name })"
@@ -54,7 +54,7 @@
             />
             <UButton
               v-if="!site.cameras.length && !site.visits"
-              icon="i-lucide-trash-2"
+              icon="i-ph-trash"
               color="error"
               variant="ghost"
               :aria-label="t('settings.sites.delete', { name: site.name })"
@@ -70,7 +70,7 @@
           <UAlert v-if="frigate && !frigate.ok" color="warning" variant="subtle" :title="frigate.error" />
           <ul class="divide-default border-default divide-y rounded-lg border">
             <li v-for="camera in cameras" :key="camera.frigateName" class="flex items-center gap-3 px-4 py-3">
-              <UIcon name="i-lucide-cctv" class="text-muted size-5" />
+              <UIcon name="i-ph-security-camera" class="text-muted size-5" />
               <span class="grow font-mono text-sm">{{ camera.frigateName }}</span>
               <UBadge
                 v-if="!camera.inFrigate"
@@ -109,7 +109,11 @@
             <fieldset class="space-y-2">
               <legend class="text-default text-sm font-medium">{{ t('settings.sites.position') }}</legend>
               <p class="text-muted text-sm">{{ t('settings.sites.positionHint') }}</p>
-              <SitePositionFields v-model:latitude="editing.latitude" v-model:longitude="editing.longitude" />
+              <SitePositionFields
+                v-model:latitude="editing.latitude"
+                v-model:longitude="editing.longitude"
+                :others="otherPlaced"
+              />
             </fieldset>
             <UFormField
               :label="t('settings.sites.weatherStation')"
@@ -228,6 +232,7 @@ const {
 } = useFetch<WeatherStationChoice[]>('/api/weather-stations', { immediate: false, server: false, default: () => [] });
 const stationKey = (station: { provider: string; id: string }) => `${station.provider}:${station.id}`;
 const editingSite = computed(() => sites.value.find(site => site.id === editing.id));
+const otherPlaced = computed(() => placedSites(sites.value.filter(site => site.id !== editing.id)));
 const editingStation = computed(() =>
   editingSite.value?.weatherStation && stationKey(editingSite.value.weatherStation) === editing.station
     ? editingSite.value.weatherStation

@@ -1,5 +1,4 @@
-import { defineHandler, HTTPError, readBody } from 'nitro/h3';
-import { z } from 'zod';
+import { defineHandler, readValidatedBody } from 'nitro/h3';
 import { subscriptionSchema } from '../../../shared/utils/notification';
 import { pushSubscriptionTable } from '../../database/schema';
 
@@ -9,10 +8,9 @@ import { pushSubscriptionTable } from '../../database/schema';
  */
 export default defineHandler(async event => {
   const { user, session } = await requireSession(event);
-  const parsed = subscriptionSchema.safeParse(await readBody(event));
-  if (!parsed.success) throw new HTTPError({ status: 400, message: z.prettifyError(parsed.error) });
+  const parsed = await readValidatedBody(event, subscriptionSchema);
 
-  const { endpoint, keys } = parsed.data;
+  const { endpoint, keys } = parsed;
   const set = { userId: user.id, sessionId: session.id, p256dh: keys.p256dh, auth: keys.auth };
   useDrizzle()
     .insert(pushSubscriptionTable)

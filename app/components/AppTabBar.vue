@@ -1,7 +1,7 @@
 <template>
   <nav
     :aria-label="t('nav.main')"
-    class="border-default bg-default grid shrink-0 border-t pb-[env(safe-area-inset-bottom)] md:hidden"
+    class="border-default bg-default grid shrink-0 grid border-t pb-[env(safe-area-inset-bottom)] md:hidden"
     :style="{ gridTemplateColumns: `repeat(${items.length}, minmax(0, 1fr))` }"
   >
     <ULink
@@ -12,7 +12,7 @@
       active-class="text-highlighted"
       inactive-class="text-dimmed"
     >
-      <UIcon :name="item.icon" class="size-5" />
+      <UIcon :name="isNavActive(item.to, route.path) ? item.activeIcon : item.icon" class="size-5" />
       <span class="max-w-full truncate px-0.5">{{ t(`nav.${item.key}`) }}</span>
     </ULink>
   </nav>
@@ -20,7 +20,7 @@
 
 <script setup lang="ts">
 const t = useTranslate();
+const route = useRoute();
 const { isAdmin } = useUserSession();
-
 const items = computed(() => navItemsFor(isAdmin.value));
 </script>

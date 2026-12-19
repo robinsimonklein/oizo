@@ -13,10 +13,6 @@ export type StatsVisit = {
   birds: number;
 };
 
-/** The keys a visit counts in, for the stacked charts: one per species, `other` beyond the colored ones or without. */
-const keysOf = ({ species }: StatsVisit, colored: Map<number, string>) =>
-  species.length ? [...new Set(species.map(({ id }) => keyOf(id, colored)))] : ['other'];
-
 /** Does a species appear in a visit? */
 const has = (visit: StatsVisit, speciesId: number) => visit.species.some(({ id }) => id === speciesId);
 
@@ -40,34 +36,95 @@ export const OTHER_COLOR = 'var(--species-other)';
 export const speciesColors = (speciesIds: number[]) =>
   new Map(speciesIds.slice(0, SPECIES_COLORS.length).map((id, index) => [id, SPECIES_COLORS[index]!]));
 
-/** Key of a species in the rows of the stacked charts; `other` for the rest. */
-const keyOf = (speciesId: number | null, colored: Map<number, string>) =>
-  speciesId !== null && colored.has(speciesId) ? `s${speciesId}` : 'other';
+/** The species a visit is drawn as in the charts: the one with the most birds; null without any. */
+export const mainSpecies = ({ species }: Pick<StatsVisit, 'species'>) =>
+  species.reduce<{ id: number; birds: number } | null>(
+    (main, item) => (item.birds > (main?.birds ?? 0) ? item : main),
+    null,
+  )?.id ?? null;
 
-const countInto = (row: Record<string, number | string>, key: string) => {
-  row[key] = ((row[key] as number | undefined) ?? 0) + 1;
-};
+/** Some visits for a stacked bar: by main species, the colored ones in their order, then all the others (`null`). */
+export type StackedVisits = { visits: number; parts: { id: number | null; visits: number }[] };
 
-/** Visits per day, split between the colored species and the others. */
-export const stackedPerDay = (visits: StatsVisit[], from: Date, colored: Map<number, string>, now = new Date()) => {
-  const rows = visitsPerDay([], from, now).map(({ date }) => ({
-    date,
-    row: { day: date.toDateString() } as Record<string, number | string>,
-  }));
-  const byDay = new Map(rows.map(({ date, row }) => [date.toDateString(), row]));
+const stackOf = (visits: StatsVisit[], colored: Map<number, string>): StackedVisits => {
+  const counts = new Map<number | null, number>();
   for (const visit of visits) {
-    const row = byDay.get(new Date(visit.startedAt).toDateString());
-    if (row) for (const key of keysOf(visit, colored)) countInto(row, key);
+    const id = mainSpecies(visit);
+    const key = id !== null && colored.has(id) ? id : null;
+    counts.set(key, (counts.get(key) ?? 0) + 1);
   }
-  return rows;
+  return {
+    visits: visits.length,
+    parts: [...colored.keys(), null].flatMap(id => (counts.has(id) ? [{ id, visits: counts.get(id)! }] : [])),
+  };
 };
 
-/** Visits per arrival hour (24 rows), split between the colored species and the others. */
-export const stackedPerHour = (visits: StatsVisit[], colored: Map<number, string>) => {
-  const rows = Array.from({ length: 24 }, (_, hour) => ({ hour }) as Record<string, number | string>);
-  for (const visit of visits)
-    for (const key of keysOf(visit, colored)) countInto(rows[new Date(visit.startedAt).getHours()]!, key);
-  return rows;
+const groupBy = <Key>(visits: StatsVisit[], keyOf: (_visit: StatsVisit) => Key) => {
+  const groups = new Map<Key, StatsVisit[]>();
+  for (const visit of visits) {
+    const key = keyOf(visit);
+    const group = groups.get(key);
+    if (group) group.push(visit);
+    else groups.set(key, [visit]);
+  }
+  return groups;
+};
+
+/**
+ * Every day from `from` to today, days without visits included: its visits stacked by main species, and the number of
+ * different species seen.
+ */
+export const periodDays = (visits: StatsVisit[], from: Date, colored: Map<number, string>, now = new Date()) => {
+  const byDay = groupBy(visits, visit => new Date(visit.startedAt).toDateString());
+  return visitsPerDay([], from, now).map(({ date }) => {
+    const own = byDay.get(date.toDateString()) ?? [];
+    return {
+      date,
+      ...stackOf(own, colored),
+      species: new Set(own.flatMap(visit => visit.species.map(({ id }) => id))).size,
+    };
+  });
+};
+
+/** The 24 clock hours (index = hour): the visits that arrived in each, stacked by main species. */
+export const periodHours = (visits: StatsVisit[], colored: Map<number, string>) => {
+  const byHour = groupBy(visits, visit => new Date(visit.startedAt).getHours());
+  return Array.from({ length: 24 }, (_, hour) => stackOf(byHour.get(hour) ?? [], colored));
+};
+
+/** A time of day in hours after midnight, local time: 8.5 for 08:30. */
+const hoursOf = (at: Date) => at.getHours() + at.getMinutes() / 60;
+
+/**
+ * Sunrise and sunset at a position over a period, in hours after midnight (local time), averaged over its days; null
+ * where the sun neither rises nor sets.
+ */
+export const periodSun = (from: Date, to: Date, latitude: number, longitude: number) => {
+  const days: { sunrise: number; sunset: number }[] = [];
+  for (const date = new Date(from); date <= to; date.setDate(date.getDate() + 1)) {
+    const sun = sunDay(date, latitude, longitude);
+    if (sun) days.push({ sunrise: hoursOf(sun.sunrise), sunset: hoursOf(sun.sunset) });
+  }
+  if (!days.length) return null;
+  const mean = (values: number[]) => values.reduce((sum, value) => sum + value, 0) / values.length;
+  return { sunrise: mean(days.map(day => day.sunrise)), sunset: mean(days.map(day => day.sunset)) };
+};
+
+/**
+ * The clock hours worth drawing, `from` included and `to` excluded: an hour before the first arrival (or sunrise) to an
+ * hour after the last one (or sunset), widened around them to `least` hours. The whole day without any visit.
+ */
+export const hourRange = (counts: number[], sun: { sunrise: number; sunset: number } | null, least = 0) => {
+  const busy = counts.flatMap((count, hour) => (count ? [hour] : []));
+  if (!busy.length) return { from: 0, to: 24 };
+  const first = Math.min(busy[0]!, ...(sun ? [Math.floor(sun.sunrise)] : []));
+  const last = Math.max(busy.at(-1)!, ...(sun ? [Math.floor(sun.sunset)] : []));
+  const from = Math.max(0, first - 1);
+  const to = Math.min(24, last + 2);
+  const length = Math.min(24, Math.max(least, to - from));
+  // Widened on both sides, then kept within the day.
+  const start = Math.min(Math.max(0, from - Math.floor((length - (to - from)) / 2)), 24 - length);
+  return { from: start, to: start + length };
 };
 
 /** One hour of a site's weather. */
@@ -81,7 +138,15 @@ export type StatsData = {
   weather: StatsWeather[];
   /** The placed sites, for the sun. */
   sites: StatsSite[];
+  /** What GBIF said around the sites about the species, to tell how common they are on a day (`rarityAt`). */
+  sectors: StatsSector[];
 };
+
+/**
+ * Bird observations around a site month by month (January first), and those of each species; a species GBIF never
+ * saw there is missing.
+ */
+export type StatsSector = { siteId: number; totals: number[]; species: Record<number, number[]> };
 
 export type Period = 'week' | 'month' | 'season';
 
@@ -129,14 +194,17 @@ export const visitsPerHour = (visits: StatsVisit[]) => {
   return hours;
 };
 
-/** 7 days (Monday first) × 24 hours. */
-export const weekHourGrid = (visits: { startedAt: string }[]) => {
-  const grid = Array.from({ length: 7 }, () => Array.from({ length: 24 }, () => 0));
+/**
+ * Visits by month and clock hour, January first, only the months with some: birds keep no week, but their day follows
+ * the light, later in winter, earlier in spring. The years add up.
+ */
+export const monthHourGrid = (visits: { startedAt: string }[]) => {
+  const grid = Array.from({ length: 12 }, () => Array.from({ length: 24 }, () => 0));
   for (const { startedAt } of visits) {
     const date = new Date(startedAt);
-    grid[(date.getDay() + 6) % 7]![date.getHours()]!++;
+    grid[date.getMonth()]![date.getHours()]!++;
   }
-  return grid;
+  return grid.flatMap((values, month) => (values.some(Boolean) ? [{ month, values }] : []));
 };
 
 /** Species by number of visits, then by time of presence. */
@@ -158,36 +226,9 @@ export const topSpecies = ({ species, visits }: StatsData) =>
     .filter(item => item.visits)
     .sort((a, b) => b.visits - a.visits || b.presence - a.presence);
 
-/** Number of different species seen each day, days without visits included. */
-export const speciesPerDay = (visits: StatsVisit[], from: Date, now = new Date()) => {
-  const species = new Map<string, Set<number>>();
-  for (const visit of visits) {
-    const day = new Date(visit.startedAt).toDateString();
-    for (const { id } of visit.species) species.set(day, (species.get(day) ?? new Set()).add(id));
-  }
-  return visitsPerDay([], from, now).map(({ date }) => ({ date, value: species.get(date.toDateString())?.size ?? 0 }));
-};
-
 /** For each species, its visits hour by hour (24 counts), in the given order. */
 export const speciesPerHour = (visits: StatsVisit[], speciesIds: number[]) =>
   speciesIds.map(id => visitsPerHour(visits.filter(visit => has(visit, id))));
-
-/**
- * Arrivals: the first visit of each species over the period, from most recent to oldest.
- * `new` flags a species never seen before.
- */
-export const arrivals = ({ species, visits }: StatsData) => {
-  const first = new Map<number, string>();
-  for (const { species, startedAt } of visits) {
-    for (const { id } of species) if (!first.has(id) || startedAt < first.get(id)!) first.set(id, startedAt);
-  }
-  return species
-    .flatMap(({ id, name, firstSeenAt }) => {
-      const at = first.get(id);
-      return at ? [{ id, name, at, new: Date.parse(firstSeenAt) >= Date.parse(at) }] : [];
-    })
-    .sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
-};
 
 /**
  * The most birds present at once on a site: each visit's headcount, all species together. Visits of a site only
@@ -221,6 +262,9 @@ export const maxBirds = (visits: StatsVisit[]) => {
 };
 
 const HOUR = 60 * 60 * 1000;
+
+/** Below this many hours, a kind of weather is too thin a sample to compare with the others. */
+export const FEW_HOURS = 5;
 
 /** Visits per daylight hour for a kind of weather: `key` is a precipitation kind or a temperature band (its index). */
 export type Affluence<Key> = { key: Key; hours: number; visits: number; perHour: number };

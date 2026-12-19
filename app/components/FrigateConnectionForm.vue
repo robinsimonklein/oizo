@@ -25,7 +25,7 @@
         v-if="frigateCheck"
         :color="frigateCheck.ok ? 'success' : 'error'"
         variant="subtle"
-        :icon="frigateCheck.ok ? 'i-lucide-circle-check' : 'i-lucide-circle-alert'"
+        :icon="frigateCheck.ok ? 'i-ph-check-circle' : 'i-ph-warning-circle'"
         :title="frigateCheck.ok ? t('frigate.responds', { version: frigateCheck.version ?? '' }) : frigateCheck.error"
         :description="frigateCheck.ok ? camerasLabel(frigateCheck.cameras) : undefined"
       />

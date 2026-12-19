@@ -1,4 +1,5 @@
 import type { Translate } from './locale';
+import type { VisitRarity } from './species';
 import type { SunMoment } from './sun';
 import type { Weather } from './weather';
 
@@ -22,6 +23,8 @@ export type VisitSpecies = {
   /** Its best image. */
   coverId: string | null;
   coverBox: Box | null;
+  /** How common the species is in the site's sector at the time of the visit (visit page only). */
+  rarity?: VisitRarity | null;
 };
 
 /** A moment of activity on a site: birds of any species, until none has been seen for a while. */
@@ -145,6 +148,24 @@ export const videoPosition = (recordings: Recording[], visitStart: number, at: n
     recordings.reduce((total, { start, end }) => total + Math.max(0, Math.min(end, at) - Math.max(start, from)), 0) /
     1000
   );
+};
+
+/**
+ * The instant shown at a position of the video, in seconds: the reverse of `videoPosition`. Past the last recording,
+ * the clock goes on from its end.
+ */
+export const videoInstant = (recordings: Recording[], visitStart: number, seconds: number) => {
+  const from = visitStart - VIDEO_PADDING * 1000;
+  let left = seconds * 1000;
+  let at = from;
+  for (const { start, end } of recordings) {
+    const begin = Math.max(start, from);
+    if (end <= begin) continue;
+    if (left <= end - begin) return begin + left;
+    left -= end - begin;
+    at = end;
+  }
+  return at + left;
 };
 
 /**

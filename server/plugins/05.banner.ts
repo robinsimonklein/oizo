@@ -8,7 +8,7 @@ import { hasModel } from '../utils/classifier';
 import { cacheDir } from '../utils/dirs';
 import { useDrizzle } from '../utils/drizzle';
 import { mediaDir } from '../utils/media-store';
-import { selectedTier } from '../utils/model-catalog';
+import { selectedModel } from '../utils/model-catalog';
 import { getSettings, isReadOnlyLocked } from '../utils/settings';
 
 // Last plugin: once the configuration is checked and the database migrated, says what this instance is and where its
@@ -18,7 +18,7 @@ export default definePlugin(() => {
 
   const config = useRuntimeConfig();
   const settings = getSettings();
-  const tier = selectedTier();
+  const model = selectedModel();
   // In dev, the schema may not be pushed yet: the banner does not prevent the start.
   let users = 1;
   try {
@@ -44,8 +44,8 @@ export default definePlugin(() => {
       frigateUrl: settings.frigateUrl,
       readOnly: settings.frigateReadOnly,
       readOnlyLocked: isReadOnlyLocked(),
-      model: tier,
-      modelReady: hasModel(tier),
+      model,
+      modelReady: hasModel(model),
       setupNeeded: users === 0,
     }),
     style: { borderColor: 'green', borderStyle: 'rounded' },

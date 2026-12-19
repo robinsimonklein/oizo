@@ -1,4 +1,6 @@
 import { and, eq, gte, inArray, isNotNull, lt, min } from 'drizzle-orm';
+import { z } from 'zod';
+import { areaCoordinate } from '../../shared/utils/site';
 import type { StationField, WeatherSourceName } from '../../shared/utils/weather';
 import { siteTable, visitTable, weatherTable } from '../database/schema';
 import { useDrizzle } from './drizzle';
@@ -32,17 +34,20 @@ const HOUR = 4 * QUARTER;
 type Position = { latitude: number | null; longitude: number | null };
 export type WeatherHour = Omit<typeof weatherTable.$inferInsert, 'siteId'>;
 
-type Series = Record<string, (number | null)[]>;
+// A series per variable, in the order of `time` (seconds).
+const seriesSchema = z.object({ time: z.array(z.number()) }).catchall(z.array(z.number().nullable()));
+type Series = z.infer<typeof seriesSchema>;
+const forecastSchema = z.object({ hourly: seriesSchema, minutely_15: seriesSchema.optional() });
 // eslint-disable-next-line no-unused-vars
 const rowsOf = (series: Series, cloudCover?: (time: number) => number | null): WeatherHour[] =>
-  series.time!.map((time, index) => ({
-    time: new Date(time! * 1000),
+  series.time.map((time, index) => ({
+    time: new Date(time * 1000),
     temperature: series.temperature_2m?.[index] ?? null,
     humidity: series.relative_humidity_2m?.[index] ?? null,
     precipitation: series.precipitation?.[index] ?? null,
     snowfall: series.snowfall?.[index] ?? null,
     windSpeed: series.wind_speed_10m?.[index] ?? null,
-    cloudCover: cloudCover ? cloudCover(time! * 1000) : (series.cloud_cover?.[index] ?? null),
+    cloudCover: cloudCover ? cloudCover(time * 1000) : (series.cloud_cover?.[index] ?? null),
     weatherCode: series.weather_code?.[index] ?? null,
   }));
 
@@ -53,8 +58,8 @@ const rowsOf = (series: Series, cloudCover?: (time: number) => number | null): W
 export const fetchWeather = async (latitude: number, longitude: number, pastDays: number): Promise<WeatherHour[]> => {
   const url = new URL(FORECAST_URL);
   url.search = new URLSearchParams({
-    latitude: String(latitude),
-    longitude: String(longitude),
+    latitude: String(areaCoordinate(latitude)),
+    longitude: String(areaCoordinate(longitude)),
     hourly: VARIABLES.join(','),
     minutely_15: QUARTER_VARIABLES.join(','),
     past_days: String(Math.min(Math.max(pastDays, 1), MAX_PAST_DAYS)),
@@ -65,11 +70,11 @@ export const fetchWeather = async (latitude: number, longitude: number, pastDays
 
   const response = await fetch(url, { signal: AbortSignal.timeout(30_000) });
   if (!response.ok) throw new Error(`Open-Meteo answered ${response.status}`);
-  const { hourly, minutely_15: quarters } = (await response.json()) as { hourly: Series; minutely_15?: Series };
+  const { hourly, minutely_15: quarters } = forecastSchema.parse(await response.json());
 
   // Without 15-minute data (or with none that is filled in), the hourly series is all there is.
-  if (!quarters?.time?.length || !quarters.temperature_2m?.some(value => value !== null)) return rowsOf(hourly);
-  const clouds = new Map(hourly.time!.map((time, index) => [time! * 1000, hourly.cloud_cover?.[index] ?? null]));
+  if (!quarters?.time.length || !quarters.temperature_2m?.some(value => value !== null)) return rowsOf(hourly);
+  const clouds = new Map(hourly.time.map((time, index) => [time * 1000, hourly.cloud_cover?.[index] ?? null]));
   return rowsOf(quarters, time => clouds.get(Math.floor(time / HOUR) * HOUR) ?? null);
 };
 

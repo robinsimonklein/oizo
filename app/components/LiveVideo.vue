@@ -57,6 +57,8 @@ const start = () => {
         const ranges = buffer.buffered;
         if (ranges.length) {
           const end = ranges.end(ranges.length - 1);
+          // With an infinite duration, what can be sought is only what is declared here: the buffered window.
+          source.setLiveSeekableRange?.(ranges.start(0), end);
           // Stay as close as possible to the live edge, and keep memory from growing.
           if (end - element.currentTime > MAX_DELAY) element.currentTime = end - 0.3;
           if (element.currentTime - ranges.start(0) > KEEP * 2) {
@@ -76,6 +78,9 @@ const start = () => {
           const message = JSON.parse(event.data) as { type: string; value: string };
           if (message.type !== 'mse') return;
           buffer = source.addSourceBuffer(message.value);
+          // A live stream has no end: without this, the duration follows the buffer and the native player (iPhone
+          // fullscreen) shows a progress bar that fills up every second, instead of its "Live" indicator.
+          source.duration = Infinity;
           buffer.mode = 'segments';
           buffer.addEventListener('updateend', flush);
           return;
@@ -95,42 +100,14 @@ const start = () => {
  * Fullscreen with the native player, where the page cannot go fullscreen itself (iPhone). Returns false if the
  * browser does not allow it.
  */
-type IosVideo = HTMLVideoElement & {
-  webkitEnterFullscreen?: () => void;
-  webkitExitFullscreen?: () => void;
-  webkitSupportsFullscreen?: boolean;
-  webkitDisplayingFullscreen?: boolean;
-};
-const enterNativeFullscreen = () => {
-  const element = video.value as IosVideo | null;
-  if (!element?.webkitEnterFullscreen || element.webkitSupportsFullscreen === false) return false;
-  element.webkitEnterFullscreen();
-  return true;
-};
+const { active: native, enter: enterNativeFullscreen } = useNativeFullscreen(video, () => {
+  // When leaving the native player, iOS pauses the video: live view resumes.
+  video.value?.play().catch(() => {});
+});
+watch(native, value => emit('nativeFullscreen', value));
 defineExpose({ enterNativeFullscreen });
 
-const began = () => emit('nativeFullscreen', true);
-// When leaving the native player, iOS pauses the video: live view resumes.
-const ended = () => {
-  emit('nativeFullscreen', false);
-  video.value?.play().catch(() => {});
-};
-
-onMounted(() => {
-  start();
-  video.value?.addEventListener('webkitbeginfullscreen', began);
-  video.value?.addEventListener('webkitendfullscreen', ended);
-});
+onMounted(start);
 watch(() => props.cameraId, start);
-// A video removed from the page while the native player shows it can leave an iPhone home screen app unable to take any
-// tap once the player is closed: the player is closed first.
-onBeforeUnmount(() => {
-  const element = video.value as IosVideo | null;
-  if (element?.webkitDisplayingFullscreen) element.webkitExitFullscreen?.();
-});
-onUnmounted(() => {
-  video.value?.removeEventListener('webkitbeginfullscreen', began);
-  video.value?.removeEventListener('webkitendfullscreen', ended);
-  stop();
-});
+onUnmounted(stop);
 </script>

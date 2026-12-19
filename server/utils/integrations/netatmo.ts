@@ -1,4 +1,5 @@
 import { randomBytes } from 'node:crypto';
+import { z } from 'zod';
 import type { Translate } from '../../../shared/utils/locale';
 import type { NetatmoStatus } from '../../../shared/utils/integrations';
 import { TranslatedError } from '../i18n';
@@ -84,7 +85,19 @@ export const netatmoAuthorizeUrl = (redirectUri: string) => {
   return url.toString();
 };
 
-type TokenAnswer = { access_token: string; refresh_token: string; expires_in: number };
+// Every field may be missing: an answer without tokens is an error, said by `error` when Netatmo gives one.
+const tokenAnswerSchema = z
+  .object({
+    access_token: z.string(),
+    refresh_token: z.string(),
+    expires_in: z.number(),
+    error: z.string(),
+  })
+  .partial();
+const apiAnswerSchema = z.object({
+  body: z.unknown().optional(),
+  error: z.object({ code: z.number(), message: z.string() }).partial().optional(),
+});
 
 const requestTokens = async (body: Record<string, string>) => {
   const response = await fetch(`${API}/oauth2/token`, {
@@ -93,7 +106,7 @@ const requestTokens = async (body: Record<string, string>) => {
     body: new URLSearchParams(body),
     signal: AbortSignal.timeout(30_000),
   });
-  const answer = (await response.json().catch(() => ({}))) as Partial<TokenAnswer> & { error?: string };
+  const answer = tokenAnswerSchema.catch({}).parse(await response.json().catch(() => null));
   if (!response.ok || !answer.access_token || !answer.refresh_token) {
     // The refresh token is revoked or expired: only a new authorization helps.
     if (answer.error === 'invalid_grant') throw new TranslatedError('errors.netatmoReconnect');
@@ -161,8 +174,15 @@ const accessToken = async () => {
   return refresh();
 };
 
-/** A call to the Netatmo API (`/api/…`), with a fresh token, refreshed once more if Netatmo refuses it. */
-export const netatmoGet = async <Body>(path: string, params: Record<string, string> = {}): Promise<Body> => {
+/**
+ * A call to the Netatmo API (`/api/…`), with a fresh token, refreshed once more if Netatmo refuses it. Its `body` must
+ * match `schema`.
+ */
+export const netatmoGet = async <S extends z.ZodType>(
+  path: string,
+  schema: S,
+  params: Record<string, string> = {},
+): Promise<z.infer<S>> => {
   const call = async (token: string) => {
     const url = new URL(`${API}/api/${path}`);
     url.search = new URLSearchParams(params).toString();
@@ -170,26 +190,24 @@ export const netatmoGet = async <Body>(path: string, params: Record<string, stri
       headers: { authorization: `Bearer ${token}` },
       signal: AbortSignal.timeout(30_000),
     });
-    const answer = (await response.json().catch(() => ({}))) as {
-      body?: Body;
-      error?: { code?: number; message?: string };
-    };
+    const answer = apiAnswerSchema.catch({ body: undefined }).parse(await response.json().catch(() => null));
     return { response, answer };
   };
 
   let { response, answer } = await call(await accessToken());
   if (!response.ok && TOKEN_ERRORS.includes(answer.error?.code ?? -1))
     ({ response, answer } = await call(await refresh()));
-  if (!response.ok || answer.body === undefined) {
+  const body = schema.safeParse(answer.body);
+  if (!response.ok || answer.body === undefined || !body.success) {
     const error = new TranslatedError('errors.netatmoApi', {
       status: response.status,
-      message: answer.error?.message ?? '',
+      message: answer.error?.message ?? (response.ok && answer.body !== undefined ? 'unexpected answer' : ''),
     });
     writeIntegration<NetatmoConfig>(NETATMO, { lastError: storedError(error) });
     throw error;
   }
   if (read().lastError) writeIntegration<NetatmoConfig>(NETATMO, { lastError: null });
-  return answer.body;
+  return body.data;
 };
 
 /** For tests: forgets a refresh in progress. */

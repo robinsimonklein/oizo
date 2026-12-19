@@ -1,18 +1,22 @@
-import { and, count, desc, eq, max, min, sum } from 'drizzle-orm';
+import { and, count, desc, eq, gte, isNotNull, max, min, or, sum } from 'drizzle-orm';
 import { DEFAULT_LOCALE, type Locale } from '../../shared/utils/locale';
 import { periodStart } from '../../shared/utils/stats';
-import type { SeenSpecies, SpeciesDetail, SpeciesHabits } from '../../shared/utils/species';
+import type { SeenSpecies, SpeciesDetail, SpeciesHabits, SpeciesRarity } from '../../shared/utils/species';
 import { sunDay } from '../../shared/utils/sun';
 import { precipitationOf } from '../../shared/utils/weather';
 import { weatherAt } from './weather';
 import { getSettings } from './settings';
-import { detectionTable, speciesTable, visitSpeciesTable, visitTable } from '../database/schema';
+import { detectionTable, siteTable, speciesTable, visitSpeciesTable, visitTable } from '../database/schema';
 import { useDrizzle } from './drizzle';
 import { nameColumn } from './species';
+import { monthlyPresence, seenSpeciesRarity, siteNames } from './seasonal-rarity';
 
 const GALLERY_SIZE = 12;
 
-// A species' images, from best recognized to least.
+/**
+ * A species' images, best first: those of birds surely of the species (set by hand, or recognized above the threshold),
+ * then the others, each from the best photo to the worst (`photo-score.ts`), then from the best recognized to the least.
+ */
 export const speciesImages = (speciesId: number, limit: number, siteId?: number) =>
   useDrizzle()
     .select({ detectionId: detectionTable.id, visitId: detectionTable.visitId })
@@ -25,7 +29,13 @@ export const speciesImages = (speciesId: number, limit: number, siteId?: number)
         eq(detectionTable.hasSnapshot, true),
       ),
     )
-    .orderBy(desc(detectionTable.speciesScore), desc(detectionTable.score))
+    .orderBy(
+      desc(or(isNotNull(detectionTable.reviewedAt), gte(detectionTable.speciesScore, getSettings().sureSpeciesScore))!),
+      // A crop not scored yet comes after the others (SQLite puts empty values last when descending).
+      desc(detectionTable.photoScore),
+      desc(detectionTable.speciesScore),
+      desc(detectionTable.score),
+    )
     .limit(limit)
     .all() as SpeciesDetail['gallery'];
 
@@ -36,7 +46,7 @@ const pinnedImage = (detectionId: string) =>
     .where(eq(detectionTable.id, detectionId))
     .get() as SpeciesDetail['gallery'][number] | undefined;
 
-/** A species' image: the pinned one if it still exists, otherwise the best recognized. */
+/** A species' image: the pinned one if it still exists, otherwise its best (`speciesImages`). */
 export const coverOf = (speciesId: number, siteId?: number) => {
   const db = useDrizzle();
   const pinned = db
@@ -49,8 +59,13 @@ export const coverOf = (speciesId: number, siteId?: number) => {
 };
 
 /** The species that have at least one visit in their name, on a site or on all. */
-export const listSeenSpecies = (speciesId?: number, siteId?: number, locale: Locale = DEFAULT_LOCALE): SeenSpecies[] =>
-  useDrizzle()
+export const listSeenSpecies = (
+  speciesId?: number,
+  siteId?: number,
+  locale: Locale = DEFAULT_LOCALE,
+): SeenSpecies[] => {
+  const rarity = seenSpeciesRarity(siteId, speciesId);
+  return useDrizzle()
     .select({
       id: speciesTable.id,
       name: nameColumn(locale),
@@ -79,7 +94,11 @@ export const listSeenSpecies = (speciesId?: number, siteId?: number, locale: Loc
       lastSeen: new Date(lastSeen!).toISOString(),
       sure: Number(reviewed) > 0 || Number(bestScore) >= getSettings().sureSpeciesScore,
       coverId: coverOf(species.id, siteId),
+      rarity: rarityOf(rarity.get(species.id)),
     }));
+};
+
+const rarityOf = (value?: SpeciesRarity) => (value ? { level: value.level, share: value.share } : null);
 
 export const findSeenSpecies = (
   speciesId: number,
@@ -88,6 +107,20 @@ export const findSeenSpecies = (
 ): SpeciesDetail | undefined => {
   const [species] = listSeenSpecies(speciesId, siteId, locale);
   if (!species) return;
+  // Its monthly presence around the site its rarity comes from, named if it came to several placed sites.
+  const rarity = seenSpeciesRarity(siteId, speciesId);
+  const reference = rarity.get(speciesId);
+  const months = reference && monthlyPresence(reference.siteId, speciesId);
+  const placedSites = new Set(
+    useDrizzle()
+      .selectDistinct({ siteId: visitTable.siteId })
+      .from(visitSpeciesTable)
+      .innerJoin(visitTable, eq(visitSpeciesTable.visitId, visitTable.id))
+      .innerJoin(siteTable, eq(visitTable.siteId, siteTable.id))
+      .where(and(eq(visitSpeciesTable.speciesId, speciesId), isNotNull(siteTable.monthTotals)))
+      .all()
+      .map(row => row.siteId),
+  );
 
   const history = useDrizzle()
     .select({ startedAt: visitTable.startedAt, endedAt: visitTable.endedAt })
@@ -110,13 +143,22 @@ export const findSeenSpecies = (
       .where(eq(speciesTable.id, speciesId))
       .get()?.id ?? null;
   const gallery = speciesImages(speciesId, GALLERY_SIZE, siteId);
-  // The pinned image stays in the gallery, even if it is no longer among the best recognized.
+  // The pinned image stays in the gallery, even if it is no longer among the best.
   const pinned = pinnedId && !gallery.some(image => image.detectionId === pinnedId) ? pinnedImage(pinnedId) : null;
   return {
     ...species,
     history,
     gallery: pinned ? [pinned, ...gallery] : gallery,
     pinnedId: pinned || gallery.some(image => image.detectionId === pinnedId) ? pinnedId : null,
+    presence: months
+      ? {
+          site:
+            siteId === undefined && placedSites.size > 1
+              ? (siteNames([reference.siteId]).get(reference.siteId) ?? null)
+              : null,
+          months,
+        }
+      : null,
   };
 };
 

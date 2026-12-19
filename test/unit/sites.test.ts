@@ -2,7 +2,8 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { siteTable } from '../../server/database/schema';
 import { useDrizzle } from '../../server/utils/drizzle';
 import { ingestDetection } from '../../server/utils/ingest';
-import { assignCamera, deleteSite, listSites, siteParam } from '../../server/utils/sites';
+import { siteQuerySchema } from '../../server/utils/params';
+import { assignCamera, deleteSite, listSites } from '../../server/utils/sites';
 import { detection, emptyDatabase } from '../helpers';
 
 const newSite = (name: string) =>
@@ -51,9 +52,11 @@ describe('sites et caméras', () => {
     expect(await deleteSite(newSite('Vide'))).toBe(true);
   });
 
-  it('lit le site demandé', () => {
-    expect(siteParam({ site: '3' })).toBe(3);
-    expect(siteParam({})).toBeUndefined();
-    expect(siteParam({ site: 'tous' })).toBeUndefined();
+  it('reads the requested site', () => {
+    expect(siteQuerySchema.parse({ site: '3' }).site).toBe(3);
+    expect(siteQuerySchema.parse({}).site).toBeUndefined();
+    expect(siteQuerySchema.parse({ site: '' }).site).toBeUndefined();
+    expect(siteQuerySchema.safeParse({ site: 'all' }).success).toBe(false);
+    expect(siteQuerySchema.safeParse({ site: '0' }).success).toBe(false);
   });
 });

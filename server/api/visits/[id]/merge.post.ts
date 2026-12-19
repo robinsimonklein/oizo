@@ -1,4 +1,4 @@
-import { defineHandler, getRouterParam, HTTPError, readBody } from 'nitro/h3';
+import { defineHandler, readValidatedBody } from 'nitro/h3';
 import { z } from 'zod';
 import { mergeVisits } from '../../../utils/visit-actions';
 
@@ -8,11 +8,13 @@ const bodySchema = z.object({ otherId: z.number().int().positive() });
 export default defineHandler(async event => {
   await requireSession(event);
 
-  const body = bodySchema.safeParse(await readBody(event));
-  if (!body.success) throw new HTTPError({ status: 400 });
+  const body = await readValidatedBody(event, bodySchema);
 
-  if (!mergeVisits(Number(getRouterParam(event, 'id')) || 0, body.data.otherId)) {
+  const id = await routeId(event);
+  const changed = visitChange(id);
+  if (!mergeVisits(id, body.otherId)) {
     throw httpError(event, 409, 'errors.cannotMerge');
   }
+  changed();
   return { ok: true };
 });

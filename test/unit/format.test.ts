@@ -4,6 +4,7 @@ import {
   compareNames,
   describeDay,
   formatBytes,
+  formatDate,
   formatDay,
   formatDayInSentence,
   formatGap,
@@ -15,12 +16,13 @@ import {
   formatPercent,
   formatPresence,
   formatRainfall,
+  formatDayRange,
   formatShortDay,
   formatTemperature,
   formatWind,
   lowercase,
   normalizeSearch,
-  weekdayNames,
+  monthNames,
 } from '../../shared/utils/format';
 import { plain } from '../helpers';
 
@@ -97,11 +99,35 @@ describe('jours', () => {
     expect(formatDayInSentence('en', translator('en'), NOW, NOW)).toBe('today');
   });
 
-  it('abrège un jour et nomme les jours de la semaine, lundi d’abord', () => {
+  it('writes a day for good, with its year when it is not this one', () => {
+    expect(formatDate('en', NOW, { now: NOW })).toBe('Wednesday 9 December');
+    expect(formatDate('fr', '2025-03-03T09:00:00', { now: NOW })).toBe('Lundi 3 mars 2025');
+    expect(formatDate('fr', '2026-03-03T09:00:00', { weekday: false, now: NOW })).toBe('3 mars');
+    expect(formatDate('en', '2025-03-03T09:00:00', { weekday: false, now: NOW })).toBe('3 March 2025');
+  });
+
+  it('abrège un jour et nomme les mois, janvier d’abord', () => {
     expect(formatShortDay('fr', '2026-12-08T09:00:00')).toBe('8 déc.');
     expect(formatShortDay('en', '2026-12-08T09:00:00')).toBe('8 Dec');
-    expect(weekdayNames('fr')).toEqual(['Lun.', 'Mar.', 'Mer.', 'Jeu.', 'Ven.', 'Sam.', 'Dim.']);
-    expect(weekdayNames('en')).toEqual(['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']);
+    expect(plain(formatDayRange('fr', '2026-12-08T00:00:00', '2026-12-14T12:00:00'))).toBe('8–14 décembre');
+    expect(plain(formatDayRange('de', '2026-11-15T00:00:00', '2026-12-14T12:00:00'))).toBe(
+      '15. November – 14. Dezember',
+    );
+    expect(monthNames('fr')).toEqual([
+      'Janv.',
+      'Févr.',
+      'Mars',
+      'Avr.',
+      'Mai',
+      'Juin',
+      'Juil.',
+      'Août',
+      'Sept.',
+      'Oct.',
+      'Nov.',
+      'Déc.',
+    ]);
+    expect(monthNames('en').slice(0, 3)).toEqual(['Jan', 'Feb', 'Mar']);
   });
 });
 

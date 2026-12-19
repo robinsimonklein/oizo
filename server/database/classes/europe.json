@@ -1,0 +1,2830 @@
+[
+  {
+    "class": "African blue tit",
+    "species": "African blue tit"
+  },
+  {
+    "class": "African desert warbler",
+    "species": "African desert warbler"
+  },
+  {
+    "class": "Algerian nuthatch",
+    "species": "Algerian nuthatch"
+  },
+  {
+    "class": "Alpine accentor",
+    "species": "Alpine accentor"
+  },
+  {
+    "class": "Alpine chough",
+    "species": "Alpine chough"
+  },
+  {
+    "class": "Alpine swift",
+    "species": "Alpine swift"
+  },
+  {
+    "class": "American bittern",
+    "species": "American bittern"
+  },
+  {
+    "class": "American black duck",
+    "species": "American black duck"
+  },
+  {
+    "class": "American golden plover",
+    "species": "American golden plover"
+  },
+  {
+    "class": "American robin",
+    "species": "American robin"
+  },
+  {
+    "class": "American wigeon",
+    "species": "American wigeon"
+  },
+  {
+    "class": "Aquatic warbler",
+    "species": "Aquatic warbler"
+  },
+  {
+    "class": "Arabian babbler",
+    "species": "Arabian babbler"
+  },
+  {
+    "class": "Arabian green bee-eater",
+    "species": "Arabian green bee-eater"
+  },
+  {
+    "class": "Arabian warbler",
+    "species": "Arabian warbler"
+  },
+  {
+    "class": "Arctic redpoll",
+    "species": "Arctic redpoll"
+  },
+  {
+    "class": "Arctic tern",
+    "species": "Arctic tern"
+  },
+  {
+    "class": "Arctic warbler",
+    "species": "Arctic warbler"
+  },
+  {
+    "class": "Armenian gull",
+    "species": "Armenian gull"
+  },
+  {
+    "class": "Asian brown flycatcher",
+    "species": "Asian brown flycatcher"
+  },
+  {
+    "class": "Asian crimson-winged finch",
+    "species": "Asian crimson-winged finch"
+  },
+  {
+    "class": "Asian desert warbler",
+    "species": "Asian desert warbler"
+  },
+  {
+    "class": "Atlantic canary",
+    "species": "Atlantic canary"
+  },
+  {
+    "class": "Atlantic puffin",
+    "species": "Atlantic puffin"
+  },
+  {
+    "class": "Atlas pied flycatcher",
+    "species": "Atlas pied flycatcher"
+  },
+  {
+    "class": "Atlas wheatear",
+    "species": "Atlas wheatear"
+  },
+  {
+    "class": "Audouins gull",
+    "species": "Audouins gull"
+  },
+  {
+    "class": "Azure tit",
+    "species": "Azure tit"
+  },
+  {
+    "class": "Azure-winged magpie",
+    "species": "Azure-winged magpie"
+  },
+  {
+    "class": "Baikal teal",
+    "species": "Baikal teal"
+  },
+  {
+    "class": "Baillons crake",
+    "species": "Baillons crake"
+  },
+  {
+    "class": "Bairds sandpiper",
+    "species": "Bairds sandpiper"
+  },
+  {
+    "class": "Balearic shearwater",
+    "species": "Balearic shearwater"
+  },
+  {
+    "class": "Balearic warbler",
+    "species": "Balearic warbler"
+  },
+  {
+    "class": "Band-rumped storm petrel",
+    "species": "Band-rumped storm petrel"
+  },
+  {
+    "class": "Bar-headed goose",
+    "species": "Bar-headed goose"
+  },
+  {
+    "class": "Bar-tailed godwit",
+    "species": "Bar-tailed godwit"
+  },
+  {
+    "class": "Bar-tailed lark",
+    "species": "Bar-tailed lark"
+  },
+  {
+    "class": "Barbary partridge",
+    "species": "Barbary partridge"
+  },
+  {
+    "class": "Barn owl",
+    "species": "Barn owl"
+  },
+  {
+    "class": "Barn swallow",
+    "species": "Barn swallow"
+  },
+  {
+    "class": "Barnacle goose",
+    "species": "Barnacle goose"
+  },
+  {
+    "class": "Barolo shearwater",
+    "species": "Barolo shearwater"
+  },
+  {
+    "class": "Barred warbler",
+    "species": "Barred warbler"
+  },
+  {
+    "class": "Barrows goldeneye",
+    "species": "Barrows goldeneye"
+  },
+  {
+    "class": "Basra reed warbler",
+    "species": "Basra reed warbler"
+  },
+  {
+    "class": "Bearded reedling",
+    "species": "Bearded reedling"
+  },
+  {
+    "class": "Bearded vulture",
+    "species": "Bearded vulture"
+  },
+  {
+    "class": "Belted kingfisher",
+    "species": "Belted kingfisher"
+  },
+  {
+    "class": "Berthelots pipit",
+    "species": "Berthelots pipit"
+  },
+  {
+    "class": "Bimaculated lark",
+    "species": "Bimaculated lark"
+  },
+  {
+    "class": "Black francolin",
+    "species": "Black francolin"
+  },
+  {
+    "class": "Black grouse",
+    "species": "Black grouse"
+  },
+  {
+    "class": "Black guillemot",
+    "species": "Black guillemot"
+  },
+  {
+    "class": "Black kite",
+    "species": "Black kite"
+  },
+  {
+    "class": "Black lark",
+    "species": "Black lark"
+  },
+  {
+    "class": "Black redstart",
+    "species": "Black redstart"
+  },
+  {
+    "class": "Black scoter",
+    "species": "Black scoter"
+  },
+  {
+    "class": "Black stork",
+    "species": "Black stork"
+  },
+  {
+    "class": "Black tern",
+    "species": "Black tern"
+  },
+  {
+    "class": "Black wheatear",
+    "species": "Black wheatear"
+  },
+  {
+    "class": "Black woodpecker",
+    "species": "Black woodpecker"
+  },
+  {
+    "class": "Black-bellied sandgrouse",
+    "species": "Black-bellied sandgrouse"
+  },
+  {
+    "class": "Black-billed cuckoo",
+    "species": "Black-billed cuckoo"
+  },
+  {
+    "class": "Black-browed albatross",
+    "species": "Black-browed albatross"
+  },
+  {
+    "class": "Black-crowned night heron",
+    "species": "Black-crowned night heron"
+  },
+  {
+    "class": "Black-crowned sparrow-lark",
+    "species": "Black-crowned sparrow-lark"
+  },
+  {
+    "class": "Black-crowned tchagra",
+    "species": "Black-crowned tchagra"
+  },
+  {
+    "class": "Black-headed bunting",
+    "species": "Black-headed bunting"
+  },
+  {
+    "class": "Black-headed gull",
+    "species": "Black-headed gull"
+  },
+  {
+    "class": "Black-legged kittiwake",
+    "species": "Black-legged kittiwake"
+  },
+  {
+    "class": "Black-necked grebe",
+    "species": "Black-necked grebe"
+  },
+  {
+    "class": "Black-tailed godwit",
+    "species": "Black-tailed godwit"
+  },
+  {
+    "class": "Black-throated accentor",
+    "species": "Black-throated accentor"
+  },
+  {
+    "class": "Black-throated loon",
+    "species": "Black-throated loon"
+  },
+  {
+    "class": "Black-throated thrush",
+    "species": "Black-throated thrush"
+  },
+  {
+    "class": "Black-winged kite",
+    "species": "Black-winged kite"
+  },
+  {
+    "class": "Black-winged pratincole",
+    "species": "Black-winged pratincole"
+  },
+  {
+    "class": "Black-winged stilt",
+    "species": "Black-winged stilt"
+  },
+  {
+    "class": "Blackstart",
+    "species": "Blackstart"
+  },
+  {
+    "class": "Blue rock thrush",
+    "species": "Blue rock thrush"
+  },
+  {
+    "class": "Blue-cheeked bee-eater",
+    "species": "Blue-cheeked bee-eater"
+  },
+  {
+    "class": "Blue-winged teal",
+    "species": "Blue-winged teal"
+  },
+  {
+    "class": "Bluethroat",
+    "species": "Bluethroat"
+  },
+  {
+    "class": "Blyths pipit",
+    "species": "Blyths pipit"
+  },
+  {
+    "class": "Blyths reed warbler",
+    "species": "Blyths reed warbler"
+  },
+  {
+    "class": "Bohemian waxwing",
+    "species": "Bohemian waxwing"
+  },
+  {
+    "class": "Bolles pigeon",
+    "species": "Bolles pigeon"
+  },
+  {
+    "class": "Bonapartes gull",
+    "species": "Bonapartes gull"
+  },
+  {
+    "class": "Bonellis eagle",
+    "species": "Bonellis eagle"
+  },
+  {
+    "class": "Booted eagle",
+    "species": "Booted eagle"
+  },
+  {
+    "class": "Booted warbler",
+    "species": "Booted warbler"
+  },
+  {
+    "class": "Boreal owl",
+    "species": "Boreal owl"
+  },
+  {
+    "class": "Brambling",
+    "species": "Brambling"
+  },
+  {
+    "class": "Brant",
+    "species": "Brant"
+  },
+  {
+    "class": "Bridled tern",
+    "species": "Bridled tern"
+  },
+  {
+    "class": "Broad-billed sandpiper",
+    "species": "Broad-billed sandpiper"
+  },
+  {
+    "class": "Brown booby",
+    "species": "Brown booby"
+  },
+  {
+    "class": "Brown fish owl",
+    "species": "Brown fish owl"
+  },
+  {
+    "class": "Brown shrike",
+    "species": "Brown shrike"
+  },
+  {
+    "class": "Brown-necked raven",
+    "species": "Brown-necked raven"
+  },
+  {
+    "class": "Brown-throated martin",
+    "species": "Brown-throated martin"
+  },
+  {
+    "class": "Buff-bellied pipit",
+    "species": "Buff-bellied pipit"
+  },
+  {
+    "class": "Buff-breasted sandpiper",
+    "species": "Buff-breasted sandpiper"
+  },
+  {
+    "class": "Bufflehead",
+    "species": "Bufflehead"
+  },
+  {
+    "class": "Bulwers petrel",
+    "species": "Bulwers petrel"
+  },
+  {
+    "class": "Cackling goose",
+    "species": "Cackling goose"
+  },
+  {
+    "class": "Calandra lark",
+    "species": "Calandra lark"
+  },
+  {
+    "class": "Canada goose",
+    "species": "Canada goose"
+  },
+  {
+    "class": "Canary Islands chiffchaff",
+    "species": "Canary Islands chiffchaff"
+  },
+  {
+    "class": "Canary Islands stonechat",
+    "species": "Canary Islands stonechat"
+  },
+  {
+    "class": "Canvasback",
+    "species": "Canvasback"
+  },
+  {
+    "class": "Carrion crow",
+    "species": "Carrion crow"
+  },
+  {
+    "class": "Caspian gull",
+    "species": "Caspian gull"
+  },
+  {
+    "class": "Caspian plover",
+    "species": "Caspian plover"
+  },
+  {
+    "class": "Caspian snowcock",
+    "species": "Caspian snowcock"
+  },
+  {
+    "class": "Caspian tern",
+    "species": "Caspian tern"
+  },
+  {
+    "class": "Cattle egret",
+    "species": "Cattle egret"
+  },
+  {
+    "class": "Caucasian grouse",
+    "species": "Caucasian grouse"
+  },
+  {
+    "class": "Caucasian snowcock",
+    "species": "Caucasian snowcock"
+  },
+  {
+    "class": "Cettis warbler",
+    "species": "Cettis warbler"
+  },
+  {
+    "class": "Chestnut bunting",
+    "species": "Chestnut bunting"
+  },
+  {
+    "class": "Chukar partridge",
+    "species": "Chukar partridge"
+  },
+  {
+    "class": "Cinereous bunting",
+    "species": "Cinereous bunting"
+  },
+  {
+    "class": "Cinereous vulture",
+    "species": "Cinereous vulture"
+  },
+  {
+    "class": "Cirl bunting",
+    "species": "Cirl bunting"
+  },
+  {
+    "class": "Citril finch",
+    "species": "Citril finch"
+  },
+  {
+    "class": "Citrine wagtail",
+    "species": "Citrine wagtail"
+  },
+  {
+    "class": "Clamorous reed warbler",
+    "species": "Clamorous reed warbler"
+  },
+  {
+    "class": "Coal tit",
+    "species": "Coal tit"
+  },
+  {
+    "class": "Collared flycatcher",
+    "species": "Collared flycatcher"
+  },
+  {
+    "class": "Collared pratincole",
+    "species": "Collared pratincole"
+  },
+  {
+    "class": "Common blackbird",
+    "species": "Common blackbird"
+  },
+  {
+    "class": "Common bulbul",
+    "species": "Common bulbul"
+  },
+  {
+    "class": "Common buttonquail",
+    "species": "Common buttonquail"
+  },
+  {
+    "class": "Common buzzard",
+    "species": "Common buzzard"
+  },
+  {
+    "class": "Common chaffinch",
+    "species": "Common chaffinch"
+  },
+  {
+    "class": "Common chiffchaff",
+    "species": "Common chiffchaff"
+  },
+  {
+    "class": "Common crane",
+    "species": "Common crane"
+  },
+  {
+    "class": "Common cuckoo",
+    "species": "Common cuckoo"
+  },
+  {
+    "class": "Common eider",
+    "species": "Common eider"
+  },
+  {
+    "class": "Common firecrest",
+    "species": "Common firecrest"
+  },
+  {
+    "class": "Common goldeneye",
+    "species": "Common goldeneye"
+  },
+  {
+    "class": "Common grasshopper warbler",
+    "species": "Common grasshopper warbler"
+  },
+  {
+    "class": "Common greenshank",
+    "species": "Common greenshank"
+  },
+  {
+    "class": "Common gull",
+    "species": "Common gull"
+  },
+  {
+    "class": "Common house martin",
+    "species": "Common house martin"
+  },
+  {
+    "class": "Common kestrel",
+    "species": "Common kestrel"
+  },
+  {
+    "class": "Common kingfisher",
+    "species": "Common kingfisher"
+  },
+  {
+    "class": "Common linnet",
+    "species": "Common linnet"
+  },
+  {
+    "class": "Common loon",
+    "species": "Common loon"
+  },
+  {
+    "class": "Common merganser",
+    "species": "Common merganser"
+  },
+  {
+    "class": "Common moorhen",
+    "species": "Common moorhen"
+  },
+  {
+    "class": "Common murre",
+    "species": "Common murre"
+  },
+  {
+    "class": "Common nighthawk",
+    "species": "Common nighthawk"
+  },
+  {
+    "class": "Common nightingale",
+    "species": "Common nightingale"
+  },
+  {
+    "class": "Common pheasant",
+    "species": "Common pheasant"
+  },
+  {
+    "class": "Common pochard",
+    "species": "Common pochard"
+  },
+  {
+    "class": "Common quail",
+    "species": "Common quail"
+  },
+  {
+    "class": "Common raven",
+    "species": "Common raven"
+  },
+  {
+    "class": "Common redpoll",
+    "species": "Common redpoll"
+  },
+  {
+    "class": "Common redshank",
+    "species": "Common redshank"
+  },
+  {
+    "class": "Common redstart",
+    "species": "Common redstart"
+  },
+  {
+    "class": "Common reed bunting",
+    "species": "Common reed bunting"
+  },
+  {
+    "class": "Common reed warbler",
+    "species": "Common reed warbler"
+  },
+  {
+    "class": "Common ringed plover",
+    "species": "Common ringed plover"
+  },
+  {
+    "class": "Common rock thrush",
+    "species": "Common rock thrush"
+  },
+  {
+    "class": "Common rosefinch",
+    "species": "Common rosefinch"
+  },
+  {
+    "class": "Common sandpiper",
+    "species": "Common sandpiper"
+  },
+  {
+    "class": "Common scoter",
+    "species": "Common scoter"
+  },
+  {
+    "class": "Common shelduck",
+    "species": "Common shelduck"
+  },
+  {
+    "class": "Common snipe",
+    "species": "Common snipe"
+  },
+  {
+    "class": "Common starling",
+    "species": "Common starling"
+  },
+  {
+    "class": "Common swift",
+    "species": "Common swift"
+  },
+  {
+    "class": "Common tern",
+    "species": "Common tern"
+  },
+  {
+    "class": "Common whitethroat",
+    "species": "Common whitethroat"
+  },
+  {
+    "class": "Common wood pigeon",
+    "species": "Common wood pigeon"
+  },
+  {
+    "class": "Corn bunting",
+    "species": "Corn bunting"
+  },
+  {
+    "class": "Corn crake",
+    "species": "Corn crake"
+  },
+  {
+    "class": "Corsican finch",
+    "species": "Corsican finch"
+  },
+  {
+    "class": "Corsican nuthatch",
+    "species": "Corsican nuthatch"
+  },
+  {
+    "class": "Corys shearwater",
+    "species": "Corys shearwater"
+  },
+  {
+    "class": "Cream-colored courser",
+    "species": "Cream-colored courser"
+  },
+  {
+    "class": "Crested honey buzzard",
+    "species": "Crested honey buzzard"
+  },
+  {
+    "class": "Crested lark",
+    "species": "Crested lark"
+  },
+  {
+    "class": "Crested tit",
+    "species": "Crested tit"
+  },
+  {
+    "class": "Cretzschmars bunting",
+    "species": "Cretzschmars bunting"
+  },
+  {
+    "class": "Crowned sandgrouse",
+    "species": "Crowned sandgrouse"
+  },
+  {
+    "class": "Curlew sandpiper",
+    "species": "Curlew sandpiper"
+  },
+  {
+    "class": "Cyprus scops owl",
+    "species": "Cyprus scops owl"
+  },
+  {
+    "class": "Cyprus warbler",
+    "species": "Cyprus warbler"
+  },
+  {
+    "class": "Cyprus wheatear",
+    "species": "Cyprus wheatear"
+  },
+  {
+    "class": "Dalmatian pelican",
+    "species": "Dalmatian pelican"
+  },
+  {
+    "class": "Dark chanting goshawk",
+    "species": "Dark chanting goshawk"
+  },
+  {
+    "class": "Dartford warbler",
+    "species": "Dartford warbler"
+  },
+  {
+    "class": "Dead Sea sparrow",
+    "species": "Dead Sea sparrow"
+  },
+  {
+    "class": "Demoiselle crane",
+    "species": "Demoiselle crane"
+  },
+  {
+    "class": "Desert finch",
+    "species": "Desert finch"
+  },
+  {
+    "class": "Desert lark",
+    "species": "Desert lark"
+  },
+  {
+    "class": "Desert sparrow",
+    "species": "Desert sparrow"
+  },
+  {
+    "class": "Desert wheatear",
+    "species": "Desert wheatear"
+  },
+  {
+    "class": "Double-spurred spurfowl",
+    "species": "Double-spurred spurfowl"
+  },
+  {
+    "class": "Dunlin",
+    "species": "Dunlin"
+  },
+  {
+    "class": "Dunnock",
+    "species": "Dunnock"
+  },
+  {
+    "class": "Dunns lark",
+    "species": "Dunns lark"
+  },
+  {
+    "class": "Duponts lark",
+    "species": "Duponts lark"
+  },
+  {
+    "class": "Dusky thrush",
+    "species": "Dusky thrush"
+  },
+  {
+    "class": "Dusky warbler",
+    "species": "Dusky warbler"
+  },
+  {
+    "class": "Eastern Bonellis warbler",
+    "species": "Eastern Bonellis warbler"
+  },
+  {
+    "class": "Eastern Orphean warbler",
+    "species": "Eastern Orphean warbler"
+  },
+  {
+    "class": "Eastern black-eared wheatear",
+    "species": "Eastern black-eared wheatear"
+  },
+  {
+    "class": "Eastern imperial eagle",
+    "species": "Eastern imperial eagle"
+  },
+  {
+    "class": "Eastern olivaceous warbler",
+    "species": "Eastern olivaceous warbler"
+  },
+  {
+    "class": "Eastern rock nuthatch",
+    "species": "Eastern rock nuthatch"
+  },
+  {
+    "class": "Eastern subalpine warbler",
+    "species": "Eastern subalpine warbler"
+  },
+  {
+    "class": "Eastern yellow wagtail",
+    "species": "Eastern yellow wagtail"
+  },
+  {
+    "class": "Egyptian goose",
+    "species": "Egyptian goose"
+  },
+  {
+    "class": "Egyptian nightjar",
+    "species": "Egyptian nightjar"
+  },
+  {
+    "class": "Egyptian vulture",
+    "species": "Egyptian vulture"
+  },
+  {
+    "class": "Eleonoras falcon",
+    "species": "Eleonoras falcon"
+  },
+  {
+    "class": "Eurasian blackcap",
+    "species": "Eurasian blackcap"
+  },
+  {
+    "class": "Eurasian blue tit",
+    "species": "Eurasian blue tit"
+  },
+  {
+    "class": "Eurasian bullfinch",
+    "species": "Eurasian bullfinch"
+  },
+  {
+    "class": "Eurasian collared dove",
+    "species": "Eurasian collared dove"
+  },
+  {
+    "class": "Eurasian coot",
+    "species": "Eurasian coot"
+  },
+  {
+    "class": "Eurasian crag martin",
+    "species": "Eurasian crag martin"
+  },
+  {
+    "class": "Eurasian curlew",
+    "species": "Eurasian curlew"
+  },
+  {
+    "class": "Eurasian dotterel",
+    "species": "Eurasian dotterel"
+  },
+  {
+    "class": "Eurasian eagle-owl",
+    "species": "Eurasian eagle-owl"
+  },
+  {
+    "class": "Eurasian golden oriole",
+    "species": "Eurasian golden oriole"
+  },
+  {
+    "class": "Eurasian hobby",
+    "species": "Eurasian hobby"
+  },
+  {
+    "class": "Eurasian hoopoe",
+    "species": "Eurasian hoopoe"
+  },
+  {
+    "class": "Eurasian jay",
+    "species": "Eurasian jay"
+  },
+  {
+    "class": "Eurasian magpie",
+    "species": "Eurasian magpie"
+  },
+  {
+    "class": "Eurasian nuthatch",
+    "species": "Eurasian nuthatch"
+  },
+  {
+    "class": "Eurasian oystercatcher",
+    "species": "Eurasian oystercatcher"
+  },
+  {
+    "class": "Eurasian penduline tit",
+    "species": "Eurasian penduline tit"
+  },
+  {
+    "class": "Eurasian pygmy owl",
+    "species": "Eurasian pygmy owl"
+  },
+  {
+    "class": "Eurasian scops owl",
+    "species": "Eurasian scops owl"
+  },
+  {
+    "class": "Eurasian siskin",
+    "species": "Eurasian siskin"
+  },
+  {
+    "class": "Eurasian skylark",
+    "species": "Eurasian skylark"
+  },
+  {
+    "class": "Eurasian sparrowhawk",
+    "species": "Eurasian sparrowhawk"
+  },
+  {
+    "class": "Eurasian spoonbill",
+    "species": "Eurasian spoonbill"
+  },
+  {
+    "class": "Eurasian stone-curlew",
+    "species": "Eurasian stone-curlew"
+  },
+  {
+    "class": "Eurasian teal",
+    "species": "Eurasian teal"
+  },
+  {
+    "class": "Eurasian three-toed woodpecker",
+    "species": "Eurasian three-toed woodpecker"
+  },
+  {
+    "class": "Eurasian tree sparrow",
+    "species": "Eurasian tree sparrow"
+  },
+  {
+    "class": "Eurasian treecreeper",
+    "species": "Eurasian treecreeper"
+  },
+  {
+    "class": "Eurasian whimbrel",
+    "species": "Eurasian whimbrel"
+  },
+  {
+    "class": "Eurasian wigeon",
+    "species": "Eurasian wigeon"
+  },
+  {
+    "class": "Eurasian woodcock",
+    "species": "Eurasian woodcock"
+  },
+  {
+    "class": "Eurasian wren",
+    "species": "Eurasian wren"
+  },
+  {
+    "class": "Eurasian wryneck",
+    "species": "Eurasian wryneck"
+  },
+  {
+    "class": "European bee-eater",
+    "species": "European bee-eater"
+  },
+  {
+    "class": "European golden plover",
+    "species": "European golden plover"
+  },
+  {
+    "class": "European goldfinch",
+    "species": "European goldfinch"
+  },
+  {
+    "class": "European green woodpecker",
+    "species": "European green woodpecker"
+  },
+  {
+    "class": "European greenfinch",
+    "species": "European greenfinch"
+  },
+  {
+    "class": "European herring gull",
+    "species": "European herring gull"
+  },
+  {
+    "class": "European honey buzzard",
+    "species": "European honey buzzard"
+  },
+  {
+    "class": "European nightjar",
+    "species": "European nightjar"
+  },
+  {
+    "class": "European pied flycatcher",
+    "species": "European pied flycatcher"
+  },
+  {
+    "class": "European robin",
+    "species": "European robin"
+  },
+  {
+    "class": "European roller",
+    "species": "European roller"
+  },
+  {
+    "class": "European serin",
+    "species": "European serin"
+  },
+  {
+    "class": "European shag",
+    "species": "European shag"
+  },
+  {
+    "class": "European stonechat",
+    "species": "European stonechat"
+  },
+  {
+    "class": "European storm petrel",
+    "species": "European storm petrel"
+  },
+  {
+    "class": "European turtle dove",
+    "species": "European turtle dove"
+  },
+  {
+    "class": "Eyebrowed thrush",
+    "species": "Eyebrowed thrush"
+  },
+  {
+    "class": "Fan-tailed raven",
+    "species": "Fan-tailed raven"
+  },
+  {
+    "class": "Feas petrel",
+    "species": "Feas petrel"
+  },
+  {
+    "class": "Feral pigeon",
+    "species": "Feral pigeon"
+  },
+  {
+    "class": "Ferruginous duck",
+    "species": "Ferruginous duck"
+  },
+  {
+    "class": "Fieldfare",
+    "species": "Fieldfare"
+  },
+  {
+    "class": "Finschs wheatear",
+    "species": "Finschs wheatear"
+  },
+  {
+    "class": "Forsters tern",
+    "species": "Forsters tern"
+  },
+  {
+    "class": "Franklins gull",
+    "species": "Franklins gull"
+  },
+  {
+    "class": "Fulvous babbler",
+    "species": "Fulvous babbler"
+  },
+  {
+    "class": "Gadwall",
+    "species": "Gadwall"
+  },
+  {
+    "class": "Garden warbler",
+    "species": "Garden warbler"
+  },
+  {
+    "class": "Garganey",
+    "species": "Garganey"
+  },
+  {
+    "class": "Glaucous gull",
+    "species": "Glaucous gull"
+  },
+  {
+    "class": "Glossy ibis",
+    "species": "Glossy ibis"
+  },
+  {
+    "class": "Goldcrest",
+    "species": "Goldcrest"
+  },
+  {
+    "class": "Golden eagle",
+    "species": "Golden eagle"
+  },
+  {
+    "class": "Golden pheasant",
+    "species": "Golden pheasant"
+  },
+  {
+    "class": "Graceful prinia",
+    "species": "Graceful prinia"
+  },
+  {
+    "class": "Gray-cheeked thrush",
+    "species": "Gray-cheeked thrush"
+  },
+  {
+    "class": "Great bittern",
+    "species": "Great bittern"
+  },
+  {
+    "class": "Great black-backed gull",
+    "species": "Great black-backed gull"
+  },
+  {
+    "class": "Great bustard",
+    "species": "Great bustard"
+  },
+  {
+    "class": "Great cormorant",
+    "species": "Great cormorant"
+  },
+  {
+    "class": "Great crested grebe",
+    "species": "Great crested grebe"
+  },
+  {
+    "class": "Great egret",
+    "species": "Great egret"
+  },
+  {
+    "class": "Great grey owl",
+    "species": "Great grey owl"
+  },
+  {
+    "class": "Great grey shrike",
+    "species": "Great grey shrike"
+  },
+  {
+    "class": "Great reed warbler",
+    "species": "Great reed warbler"
+  },
+  {
+    "class": "Great rosefinch",
+    "species": "Great rosefinch"
+  },
+  {
+    "class": "Great shearwater",
+    "species": "Great shearwater"
+  },
+  {
+    "class": "Great skua",
+    "species": "Great skua"
+  },
+  {
+    "class": "Great snipe",
+    "species": "Great snipe"
+  },
+  {
+    "class": "Great spotted cuckoo",
+    "species": "Great spotted cuckoo"
+  },
+  {
+    "class": "Great spotted woodpecker",
+    "species": "Great spotted woodpecker"
+  },
+  {
+    "class": "Great tit",
+    "species": "Great tit"
+  },
+  {
+    "class": "Great white pelican",
+    "species": "Great white pelican"
+  },
+  {
+    "class": "Greater flamingo",
+    "species": "Greater flamingo"
+  },
+  {
+    "class": "Greater hoopoe-lark",
+    "species": "Greater hoopoe-lark"
+  },
+  {
+    "class": "Greater painted-snipe",
+    "species": "Greater painted-snipe"
+  },
+  {
+    "class": "Greater sand plover",
+    "species": "Greater sand plover"
+  },
+  {
+    "class": "Greater scaup",
+    "species": "Greater scaup"
+  },
+  {
+    "class": "Greater short-toed lark",
+    "species": "Greater short-toed lark"
+  },
+  {
+    "class": "Greater spotted eagle",
+    "species": "Greater spotted eagle"
+  },
+  {
+    "class": "Greater white-fronted goose",
+    "species": "Greater white-fronted goose"
+  },
+  {
+    "class": "Greater yellowlegs",
+    "species": "Greater yellowlegs"
+  },
+  {
+    "class": "Green sandpiper",
+    "species": "Green sandpiper"
+  },
+  {
+    "class": "Green warbler",
+    "species": "Green warbler"
+  },
+  {
+    "class": "Greenish warbler",
+    "species": "Greenish warbler"
+  },
+  {
+    "class": "Grey heron",
+    "species": "Grey heron"
+  },
+  {
+    "class": "Grey hypocolius",
+    "species": "Grey hypocolius"
+  },
+  {
+    "class": "Grey partridge",
+    "species": "Grey partridge"
+  },
+  {
+    "class": "Grey plover",
+    "species": "Grey plover"
+  },
+  {
+    "class": "Grey wagtail",
+    "species": "Grey wagtail"
+  },
+  {
+    "class": "Grey-headed woodpecker",
+    "species": "Grey-headed woodpecker"
+  },
+  {
+    "class": "Grey-necked bunting",
+    "species": "Grey-necked bunting"
+  },
+  {
+    "class": "Greylag goose",
+    "species": "Greylag goose"
+  },
+  {
+    "class": "Griffon vulture",
+    "species": "Griffon vulture"
+  },
+  {
+    "class": "Gull-billed tern",
+    "species": "Gull-billed tern"
+  },
+  {
+    "class": "Gyrfalcon",
+    "species": "Gyrfalcon"
+  },
+  {
+    "class": "Harlequin duck",
+    "species": "Harlequin duck"
+  },
+  {
+    "class": "Hawfinch",
+    "species": "Hawfinch"
+  },
+  {
+    "class": "Hazel grouse",
+    "species": "Hazel grouse"
+  },
+  {
+    "class": "Helmeted guineafowl",
+    "species": "Helmeted guineafowl"
+  },
+  {
+    "class": "Hen harrier",
+    "species": "Hen harrier"
+  },
+  {
+    "class": "Hermit thrush",
+    "species": "Hermit thrush"
+  },
+  {
+    "class": "Hooded crow",
+    "species": "Hooded crow"
+  },
+  {
+    "class": "Hooded merganser",
+    "species": "Hooded merganser"
+  },
+  {
+    "class": "Hooded wheatear",
+    "species": "Hooded wheatear"
+  },
+  {
+    "class": "Horned grebe",
+    "species": "Horned grebe"
+  },
+  {
+    "class": "Horned lark",
+    "species": "Horned lark"
+  },
+  {
+    "class": "Houbara bustard",
+    "species": "Houbara bustard"
+  },
+  {
+    "class": "House bunting",
+    "species": "House bunting"
+  },
+  {
+    "class": "House crow",
+    "species": "House crow"
+  },
+  {
+    "class": "House sparrow",
+    "species": "House sparrow"
+  },
+  {
+    "class": "Humes leaf warbler",
+    "species": "Humes leaf warbler"
+  },
+  {
+    "class": "Iberian chiffchaff",
+    "species": "Iberian chiffchaff"
+  },
+  {
+    "class": "Iberian grey shrike",
+    "species": "Iberian grey shrike"
+  },
+  {
+    "class": "Iceland gull",
+    "species": "Iceland gull"
+  },
+  {
+    "class": "Icterine warbler",
+    "species": "Icterine warbler"
+  },
+  {
+    "class": "Iraq babbler",
+    "species": "Iraq babbler"
+  },
+  {
+    "class": "Isabelline shrike",
+    "species": "Isabelline shrike"
+  },
+  {
+    "class": "Isabelline wheatear",
+    "species": "Isabelline wheatear"
+  },
+  {
+    "class": "Italian sparrow",
+    "species": "Italian sparrow"
+  },
+  {
+    "class": "Ivory gull",
+    "species": "Ivory gull"
+  },
+  {
+    "class": "Jack snipe",
+    "species": "Jack snipe"
+  },
+  {
+    "class": "Kentish plover",
+    "species": "Kentish plover"
+  },
+  {
+    "class": "Killdeer",
+    "species": "Killdeer"
+  },
+  {
+    "class": "King eider",
+    "species": "King eider"
+  },
+  {
+    "class": "Kittlitzs plover",
+    "species": "Kittlitzs plover"
+  },
+  {
+    "class": "Krupers nuthatch",
+    "species": "Krupers nuthatch"
+  },
+  {
+    "class": "Kurdish wheatear",
+    "species": "Kurdish wheatear"
+  },
+  {
+    "class": "Lady Amhersts pheasant",
+    "species": "Lady Amhersts pheasant"
+  },
+  {
+    "class": "Lanceolated warbler",
+    "species": "Lanceolated warbler"
+  },
+  {
+    "class": "Lanner falcon",
+    "species": "Lanner falcon"
+  },
+  {
+    "class": "Lapland longspur",
+    "species": "Lapland longspur"
+  },
+  {
+    "class": "Lappet-faced vulture",
+    "species": "Lappet-faced vulture"
+  },
+  {
+    "class": "Laughing dove",
+    "species": "Laughing dove"
+  },
+  {
+    "class": "Laughing gull",
+    "species": "Laughing gull"
+  },
+  {
+    "class": "Laurel pigeon",
+    "species": "Laurel pigeon"
+  },
+  {
+    "class": "Leachs storm petrel",
+    "species": "Leachs storm petrel"
+  },
+  {
+    "class": "Least sandpiper",
+    "species": "Least sandpiper"
+  },
+  {
+    "class": "Lesser black-backed gull",
+    "species": "Lesser black-backed gull"
+  },
+  {
+    "class": "Lesser crested tern",
+    "species": "Lesser crested tern"
+  },
+  {
+    "class": "Lesser grey shrike",
+    "species": "Lesser grey shrike"
+  },
+  {
+    "class": "Lesser kestrel",
+    "species": "Lesser kestrel"
+  },
+  {
+    "class": "Lesser scaup",
+    "species": "Lesser scaup"
+  },
+  {
+    "class": "Lesser spotted eagle",
+    "species": "Lesser spotted eagle"
+  },
+  {
+    "class": "Lesser spotted woodpecker",
+    "species": "Lesser spotted woodpecker"
+  },
+  {
+    "class": "Lesser white-fronted goose",
+    "species": "Lesser white-fronted goose"
+  },
+  {
+    "class": "Lesser whitethroat",
+    "species": "Lesser whitethroat"
+  },
+  {
+    "class": "Lesser yellowlegs",
+    "species": "Lesser yellowlegs"
+  },
+  {
+    "class": "Levaillants woodpecker",
+    "species": "Levaillants woodpecker"
+  },
+  {
+    "class": "Levant sparrowhawk",
+    "species": "Levant sparrowhawk"
+  },
+  {
+    "class": "Lichtensteins sandgrouse",
+    "species": "Lichtensteins sandgrouse"
+  },
+  {
+    "class": "Little auk",
+    "species": "Little auk"
+  },
+  {
+    "class": "Little bittern",
+    "species": "Little bittern"
+  },
+  {
+    "class": "Little bunting",
+    "species": "Little bunting"
+  },
+  {
+    "class": "Little bustard",
+    "species": "Little bustard"
+  },
+  {
+    "class": "Little crake",
+    "species": "Little crake"
+  },
+  {
+    "class": "Little curlew",
+    "species": "Little curlew"
+  },
+  {
+    "class": "Little egret",
+    "species": "Little egret"
+  },
+  {
+    "class": "Little grebe",
+    "species": "Little grebe"
+  },
+  {
+    "class": "Little gull",
+    "species": "Little gull"
+  },
+  {
+    "class": "Little owl",
+    "species": "Little owl"
+  },
+  {
+    "class": "Little ringed plover",
+    "species": "Little ringed plover"
+  },
+  {
+    "class": "Little stint",
+    "species": "Little stint"
+  },
+  {
+    "class": "Little swift",
+    "species": "Little swift"
+  },
+  {
+    "class": "Little tern",
+    "species": "Little tern"
+  },
+  {
+    "class": "Long-billed dowitcher",
+    "species": "Long-billed dowitcher"
+  },
+  {
+    "class": "Long-billed pipit",
+    "species": "Long-billed pipit"
+  },
+  {
+    "class": "Long-eared owl",
+    "species": "Long-eared owl"
+  },
+  {
+    "class": "Long-legged buzzard",
+    "species": "Long-legged buzzard"
+  },
+  {
+    "class": "Long-tailed duck",
+    "species": "Long-tailed duck"
+  },
+  {
+    "class": "Long-tailed jaeger",
+    "species": "Long-tailed jaeger"
+  },
+  {
+    "class": "Long-tailed tit",
+    "species": "Long-tailed tit"
+  },
+  {
+    "class": "Long-toed stint",
+    "species": "Long-toed stint"
+  },
+  {
+    "class": "MacQueens bustard",
+    "species": "MacQueens bustard"
+  },
+  {
+    "class": "Madeira firecrest",
+    "species": "Madeira firecrest"
+  },
+  {
+    "class": "Mallard",
+    "species": "Mallard"
+  },
+  {
+    "class": "Manx shearwater",
+    "species": "Manx shearwater"
+  },
+  {
+    "class": "Marbled duck",
+    "species": "Marbled duck"
+  },
+  {
+    "class": "Marmoras warbler",
+    "species": "Marmoras warbler"
+  },
+  {
+    "class": "Marsh owl",
+    "species": "Marsh owl"
+  },
+  {
+    "class": "Marsh sandpiper",
+    "species": "Marsh sandpiper"
+  },
+  {
+    "class": "Marsh tit",
+    "species": "Marsh tit"
+  },
+  {
+    "class": "Marsh warbler",
+    "species": "Marsh warbler"
+  },
+  {
+    "class": "Masked shrike",
+    "species": "Masked shrike"
+  },
+  {
+    "class": "Meadow pipit",
+    "species": "Meadow pipit"
+  },
+  {
+    "class": "Mediterranean gull",
+    "species": "Mediterranean gull"
+  },
+  {
+    "class": "Mediterranean short-toed lark",
+    "species": "Mediterranean short-toed lark"
+  },
+  {
+    "class": "Melodious warbler",
+    "species": "Melodious warbler"
+  },
+  {
+    "class": "Menetriess warbler",
+    "species": "Menetriess warbler"
+  },
+  {
+    "class": "Merlin",
+    "species": "Merlin"
+  },
+  {
+    "class": "Middle spotted woodpecker",
+    "species": "Middle spotted woodpecker"
+  },
+  {
+    "class": "Mistle thrush",
+    "species": "Mistle thrush"
+  },
+  {
+    "class": "Mongolian finch",
+    "species": "Mongolian finch"
+  },
+  {
+    "class": "Montagus harrier",
+    "species": "Montagus harrier"
+  },
+  {
+    "class": "Mountain chiffchaff",
+    "species": "Mountain chiffchaff"
+  },
+  {
+    "class": "Mourning wheatear",
+    "species": "Mourning wheatear"
+  },
+  {
+    "class": "Moussiers redstart",
+    "species": "Moussiers redstart"
+  },
+  {
+    "class": "Moustached warbler",
+    "species": "Moustached warbler"
+  },
+  {
+    "class": "Mute swan",
+    "species": "Mute swan"
+  },
+  {
+    "class": "Namaqua dove",
+    "species": "Namaqua dove"
+  },
+  {
+    "class": "Naumanns thrush",
+    "species": "Naumanns thrush"
+  },
+  {
+    "class": "Nile Valley sunbird",
+    "species": "Nile Valley sunbird"
+  },
+  {
+    "class": "Northern bald ibis",
+    "species": "Northern bald ibis"
+  },
+  {
+    "class": "Northern fulmar",
+    "species": "Northern fulmar"
+  },
+  {
+    "class": "Northern gannet",
+    "species": "Northern gannet"
+  },
+  {
+    "class": "Northern goshawk",
+    "species": "Northern goshawk"
+  },
+  {
+    "class": "Northern harrier",
+    "species": "Northern harrier"
+  },
+  {
+    "class": "Northern hawk-owl",
+    "species": "Northern hawk-owl"
+  },
+  {
+    "class": "Northern lapwing",
+    "species": "Northern lapwing"
+  },
+  {
+    "class": "Northern pintail",
+    "species": "Northern pintail"
+  },
+  {
+    "class": "Northern shoveler",
+    "species": "Northern shoveler"
+  },
+  {
+    "class": "Northern wheatear",
+    "species": "Northern wheatear"
+  },
+  {
+    "class": "Nubian nightjar",
+    "species": "Nubian nightjar"
+  },
+  {
+    "class": "Olive-backed pipit",
+    "species": "Olive-backed pipit"
+  },
+  {
+    "class": "Olive-tree warbler",
+    "species": "Olive-tree warbler"
+  },
+  {
+    "class": "Oriental cuckoo",
+    "species": "Oriental cuckoo"
+  },
+  {
+    "class": "Oriental skylark",
+    "species": "Oriental skylark"
+  },
+  {
+    "class": "Oriental turtle dove",
+    "species": "Oriental turtle dove"
+  },
+  {
+    "class": "Ortolan bunting",
+    "species": "Ortolan bunting"
+  },
+  {
+    "class": "Osprey",
+    "species": "Osprey"
+  },
+  {
+    "class": "Pacific golden plover",
+    "species": "Pacific golden plover"
+  },
+  {
+    "class": "Paddyfield warbler",
+    "species": "Paddyfield warbler"
+  },
+  {
+    "class": "Pale rockfinch",
+    "species": "Pale rockfinch"
+  },
+  {
+    "class": "Palestine sunbird",
+    "species": "Palestine sunbird"
+  },
+  {
+    "class": "Pallass grasshopper warbler",
+    "species": "Pallass grasshopper warbler"
+  },
+  {
+    "class": "Pallass gull",
+    "species": "Pallass gull"
+  },
+  {
+    "class": "Pallass leaf warbler",
+    "species": "Pallass leaf warbler"
+  },
+  {
+    "class": "Pallass reed bunting",
+    "species": "Pallass reed bunting"
+  },
+  {
+    "class": "Pallid harrier",
+    "species": "Pallid harrier"
+  },
+  {
+    "class": "Pallid scops owl",
+    "species": "Pallid scops owl"
+  },
+  {
+    "class": "Pallid swift",
+    "species": "Pallid swift"
+  },
+  {
+    "class": "Parasitic jaeger",
+    "species": "Parasitic jaeger"
+  },
+  {
+    "class": "Parrot crossbill",
+    "species": "Parrot crossbill"
+  },
+  {
+    "class": "Pechora pipit",
+    "species": "Pechora pipit"
+  },
+  {
+    "class": "Pectoral sandpiper",
+    "species": "Pectoral sandpiper"
+  },
+  {
+    "class": "Peregrine falcon",
+    "species": "Peregrine falcon"
+  },
+  {
+    "class": "Pharaoh eagle-owl",
+    "species": "Pharaoh eagle-owl"
+  },
+  {
+    "class": "Pied avocet",
+    "species": "Pied avocet"
+  },
+  {
+    "class": "Pied kingfisher",
+    "species": "Pied kingfisher"
+  },
+  {
+    "class": "Pied wheatear",
+    "species": "Pied wheatear"
+  },
+  {
+    "class": "Pied-billed grebe",
+    "species": "Pied-billed grebe"
+  },
+  {
+    "class": "Pin-tailed sandgrouse",
+    "species": "Pin-tailed sandgrouse"
+  },
+  {
+    "class": "Pin-tailed snipe",
+    "species": "Pin-tailed snipe"
+  },
+  {
+    "class": "Pine bunting",
+    "species": "Pine bunting"
+  },
+  {
+    "class": "Pine grosbeak",
+    "species": "Pine grosbeak"
+  },
+  {
+    "class": "Pink-footed goose",
+    "species": "Pink-footed goose"
+  },
+  {
+    "class": "Plain swift",
+    "species": "Plain swift"
+  },
+  {
+    "class": "Pomarine jaeger",
+    "species": "Pomarine jaeger"
+  },
+  {
+    "class": "Purple heron",
+    "species": "Purple heron"
+  },
+  {
+    "class": "Purple sandpiper",
+    "species": "Purple sandpiper"
+  },
+  {
+    "class": "Pygmy cormorant",
+    "species": "Pygmy cormorant"
+  },
+  {
+    "class": "Raddes accentor",
+    "species": "Raddes accentor"
+  },
+  {
+    "class": "Raddes warbler",
+    "species": "Raddes warbler"
+  },
+  {
+    "class": "Razorbill",
+    "species": "Razorbill"
+  },
+  {
+    "class": "Red crossbill",
+    "species": "Red crossbill"
+  },
+  {
+    "class": "Red kite",
+    "species": "Red kite"
+  },
+  {
+    "class": "Red knot",
+    "species": "Red knot"
+  },
+  {
+    "class": "Red phalarope",
+    "species": "Red phalarope"
+  },
+  {
+    "class": "Red-backed shrike",
+    "species": "Red-backed shrike"
+  },
+  {
+    "class": "Red-billed chough",
+    "species": "Red-billed chough"
+  },
+  {
+    "class": "Red-breasted flycatcher",
+    "species": "Red-breasted flycatcher"
+  },
+  {
+    "class": "Red-breasted goose",
+    "species": "Red-breasted goose"
+  },
+  {
+    "class": "Red-breasted merganser",
+    "species": "Red-breasted merganser"
+  },
+  {
+    "class": "Red-crested pochard",
+    "species": "Red-crested pochard"
+  },
+  {
+    "class": "Red-flanked bluetail",
+    "species": "Red-flanked bluetail"
+  },
+  {
+    "class": "Red-footed falcon",
+    "species": "Red-footed falcon"
+  },
+  {
+    "class": "Red-fronted serin",
+    "species": "Red-fronted serin"
+  },
+  {
+    "class": "Red-headed bunting",
+    "species": "Red-headed bunting"
+  },
+  {
+    "class": "Red-knobbed coot",
+    "species": "Red-knobbed coot"
+  },
+  {
+    "class": "Red-legged partridge",
+    "species": "Red-legged partridge"
+  },
+  {
+    "class": "Red-necked grebe",
+    "species": "Red-necked grebe"
+  },
+  {
+    "class": "Red-necked nightjar",
+    "species": "Red-necked nightjar"
+  },
+  {
+    "class": "Red-necked phalarope",
+    "species": "Red-necked phalarope"
+  },
+  {
+    "class": "Red-necked stint",
+    "species": "Red-necked stint"
+  },
+  {
+    "class": "Red-rumped swallow",
+    "species": "Red-rumped swallow"
+  },
+  {
+    "class": "Red-rumped wheatear",
+    "species": "Red-rumped wheatear"
+  },
+  {
+    "class": "Red-tailed shrike",
+    "species": "Red-tailed shrike"
+  },
+  {
+    "class": "Red-tailed wheatear",
+    "species": "Red-tailed wheatear"
+  },
+  {
+    "class": "Red-throated loon",
+    "species": "Red-throated loon"
+  },
+  {
+    "class": "Red-throated pipit",
+    "species": "Red-throated pipit"
+  },
+  {
+    "class": "Red-throated thrush",
+    "species": "Red-throated thrush"
+  },
+  {
+    "class": "Red-wattled lapwing",
+    "species": "Red-wattled lapwing"
+  },
+  {
+    "class": "Redhead",
+    "species": "Redhead"
+  },
+  {
+    "class": "Redwing",
+    "species": "Redwing"
+  },
+  {
+    "class": "Richards pipit",
+    "species": "Richards pipit"
+  },
+  {
+    "class": "Ring ouzel",
+    "species": "Ring ouzel"
+  },
+  {
+    "class": "Ring-billed gull",
+    "species": "Ring-billed gull"
+  },
+  {
+    "class": "Ring-necked duck",
+    "species": "Ring-necked duck"
+  },
+  {
+    "class": "River warbler",
+    "species": "River warbler"
+  },
+  {
+    "class": "Rock bunting",
+    "species": "Rock bunting"
+  },
+  {
+    "class": "Rock martin",
+    "species": "Rock martin"
+  },
+  {
+    "class": "Rock partridge",
+    "species": "Rock partridge"
+  },
+  {
+    "class": "Rock pigeon",
+    "species": "Rock pigeon"
+  },
+  {
+    "class": "Rock pipit",
+    "species": "Rock pipit"
+  },
+  {
+    "class": "Rock ptarmigan",
+    "species": "Rock ptarmigan"
+  },
+  {
+    "class": "Rock sparrow",
+    "species": "Rock sparrow"
+  },
+  {
+    "class": "Rook",
+    "species": "Rook"
+  },
+  {
+    "class": "Roseate tern",
+    "species": "Roseate tern"
+  },
+  {
+    "class": "Rosss gull",
+    "species": "Rosss gull"
+  },
+  {
+    "class": "Rosy starling",
+    "species": "Rosy starling"
+  },
+  {
+    "class": "Rough-legged buzzard",
+    "species": "Rough-legged buzzard"
+  },
+  {
+    "class": "Royal tern",
+    "species": "Royal tern"
+  },
+  {
+    "class": "Ruddy duck",
+    "species": "Ruddy duck"
+  },
+  {
+    "class": "Ruddy shelduck",
+    "species": "Ruddy shelduck"
+  },
+  {
+    "class": "Ruddy turnstone",
+    "species": "Ruddy turnstone"
+  },
+  {
+    "class": "Ruff",
+    "species": "Ruff"
+  },
+  {
+    "class": "Rufous-tailed scrub robin",
+    "species": "Rufous-tailed scrub robin"
+  },
+  {
+    "class": "Ruppells vulture",
+    "species": "Ruppells vulture"
+  },
+  {
+    "class": "Ruppells warbler",
+    "species": "Ruppells warbler"
+  },
+  {
+    "class": "Rustic bunting",
+    "species": "Rustic bunting"
+  },
+  {
+    "class": "Sabines gull",
+    "species": "Sabines gull"
+  },
+  {
+    "class": "Saker falcon",
+    "species": "Saker falcon"
+  },
+  {
+    "class": "Sand martin",
+    "species": "Sand martin"
+  },
+  {
+    "class": "Sand partridge",
+    "species": "Sand partridge"
+  },
+  {
+    "class": "Sanderling",
+    "species": "Sanderling"
+  },
+  {
+    "class": "Sandwich tern",
+    "species": "Sandwich tern"
+  },
+  {
+    "class": "Sardinian warbler",
+    "species": "Sardinian warbler"
+  },
+  {
+    "class": "Savis warbler",
+    "species": "Savis warbler"
+  },
+  {
+    "class": "Sedge warbler",
+    "species": "Sedge warbler"
+  },
+  {
+    "class": "See-see partridge",
+    "species": "See-see partridge"
+  },
+  {
+    "class": "Semicollared flycatcher",
+    "species": "Semicollared flycatcher"
+  },
+  {
+    "class": "Semipalmated plover",
+    "species": "Semipalmated plover"
+  },
+  {
+    "class": "Semipalmated sandpiper",
+    "species": "Semipalmated sandpiper"
+  },
+  {
+    "class": "Senegal coucal",
+    "species": "Senegal coucal"
+  },
+  {
+    "class": "Senegal thick-knee",
+    "species": "Senegal thick-knee"
+  },
+  {
+    "class": "Sharp-tailed sandpiper",
+    "species": "Sharp-tailed sandpiper"
+  },
+  {
+    "class": "Short-billed dowitcher",
+    "species": "Short-billed dowitcher"
+  },
+  {
+    "class": "Short-eared owl",
+    "species": "Short-eared owl"
+  },
+  {
+    "class": "Short-toed snake eagle",
+    "species": "Short-toed snake eagle"
+  },
+  {
+    "class": "Short-toed treecreeper",
+    "species": "Short-toed treecreeper"
+  },
+  {
+    "class": "Siberian accentor",
+    "species": "Siberian accentor"
+  },
+  {
+    "class": "Siberian crane",
+    "species": "Siberian crane"
+  },
+  {
+    "class": "Siberian jay",
+    "species": "Siberian jay"
+  },
+  {
+    "class": "Siberian rubythroat",
+    "species": "Siberian rubythroat"
+  },
+  {
+    "class": "Siberian sand plover",
+    "species": "Siberian sand plover"
+  },
+  {
+    "class": "Siberian stonechat",
+    "species": "Siberian stonechat"
+  },
+  {
+    "class": "Siberian thrush",
+    "species": "Siberian thrush"
+  },
+  {
+    "class": "Sichuan tit",
+    "species": "Sichuan tit"
+  },
+  {
+    "class": "Sinai rosefinch",
+    "species": "Sinai rosefinch"
+  },
+  {
+    "class": "Slender-billed gull",
+    "species": "Slender-billed gull"
+  },
+  {
+    "class": "Smew",
+    "species": "Smew"
+  },
+  {
+    "class": "Snow bunting",
+    "species": "Snow bunting"
+  },
+  {
+    "class": "Snow goose",
+    "species": "Snow goose"
+  },
+  {
+    "class": "Snowy owl",
+    "species": "Snowy owl"
+  },
+  {
+    "class": "Sociable lapwing",
+    "species": "Sociable lapwing"
+  },
+  {
+    "class": "Solitary sandpiper",
+    "species": "Solitary sandpiper"
+  },
+  {
+    "class": "Sombre tit",
+    "species": "Sombre tit"
+  },
+  {
+    "class": "Song thrush",
+    "species": "Song thrush"
+  },
+  {
+    "class": "Sooty falcon",
+    "species": "Sooty falcon"
+  },
+  {
+    "class": "Sooty gull",
+    "species": "Sooty gull"
+  },
+  {
+    "class": "Sooty shearwater",
+    "species": "Sooty shearwater"
+  },
+  {
+    "class": "Sooty tern",
+    "species": "Sooty tern"
+  },
+  {
+    "class": "Sora",
+    "species": "Sora"
+  },
+  {
+    "class": "Spanish imperial eagle",
+    "species": "Spanish imperial eagle"
+  },
+  {
+    "class": "Spanish sparrow",
+    "species": "Spanish sparrow"
+  },
+  {
+    "class": "Spectacled warbler",
+    "species": "Spectacled warbler"
+  },
+  {
+    "class": "Spotless starling",
+    "species": "Spotless starling"
+  },
+  {
+    "class": "Spotted crake",
+    "species": "Spotted crake"
+  },
+  {
+    "class": "Spotted flycatcher",
+    "species": "Spotted flycatcher"
+  },
+  {
+    "class": "Spotted nutcracker",
+    "species": "Spotted nutcracker"
+  },
+  {
+    "class": "Spotted redshank",
+    "species": "Spotted redshank"
+  },
+  {
+    "class": "Spotted sandgrouse",
+    "species": "Spotted sandgrouse"
+  },
+  {
+    "class": "Spotted sandpiper",
+    "species": "Spotted sandpiper"
+  },
+  {
+    "class": "Spur-winged lapwing",
+    "species": "Spur-winged lapwing"
+  },
+  {
+    "class": "Squacco heron",
+    "species": "Squacco heron"
+  },
+  {
+    "class": "Stellers eider",
+    "species": "Stellers eider"
+  },
+  {
+    "class": "Steppe eagle",
+    "species": "Steppe eagle"
+  },
+  {
+    "class": "Stilt sandpiper",
+    "species": "Stilt sandpiper"
+  },
+  {
+    "class": "Stock dove",
+    "species": "Stock dove"
+  },
+  {
+    "class": "Streaked scrub warbler",
+    "species": "Streaked scrub warbler"
+  },
+  {
+    "class": "Striated heron",
+    "species": "Striated heron"
+  },
+  {
+    "class": "Striolated bunting",
+    "species": "Striolated bunting"
+  },
+  {
+    "class": "Surf scoter",
+    "species": "Surf scoter"
+  },
+  {
+    "class": "Swainsons thrush",
+    "species": "Swainsons thrush"
+  },
+  {
+    "class": "Swinhoes storm petrel",
+    "species": "Swinhoes storm petrel"
+  },
+  {
+    "class": "Sykess warbler",
+    "species": "Sykess warbler"
+  },
+  {
+    "class": "Syrian serin",
+    "species": "Syrian serin"
+  },
+  {
+    "class": "Syrian woodpecker",
+    "species": "Syrian woodpecker"
+  },
+  {
+    "class": "Taiga bean goose",
+    "species": "Taiga bean goose"
+  },
+  {
+    "class": "Taiga flycatcher",
+    "species": "Taiga flycatcher"
+  },
+  {
+    "class": "Tawny eagle",
+    "species": "Tawny eagle"
+  },
+  {
+    "class": "Tawny owl",
+    "species": "Tawny owl"
+  },
+  {
+    "class": "Tawny pipit",
+    "species": "Tawny pipit"
+  },
+  {
+    "class": "Temmincks lark",
+    "species": "Temmincks lark"
+  },
+  {
+    "class": "Temmincks stint",
+    "species": "Temmincks stint"
+  },
+  {
+    "class": "Tenerife blue chaffinch",
+    "species": "Tenerife blue chaffinch"
+  },
+  {
+    "class": "Terek sandpiper",
+    "species": "Terek sandpiper"
+  },
+  {
+    "class": "Theklas lark",
+    "species": "Theklas lark"
+  },
+  {
+    "class": "Thick-billed lark",
+    "species": "Thick-billed lark"
+  },
+  {
+    "class": "Thick-billed murre",
+    "species": "Thick-billed murre"
+  },
+  {
+    "class": "Thick-billed warbler",
+    "species": "Thick-billed warbler"
+  },
+  {
+    "class": "Thrush nightingale",
+    "species": "Thrush nightingale"
+  },
+  {
+    "class": "Tibetan sand plover",
+    "species": "Tibetan sand plover"
+  },
+  {
+    "class": "Tree pipit",
+    "species": "Tree pipit"
+  },
+  {
+    "class": "Tristrams starling",
+    "species": "Tristrams starling"
+  },
+  {
+    "class": "Tristrams warbler",
+    "species": "Tristrams warbler"
+  },
+  {
+    "class": "Trocaz pigeon",
+    "species": "Trocaz pigeon"
+  },
+  {
+    "class": "Trumpeter finch",
+    "species": "Trumpeter finch"
+  },
+  {
+    "class": "Tufted duck",
+    "species": "Tufted duck"
+  },
+  {
+    "class": "Tundra bean goose",
+    "species": "Tundra bean goose"
+  },
+  {
+    "class": "Tundra swan",
+    "species": "Tundra swan"
+  },
+  {
+    "class": "Turkestan short-toed lark",
+    "species": "Turkestan short-toed lark"
+  },
+  {
+    "class": "Twite",
+    "species": "Twite"
+  },
+  {
+    "class": "Two-barred crossbill",
+    "species": "Two-barred crossbill"
+  },
+  {
+    "class": "Two-barred warbler",
+    "species": "Two-barred warbler"
+  },
+  {
+    "class": "Unknown",
+    "species": null
+  },
+  {
+    "class": "Upchers warbler",
+    "species": "Upchers warbler"
+  },
+  {
+    "class": "Upland sandpiper",
+    "species": "Upland sandpiper"
+  },
+  {
+    "class": "Ural owl",
+    "species": "Ural owl"
+  },
+  {
+    "class": "Veery",
+    "species": "Veery"
+  },
+  {
+    "class": "Velvet scoter",
+    "species": "Velvet scoter"
+  },
+  {
+    "class": "Verreauxs eagle",
+    "species": "Verreauxs eagle"
+  },
+  {
+    "class": "Wallcreeper",
+    "species": "Wallcreeper"
+  },
+  {
+    "class": "Water pipit",
+    "species": "Water pipit"
+  },
+  {
+    "class": "Water rail",
+    "species": "Water rail"
+  },
+  {
+    "class": "Western Bonellis warbler",
+    "species": "Western Bonellis warbler"
+  },
+  {
+    "class": "Western Orphean warbler",
+    "species": "Western Orphean warbler"
+  },
+  {
+    "class": "Western black-eared wheatear",
+    "species": "Western black-eared wheatear"
+  },
+  {
+    "class": "Western capercaillie",
+    "species": "Western capercaillie"
+  },
+  {
+    "class": "Western jackdaw",
+    "species": "Western jackdaw"
+  },
+  {
+    "class": "Western marsh harrier",
+    "species": "Western marsh harrier"
+  },
+  {
+    "class": "Western olivaceous warbler",
+    "species": "Western olivaceous warbler"
+  },
+  {
+    "class": "Western reef heron",
+    "species": "Western reef heron"
+  },
+  {
+    "class": "Western rock nuthatch",
+    "species": "Western rock nuthatch"
+  },
+  {
+    "class": "Western sandpiper",
+    "species": "Western sandpiper"
+  },
+  {
+    "class": "Western subalpine warbler",
+    "species": "Western subalpine warbler"
+  },
+  {
+    "class": "Western swamphen",
+    "species": "Western swamphen"
+  },
+  {
+    "class": "Western yellow wagtail",
+    "species": "Western yellow wagtail"
+  },
+  {
+    "class": "Whinchat",
+    "species": "Whinchat"
+  },
+  {
+    "class": "Whiskered tern",
+    "species": "Whiskered tern"
+  },
+  {
+    "class": "White stork",
+    "species": "White stork"
+  },
+  {
+    "class": "White wagtail",
+    "species": "White wagtail"
+  },
+  {
+    "class": "White-backed woodpecker",
+    "species": "White-backed woodpecker"
+  },
+  {
+    "class": "White-cheeked tern",
+    "species": "White-cheeked tern"
+  },
+  {
+    "class": "White-crowned wheatear",
+    "species": "White-crowned wheatear"
+  },
+  {
+    "class": "White-eared bulbul",
+    "species": "White-eared bulbul"
+  },
+  {
+    "class": "White-eyed gull",
+    "species": "White-eyed gull"
+  },
+  {
+    "class": "White-faced storm petrel",
+    "species": "White-faced storm petrel"
+  },
+  {
+    "class": "White-headed duck",
+    "species": "White-headed duck"
+  },
+  {
+    "class": "White-rumped sandpiper",
+    "species": "White-rumped sandpiper"
+  },
+  {
+    "class": "White-rumped swift",
+    "species": "White-rumped swift"
+  },
+  {
+    "class": "White-spectacled bulbul",
+    "species": "White-spectacled bulbul"
+  },
+  {
+    "class": "White-tailed eagle",
+    "species": "White-tailed eagle"
+  },
+  {
+    "class": "White-tailed lapwing",
+    "species": "White-tailed lapwing"
+  },
+  {
+    "class": "White-throated dipper",
+    "species": "White-throated dipper"
+  },
+  {
+    "class": "White-throated kingfisher",
+    "species": "White-throated kingfisher"
+  },
+  {
+    "class": "White-throated robin",
+    "species": "White-throated robin"
+  },
+  {
+    "class": "White-winged lark",
+    "species": "White-winged lark"
+  },
+  {
+    "class": "White-winged redstart",
+    "species": "White-winged redstart"
+  },
+  {
+    "class": "White-winged scoter",
+    "species": "White-winged scoter"
+  },
+  {
+    "class": "White-winged snowfinch",
+    "species": "White-winged snowfinch"
+  },
+  {
+    "class": "White-winged tern",
+    "species": "White-winged tern"
+  },
+  {
+    "class": "Whites thrush",
+    "species": "Whites thrush"
+  },
+  {
+    "class": "Whooper swan",
+    "species": "Whooper swan"
+  },
+  {
+    "class": "Willow ptarmigan",
+    "species": "Willow ptarmigan"
+  },
+  {
+    "class": "Willow tit",
+    "species": "Willow tit"
+  },
+  {
+    "class": "Willow warbler",
+    "species": "Willow warbler"
+  },
+  {
+    "class": "Wilsons phalarope",
+    "species": "Wilsons phalarope"
+  },
+  {
+    "class": "Wilsons storm petrel",
+    "species": "Wilsons storm petrel"
+  },
+  {
+    "class": "Wood sandpiper",
+    "species": "Wood sandpiper"
+  },
+  {
+    "class": "Wood warbler",
+    "species": "Wood warbler"
+  },
+  {
+    "class": "Woodchat shrike",
+    "species": "Woodchat shrike"
+  },
+  {
+    "class": "Woodlark",
+    "species": "Woodlark"
+  },
+  {
+    "class": "Yelkouan shearwater",
+    "species": "Yelkouan shearwater"
+  },
+  {
+    "class": "Yellow-billed cuckoo",
+    "species": "Yellow-billed cuckoo"
+  },
+  {
+    "class": "Yellow-billed loon",
+    "species": "Yellow-billed loon"
+  },
+  {
+    "class": "Yellow-breasted bunting",
+    "species": "Yellow-breasted bunting"
+  },
+  {
+    "class": "Yellow-browed bunting",
+    "species": "Yellow-browed bunting"
+  },
+  {
+    "class": "Yellow-browed warbler",
+    "species": "Yellow-browed warbler"
+  },
+  {
+    "class": "Yellow-legged gull",
+    "species": "Yellow-legged gull"
+  },
+  {
+    "class": "Yellow-throated sparrow",
+    "species": "Yellow-throated sparrow"
+  },
+  {
+    "class": "Yellowhammer",
+    "species": "Yellowhammer"
+  },
+  {
+    "class": "Zinos petrel",
+    "species": "Zinos petrel"
+  },
+  {
+    "class": "Zitting cisticola",
+    "species": "Zitting cisticola"
+  }
+]

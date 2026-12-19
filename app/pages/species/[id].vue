@@ -4,7 +4,7 @@
       <AppNavbar :title="t('species.title')" back="/species" back-until="detail">
         <UButton
           to="/species"
-          icon="i-lucide-x"
+          icon="i-ph-x"
           color="neutral"
           variant="ghost"
           :aria-label="t('common.close')"
@@ -16,21 +16,34 @@
     <template #body>
       <UAlert v-if="error" color="error" variant="subtle" :title="t('species.detailLoadFailed')" />
 
-      <div v-else-if="species" class="space-y-6">
-        <section class="space-y-3">
-          <div v-if="species.coverId" class="bg-elevated aspect-video overflow-hidden rounded-lg">
+      <div v-else-if="species" class="space-y-8">
+        <!-- A profile: its portrait large and round, as in the species list, its names under it. -->
+        <section class="flex flex-col items-center gap-4 text-center">
+          <div
+            class="bg-elevated text-dimmed flex size-44 shrink-0 items-center justify-center overflow-hidden rounded-full sm:size-52"
+            data-portrait
+          >
             <img
-              :src="`/api/detections/${species.coverId}/crop.jpg`"
+              v-if="species.coverId"
+              :src="`/api/detections/${species.coverId}/crop.jpg?w=640&f=webp`"
               :alt="species.name"
               class="size-full object-cover"
             />
+            <UIcon v-else name="i-ph-bird" class="size-12" />
           </div>
-          <div>
-            <h2 class="text-highlighted text-2xl font-semibold tracking-tight">{{ species.name }}</h2>
+          <div class="min-w-0">
+            <h2 class="text-highlighted text-2xl font-semibold tracking-tight text-balance">{{ species.name }}</h2>
             <p class="text-muted italic">{{ species.scientificName }}</p>
           </div>
-          <div v-if="!species.sure || iucn || migration" class="flex flex-wrap gap-1.5">
+          <div v-if="!species.sure || rarity || iucn || migration" class="flex flex-wrap justify-center gap-1.5">
             <UBadge v-if="!species.sure" :label="t('visits.toReview')" color="warning" variant="subtle" />
+            <UBadge
+              v-if="rarity"
+              :label="t(`rarity.${rarity}Here`)"
+              :color="RARITY_COLORS[rarity]"
+              variant="subtle"
+              data-rarity
+            />
             <UBadge
               v-if="iucn"
               :label="t('species.redList', { status: iucn.label })"
@@ -41,8 +54,8 @@
           </div>
         </section>
 
-        <section class="space-y-2">
-          <StatTiles :tiles="tiles" />
+        <section class="space-y-3">
+          <KeyFigures :figures="figures" />
           <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-sm">
             <p class="text-muted">
               <i18n-t keypath="species.firstSeen" scope="global" tag="span">
@@ -57,14 +70,13 @@
               :to="{ path: '/visits', query: { species: species.id } }"
               class="text-highlighted inline-flex items-center font-medium hover:underline"
             >
-              {{ t('species.seeVisits', { count: species.visits })
-              }}<UIcon name="i-lucide-chevron-right" class="size-4" />
+              {{ t('species.seeVisits', { count: species.visits }) }}<UIcon name="i-ph-caret-right" class="size-4" />
             </ULink>
           </div>
         </section>
 
         <section v-if="habits.length" class="space-y-2">
-          <h3 class="text-highlighted font-semibold">{{ t('species.athome') }}</h3>
+          <h3 class="text-highlighted text-sm font-medium">{{ t('species.athome') }}</h3>
           <ul class="text-default space-y-2 text-sm">
             <li v-for="habit in habits" :key="habit.icon" class="flex items-start gap-2.5">
               <UIcon :name="habit.icon" class="text-muted mt-0.5 size-4 shrink-0" />
@@ -83,12 +95,22 @@
         </section>
 
         <section class="space-y-2">
-          <h3 class="text-highlighted font-semibold">{{ t('species.favoriteHours') }}</h3>
-          <WeekHourGrid :grid="weekHourGrid(species.history)" />
+          <h3 class="text-highlighted text-sm font-medium">{{ t('species.favoriteHours') }}</h3>
+          <MonthHourGrid :grid="monthHourGrid(species.history)" />
+        </section>
+
+        <!-- After what was seen here: what GBIF says of the sector, then of the species in general. -->
+        <section v-if="species.presence" class="space-y-2">
+          <h3 class="text-highlighted text-sm font-medium">
+            {{
+              species.presence.site ? t('rarity.presenceSite', { site: species.presence.site }) : t('rarity.presence')
+            }}
+          </h3>
+          <SpeciesPresence :months="species.presence.months" />
         </section>
 
         <section v-if="extras?.info?.extract || landmarks.length || diet" class="space-y-3">
-          <h3 class="text-highlighted font-semibold">{{ t('species.about') }}</h3>
+          <h3 class="text-highlighted text-sm font-medium">{{ t('species.about') }}</h3>
           <div v-if="extras?.info?.extract" class="space-y-1.5">
             <div class="flex gap-3">
               <img
@@ -128,7 +150,7 @@
         <USkeleton v-else-if="extrasPending" class="h-24 w-full" />
 
         <section v-if="species.gallery.length" class="space-y-2">
-          <h3 class="text-highlighted font-semibold">{{ t('species.gallery') }}</h3>
+          <h3 class="text-highlighted text-sm font-medium">{{ t('species.gallery') }}</h3>
           <ul class="grid grid-cols-4 gap-1.5">
             <li v-for="image in species.gallery" :key="image.detectionId" class="group relative">
               <ULink :to="`/visits/${image.visitId}`" :aria-label="t('species.seeVisit')">
@@ -142,7 +164,7 @@
               </ULink>
               <!-- Shown on hover, always on the pinned image and on touch screens. -->
               <UButton
-                :icon="species.pinnedId === image.detectionId ? 'i-lucide-pin-off' : 'i-lucide-pin'"
+                :icon="species.pinnedId === image.detectionId ? 'i-ph-push-pin-slash' : 'i-ph-push-pin'"
                 :aria-label="t(species.pinnedId === image.detectionId ? 'species.unpin' : 'species.pin')"
                 :color="species.pinnedId === image.detectionId ? 'primary' : 'neutral'"
                 variant="solid"
@@ -163,6 +185,7 @@
           {{ t('species.sources') }}
         </p>
       </div>
+      <LoadingSkeleton v-else kind="species" :count="2" />
     </template>
   </UDashboardPanel>
 </template>
@@ -197,6 +220,11 @@ const { data: extras, pending: extrasPending } = useFetch<SpeciesExtras>(() => `
   server: false,
 });
 
+// Only an uncommon or rare species in its sector is marked.
+const rarity = computed(() => {
+  const level = species.value?.rarity?.level;
+  return level && level !== 'common' ? level : null;
+});
 const iucn = computed(() => {
   const status = extras.value?.info?.iucnStatus;
   return status && IUCN_COLORS[status] ? { label: t(`species.iucn.${status}`), color: IUCN_COLORS[status] } : null;
@@ -229,17 +257,17 @@ const habits = computed(() => {
   const lines: { icon: string; text?: string; season?: { first: string; last: string; single: boolean } }[] = [];
   if (value.afterSunrise !== null) {
     const when = lowercase(sunriseGapLabel(value.afterSunrise));
-    lines.push({ icon: 'i-lucide-sunrise', text: t('species.habits.firstOfDay', { when }) });
+    lines.push({ icon: 'i-ph-sun-horizon', text: t('species.habits.firstOfDay', { when }) });
   }
   if (value.maxBirds > 1) {
     lines.push({
-      icon: 'i-lucide-users',
+      icon: 'i-ph-users',
       text: t('species.habits.together', { max: value.maxBirds, average: formatNumber(value.averageBirds, 1) }),
     });
   }
   if (value.seasonFirst && value.seasonLast) {
     lines.push({
-      icon: 'i-lucide-calendar',
+      icon: 'i-ph-calendar-blank',
       season: {
         first: value.seasonFirst,
         last: value.seasonLast,
@@ -255,7 +283,7 @@ const habits = computed(() => {
         ? t('species.habits.wet', { share: formatPercent(value.wetShare) })
         : '';
     lines.push({
-      icon: 'i-lucide-thermometer',
+      icon: 'i-ph-thermometer',
       text: t('species.habits.temperature', {
         min: formatTemperature(min),
         max: formatTemperature(max),
@@ -279,7 +307,7 @@ const pin = async (detectionId: string | null) => {
 };
 useHead({ title: () => `${species.value?.name ?? t('species.title')} · Oizo` });
 
-const tiles = computed(() => {
+const figures = computed(() => {
   const ended = (species.value?.history ?? []).filter(visit => visit.endedAt);
   const total = presence(ended);
 

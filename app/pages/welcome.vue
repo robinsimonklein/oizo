@@ -42,19 +42,14 @@
           <SitePositionFields
             v-model:latitude="camera.latitude"
             v-model:longitude="camera.longitude"
+            :others="othersOf.get(camera.frigateName)"
             class="sm:col-span-3"
           />
         </li>
       </ul>
 
       <div class="flex items-center gap-2">
-        <UButton
-          :label="t('common.back')"
-          icon="i-lucide-arrow-left"
-          color="neutral"
-          variant="ghost"
-          @click="step = 0"
-        />
+        <UButton :label="t('common.back')" icon="i-ph-arrow-left" color="neutral" variant="ghost" @click="step = 0" />
         <UButton
           :label="t('welcome.continue')"
           class="ms-auto"
@@ -69,13 +64,7 @@
       <ModelSetup @installed="finished = true" />
       <p v-if="!finished" class="text-muted text-sm">{{ t('welcome.noModel') }}</p>
       <div class="flex items-center gap-2">
-        <UButton
-          :label="t('common.back')"
-          icon="i-lucide-arrow-left"
-          color="neutral"
-          variant="ghost"
-          @click="step = 1"
-        />
+        <UButton :label="t('common.back')" icon="i-ph-arrow-left" color="neutral" variant="ghost" @click="step = 1" />
         <UButton
           v-if="!finished"
           :label="t('welcome.skip')"
@@ -104,9 +93,9 @@ const { data: sites, refresh: refreshSites } = useSites();
 
 const step = ref(0);
 const steps = computed<StepperItem[]>(() => [
-  { title: t('welcome.steps.frigate'), icon: 'i-lucide-plug' },
-  { title: t('welcome.steps.sites'), icon: 'i-lucide-map-pin' },
-  { title: t('welcome.steps.identification'), icon: 'i-lucide-bird' },
+  { title: t('welcome.steps.frigate'), icon: 'i-ph-plug' },
+  { title: t('welcome.steps.sites'), icon: 'i-ph-map-pin' },
+  { title: t('welcome.steps.identification'), icon: 'i-ph-bird' },
 ]);
 const typeItems = computed(() => SITE_TYPES.map(value => ({ label: t(`sites.types.${value}`), value })));
 
@@ -127,6 +116,22 @@ const validPosition = ({ latitude, longitude }: CameraSite) => {
   return Math.abs(lat) <= 90 && Math.abs(lon) <= 180;
 };
 const cameras = ref<CameraSite[]>([]);
+// For each camera, the other sites already placed: two cameras often watch the same garden.
+const othersOf = computed(() => {
+  const placed = placedSites(
+    cameras.value
+      .filter(camera => camera.site.trim() && validPosition(camera))
+      .map(camera => ({
+        name: camera.site.trim(),
+        latitude: coordinate(camera.latitude),
+        longitude: coordinate(camera.longitude),
+      })),
+  );
+  const unique = [...new Map(placed.map(site => [site.name, site])).values()];
+  return new Map(
+    cameras.value.map(camera => [camera.frigateName, unique.filter(site => site.name !== camera.site.trim())]),
+  );
+});
 
 // Frigate's cameras, with the site they already have (detections received meanwhile create one).
 const next = async () => {

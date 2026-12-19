@@ -21,7 +21,7 @@
           v-if="!hasAgent"
           color="neutral"
           variant="subtle"
-          icon="i-lucide-cpu"
+          icon="i-ph-cpu"
           :title="t('system.addDevice')"
           :description="t('system.addDeviceHint', { topic: `${DEVICE_TOPIC}/<id>` })"
         />

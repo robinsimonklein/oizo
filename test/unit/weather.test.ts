@@ -42,6 +42,15 @@ describe('soleil', () => {
     expect(label(120, sunset, 'en')).toBe('2 hrs after sunset');
   });
 
+  it('change de repère au milieu de la nuit, pas à minuit', () => {
+    // Sunset around 16:12, sunrise the next day around 8:34: the middle of the night is past midnight, around 0:23.
+    const at = (time: string) => sunMoment(new Date(time), UPLENGEN.latitude, UPLENGEN.longitude)!;
+    expect(at('2026-12-09T23:30:00')).toMatchObject({ phase: 'night', event: 'sunset', relation: 'after' });
+    expect(at('2026-12-10T00:10:00')).toMatchObject({ phase: 'night', event: 'sunset', relation: 'after' });
+    expect(at('2026-12-10T00:40:00')).toMatchObject({ phase: 'night', event: 'sunrise', relation: 'before' });
+    expect(at('2026-12-10T05:00:00')).toMatchObject({ phase: 'night', event: 'sunrise', relation: 'before' });
+  });
+
   it('n’a ni lever ni coucher pendant la nuit polaire', () => {
     expect(sunDay(DAY, 80, 15)).toBeNull();
     expect(plain(formatGap('fr', 5))).toBe('5 min');

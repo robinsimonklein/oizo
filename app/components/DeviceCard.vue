@@ -22,7 +22,7 @@
       />
       <UTooltip v-if="forgettable" :text="t('system.forget')">
         <UButton
-          icon="i-lucide-trash-2"
+          icon="i-ph-trash"
           color="neutral"
           variant="ghost"
           size="xs"
@@ -81,7 +81,7 @@ const t = useTranslate();
 const { intlLocale, formatBytes, formatNumber, formatPercent, formatTemperature, formatUptime } = useFormat();
 
 const icon = computed(
-  () => ({ oizo: 'i-lucide-server', frigate: 'i-lucide-cctv', agent: 'i-lucide-cpu' })[props.device.kind],
+  () => ({ oizo: 'i-ph-hard-drives', frigate: 'i-ph-video-camera', agent: 'i-ph-cpu' })[props.device.kind],
 );
 
 // A device that reports again comes back: only one that stopped can be forgotten.

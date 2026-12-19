@@ -22,6 +22,51 @@ export const siteSchema = (t: Translate) =>
 
 export type SiteFields = z.infer<ReturnType<typeof siteSchema>>;
 
+export type GeoPoint = { latitude: number; longitude: number };
+
+/** A placed site shown on the map of another one, to place it in the same garden. */
+export type PlacedSite = GeoPoint & { name: string };
+
+/** The sites that have a position, for the map of another one. */
+export const placedSites = (sites: Pick<SiteFields, 'name' | 'latitude' | 'longitude'>[]): PlacedSite[] =>
+  sites.flatMap(({ name, latitude, longitude }) =>
+    latitude === null || longitude === null ? [] : [{ name, latitude, longitude }],
+  );
+
+/** West, south, east and north edges, in degrees. */
+export type Bounds = [number, number, number, number];
+
+/** A place found by name or address, to move the map there. */
+export type Place = GeoPoint & {
+  label: string;
+  /** City, region and country, without what the label already says. */
+  detail: string;
+  /** The extent of a town or a region; none for an address. */
+  bounds: Bounds | null;
+};
+
+/**
+ * Coordinates kept with 5 decimals, about 1 m: less than a pixel at the map's closest zoom, so the pin stays where it
+ * was dropped once saved.
+ */
+export const roundCoordinate = (value: number) => Math.round(value * 100_000) / 100_000;
+
+/**
+ * Coordinates sent to Open-Meteo and GBIF, with 3 decimals (about 100 m): enough for the weather and the species of
+ * the region, without telling them where the feeder stands exactly.
+ */
+export const areaCoordinate = (value: number) => Math.round(value * 1000) / 1000;
+
+/** The position typed in a form (text), if both coordinates are numbers within bounds. */
+export const parsePosition = (latitude: string, longitude: string): GeoPoint | null => {
+  const parse = (value: string, limit: number) => {
+    const number = value.trim() ? Number(value) : NaN;
+    return Number.isFinite(number) && Math.abs(number) <= limit ? number : null;
+  };
+  const [lat, lon] = [parse(latitude, 90), parse(longitude, 180)];
+  return lat === null || lon === null ? null : { latitude: lat, longitude: lon };
+};
+
 export type Site = SiteFields & {
   id: number;
   cameras: { id: number; frigateName: string }[];

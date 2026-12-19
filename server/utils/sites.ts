@@ -57,6 +57,3 @@ export const deleteSite = async (id: number) => {
   db.delete(siteTable).where(eq(siteTable.id, id)).run();
   return true;
 };
-
-/** The site requested by `?site=`, absent for all sites. */
-export const siteParam = (query: Record<string, unknown>) => Number(query.site) || undefined;

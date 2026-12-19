@@ -1,20 +1,21 @@
 import { describe, expect, it } from 'vitest';
 import { formatPresence } from '../../shared/utils/format';
 import {
-  arrivals,
+  hourRange,
+  mainSpecies,
   maxBirds,
   maxTogether,
+  periodDays,
+  periodHours,
   periodStart,
+  periodSun,
   presence,
-  speciesPerDay,
   speciesColors,
   speciesPerHour,
-  stackedPerDay,
-  stackedPerHour,
   topSpecies,
   visitsPerDay,
   visitsPerHour,
-  weekHourGrid,
+  monthHourGrid,
 } from '../../shared/utils/stats';
 import { plain } from '../helpers';
 
@@ -49,6 +50,41 @@ describe('périodes', () => {
   });
 });
 
+describe('heures et soleil', () => {
+  it('garde les heures des oiseaux, avec une heure de marge', () => {
+    const counts = Array.from({ length: 24 }, (_, hour) => (hour === 9 || hour === 14 ? 1 : 0));
+    expect(hourRange(counts, null)).toEqual({ from: 8, to: 16 });
+    // The night around sunrise and sunset is shown too.
+    expect(hourRange(counts, { sunrise: 8.6, sunset: 16.9 })).toEqual({ from: 7, to: 18 });
+    expect(
+      hourRange(
+        Array.from({ length: 24 }, () => 0),
+        null,
+      ),
+    ).toEqual({ from: 0, to: 24 });
+    expect(hourRange([1, ...Array.from({ length: 22 }, () => 0), 1], null)).toEqual({ from: 0, to: 24 });
+  });
+
+  it('élargit à un nombre d’heures minimal, sans sortir de la journée', () => {
+    const at = (...hours: number[]) => Array.from({ length: 24 }, (_, hour) => (hours.includes(hour) ? 1 : 0));
+    expect(hourRange(at(9), null, 12)).toEqual({ from: 4, to: 16 });
+    expect(hourRange(at(1), null, 12)).toEqual({ from: 0, to: 12 });
+    expect(hourRange(at(22), null, 12)).toEqual({ from: 12, to: 24 });
+    expect(hourRange(at(7, 18), null, 12)).toEqual({ from: 6, to: 20 });
+  });
+
+  it('fait la moyenne du lever et du coucher sur la période', () => {
+    const sun = periodSun(new Date('2026-12-08T00:00:00'), new Date('2026-12-14T12:00:00'), 48.85, 2.35)!;
+    // Paris in December: around 8:40 and 16:55.
+    expect(sun.sunrise).toBeGreaterThan(8.5);
+    expect(sun.sunrise).toBeLessThan(8.9);
+    expect(sun.sunset).toBeGreaterThan(16.8);
+    expect(sun.sunset).toBeLessThan(17);
+    // No sunrise in the polar night.
+    expect(periodSun(new Date('2026-12-20T00:00:00'), new Date('2026-12-21T12:00:00'), 78.2, 15.6)).toBeNull();
+  });
+});
+
 describe('comptes', () => {
   const visits = [
     visit('2026-12-07T08:10:00', 60, 1),
@@ -71,12 +107,14 @@ describe('comptes', () => {
     expect(hours[23]).toBe(1);
   });
 
-  it('commence la semaine le lundi', () => {
-    // 7 December 2026 is a Monday.
-    const grid = weekHourGrid(visits);
+  it('range par mois et par heure, janvier d’abord, seulement les mois avec des visites', () => {
+    const grid = monthHourGrid([...visits, visit('2027-01-05T09:30:00'), visit('2025-12-20T08:05:00')]);
 
-    expect(grid[0]![8]).toBe(2);
-    expect(grid[2]![14]).toBe(1);
+    expect(grid.map(row => row.month)).toEqual([0, 11]);
+    // The years add up.
+    expect(grid[1]!.values[8]).toBe(3);
+    expect(grid[1]!.values[14]).toBe(1);
+    expect(grid[0]!.values[9]).toBe(1);
   });
 
   it('ne compte pas de présence pour une visite en cours', () => {
@@ -111,11 +149,6 @@ describe('espèces', () => {
     visit('2026-12-09T09:00:00', 60, 3),
   ];
 
-  it('compte les espèces différentes par jour', () => {
-    const days = speciesPerDay(visits, new Date('2026-12-06T00:00:00'), new Date('2026-12-09T18:00:00'));
-    expect(days.map(day => day.value)).toEqual([0, 2, 1, 1]);
-  });
-
   it('répartit chaque espèce par heure', () => {
     const [pie, geai] = speciesPerHour(visits, [1, 2]);
     expect(pie![8]).toBe(1);
@@ -123,29 +156,48 @@ describe('espèces', () => {
     expect(geai![8]).toBe(1);
   });
 
-  it('liste les arrivées, en signalant les espèces jamais vues', () => {
-    const species = [
-      { id: 1, name: 'Pie bavarde', firstSeenAt: '2026-03-01T10:00:00.000Z' },
-      { id: 2, name: 'Geai des chênes', firstSeenAt: new Date('2026-12-07T08:40:00').toISOString() },
-      { id: 3, name: 'Merle noir', firstSeenAt: new Date('2026-12-09T09:00:00').toISOString() },
-    ];
-
-    expect(arrivals({ species, visits }).map(item => [item.name, item.new])).toEqual([
-      ['Merle noir', true],
-      ['Geai des chênes', true],
-      ['Pie bavarde', false],
+  it('empile les visites par espèce principale, les espèces sans couleur ensemble', () => {
+    const colored = speciesColors([1]);
+    const days = periodDays(visits, new Date('2026-12-06T00:00:00'), colored, new Date('2026-12-09T18:00:00'));
+    expect(days.map(({ visits, parts, species }) => ({ visits, parts, species }))).toEqual([
+      { visits: 0, parts: [], species: 0 },
+      {
+        visits: 2,
+        parts: [
+          { id: 1, visits: 1 },
+          { id: null, visits: 1 },
+        ],
+        species: 2,
+      },
+      {
+        visits: 2,
+        parts: [
+          { id: 1, visits: 1 },
+          { id: null, visits: 1 },
+        ],
+        species: 1,
+      },
+      { visits: 1, parts: [{ id: null, visits: 1 }], species: 1 },
     ]);
+    expect(periodHours(visits, colored)[8]).toEqual({
+      visits: 2,
+      parts: [
+        { id: 1, visits: 1 },
+        { id: null, visits: 1 },
+      ],
+    });
   });
 
-  it('empile les visites par espèce colorée, les autres en gris', () => {
-    const colored = speciesColors([1]);
-    const days = stackedPerDay(visits, new Date('2026-12-07T00:00:00'), colored, new Date('2026-12-09T18:00:00'));
-    expect(days.map(({ row }) => [row.s1 ?? 0, row.other ?? 0])).toEqual([
-      [1, 1],
-      [1, 1],
-      [0, 1],
-    ]);
-    expect(stackedPerHour(visits, colored)[8]).toEqual({ hour: 8, s1: 1, other: 1 });
+  it('dessine une visite avec l’espèce qui avait le plus d’oiseaux', () => {
+    expect(
+      mainSpecies({
+        species: [
+          { id: 1, birds: 1 },
+          { id: 2, birds: 3 },
+        ],
+      }),
+    ).toBe(2);
+    expect(mainSpecies({ species: [] })).toBeNull();
   });
 
   it('donne une couleur différente aux premières espèces seulement', () => {

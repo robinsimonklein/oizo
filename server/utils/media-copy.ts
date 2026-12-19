@@ -1,4 +1,4 @@
-import { and, asc, eq, isNotNull, isNull, lt, ne, or, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, isNotNull, isNull, lt, ne, or, sql } from 'drizzle-orm';
 import { consola } from 'consola';
 import { VIDEO_PADDING } from '../../shared/utils/visit';
 import { cameraTable, detectionTable, visitTable } from '../database/schema';
@@ -6,7 +6,9 @@ import { detectionFrame, fetchBirdImage } from './crop';
 import { useDrizzle } from './drizzle';
 import { frigateEndpoint } from './frigate';
 import { clipPath, DETECTION_IMAGES, detectionImagePath, saveResponse } from './media-store';
+import { cropScore } from './photo-score';
 import { getSettings } from './settings';
+import { recordingsBetween } from './visit';
 
 const logger = consola.withTag('media');
 
@@ -20,9 +22,6 @@ const FRIGATE_IMAGES = {
   'snapshot.jpg': 'snapshot.jpg',
   'thumbnail.webp': 'thumbnail.webp',
 } as const;
-/** Height of `crop.jpg`, which illustrates a species. */
-export const CROP_HEIGHT = 240;
-
 const fetchFrigate = (frigateUrl: string, path: string, timeout: number) =>
   fetch(frigateEndpoint(frigateUrl, path), { signal: AbortSignal.timeout(timeout) }).catch(() => null);
 
@@ -59,9 +58,11 @@ export const copyDetectionImages = async (frigateUrl: string) => {
         outcome = 'gone';
         break;
       }
+      // The crop is kept as large as the bird is in its frame: the recording's, when it can be had, often has several
+      // times the pixels of the snapshot. Lists ask for it reduced (`?w=`), resized once then kept in the cache.
       const response =
         image === 'crop.jpg'
-          ? await fetchBirdImage(frigateUrl, detection, frame, { height: CROP_HEIGHT }).catch((error: unknown) =>
+          ? await fetchBirdImage(frigateUrl, detection, frame).catch((error: unknown) =>
               Response.json({ error: String(error) }, { status: 500 }),
             )
           : await fetchFrigate(frigateUrl, `api/events/${id}/${FRIGATE_IMAGES[image]}`, 30_000);
@@ -88,7 +89,7 @@ export const copyDetectionImages = async (frigateUrl: string) => {
     db.update(detectionTable)
       .set(
         outcome === 'saved'
-          ? { mediaSavedAt: new Date() }
+          ? { mediaSavedAt: new Date(), photoScore: await cropScore(detection.id) }
           : {
               mediaAttempts: outcome === 'gone' ? MAX_MEDIA_ATTEMPTS : sql`${detectionTable.mediaAttempts} + 1`,
             },
@@ -166,10 +167,56 @@ export const copyVisitClips = async (frigateUrl: string, now = Date.now()) => {
       }
       continue;
     }
+    // Where the video joins recordings end to end; asked again later if Frigate does not say now.
+    const recordings = await recordingsBetween(frigateUrl, camera.name, visit.startedAt, visit.endedAt).catch(
+      () => null,
+    );
     db.update(visitTable)
-      .set({ clipSavedAt: new Date(now), clipStartedAt: visit.startedAt, clipEndedAt: visit.endedAt, clipAttempts: 0 })
+      .set({
+        clipSavedAt: new Date(now),
+        clipStartedAt: visit.startedAt,
+        clipEndedAt: visit.endedAt,
+        clipRecordings: recordings,
+        clipAttempts: 0,
+      })
       .where(eq(visitTable.id, visit.id))
       .run();
+    done++;
+  }
+  return done;
+};
+
+/**
+ * The recordings of copied videos that do not have them yet: copied before they were kept, or while Frigate could not
+ * say. Those of the interval the copy covers, which may no longer be the visit's own.
+ */
+export const fillClipRecordings = async (frigateUrl: string) => {
+  const db = useDrizzle();
+  const pending = db
+    .select({ id: visitTable.id, startedAt: visitTable.clipStartedAt, endedAt: visitTable.clipEndedAt })
+    .from(visitTable)
+    .where(and(isNotNull(visitTable.clipSavedAt), isNull(visitTable.clipRecordings)))
+    .orderBy(desc(visitTable.startedAt))
+    .limit(50)
+    .all();
+
+  let done = 0;
+  for (const visit of pending) {
+    const camera = db
+      .select({ name: cameraTable.frigateName })
+      .from(detectionTable)
+      .innerJoin(cameraTable, eq(cameraTable.id, detectionTable.cameraId))
+      .where(eq(detectionTable.visitId, visit.id))
+      .limit(1)
+      .get();
+    if (!camera || !visit.startedAt) continue;
+
+    const recordings = await recordingsBetween(frigateUrl, camera.name, visit.startedAt, visit.endedAt).catch(
+      () => null,
+    );
+    // Frigate unreachable: the next run will ask again.
+    if (!recordings) break;
+    db.update(visitTable).set({ clipRecordings: recordings }).where(eq(visitTable.id, visit.id)).run();
     done++;
   }
   return done;

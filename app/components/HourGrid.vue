@@ -11,13 +11,13 @@
         <col :style="{ width: labelWidth }" />
       </colgroup>
       <tbody>
-        <tr v-for="row in rows" :key="row.label">
+        <tr v-for="row in shown" :key="row.label">
           <th scope="row" class="text-muted truncate pr-1 text-left text-xs font-normal">{{ row.label }}</th>
           <td
-            v-for="(value, hour) in row.values"
-            :key="hour"
+            v-for="(value, index) in row.values"
+            :key="index"
             class="bg-elevated h-4 rounded-xs p-0"
-            :title="`${row.label}, ${formatHour(hour)}: ${value}`"
+            :title="`${row.label}, ${formatHour(from + index)}: ${value}`"
           >
             <div
               v-if="value"
@@ -29,20 +29,36 @@
         </tr>
       </tbody>
     </table>
-    <figcaption class="text-muted mt-1 flex justify-between text-xs" :style="{ paddingLeft: labelWidth }">
-      <span v-for="hour in [0, 6, 12, 18, 23]" :key="hour">{{ formatHour(hour) }}</span>
-    </figcaption>
+    <!-- Under the cells: past the labels' column and the table's spacing. -->
+    <div
+      class="text-muted mt-1 flex pe-0.5 text-xs tabular-nums"
+      :style="{ paddingInlineStart: `calc(${labelWidth} + 0.25rem)` }"
+      aria-hidden="true"
+    >
+      <span v-for="hour in hours" :key="hour" class="min-w-0 flex-1 px-px whitespace-nowrap">
+        <template v-if="hour % step === 0">{{ formatHour(hour) }}</template>
+      </span>
+    </div>
   </figure>
 </template>
 
 <script setup lang="ts">
-// 24-hour rows: one per weekday, or one per species.
+// Rows of clock hours, one per month or per species; `from` and `to` keep only some of the 24 (`to` excluded).
 const { formatHour } = useFormat();
 const props = withDefaults(
-  defineProps<{ rows: { label: string; values: number[] }[]; caption: string; labelWidth?: string }>(),
-  {
-    labelWidth: '2rem',
-  },
+  defineProps<{
+    rows: { label: string; values: number[] }[];
+    caption: string;
+    labelWidth?: string;
+    from?: number;
+    to?: number;
+  }>(),
+  { labelWidth: '2rem', from: 0, to: 24 },
 );
-const max = computed(() => Math.max(1, ...props.rows.flatMap(row => row.values)));
+
+const hours = computed(() => Array.from({ length: props.to - props.from }, (_, index) => props.from + index));
+const shown = computed(() => props.rows.map(row => ({ ...row, values: row.values.slice(props.from, props.to) })));
+const max = computed(() => Math.max(1, ...shown.value.flatMap(row => row.values)));
+// A label every few hours, on round ones.
+const step = computed(() => (hours.value.length > 12 ? 3 : 2));
 </script>

@@ -1,0 +1,1 @@
+ALTER TABLE `visit` ADD `clip_recordings` text;

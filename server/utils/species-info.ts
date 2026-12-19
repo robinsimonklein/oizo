@@ -1,4 +1,5 @@
 import { and, eq } from 'drizzle-orm';
+import { z } from 'zod';
 import { DEFAULT_LOCALE, type Locale } from '../../shared/utils/locale';
 import type { SpeciesInfo, SpeciesTraits } from '../../shared/utils/species';
 import { speciesInfoTable, speciesTable } from '../database/schema';
@@ -21,7 +22,22 @@ const IUCN: Record<string, string> = {
   Q3245245: 'DD',
 };
 
-type Binding = Record<string, { value: string } | undefined>;
+// SPARQL results: one row per combination, each variable bound or absent.
+const wikidataSchema = z.object({
+  results: z.object({ bindings: z.array(z.record(z.string(), z.object({ value: z.string() }).optional())) }),
+});
+const wikipediaSchema = z.object({
+  query: z
+    .object({
+      pages: z
+        .record(
+          z.string(),
+          z.object({ extract: z.string().optional(), thumbnail: z.object({ source: z.string() }).optional() }),
+        )
+        .optional(),
+    })
+    .optional(),
+});
 
 /** The species' Wikidata item (by its scientific name), its IUCN status, its measurements and its Wikipedia article in the language. */
 export const fetchWikidata = async (scientificName: string, locale: Locale = DEFAULT_LOCALE) => {
@@ -39,7 +55,7 @@ export const fetchWikidata = async (scientificName: string, locale: Locale = DEF
     signal: AbortSignal.timeout(15_000),
   });
   if (!response.ok) throw new Error(`Wikidata answered ${response.status}`);
-  const bindings = ((await response.json()) as { results: { bindings: Binding[] } }).results.bindings;
+  const { bindings } = wikidataSchema.parse(await response.json()).results;
   if (!bindings.length) return null;
 
   const last = (value?: string) => value?.split('/').pop() ?? null;
@@ -79,11 +95,7 @@ export const fetchWikipedia = async (articleUrl: string) => {
   }).toString();
   const response = await fetch(url, { headers: { 'user-agent': USER_AGENT }, signal: AbortSignal.timeout(15_000) });
   if (!response.ok) throw new Error(`Wikipedia answered ${response.status}`);
-  const pages = (
-    (await response.json()) as {
-      query?: { pages?: Record<string, { extract?: string; thumbnail?: { source: string } }> };
-    }
-  ).query?.pages;
+  const pages = wikipediaSchema.parse(await response.json()).query?.pages;
   const page = pages ? Object.values(pages)[0] : undefined;
   return { extract: page?.extract?.trim() || null, imageUrl: page?.thumbnail?.source ?? null };
 };

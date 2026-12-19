@@ -1,8 +1,11 @@
+import type { SpeciesRarity } from './species';
 import { z } from 'zod';
+import { formatDate, formatList, formatPresence, formatTemperature, lowercase } from './format';
+import type { Locale, Translate } from './locale';
 import type { SiteType } from './site';
-import type { SunMoment } from './sun';
-import type { Box, TimelineVisit } from './visit';
-import type { Weather } from './weather';
+import { type SunMoment, sunMomentLabel } from './sun';
+import { type Box, type TimelineVisit, visitSpeciesLabel } from './visit';
+import { skyOf, type Weather } from './weather';
 
 /** How long a new link lasts; the label of each choice is `share.expiries.<value>`. */
 export const SHARE_EXPIRIES = ['never', 'day', 'week', 'month'] as const;
@@ -91,6 +94,8 @@ export type PublicSpecies = {
   visits: number;
   lastSeen: string;
   coverId: string | null;
+  /** How common it is over the year in the site's sector. */
+  rarity: SpeciesRarity | null;
 };
 
 export type PublicSite = {
@@ -107,3 +112,96 @@ export type PublicSite = {
 export type PublicShare = { placeLabel: string | null; showTimes: boolean } & (
   { kind: 'visit'; site: string; visit: PublicVisitDetail } | { kind: 'site'; site: PublicSite }
 );
+
+/** The image of a link's preview, in pixels: the 1.91:1 that Open Graph and X's large cards expect. */
+export const PREVIEW_IMAGE = { width: 1200, height: 630 } as const;
+
+/** What the preview of a link (in a messaging app, on a social network) says of the page it opens. */
+export type SharePreview = {
+  title: string;
+  description: string;
+  /** The detection whose image illustrates it (`…/detections/<id>/preview.jpg`), if any. */
+  imageId: string | null;
+  imageAlt: string;
+};
+
+const facts = (...items: (string | false | null | undefined)[]) => items.filter(Boolean).join(' · ');
+
+// The species whose image illustrates a site: the most seen that has an image there.
+const pictured = (site: PublicSite) => site.species.find(item => item.coverId);
+
+/** The detection whose image illustrates a link's preview: the visit's cover, or the site's most seen species'. */
+export const previewImageId = (page: PublicShare) =>
+  page.kind === 'visit' ? page.visit.coverId : (pictured(page.site)?.coverId ?? null);
+
+/**
+ * A shared visit in a preview: who came, then when, where, for how long and in what weather. When is the day and
+ * where the sun was, not an hour: the server would write it in its own time zone, not the site's.
+ */
+export const visitPreview = (
+  locale: Locale,
+  t: Translate,
+  { visit, site, placeLabel }: { visit: PublicVisitDetail; site: string; placeLabel: string | null },
+  now = new Date(),
+): SharePreview => {
+  const species = visitSpeciesLabel(t, items => formatList(locale, items), {
+    species: visit.species,
+    identifying: false,
+  });
+  const day = formatDate(locale, visit.startedAt, { now });
+  const temperature = visit.weather?.temperature;
+  const sky = skyOf(visit.weather?.weatherCode ?? null);
+  const skyLabel = sky && t(`weather.sky.${sky.kind}`);
+
+  return {
+    title: species,
+    description: facts(
+      visit.sun ? `${day}, ${sunMomentLabel(locale, t, visit.sun)}` : day,
+      placeLabel ? `${site}, ${placeLabel}` : site,
+      visit.inProgress || visit.duration === null
+        ? t('public.preview.inProgress')
+        : t('public.preview.duration', { duration: formatPresence(locale, visit.duration * 1000) }),
+      temperature != null
+        ? [formatTemperature(locale, temperature), skyLabel && lowercase(locale, skyLabel)].filter(Boolean).join(', ')
+        : skyLabel,
+    ),
+    imageId: visit.coverId,
+    imageAlt: t('public.preview.imageAlt', { species, site }),
+  };
+};
+
+/**
+ * A shared site in a preview: what it is and where, how many visits and species since when, the species seen most, and
+ * whether its camera can be watched. Its image is the best one of the most seen species that has one there.
+ */
+export const sitePreview = (
+  locale: Locale,
+  t: Translate,
+  { site, placeLabel }: { site: PublicSite; placeLabel: string | null },
+  now = new Date(),
+): SharePreview => {
+  const { visits, species, firstVisitAt } = site.totals;
+  const seenMost = site.species.slice(0, 3).map(item => item.name);
+  const image = pictured(site);
+  // Its type, unless its name already says it ("Garden feeder").
+  const type = t(`sites.types.${site.type}`);
+  const named = site.name.toLocaleLowerCase().includes(type.toLocaleLowerCase());
+
+  return {
+    title: site.name,
+    description: facts(
+      [!named && type, placeLabel].filter(Boolean).join(', '),
+      visits > 0 &&
+        firstVisitAt &&
+        t('public.preview.totals', {
+          visits: t('summary.visits', { count: visits }),
+          species: t('summary.species', { count: species }),
+          day: formatDate(locale, firstVisitAt, { weekday: false, now }),
+        }),
+      seenMost.length > 0 && t('public.preview.seenMost', { species: formatList(locale, seenMost) }),
+      site.live && t('share.live'),
+    ),
+    imageId: image?.coverId ?? null,
+    imageAlt: image ? t('public.preview.imageAlt', { species: image.name, site: site.name }) : site.name,
+  };
+};

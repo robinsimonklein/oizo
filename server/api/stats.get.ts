@@ -1,20 +1,23 @@
 import { and, eq, inArray, isNotNull, min } from 'drizzle-orm';
-import { defineHandler, getQuery } from 'nitro/h3';
+import { defineHandler, getValidatedQuery } from 'nitro/h3';
+import { z } from 'zod';
 import type { StatsData } from '../../shared/utils/stats';
 import { maxSimultaneous } from '../../shared/utils/visit';
 import { siteTable, speciesTable, visitSpeciesTable, visitTable } from '../database/schema';
 import { presenceEnd } from '../utils/grouping';
+import { sectorCounts } from '../utils/seasonal-rarity';
 import { speciesName } from '../utils/species';
 import { weatherBetween } from '../utils/weather';
+
+const querySchema = siteQuerySchema.extend({ since: z.coerce.date().optional() });
 
 /** Visits since `since` (ISO date), for one site or all, reduced to what the charts ask for. */
 export default defineHandler(async (event): Promise<StatsData> => {
   await requireSession(event);
 
-  const since = new Date(String(getQuery(event).since ?? ''));
-  const siteId = siteParam(getQuery(event));
+  const { since, site: siteId } = await getValidatedQuery(event, querySchema);
   const where = {
-    ...(!Number.isNaN(since.getTime()) && { startedAt: { gte: since } }),
+    ...(since && { startedAt: { gte: since } }),
     ...(siteId && { siteId }),
   };
   const db = useDrizzle();
@@ -86,7 +89,7 @@ export default defineHandler(async (event): Promise<StatsData> => {
     .flatMap(({ id, latitude, longitude }) =>
       latitude !== null && longitude !== null && (!siteId || id === siteId) ? [{ id, latitude, longitude }] : [],
     );
-  const weather = weatherBetween(Number.isNaN(since.getTime()) ? new Date(0) : since, new Date(), siteId).map(
+  const weather = weatherBetween(since ?? new Date(0), new Date(), siteId).map(
     ({ siteId: hourSiteId, time, temperature, precipitation, snowfall }) => ({
       siteId: hourSiteId,
       time: time.toISOString(),
@@ -99,6 +102,10 @@ export default defineHandler(async (event): Promise<StatsData> => {
   return {
     sites,
     weather,
+    sectors: sectorCounts(
+      rows.map(visit => visit.siteId),
+      [...species.keys()],
+    ),
     species: [...species].map(([id, name]) => ({
       id,
       name,

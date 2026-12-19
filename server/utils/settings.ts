@@ -9,6 +9,7 @@ import {
   SURE_SPECIES_SCORE,
   VISIT_GAP_SECONDS,
 } from '../../shared/utils/settings';
+import { DEFAULT_MODEL } from '../../shared/utils/model';
 import { settingTable } from '../database/schema';
 import { useDrizzle } from './drizzle';
 import { translator } from './i18n';
@@ -29,10 +30,11 @@ const defaults = (): Settings => {
     mqttUsername: text(config.mqttUsername),
     mqttPassword: text(config.mqttPassword),
     mqttTopicPrefix: text(config.mqttTopicPrefix, 'frigate'),
-    identificationModel: 'default',
+    identificationModel: DEFAULT_MODEL,
     frigateReadOnly: isReadOnlyLocked(),
     minSpeciesScore: MIN_SPECIES_SCORE,
     sureSpeciesScore: SURE_SPECIES_SCORE,
+    visitGapMode: 'auto',
     visitGapSeconds: VISIT_GAP_SECONDS,
     retentionDays: 0,
     saveClips: true,

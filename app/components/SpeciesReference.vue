@@ -17,7 +17,7 @@
     class="bg-elevated text-dimmed flex size-12 shrink-0 items-center justify-center rounded-md"
     :class="$attrs.class"
   >
-    <UIcon name="i-lucide-bird" class="size-5" />
+    <UIcon name="i-ph-bird" class="size-5" />
   </span>
 </template>
 
@@ -43,6 +43,8 @@ const { data: extras } = useFetch<SpeciesExtras>(() => `/api/species/${props.spe
 });
 
 const source = computed(() =>
-  props.detectionId ? `/api/detections/${props.detectionId}/crop.jpg` : (extras.value?.info?.imageUrl ?? null),
+  props.detectionId
+    ? `/api/detections/${props.detectionId}/crop.jpg?w=640&f=webp`
+    : (extras.value?.info?.imageUrl ?? null),
 );
 </script>

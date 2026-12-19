@@ -24,8 +24,8 @@ import { useDrizzle } from '../server/utils/drizzle';
 import { regroupVisits } from '../server/utils/visits';
 import type { Detection } from '../server/utils/frigate';
 
-/** Text with the narrow and no-break spaces of the Intl formats replaced by plain spaces. */
-export const plain = (text: string) => text.replace(/[\u202f\u00a0]/g, ' ');
+/** Text with the thin, narrow and no-break spaces of the Intl formats replaced by plain spaces. */
+export const plain = (text: string) => text.replace(/[\u2009\u202f\u00a0]/g, ' ');
 
 /** A moment of the test day, in seconds since 10 am. */
 export const at = (seconds: number) => new Date(Date.UTC(2026, 11, 8, 10) + seconds * 1000);
@@ -46,11 +46,11 @@ export const detection = (
   ...rest,
 });
 
-/** The model class matching a French name. */
-export const classOf = (frenchName: string) => {
-  const index = species.findIndex(label => label.fr === frenchName);
-  if (index < 0) throw new Error(`Espèce inconnue : ${frenchName}`);
-  return index;
+/** The English name of a species (the one the models' classes give), from its French name. */
+export const englishOf = (frenchName: string) => {
+  const entry = species.find(label => label.fr === frenchName);
+  if (!entry) throw new Error(`Espèce inconnue : ${frenchName}`);
+  return entry.en;
 };
 
 export const emptyDatabase = () => {

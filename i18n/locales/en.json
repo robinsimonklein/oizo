@@ -3,7 +3,7 @@
     "today": "Today",
     "visits": "Visits",
     "species": "Species",
-    "stats": "Stats",
+    "stats": "Statistics",
     "system": "System",
     "settings": "Settings",
     "main": "Main navigation"
@@ -18,7 +18,8 @@
     "none": "None",
     "add": "Add",
     "refresh": "Refresh",
-    "error": "Something went wrong"
+    "error": "Something went wrong",
+    "loading": "Loading…"
   },
   "format": {
     "onDay": "on {day}",
@@ -55,7 +56,6 @@
     "choiceInvalid": "Invalid choice.",
     "siteOrSpeciesNotFound": "Site or species not found.",
     "gbifUnavailable": "GBIF is not responding: {message}",
-    "periodInvalid": "Invalid period.",
     "readOnly": "Frigate is read-only: no notification is sent.",
     "pushNotDelivered": "No device received the test.",
     "frigateNotConfigured": "Frigate is not configured.",
@@ -75,6 +75,7 @@
     "stationNotConnected": "The service of this weather station is not connected.",
     "detectionOrSpeciesNotFound": "Detection or species not found.",
     "shareNotFound": "This link does not exist or is no longer valid.",
+    "placesUnavailable": "Place search is unavailable.",
     "deviceNotFound": "Device not found.",
     "deviceBuiltIn": "This device is part of the installation and cannot be forgotten."
   },
@@ -113,22 +114,12 @@
   "summary": {
     "none": "No visits yet.",
     "visits": "{count} visit | {count} visits",
-    "speciesCount": "{count} species | {count} species",
-    "ofSpecies": " by {species}",
-    "sameAsBefore": ", the same as the day before",
-    "moreThanBefore": ", {count} more than the day before",
-    "fewerThanBefore": ", {count} fewer than the day before",
-    "opening": "{visits}{species}{compared}.",
-    "peak": "Peak activity: between {from} and {to} ({visits}).",
-    "firstTime": "First time at this site: {names}. | First times at this site: {names}.",
-    "group": "Up to {birds} birds together: {name}.",
-    "top": "Most seen species: {name} ({visits}).",
-    "range": "from {min} to {max}",
-    "weather": "Weather: {sky}{rain}, {range}.",
-    "sky": {
-      "dry": "dry",
-      "rain": "rain",
-      "snow": "snow"
+    "species": "{count} species | {count} species",
+    "headline": {
+      "new": "{name}, for the first time",
+      "newSeveral": "{count} new species",
+      "group": "{name}, up to {birds} at once",
+      "top": "{name} in the lead"
     }
   },
   "weather": {
@@ -172,26 +163,29 @@
     "notABirdHint": "The visit disappears from the lists and the statistics. Frigate will not bring it back.",
     "remove": "Remove the visit",
     "splitDone": "Visit split in two",
+    "saveVideo": "Save the video",
+    "savingVideo": "Preparing the video…",
+    "videoReady": "The video is ready",
+    "saveVideoConfirm": "Save",
+    "saveVideoFailed": "Could not get the video.",
     "mergePrevious": "Merge with the previous one",
     "mergeNext": "Merge with the next one",
     "notABird": "Not a bird",
     "humidity": "{value} humidity",
     "correctBird": "Correct this bird’s species",
     "birdFrame": "The bird of this visit",
-    "facts": {
-      "time": "Time",
-      "duration": "Duration",
-      "weather": "Weather",
-      "sun": "Sun"
-    },
     "playBird": "Play from this bird’s arrival",
     "selectBird": "Select this bird",
     "passages": "When each bird was there",
-    "together": "{count} birds at the same time",
     "changeSpecies": "Change the species",
     "passageCount": "{count} passage | {count} passages",
     "changeAll": "All {count} birds",
-    "changeOne": "Only one bird"
+    "changeOne": "Only one bird",
+    "inThisVisit": "In this visit",
+    "birdCount": "{count} bird | {count} birds",
+    "conditions": "When the visit began",
+    "newer": "Newer visit",
+    "older": "Older visit"
   },
   "notifications": {
     "types": {
@@ -202,6 +196,10 @@
       "season_first": {
         "label": "First of the season",
         "description": "A species coming back after an absence, at the start of a season."
+      },
+      "back": {
+        "label": "Back after an absence",
+        "description": "A species seen again after at least two weeks away."
       },
       "rare": {
         "label": "Rare here",
@@ -224,33 +222,53 @@
     },
     "messages": {
       "newSpecies": {
-        "title": "New species: {species}",
-        "body": "First visit at {site}.",
-        "bodyRare": "First visit at {site}, and it is rare in the area: worth checking."
+        "body": "New species at {site}! First visit at {time}.",
+        "bodySingle": "New species! First visit at {time}.",
+        "bodyRare": "New species at {site}, rare in the area: worth checking. Visit at {time}.",
+        "bodyRareSingle": "New species, rare in the area: worth checking. Visit at {time}."
       },
       "rare": {
-        "title": "Rare here: {species}",
-        "body": "Rarely observed around {site}: check the visit."
+        "body": "Rare in the area, visit at {site} at {time}: check the video.",
+        "bodySingle": "Rare in the area, visit at {time}: check the video."
       },
       "seasonFirst": {
-        "title": "Back: {species}",
-        "body": "First visit {season} at {site}.",
-        "bodyNoSeason": "First visit this season at {site}."
+        "body": "First visit {season} at {site}, after {absence} away.",
+        "bodySingle": "First visit {season}, after {absence} away.",
+        "bodyNoSeason": "First visit this season at {site}, after {absence} away.",
+        "bodyNoSeasonSingle": "First visit this season, after {absence} away."
+      },
+      "back": {
+        "body": "Back at {site} after {absence} away. Visit at {time}.",
+        "bodySingle": "Back after {absence} away. Visit at {time}."
       },
       "toReview": {
         "title": "{count} visit to review | {count} visits to review",
-        "body": "The model is unsure: a quick look is enough to confirm or correct."
+        "body": "The model is unsure about {species}. A quick look is enough to confirm or correct.",
+        "others": "{count} other species | {count} other species"
       },
       "mqttDown": {
         "title": "MQTT down",
-        "body": "Oizo no longer receives Frigate’s detections."
+        "body": "Since {time}, Oizo no longer receives Frigate’s detections."
       },
       "frigateDown": {
         "title": "Frigate unreachable",
-        "body": "The cameras are no longer being followed."
+        "body": "Since {time}, the cameras are no longer being followed."
       },
-      "digest": "{count} notification | {count} notifications",
-      "test": "Notifications are working."
+      "cameraSilent": {
+        "title": "Camera “{camera}” is silent",
+        "body": "Frigate has received no image from it since {time}: {site} is not being watched.",
+        "bodySingle": "Frigate has received no image from it since {time}: nothing is being watched."
+      },
+      "digest": "{count} update | {count} updates",
+      "digestMore": "{count} more | {count} more",
+      "test": {
+        "title": "Notifications on",
+        "body": "Visits that matter will show up here."
+      }
+    },
+    "durations": {
+      "days": "{count} day | {count} days",
+      "months": "{count} month | {count} months"
     }
   },
   "species": {
@@ -327,6 +345,7 @@
     "loadFailed": "Could not load the species.",
     "empty": "The species seen will make up your notebook here.",
     "seen": "{count} species seen | {count} species seen",
+    "since": "Since {day}",
     "sorts": {
       "visits": "Most seen",
       "recent": "Recent",
@@ -343,11 +362,12 @@
     "atFeeder": "At the feeder",
     "feedingNote": "Never bread or milk.",
     "favoriteHours": "Favorite hours",
+    "monthGridCaption": "Visits by month and hour",
     "gallery": "Gallery",
     "seeVisit": "See the visit",
     "unpin": "Stop using as the image",
     "pin": "Use as the image",
-    "sources": "Sources: Wikipedia (CC BY-SA), Wikidata and the IUCN Red List for the description and status; AVONET (Tobias et al. 2022, CC BY 4.0) for mass, wing, diet and migration.",
+    "sources": "Sources: Wikipedia (CC BY-SA), Wikidata and the IUCN Red List for the description and status; AVONET (Tobias et al. 2022, CC BY 4.0) for mass, wing, diet and migration; GBIF for the presence in the area.",
     "seeVisits": "See the visit | See the {count} visits",
     "pinned": "Image pinned for this species.",
     "unpinned": "Image unpinned.",
@@ -412,7 +432,7 @@
     "frigateIntro": "Oizo receives Frigate’s detections over MQTT, then reads its images and videos. Frigate only detects birds: the species is identified by Oizo.",
     "continue": "Continue",
     "later": "Set up later",
-    "sitesIntro": "Each camera watches a site: a feeder or a nest box. Two cameras can watch the same site. The position is optional: without it, weather and sunrise and sunset are unavailable and every species of the model is suggested.",
+    "sitesIntro": "Each camera watches a site: a feeder or a nest box. Two cameras can watch the same site. Place each site on the map, roughly is enough: the weather, sunrise and sunset and the species of the region depend on it. You can also do it later.",
     "noCamera": "No camera found in Frigate.",
     "noCameraHint": "You can sort them later in Settings, Sites and cameras.",
     "sitesFailed": "The sites could not be saved.",
@@ -428,6 +448,24 @@
     "longitude": "Longitude",
     "useMyPosition": "Use my position",
     "positionUnavailable": "Position unavailable.",
+    "searchPlace": "Search for a town or an address",
+    "searchHint": "Type at least 2 letters.",
+    "noPlaceFound": "No place found.",
+    "mapHint": "Search for your town or click on the map, then drag the pin to adjust it.",
+    "mapUnavailable": "The map could not be loaded: enter the coordinates or use your position.",
+    "removePosition": "Remove",
+    "samePlaceAs": "Same place as {name}",
+    "map": {
+      "title": "Map",
+      "marker": "Position of the site",
+      "zoomIn": "Zoom in",
+      "zoomOut": "Zoom out",
+      "attribution": "Show the map credits",
+      "feedback": "Improve this map",
+      "ctrlScroll": "Use Ctrl + scroll to zoom the map",
+      "cmdScroll": "Use ⌘ + scroll to zoom the map",
+      "twoFingers": "Use two fingers to move the map"
+    },
     "types": {
       "feeder": "Feeder",
       "nestbox": "Nest box"
@@ -447,9 +485,14 @@
     "localSpecies": "{count} local species | {count} local species",
     "allSpecies": "{count} species (no position) | {count} species (no position)",
     "noPosition": {
-      "title": "Site position missing",
-      "description": "Without it, the weather and sunrise and sunset are unavailable for {sites}, and the species are not narrowed to the region.",
-      "action": "Set the position"
+      "title": "Place {sites} on the map",
+      "description": "A rough position is enough to get the weather, sunrise and sunset, and the species of your region.",
+      "action": "Place on the map"
+    },
+    "placeModal": {
+      "title": "Where is {site}?",
+      "description": "Your town or your street is enough.",
+      "saved": "Position of {site} saved."
     }
   },
   "frigate": {
@@ -496,7 +539,25 @@
       "sureScoreHint": "Below this, the species is suggested as “to review”. Above, it can open its own visit.",
       "gap": "Gap between two visits",
       "gapHint": "Beyond this absence, a returning bird opens a new visit.",
-      "note": "These settings apply to upcoming detections and to the visits they touch: past visits are not recomputed."
+      "note": "These settings apply to upcoming detections and to the visits they touch. Past visits change only when you regroup the history below.",
+      "automaticGap": "Adjust the gap automatically",
+      "automaticGapHint": "Every hour, each site gets its own gap, computed from the pauses between its birds over the last 30 days: the boundary between the short pauses within a visit and the long ones between visits.",
+      "notComputed": "Not enough detections yet",
+      "fallbackGap": "Gap when none can be computed",
+      "fallbackGapHint": "Used by a site while it has too few detections, or no clear boundary.",
+      "sameSpecies": "A bird of the species that left last may come back after up to {factor} times the gap without opening a new visit.",
+      "regroupTitle": "Regroup the history",
+      "regroupHint": "Replays the saved rules over every past visit and shows what would change before applying anything. Visits merged or split by hand stay as they are.",
+      "compare": "Compare",
+      "saveFirst": "Save the settings first: the comparison uses the saved ones.",
+      "regroupSummary": "{before} visits now, {after} after regrouping, {unchanged} unchanged.",
+      "regroupLocked": "{count} visit merged or split by hand is kept. | {count} visits merged or split by hand are kept.",
+      "noVisit": "no visit",
+      "visitCount": "{count} visit | {count} visits",
+      "nothingToRegroup": "Nothing would change: the history already follows these rules.",
+      "apply": "Regroup the history",
+      "regrouped": "History regrouped",
+      "regroupFailed": "The history could not be regrouped"
     },
     "storage": {
       "title": "Retention and storage",
@@ -563,7 +624,7 @@
       "fieldName": "Name",
       "fieldType": "Type",
       "position": "Position",
-      "positionHint": "Optional. Without it, weather and sunrise and sunset are unavailable and every species of the model is suggested.",
+      "positionHint": "Optional, and a rough position is enough: it gives the weather, sunrise and sunset, and the species of the region.",
       "weatherStation": "Weather station",
       "weatherStationHint": "Optional. Open-Meteo gives the weather of every placed site; a local station replaces its values for what it measures.",
       "openMeteoOnly": "Open-Meteo only",
@@ -608,7 +669,18 @@
     }
   },
   "model": {
-    "description": "Choose the model that identifies European birds from Frigate’s images.",
+    "description": "Choose the model that identifies birds from Frigate’s images.",
+    "region": {
+      "europe": {
+        "name": "Europe",
+        "description": "707 species of Europe and the Mediterranean. The most accurate for gardens there."
+      },
+      "world": {
+        "name": "World",
+        "description": "1,486 bird species from every continent, the most observed on iNaturalist. Less complete in the tropics."
+      }
+    },
+    "recommended": "Recommended for your sites",
     "tier": {
       "light": {
         "name": "Light",
@@ -636,8 +708,8 @@
     "download": "Download the model",
     "progress": "{received} of {total}",
     "downloadFailed": "The download failed.",
-    "importFile": "Or import a birds.onnx file",
-    "chooseModel": "Choose birds.onnx",
+    "importFile": "Or import a model file (.onnx)",
+    "chooseModel": "Choose an .onnx file",
     "chooseFile": "Choose the file",
     "import": "Import",
     "installed": "Model installed: waiting birds will be identified.",
@@ -645,44 +717,58 @@
     "importFailed": "The import failed."
   },
   "today": {
-    "bestImage": "The best image of the day",
-    "summaryTitle": "The day · {day}",
     "unconfigured": "Frigate is not linked to Oizo yet.",
     "configure": "Set up",
-    "latest": "Latest visits"
+    "latest": "Latest visits",
+    "now": "Right now",
+    "conditions": {
+      "title": "Conditions: {site}",
+      "wind": "Wind",
+      "humidity": "Humidity",
+      "rain": "Rain today",
+      "sunrise": "Sunrise",
+      "sunset": "Sunset"
+    },
+    "peak": "Peak between {from} and {to} ({visits})",
+    "species": "Species of the day",
+    "allVisits": "All visits",
+    "lastVisit": "Last visit {gap} ago",
+    "compared": {
+      "same": "the same as the day before",
+      "more": "{count} more than the day before",
+      "fewer": "{count} fewer than the day before"
+    }
   },
   "stats": {
-    "weekGridCaption": "Visits by weekday and hour",
     "loadFailed": "Could not load the statistics.",
     "empty": "No visits in this period.",
     "visitsPerDay": "Visits per day",
     "visitsPerDayAria": "Visits per day and species",
-    "speciesPerDay": "Species per day",
-    "speciesPerDayAria": "Different species per day",
+    "busiestDay": "Peak on {day} ({visits})",
+    "speciesADay": "{count} species a day on average | {count} species a day on average",
     "arrivalHours": "Arrival times",
     "arrivalHoursAria": "Visits by arrival hour and species",
     "byWeather": "By weather",
-    "byWeatherHint": "Visits per daylight hour, depending on the weather at the time (Open-Meteo). The more hours behind a bar, the more reliable it is.",
+    "byWeatherHint": "Visits per daylight hour, depending on the weather at the time (Open-Meteo). A gray bar rests on fewer than {hours} hours: too few to tell.",
+    "rainOrSnow": "Rain or snow",
+    "temperature": "Temperature",
+    "affluenceHours": "{hours} h",
+    "affluenceTitle": "{label}: {perHour} visits per hour, over {hours} h",
     "visitsPerHour": "Visits per hour",
     "speciesHours": "Hours of each species",
     "speciesHoursCaption": "Visits by species and hour",
-    "firsts": "First sightings",
     "new": "New",
-    "topSpecies": "Most present species",
     "upTo": "up to {count}",
     "periods": {
       "week": "7 days",
       "month": "30 days",
       "season": "Season"
     },
-    "sunToday": "Today, sunrise at {sunrise} and sunset at {sunset}.",
     "firstBird": "The first bird of the day usually arrives {when}.",
-    "affluenceLabel": "{label} ({hours} h)",
     "visitsPerHourByRain": "Visits per hour by rain or snow",
     "visitsPerHourByTemperature": "Visits per hour by temperature",
     "presence": "Presence",
-    "maxCount": "Max count",
-    "others": "Others"
+    "maxCount": "Max count"
   },
   "system": {
     "loadFailed": "Could not load the devices.",
@@ -761,7 +847,8 @@
       "all": "All",
       "review": "To review",
       "starred": "Favorites"
-    }
+    },
+    "quiet": "{gap} without birds"
   },
   "broker": {
     "lastDetection": "Last detection received at {time}.",
@@ -860,8 +947,13 @@
     "latestVisits": "Latest visits",
     "live": "Live",
     "liveUnavailable": "Image unavailable",
-    "visitDescription": "{species} at {site}",
-    "siteDescription": "The birds seen at {site}",
+    "preview": {
+      "imageAlt": "{species} at {site}",
+      "duration": "{duration} visit",
+      "inProgress": "Visit in progress",
+      "totals": "{visits} and {species} since {day}",
+      "seenMost": "Most seen: {species}"
+    },
     "allVisits": "Back to {site}"
   },
   "player": {
@@ -873,6 +965,20 @@
     "exitFullscreen": "Exit full screen",
     "speed": "Playback speed",
     "position": "Position in the video",
-    "details": "Detailed timeline"
+    "bringBack": "Bring the video back"
+  },
+  "rarity": {
+    "uncommon": "Uncommon",
+    "rare": "Rare",
+    "uncommonHere": "Uncommon in the area",
+    "rareHere": "Rare in the area",
+    "outOfSeason": "Out of season",
+    "uncommonIn": "Uncommon in the area in {month}",
+    "rareIn": "Rare in the area in {month}",
+    "restOfYear": "{period}, common the rest of the year.",
+    "presence": "In the area through the year",
+    "presenceSite": "In the area of {site} through the year",
+    "common": "Common",
+    "noData": "Not enough observations"
   }
 }

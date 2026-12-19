@@ -200,7 +200,6 @@ const writeImages = async (id, background, present, box) => {
   const cropHeight = Math.min(HEIGHT - top, Math.round(bh * (1 + 2 * margin) * HEIGHT));
   await sharp(snapshot)
     .extract({ left, top, width: cropWidth, height: cropHeight })
-    .resize({ height: 240 })
     .jpeg({ quality: 80 })
     .toFile(imagePath(id, 'crop.jpg'));
   const side = Math.min(HEIGHT, Math.max(cropWidth, cropHeight));

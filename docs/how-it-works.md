@@ -19,8 +19,20 @@ the broker account of such an instance read-only as well (`frigate/#`), since Oi
 Plan a dedicated Mosquitto account for the application (read access to `frigate/#`, and to `oizo/devices/#` for the
 devices of the "System" screen).
 
-Sites and cameras: each Frigate camera is put on a site. The site selector filters Today, Visits, Species and Stats; it
+Sites and cameras: each Frigate camera is put on a site. The site selector filters Today, Visits, Species and Statistics; it
 only appears from two sites. Settings > About shows the state of each component (Frigate, MQTT, model, database).
+
+**Site position**: a site is placed on a map in the wizard, in Settings › Sites and cameras, and from the reminder that
+Today and Statistics show while a site in view has none (an administrator places it right there, one site after the
+other). The map is MapLibre with [OpenFreeMap](https://openfreemap.org) tiles (free, keyless), loaded only on the
+screens that show it (`LazySiteMap`). A search finds a town or an address ([Photon](https://photon.komoot.io), asked by
+the server: `/api/places`); "Use my position" takes the device's (https or localhost only); "Same place as" copies
+another site's; the coordinates can still be typed. The position is optional and never guessed: without one, the map
+starts on the region of the browser's time zone (its city, found by the search), but only the user places the pin.
+Placing it on the map, from the device or by a search keeps 5 decimals (about 1 m), so the pin stays where it was
+dropped. Without WebGL, or when the map's style cannot be loaded (no internet), the coordinates take the map's place.
+The browser loads the tiles itself, so OpenFreeMap sees the area shown; the server sends the position to Open-Meteo
+and GBIF with 3 decimals only (about 100 m): enough for the weather and the species of the region.
 
 ## Detections and visits
 
@@ -29,9 +41,31 @@ Frigate's address, history is re-read on every connection from the last known de
 application is stopped, as long as Frigate keeps the event. An unknown camera creates its site.
 
 Detections are grouped into visits: a visit is a moment of activity on a site, whatever the species. It starts with a
-bird and lasts as long as no more than 60 s (by default) go by without any bird; several species at the feeder
+bird and lasts as long as no bird has been missing for longer than the site's gap; several species at the feeder
 together are one visit. A bird is there from its detection's start to the last frame Frigate saw it on (its end
-comes a few seconds later, and the last frame is only known from MQTT). The species of a visit are computed from its
+comes a few seconds later, and the last frame is only known from MQTT). When the bird coming back is of the same
+species as the last bird seen, the absence may last twice the gap: a great tit hidden behind the
+feeder for a while is still the same moment, while a robin landing after the same pause opens a new one. Birds without
+a species get no such tolerance.
+
+The gap is automatic by default (Settings, "Identification and visits"). Every hour, and at start, each site's gap is
+computed again from its own detections of the last 30 days (`server/utils/visit-gap.ts`, `site.visit_gap_seconds`):
+the absences between consecutive birds (from the latest presence's end to the next arrival; overlapping birds leave
+none) form two groups on a logarithmic scale, short ones within a visit (a few seconds) and long ones between visits
+(minutes to hours). Otsu's method on their logarithm finds the boundary, kept between 20 s and 5 min. No value is
+computed with fewer than 40 absences, or when the smoothed density of absences shows no real valley between the two
+groups (at the valley, more than 70 % of the lower of the two peaks around it): absences spread evenly would split
+too, but without a boundary worth following. A site without a value, and every site in manual mode, follows the gap
+set by hand (60 s by default). A new value applies to the detections that arrive and to the visits they touch.
+
+Past visits are only regrouped on request: under the settings, "Compare" replays the saved rules over every site's
+whole history and lists what would change (each set of detections the two groupings disagree on: the visits it forms
+now, and how many it would form), without changing anything. "Regroup the history" then applies it in one
+transaction. As with a late detection, a visit keeps its identifier (the largest group of its detections keeps it) and
+its favorite. Visits merged or split by hand (`visit.locked_at`) are never regrouped, neither by the rules as
+detections arrive nor by the replay.
+
+The species of a visit are computed from its
 detections (`visit_species`): for each, its headcount (the most birds of that species seen at the same time), its
 number of detections and the model's best confidence; the visit's own headcount counts every bird. Birds the model
 could not name are listed apart. Lists show one bird of each species, cropped on its own box, and the main image of a
@@ -41,19 +75,59 @@ A visit's page shows its video in the application's own player (play, speed down
 the keyboard: space, the arrows for 5 s, `,` and `.` for one frame). Its controls lie over the bottom of the image and
 fade while the video plays untouched; under the progress bar, a thin line per species shows its birds in its color, from
 arrival to departure (hatched while the species is to review). Pointing at the bar names the birds there at that moment,
-each with its image, and the species on screen at the moment played are named in a corner. A button in the controls
-opens the detailed timeline under the video: one row per species, each bird a bar, birds of the same species there
-together one under the other. Hovering a bar shows the bird, a click selects it and moves the video to its arrival, without playing it (to correct
-that bird alone or split the visit there), and a press or a drag beside the bars moves the video.
+each with its image, and the species on screen at the moment played are named in a corner. Under the video, always in
+view, the visit's species are listed one row each (`VisitTimeline`): its portrait, its name and scientific name, its
+headcount and score, then its birds along the video, each a bar, birds of the same species there together one under the
+other. Hovering a bar shows the bird, a click selects it and moves the video to its arrival, without playing it (to
+correct that bird alone or split the visit there, in a card under its row), and a press or a drag beside the bars moves
+the video. Once the page has scrolled past half of the video, the video floats small in the top right corner, over
+the page that goes on passing under it, and goes back to its place when the page comes back up (`VideoDock`; both
+moves are animated): the birds are corrected with their context in view. On a phone, too small for both, the video
+instead stays at the top of the page, as wide as it, and what passes under it fades out over a few pixels. Small, the player only keeps its progress bar,
+play and full screen. The page heads the video with when and where the visit took place, and ends with the weather and the sun's
+course when it began, drawn as on the today page; arrows in its bar go to the visit above or below in the list, as it
+is filtered. The visits list goes day by day, each with its visits per hour, and says the hour or more without any bird
+between two visits.
+On an iPhone, full screen is the system's own video player. Closing it, or coming back to the home screen app after a
+while, makes the page refresh its touch handling (`useNativeFullscreen`), since WebKit can otherwise leave a home screen
+app that no longer takes taps; the live view uses the same code.
 
-The same address serves images, live view (go2rtc's H.264 stream over MSE, relayed by websocket, cut after 5 min;
-iOS 17.1 or later on iPhone) and videos (HLS), relayed by the application to signed-in accounts: the browser does not
-need to reach Frigate. They disappear with Frigate's retention.
+The same address serves images, live view (go2rtc's H.264 stream over MSE, relayed by websocket, with an infinite
+duration so that native players show it as live, cut after 5 min; iOS 17.1 or later on iPhone) and videos (HLS),
+relayed by the application to signed-in accounts: the browser does not need to reach Frigate. They disappear with Frigate's retention.
+
+### Live updates
+
+The home page, the visits list, a visit's page, the species and the statistics follow the visits as they happen. Each
+signed-in browser tab holds one stream of server-sent events (`/api/events`, opened by `app/plugins/events.client.ts`),
+which lives as long as its session. An event only says where visits changed (`{ type: 'visits', siteId, visitIds }`),
+never what they hold: the page then asks its usual routes again, with its own rights. A visit's page only does so for
+events that name it.
+
+The server says so when a detection is saved or completed (a new bird, a bird that left) and when one is identified
+(`server/utils/events.ts`). A site speaks at once, then at most once every 2 seconds, since Frigate completes a
+detection with many messages; above 50 visits changed at once (a backfill), the event names none and means the whole
+site. So does a change made by hand (a species corrected, a visit merged, split, removed or made a favorite), since
+its birds may have moved to other visits: the account's other tabs and devices, and the other accounts, follow it.
+Events stay in memory: one process, no broker.
+
+The same stream says when the detection listener's state changes (`{ type: 'status' }`: connecting, connected,
+unreachable), which the Frigate settings show without asking every few seconds, and how far a model's download is
+(`{ type: 'model' }`, once a second while it lasts, then when it ends or fails): the administration then asks for the
+models' state again, in any tab that shows it.
+
+A comment goes through the stream every 25 seconds, so that no proxy closes it as idle, and checks the session. The
+browser reconnects by itself after a cut (and the page every 15 seconds after a refusal, such as a proxy answering
+while the server restarts), then fetches everything again, since events may have been missed. Every page still
+fetches again every 5 minutes, whatever the stream says. A hidden page asks nothing, events or not, and fetches again
+at once when shown: so does everything else that refreshes at intervals (`useRefresh`: the camera's image, the
+weather). The same goes for a main tab kept aside while another is shown (see "Pages and their shell").
+The "To review" queue is frozen on opening and does not follow the stream.
 
 ## Species identification
 
-Every minute, finished detections are identified, each on a crop of its own bird, with the Birder
-`convnext_v2_tiny_eu-common` model (707 species of Europe, Apache 2.0). Below 40 %, the detection stays "Unknown
+Every minute, finished detections are identified, each on a crop of its own bird, with the chosen model (see below).
+Below 40 %, the detection stays "Unknown
 species" ("Identification in progress…" while it waits its turn); below 70 % it is "to review" (adjustable
 thresholds). The crop is made by the application from a full frame and the bird's box (`data.box` of the event, the box
 at the snapshot's frame, kept in `detection.box`): Frigate's own crop is at least 300 pixels wide, half of a 640×360
@@ -62,31 +136,80 @@ detection frame, so birds side by side would all be identified on the same pictu
 the same frame taken from the recording, at the record stream's resolution
 (`/api/{camera}/recordings/{time}/snapshot.jpg`) when Frigate gives the snapshot's time (`data.snapshot_frame_time`,
 Frigate 0.17 and later, kept in `detection.snapshot_at`). The recording's clock is not quite the detection stream's
-(often half a second late), enough for a bird to have left its box: the frames around that time are compared with the
-snapshot around the bird, and one is only used if it matches. The shift found is remembered per camera and tried first.
-Without a box, Frigate's crop is used. The English (IOC) name and the score are written as a sub-label in Frigate, whatever the language of the
+(often half a second late), enough for a bird to have left its box: the frames around that time (every half second,
+then every quarter if none matches) are compared with the snapshot, and one is only used if it passes two checks: the
+grey likeness of the square around the bird (the same place), and the share of the box's colors found again (the bird
+itself). The first alone is not enough: the background, which does not move, makes most of it, and a bird that flew
+off, blurred and as bright as the grass behind it, left a frame 0.99 alike. Its colors went with it: 0.95 to 0.98 of
+the box's colors are found again when the bird is there, even moved a little or behind rain drops, 0.54 to 0.88 when it
+is gone. The shift found is remembered per camera and tried first. Without a box, Frigate's crop is used. The English (IOC) name and the score are written as a sub-label in Frigate, whatever the language of the
 interface.
 
-**The model** is downloaded from the wizard or Settings > Identification and visits (114 MB), into `models/birds.onnx`
-of the cache folder (next to the database by default, see "Storage"). Its source, SHA-256 and version are in
-`server/database/models.json`: the file comes from the releases of the Oizo repository (see `scripts/model/README.md`).
-It is checked then loaded as a trial before replacing the previous one, and the administration offers the update when
-`models.json` changes. A `birds.onnx` file can also be imported by hand; `scripts/model/` explains how to produce one.
-An installed model can be uninstalled from the same page, except the one in use and the last one installed.
-Without a model, visits are recorded without a species and will be identified once the model is installed.
+**The models** are Birder classifiers (Apache 2.0) of two regions. **Europe**: 707 species of Europe and the
+Mediterranean (`eu-common`), in three tiers, light (regnet_y_1_6g, 44 MB), balanced (convnext_v2_tiny, 114 MB, the
+default) and accurate (rope_vit_reg4_b14, 353 MB). **World**: the 1,486 bird species of iNaturalist 2021, the most
+observed there, from every continent, in two tiers, balanced (hieradet_d_small, 141 MB) and accurate (rope_vit_reg4_b14,
+356 MB); the European models stay the most accurate in Europe, and know some 300 species the world ones do not (many
+warblers, mountain and Mediterranean birds). The world models are trained on all of iNaturalist 2021 (plants, insects
+too): only the outputs of the birds are kept. A few of their classes are the same species since the IOC list merged
+them (Crested caracara, American crow, Common redpoll, Great tit, Western flycatcher): their probabilities add up. Each
+region has its list of classes (`server/database/classes/`), and `server/database/species.json` holds the species of
+both, so that changing model keeps each species and its visits.
+
+The setting shows the models by region, the one recommended for the sites first (`server/utils/model-region.ts`). For
+each placed site, the share of the GBIF observations around it (see below) that are of species a region's models know,
+averaged over the sites; two species of the reference that are one taxon at GBIF (Feral and Rock pigeon, Common moorhen
+and gallinule) count their observations once. Europe is recommended as soon as its models know 90 % of them, since they
+are the most accurate where they apply: around Paris they do not know the Rose-ringed parakeet, and still know 96 % of
+the birds, the world ones 99.6 %. Otherwise, the region that knows the most. Without a placed site, nothing is
+recommended. Over a whole area, the European species make 99 % of the bird observations of Europe and the world ones
+97 %; in the United States, 24 % and 99 %; in Australia, 7 % and 79 %; in Brazil, 4 % and 59 %.
+
+A model is downloaded from the wizard or Settings > Identification and visits, into `models/` of the cache folder (next
+to the database by default, see "Storage"), as `birds-<id>.onnx`: the id is the region, then the tier unless it is the
+default one (`birds-europe-light.onnx`, `birds-europe.onnx`, `birds-world-accurate.onnx`…). The European models' files
+had no region in their names before the world ones came (`birds.onnx`, `birds-light.onnx`, `birds-accurate.onnx`): they
+are renamed at startup, and the chosen model follows. Its
+source, SHA-256 and version are in `server/database/models.json`: the file comes from the releases of the Oizo
+repository (see `scripts/model/README.md`). It is checked (one output per class of its region) then loaded as a trial
+before replacing the previous one, and the administration offers the update when `models.json` changes. A file can also
+be imported by hand in place of the chosen model; `scripts/model/` explains how to produce one. An installed model can be
+uninstalled from the same page, except the one in use and the last one installed. Without a model, visits are recorded
+without a species and will be identified once the model is installed.
 
 **The suggested species** depend on the site. With its position, the application asks [GBIF](https://www.gbif.org) for
 the bird species observed since 2015 within 25 km, at least 20 times, and the model only chooses among them. Without a
 position, or if GBIF does not answer, no region is assumed and every species of the model is allowed (a position is
-never guessed). Each species can be ticked or unticked by hand, per site. The
-mapping between the model and GBIF is in `server/database/gbif.json` (`node scripts/gbif/match.mjs` redoes it).
+never guessed). Each species can be ticked or unticked by hand, per site. A site's list is the chosen model's: the
+species its region knows; the observations are kept for every species of the reference, so a list follows a change of
+model without asking GBIF again. The mapping between the species and GBIF is in `server/database/gbif.json`
+(`node scripts/gbif/match.mjs` redoes it).
+
+**How common a species is in the sector** comes from the same GBIF observations, asked month by month
+(`shared/utils/rarity.ts`, `server/utils/seasonal-rarity.ts`): its share of the bird observations within 25 km of a
+site. **Common** from 0.5 %, **uncommon** from 0.05 %, **rare** below (a species GBIF never saw around the site
+included); only uncommon and rare get a badge, wherever a species portrait or a visit's species is shown. Each site is
+measured around its own position, since two sites can be on different continents. A month with fewer than 200 bird
+observations says nothing, and a placed site without these monthly counts (from an older version) asks GBIF again at
+start.
+
+- **Species list and page**: the share over the whole year. A species seen on several sites keeps the site where it is
+  the least rare (the most visited one at equal level). The species page draws its presence there month by month, the
+  current month marked, and names the site when the species came to several placed sites.
+- **Visit, and the species of a day on the today page**: the share at that date (not the reading's), blended with the
+  nearest month so that the 30th and the 1st do not differ. A species common over the year but uncommon or rare then is
+  **out of season**. The today page judges in the browser, from the counts the stats send (`StatsData.sectors`), at the
+  middle of the day and around each site the species came to, keeping the least rare one.
+- **Public link of a site**: the share over the year, as in the species list.
+- **"Rare here" notification**: rare in the sector at the visit's date, out of season included; without the monthly
+  counts, fewer than 50 observations around the site over the years. Never for a species ticked by hand.
 
 Species names: [IOC World Bird List](https://worldbirdnames.org) 15.2, CC BY 3.0 license.
 
 ## Correcting and sorting
 
-A visit with a species to review asks about it in one line under its video, one species at a time, so that the video
-stays in view: the birds concerned as the model saw them (a click plays the video from the bird's arrival), then the
+A visit with a species to review asks about it in that species' row under its video, one species at a time (another
+species to review is asked about from its own row): the birds concerned as the model saw them (a click plays the video from 2 s before the bird's arrival, which often tells it apart), then the
 model's species, which "That's right" confirms. A menu holds its other guesses and the most frequent species on the
 site, which correct it in one gesture, the palette to pick another, and "Not a bird". Each species comes with a picture
 to compare with: one
@@ -100,7 +223,7 @@ sure of one. "Correct this bird's species", on a bird selected in the timeline, 
 of a settled species changes all its birds, those set by hand too, or one of them when it has several.
 
 The "To review" queue (`/visits/review`) runs through the species to review, each with its visit's video played from
-its first bird and the same line under it, with the keyboard: Enter confirms, `1` to `3` pick another suggested
+its first bird and the same question in one line under it, with the keyboard: Enter confirms, `1` to `3` pick another suggested
 species, `/` opens the palette, → skips, `x` removes ("Not a bird").
 
 From a visit's page: the star makes it a favorite (for the whole household); the "…" menu merges it with the previous or
@@ -108,12 +231,42 @@ next visit of the same site, or removes it; "Split the visit here" on a selected
 visit is no longer grouped automatically (`visit.locked_at`). Removed detections stay in the database
 (`detection.dismissed_at`) so that Frigate does not bring them back, and follow retention.
 
-## Stats
+## Statistics
 
-Over 7 days, 30 days or the season: visits per day and arrival hours, stacked by species (one color for each of the top
-six, the others in gray), species per day, each species' hours, first sightings of the season, ranking with peak
-headcount and the best image of each species. The overall peak adds up the visits of a site that overlap in time:
-3 blue tits and 2 great tits at the feeder together make 5.
+Over 7 days, 30 days or the season. As on the today page, the period opens on what stands out (species seen for the
+first time, otherwise the largest group of one species, otherwise the most seen one) and its figures: visits, species,
+time of presence and peak headcount. The overall peak adds up the visits of a site that overlap in time: 3 blue tits and
+2 great tits at the feeder together make 5.
+
+The charts are drawn in plain HTML like the today one (`StackedBars`), without axes and with their values on hover, so
+that a finger scrolling the page on a phone goes through them. Visits per day and arrival hours are stacked by the main
+species of each visit (the one with the most birds): one color for each of the six most present species, the others in
+gray. Under the days, the busiest one and how many species a day (over the days with visits); under the hours, the
+busiest one and the usual time of the first bird relative to sunrise. The hours shown go from an hour before the first
+arrival (or sunrise) to an hour after the last one (or sunset), with the night tinted after the period's mean sunrise
+and sunset at the first placed site. By weather: visits per daylight hour depending on rain or snow and on temperature,
+a kind of weather with fewer than 5 hours behind it in gray. The species of the period are portraits, the most present
+first, with their color in the charts, their visits, time of presence and largest group, and the marks of the today
+page (new, uncommon or rare in the sector); the hours of the eight most present follow.
+
+## Today
+
+The home page has two parts. "Right now": the camera of the selected site (otherwise the most recently active one),
+with the visit in progress or the time since the last one written over it, and next to it the site's conditions: the
+sky as a colored icon (Meteocons), the current quarter hour's temperature, wind and humidity, the rain since midnight,
+and the sun on its arc with where it is in its course (see below: since it rose, then until it sets). Around sunrise and sunset the sky lights up behind
+the arc, from the horizon and around the sun, with colors that follow its actual height (`suncalc`): an ember glow
+under a night blue in twilight, amber then gold under a day blue while it is low, with a touch of rose in between
+(more at dawn than at dusk), nothing at night or once it is 10° high. Every fade follows a smooth curve, since the eye sees a line where a linear one stops. The
+visit page draws its sun the same way, at the moment the visit began. Without a position there are no conditions.
+
+"The day" goes from dawn to dusk (civil twilight: it is light enough for birds a while before sunrise and after
+sunset), from midnight to midnight without a position; until dawn it is still the day before. All sites count together
+when none is selected, with the sun of the site whose camera is shown. Its title is what stands out: species seen for
+the first time, otherwise the largest group of one species, otherwise the most seen species. Under it, the visits
+compared with the day before over the same duration, the species and what is left to review. The chart has one bar
+per clock hour, stacked by the main species of each visit (the one with the most birds), with the twilight tinted and a
+line at the present time; the day's species are shown as portraits whose dot is their color in the chart.
 
 ## System
 
@@ -179,7 +332,9 @@ come from `getmeasure` at 30 minutes, for the outdoor module (temperature, humid
 anemometer. Tokens are kept in the database; Netatmo rotates the refresh token on every refresh.
 
 Sunrise and sunset are computed locally (`suncalc`): a visit is placed "25 min after sunrise", and the stats give the
-usual time of the first bird relative to sunrise.
+usual time of the first bird relative to sunrise. A moment is said relative to the nearer of the two around it: after
+sunrise until the middle of the day, then before sunset; after sunset until the middle of the night (halfway to the
+next sunrise, not midnight), then before sunrise. The home page says the same of the current moment.
 
 ## Data
 
@@ -223,40 +378,168 @@ A Nitro task (`notify`, every minute) spots settled visits (sure or confirmed sp
 gap) and queues a notification for each subscribed account that chose that type:
 
 - **New species**: never seen on the site;
-- **Rare here**: rarely observed around the site (GBIF list), back after 7 days or more;
+- **Rare here**: rare in the sector at that time of year (see the suggested species), back after 7 days or more;
 - **First of the season**: back after 30 days or more, at the start of a meteorological season (depending on the
   site's hemisphere);
+- **Back after an absence**: seen again after 14 days or more, whatever the season ("Blue tit is back"), when the
+  visit is neither a new species, nor rare, nor the first of the season;
 - **Visits to review**: at least 5 waiting, once a day;
-- **Health** (administrators): MQTT cut or Frigate unreachable for more than 10 minutes.
+- **Health** (administrators): MQTT cut, Frigate unreachable, or a silent camera, for more than 10 minutes, one
+  alert per outage. A camera is silent when it is attached to a site and enabled in Frigate's configuration, but
+  Frigate receives no frame from its stream (`camera_fps` at 0 in `/api/stats`, checked every 5 minutes with Frigate).
+  While Frigate itself is unreachable, its own alert covers the cameras.
 
 Anti-spam: a unique key per account and per event (`notification.key`), quiet hours per account (10 pm to 7 am by
-default, only health gets through), and beyond 3 pending notifications a single grouped message goes out.
+default, only health gets through), and beyond 3 pending notifications a single grouped message goes out ("4
+updates": the first three titles, then how many more).
+
+**What a notification shows.** iOS keeps only the title and the body of a Web Push notification, under the
+application's icon and name: no picture, no icon of our own, no buttons (`image`, `icon`, `badge`, `actions` and `tag`
+are ignored, and Declarative Web Push adds none of them). The title holds on one line, the body on about four before it
+is expanded. So the texts are written for iOS first:
+
+- a visit's notification has the species' name alone as title ("Eurasian blue tit"), and its body says what happened,
+  where and when ("Back at Garden feeder after 19 days away. Visit at 8:12 AM.");
+- times are those of the event in the recipient's time zone (their notification settings), since iOS only shows when
+  the notification arrived, which can be hours later after quiet hours;
+- with a single site, the texts leave its name out ("Back after 19 days away…"), which only takes room;
+- the reminder of visits to review names the two species the model hesitates on most, and counts the others.
+
+Where the device can (Android, Windows), a visit's notification also shows the crop of the visit's best detection of
+the species (`notification.image`), as large icon and as picture. The images are behind the session: the service worker
+(`service-worker/sw.js`) fetches the photo with it and hands it over as a `data:` URL, waits 5 seconds at most, and goes without
+on failure; it does not even try on Safari, which shows no picture. The badge of Android's status bar
+(`public/badge-96.png`) is the favicon's bird in white on transparency, as Android only keeps its shape.
 
 ## Media
 
-Frigate is only an intermediary and purges its events: every minute, the application copies
-(`server/tasks/media.ts`) the three images of each finished detection (full frame, crop, thumbnail, ~100 KB in total)
-and the video of each visit finished for 2 min (a few MB; copied again if the visit is merged or split). They are
-served from this storage, and from Frigate while they are not copied yet. Detections that still exist in Frigate at
-first startup are caught up the same way.
+Frigate is only an intermediary and purges its events: every minute, the application copies (`server/tasks/media.ts`)
+the three images of each finished detection (full frame, crop, thumbnail, 50 to 350 KB in total, depending on how close
+the bird is) and the video of each visit finished for 2 min (a few MB; copied again if the visit is merged or split).
+They are served from this storage, and from Frigate while they are not copied yet. Detections that still exist in
+Frigate at first startup are caught up the same way.
+
+**Recordings of a video**: Frigate's video of a visit joins its recordings end to end, skipping what was not
+recorded, so the player, the timeline and the saved video's overlay need the list of those recordings
+(`GET /api/{camera}/recordings`) to put each moment at the right place. It is asked once, when the video is copied, and
+kept with it (`visit.clip_recordings`): a visit's page does not wait for Frigate, and the gaps stay known after Frigate
+has purged its recordings. Videos copied before the list was kept, or while Frigate did not answer, get it from the
+same task, 50 a run. A video not copied yet asks Frigate on each request, waiting 3 s at most; without an answer, the
+video is taken as having no gap.
+
+**The crop** (`crop.jpg`) is cut as for identification (see "Species identification"), from the recording's frame when
+it can be had, and kept at that frame's resolution: as large as the bird is in it (up to 1080 pixels on a 1080p
+recording, three times what a 640×360 detection stream gives), never enlarged. Lists ask for it reduced (`?w=320`),
+resized once then kept in the cache; before it is copied, it is cut at the width asked. Once copied, it gets a score as
+a portrait (`detection.photo_score`, `server/utils/photo-score.ts`): its sharpness around the bird once brought to the
+size a portrait is shown at (so a small crop, enlarged, scores low), halved for an image without color (infrared). Crops
+copied before the score existed are scored by the same task, 300 a run. A species' images (its portrait in the lists,
+the top of its page, its gallery) are those of its birds surely of the species first (set by hand, or above the "to
+review" threshold), then the best scored, then the best recognized; an image pinned by hand comes first. The species
+page shows its portrait large and round at its top, its names under it, rather than stretched across the page.
 
 Folder: `media/` next to the database (so in `/data`), or `OIZO_MEDIA_DIR` for another volume (see "Data"). Settings >
 Retention and storage: video copying, retention (30 days by default, except favorites and confirmed visits), and size
-used. Images follow the retention of visits. Order of magnitude: 100 detections a day, ~10 MB of images; ~1 MB per 10 s
-video visit, so ~30 GB for 30 days at 1,000 visits a day.
+used. Images follow the retention of visits. Order of magnitude: 100 detections a day, 10 to 20 MB of images; ~1 MB per
+10 s video visit, so ~30 GB for 30 days at 1,000 visits a day.
+
+**Keeping a video**: a finished visit's "…" menu saves its video (`app/composables/useVideoExport.ts`), named after
+the visit's moment (`oizo-2026-12-15-1432.mp4`). On a phone or a tablet it is handed to the system's share sheet, the
+only way a web page has to put a video in the gallery ("Save Video" on iOS); with a mouse it is downloaded. When
+getting it took longer than the browser remembers the press, a message offers to save it with one more press.
+
+The file (`/api/visits/:id/video/export.mp4`, signed-in accounts only: a shared link does not give it) is the copy, or
+the same cut asked from Frigate while it is not copied, with an overlay burnt in (`server/utils/video-export.ts`): the
+species on screen in the top left corner, a pill each with its color and the number of its birds, as the player names
+them; the day and time in the bottom left corner, in the browser's time zone and the account's language, jumping over
+what was not recorded; right after it, in a pill of its own, the weather when the visit began (the sky as the
+interface's small icon, drawn with a moon by night, then the temperature; nothing for a site that is not placed);
+the application's name in the bottom right corner, as a watermark (no pill, white at 65 %
+opacity, a little larger than the rest). Sizes follow the video's height (text at 2.6 % of it), discreet yet readable
+on a phone held upright; the text is in the interface's font, Geist Medium, bundled with
+the server (`server/assets/fonts/`, with its license; on macOS, where sharp only draws with the system's fonts, it is
+in the system's sans-serif unless Geist is installed). The overlay is drawn as images (sharp, `server/utils/video-overlay.ts`)
+each shown for its part of the video, and laid over it by `ffmpeg`, which encodes the result (H.264, sound kept as it
+is): a few seconds for a short visit, about a quarter of its length for a long one in 1080p on a recent machine, one
+video at a time. The file made is kept a day in the cache (`exports/`), in case it is asked again. `ffmpeg` and
+`ffprobe` come with the Docker image; on a machine without them, or when the encoding fails, the video is given as it
+is, without overlay.
 
 **Optimized images**: Nuxt Image (`oizo` provider, `app/providers/oizo.ts`) requests
 `/api/detections/:id/snapshot.jpg?w=640&f=webp`, and the endpoint resizes with IPX/sharp (`server/utils/image.ts`) from
 the copied original, which stays intact. Served widths: 160, 320, 640, 960, 1280; immutable browser cache. No public
 `/_ipx`: images stay behind the session. An image not copied yet is relayed as is from Frigate.
 
+**Link previews**: a shared link's pages are rendered on the server with the tags that messaging apps and social
+networks read (Open Graph, X cards; `app/composables/useSharePreview.ts`, texts in `shared/utils/share.ts`). A visit:
+its species as the title, then its day and where the sun was (not an hour: the server would write it in its own time
+zone, not the site's; neither without times), the site and the link's place, how long it lasted and the weather. A
+site: its type (unless its name says it) and place, its visits and species since its first visit, the three species
+seen most, its live image. The image is the visit's own (its cover), or the best image of the most seen species of the
+site, framed by `/api/public/:token/detections/:id/preview.jpg`: 1200×630 (the 1.91:1 that platforms show large,
+announced in the page), cut around the bird so that their own crop does not lose it, JPEG at quality 85. It is made
+from the recording's frame that matches the snapshot, found as for the crop (often several times the snapshot's
+pixels: a 640×360 snapshot would only be enlarged), then kept in the cache; while Frigate cannot give it (unreachable,
+no recording any more), from the snapshot, made again on each request. Platforms do not wait long for an image: the
+endpoint waits 4 s for Frigate, then answers with the snapshot, and keeps the recording's when it comes. It is made
+ahead when the link is created. Without an image, the application's icon. `robots.txt` lets crawlers into `/s/` and
+`/api/public/` only (some preview platforms honor it); the pages still ask not to be indexed.
+
 ## Tests
 
 Two sets: `test/unit/` for server and shared logic, on a temporary SQLite database created from `schema.ts`, with
 Frigate, GBIF, Open-Meteo and the model simulated; `test/nuxt/` for components, in the application's environment.
+
+## Pages and their shell
+
+The application's pages are rendered in the browser (`routeRules` in `nuxt.config.ts`): the server sends the same page
+for all of them, a shell with the application's scripts, and the data follows from the API. Only shared links (`/s/…`)
+are rendered on the server, for the previews of messaging apps, which read the page without running it.
+
+The service worker (see "Moving to a new version") keeps that shell and the version's scripts and styles on the device
+(Workbox's precache): opening the application, or any of its pages, takes them from there at once. The shell changes
+with the build, so it is listed with the files, and comes again with each version. The largest libraries, which few
+pages use (MapLibre for the sites' map, hls.js for videos outside Safari), are left out of the list (their files are
+named `on-demand-…`, `vite` in `nuxt.config.ts`): they are kept once a page has fetched them. The data never is: the
+page always asks the server for it. The server sends the files compressed (`compressPublicAssets`), and once fetched,
+the browser keeps them under their name: a new version only brings the files that changed. The account the device was signed in
+with is kept too (`localStorage`, without its token, the `httpOnly` cookie stays the proof), so that the pages open
+without waiting for the server, which confirms the session behind them; signed out meanwhile, the page asks for the
+sign-in again (`app/plugins/auth.ts`).
+
+Nothing jumps while data arrives:
+
+- until a page's first answer, a skeleton of the same shapes and sizes stands in for its content
+  (`LoadingSkeleton`), never the message of an empty list;
+- the four main tabs (Today, Visits, Species, Statistics) are kept aside when another is shown (`keepalive`), and found
+  again as they were left, scroll and filters included. Kept aside, they ask nothing and stop their live view and
+  videos; shown again, they fetch their data behind what they show (`useActive`, `useRefresh`, `useEvents`).
 
 ## Versions
 
 The version is in `package.json`, shown in Settings > About (`runtimeConfig.public.version`). To release:
 `npm version <patch|minor|major> --no-git-tag-version`, commit, then tag `vX.Y.Z`; the tag triggers the Docker image
 build on GHCR.
+
+### Moving to a new version
+
+An open page does not move to a new version by reloading at any moment. An installed application is rarely started
+again: the phone brings back the page it kept, sometimes for days. So the service worker tells the page.
+
+The worker (`/sw.js`, built from `service-worker/sw.js` by `@vite-pwa/nuxt`, `pwa` in `nuxt.config.ts`) carries the
+list of the application's scripts and styles and the build's identifier, which the build writes in it: it changes with
+every build. It keeps that version's scripts and styles and the application's shell (see "Pages and their shell");
+media, data and shared links always come from the server. The browser fetches it again on each load, and the page
+asks for it each time it is shown again (`app/plugins/update.client.ts`). A new worker fetches what changed while the
+current one is in use, then waits, and the page knows a new version is there (`$pwa.needRefresh`). Once it takes
+over, what the other versions kept goes.
+
+The page then moves to it without interrupting anyone:
+
+- on the next change of page, which becomes a full load once the new worker has taken over (the current one would give
+  the shell of the version being left);
+- or as soon as it is hidden, by reloading, unless a video is playing (on iPhone the native player hides the page), the
+  page is in full screen, or a field is being filled.
+
+Nuxt's own check stays as a second way: an open page asks for the build's identifier every hour, and reloads on the
+next change of page.

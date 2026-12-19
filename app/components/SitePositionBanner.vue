@@ -1,18 +1,43 @@
 <template>
   <UAlert
     v-if="unplaced.length"
-    color="warning"
+    color="neutral"
     variant="subtle"
-    icon="i-lucide-map-pin-off"
-    :title="t('sites.noPosition.title')"
-    :description="t('sites.noPosition.description', { sites: unplaced.map(site => site.name).join(', ') })"
+    icon="i-ph-map-pin-line"
+    :title="t('sites.noPosition.title', { sites: formatList(unplaced.map(site => site.name)) })"
+    :description="t('sites.noPosition.description')"
     :actions="actions"
   />
+
+  <UModal
+    v-if="isAdmin && current"
+    v-model:open="placing"
+    :title="t('sites.placeModal.title', { site: current.name })"
+    :description="t('sites.placeModal.description')"
+  >
+    <template #body>
+      <SitePositionFields
+        :key="current.id"
+        v-model:latitude="latitude"
+        v-model:longitude="longitude"
+        :others="placedSites(sites)"
+      />
+    </template>
+    <template #footer>
+      <div class="flex w-full justify-end gap-2">
+        <UButton :label="t('common.cancel')" color="neutral" variant="ghost" @click="placing = false" />
+        <UButton :label="t('common.save')" :disabled="!position" loading-auto @click="save" />
+      </div>
+    </template>
+  </UModal>
 </template>
 
 <script setup lang="ts">
-// Reminds the administrator that weather and sun times need the position of the sites in view (never guessed).
+// Invites to place the sites in view: weather, sun times and the species of the region need their position (never
+// guessed). An administrator places them right here, one after the other, without going through the settings.
 const t = useTranslate();
+const toast = useToast();
+const { formatList } = useFormat();
 const { isAdmin } = useUserSession();
 const { data: sites } = useSites();
 const selected = useSite();
@@ -23,16 +48,45 @@ const inView = computed(() => {
   return chosen.length ? chosen : sites.value;
 });
 const unplaced = computed(() => inView.value.filter(site => site.latitude === null || site.longitude === null));
+const current = computed(() => unplaced.value[0]);
+
+const placing = ref(false);
+const latitude = ref('');
+const longitude = ref('');
+const position = computed(() => parsePosition(String(latitude.value), String(longitude.value)));
+watch(
+  () => current.value?.id,
+  () => {
+    latitude.value = '';
+    longitude.value = '';
+  },
+);
+
 const actions = computed(() =>
   isAdmin.value
-    ? [
-        {
-          label: t('sites.noPosition.action'),
-          to: '/settings/sites',
-          color: 'warning' as const,
-          variant: 'solid' as const,
-        },
-      ]
+    ? [{ label: t('sites.noPosition.action'), icon: 'i-ph-map-trifold', onClick: () => (placing.value = true) }]
     : [],
 );
+
+const save = async () => {
+  const site = current.value;
+  if (!site || !position.value) return;
+  try {
+    const saved = await $fetch<{ speciesError: string | null }>(`/api/sites/${site.id}`, {
+      method: 'PUT',
+      body: { name: site.name, type: site.type, ...position.value },
+    });
+    if (saved.speciesError) toast.add({ title: saved.speciesError, color: 'warning' });
+    else toast.add({ title: t('sites.placeModal.saved', { site: site.name }), color: 'success' });
+    // Weather, sun times and species depend on it: everything shown is asked again.
+    await refreshNuxtData();
+    // The next site without a position, if any, takes its place in the dialog.
+    if (!unplaced.value.length) placing.value = false;
+  } catch (failure) {
+    toast.add({
+      title: (failure as { data?: { message?: string } }).data?.message ?? t('common.error'),
+      color: 'error',
+    });
+  }
+};
 </script>
