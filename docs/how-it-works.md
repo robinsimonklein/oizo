@@ -459,9 +459,13 @@ The application's pages are rendered in the browser (`routeRules` in `nuxt.confi
 for all of them, a shell with the application's scripts, and the data follows from the API. Only shared links (`/s/…`)
 are rendered on the server, for the previews of messaging apps, which read the page without running it.
 
-The service worker (see "Moving to a new version") keeps that shell and the version's scripts and styles on the device.
-Opening the application, or any of its pages, takes them from there at once, and the shell is fetched again behind it
-for the next time. The data never is: the page always asks the server for it. The account the device was signed in
+The service worker (see "Moving to a new version") keeps that shell and the version's scripts and styles on the device
+(Workbox's precache): opening the application, or any of its pages, takes them from there at once. The shell changes
+with the build, so it is listed with the files, and comes again with each version. The largest libraries, which few
+pages use (MapLibre for the sites' map, hls.js for videos outside Safari), are left out of the list (their files are
+named `on-demand-…`, `vite` in `nuxt.config.ts`): they are kept once a page has fetched them. The data never is: the
+page always asks the server for it. The server sends the files compressed (`compressPublicAssets`), and once fetched,
+the browser keeps them under their name: a new version only brings the files that changed. The account the device was signed in
 with is kept too (`localStorage`, without its token, the `httpOnly` cookie stays the proof), so that the pages open
 without waiting for the server, which confirms the session behind them; signed out meanwhile, the page asks for the
 sign-in again (`app/plugins/auth.ts`).
@@ -487,11 +491,11 @@ again: the phone brings back the page it kept, sometimes for days. So the servic
 
 The worker (`/sw.js`, built from `service-worker/sw.js` by `@vite-pwa/nuxt`, `pwa` in `nuxt.config.ts`) carries the
 list of the application's scripts and styles and the build's identifier, which the build writes in it: it changes with
-every build. It keeps that version's scripts and styles and the application's shell, in caches named after the
-version (see "Pages and their shell"); media, data and shared links always come from the server. The browser fetches
-it again on each load, and the page asks for it each time it is shown again (`app/plugins/update.client.ts`). A new
-worker fetches its version's files and shell while the current one is in use, then waits, and the page knows a new
-version is there (`$pwa.needRefresh`). Once it takes over, the caches of the other versions go.
+every build. It keeps that version's scripts and styles and the application's shell (see "Pages and their shell");
+media, data and shared links always come from the server. The browser fetches it again on each load, and the page
+asks for it each time it is shown again (`app/plugins/update.client.ts`). A new worker fetches what changed while the
+current one is in use, then waits, and the page knows a new version is there (`$pwa.needRefresh`). Once it takes
+over, what the other versions kept goes.
 
 The page then moves to it without interrupting anyone:
 
