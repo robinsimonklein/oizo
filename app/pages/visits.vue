@@ -28,6 +28,8 @@
         />
         <UAlert v-if="error" color="error" variant="subtle" :title="t('visits.loadFailed')" />
 
+        <LoadingSkeleton v-else-if="!loaded" kind="rows" :count="8" />
+
         <UEmpty v-else-if="!days.length" icon="i-ph-list-bullets" :description="t('visits.none')" />
 
         <div v-else class="space-y-6">
@@ -63,6 +65,8 @@
 </template>
 
 <script setup lang="ts">
+// A main tab: kept aside when another is shown, and found again as it was left (see `useRefresh`).
+definePageMeta({ keepalive: true });
 const t = useTranslate();
 const { formatGap } = useFormat();
 const route = useRoute();
@@ -91,6 +95,7 @@ const {
 });
 
 useVisitEvents(() => refresh());
+const loaded = useLoaded(status);
 
 // The filtered species' name, read from a visit of the list: each one has it among its species.
 const speciesName = computed(

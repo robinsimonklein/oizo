@@ -111,6 +111,7 @@
 
         <VisitConditions :weather="visit.weather" :sun="visit.sun" :at="visit.startedAt" :place="place" />
       </div>
+      <LoadingSkeleton v-else kind="visit" :count="2" />
 
       <ShareModal v-if="visit" v-model:open="shareOpen" :target="{ visitId: visit.id }" />
 

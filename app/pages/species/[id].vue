@@ -185,6 +185,7 @@
           {{ t('species.sources') }}
         </p>
       </div>
+      <LoadingSkeleton v-else kind="species" :count="2" />
     </template>
   </UDashboardPanel>
 </template>

@@ -58,6 +58,7 @@
                   <USkeleton v-else class="h-8 w-64" />
                 </h2>
                 <KeyFigures v-if="summary?.visits" :figures="figures" class="mt-4" />
+                <LoadingSkeleton v-else-if="!summary" kind="figures" :count="2" class="mt-4" />
               </header>
 
               <template v-if="summary?.visits && stats">
@@ -79,6 +80,7 @@
                   <DaySpeciesList :species="species" :colors="colors" />
                 </div>
               </template>
+              <LoadingSkeleton v-else-if="!summary" kind="charts" :count="1" />
             </section>
 
             <section class="space-y-3">
@@ -87,6 +89,7 @@
                 <ULink v-if="latest.length" to="/visits" class="text-sm">{{ t('today.allVisits') }}</ULink>
               </header>
               <UAlert v-if="error" color="error" variant="subtle" :title="t('visits.loadFailed')" />
+              <LoadingSkeleton v-else-if="!latestLoaded" kind="cards" />
               <UEmpty v-else-if="!latest.length" icon="i-ph-bird" :description="t('visits.none')" />
               <ul v-else class="grid grid-cols-2 gap-x-3 gap-y-4 sm:grid-cols-3 xl:grid-cols-6">
                 <li v-for="visit in latest" :key="visit.id">
@@ -102,6 +105,8 @@
 </template>
 
 <script setup lang="ts">
+// A main tab: kept aside when another is shown, and found again as it was left (see `useRefresh`).
+definePageMeta({ keepalive: true });
 const t = useTranslate();
 useHead({ title: () => `${t('nav.today')} · Oizo` });
 const { dayHeadline, formatGap, formatHour, formatList, intlLocale } = useFormat();
@@ -158,6 +163,7 @@ const { data: dayVisits, refresh: refreshDay } = useFetch<Visit[]>('/api/visits'
 const {
   data: visits,
   error,
+  status: latestStatus,
   refresh: refreshLatest,
 } = useFetch<Visit[]>('/api/visits', {
   key: 'latest-visits',
@@ -209,6 +215,7 @@ const rainfall = computed(() => {
 });
 
 const latest = computed(() => visits.value.slice(0, 6));
+const latestLoaded = useLoaded(latestStatus);
 
 // Over the camera's image: the visit in progress on its site, or how long ago the last one ended.
 const activity = computed(() => {

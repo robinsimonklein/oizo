@@ -1,9 +1,31 @@
-// Oizo's service worker (`/sw.js`): Web Push notifications, and the signal that a new version is there. Nothing is
-// kept for offline use: pages, scripts and media always come from the server.
+// Oizo's service worker (`/sw.js`): the application's shell, kept on the device so that it opens at once, Web Push
+// notifications, and the signal that a new version is there.
+import { ExpirationPlugin } from '@vite-pwa/workbox-swkit/expiration';
+import { cleanupOutdatedCaches, createHandlerBoundToURL, precacheAndRoute } from '@vite-pwa/workbox-swkit/precaching';
+import { NavigationRoute, registerRoute } from '@vite-pwa/workbox-swkit/routing';
+import { CacheFirst } from '@vite-pwa/workbox-swkit/strategies';
 
-// The build writes here the application's scripts and styles, with their hashes (`pwa` in `nuxt.config.ts`): this file
-// changes with every version, which is how an open page learns that a new one waits.
-self.oizoFiles = self.__WB_MANIFEST;
+// The build writes here the application's scripts and styles, with their hashes, and its shell (`pwa` in
+// `nuxt.config.ts`): this list changes with every version, which is how an open page learns that a new one waits. A new
+// worker fetches what changed while the current version is still in use; once it takes over, the rest goes.
+const files = self.__WB_MANIFEST;
+precacheAndRoute(files);
+cleanupOutdatedCaches();
+
+// A page of the application: its shell, from the device. Not a shared link (rendered on the server, for the previews
+// of messaging apps), nor the API or a file. Its data is never kept: the page asks the server for it. In development,
+// there is no shell in the list: everything comes from the server.
+if (files.some(file => file.url === '/')) {
+  registerRoute(
+    new NavigationRoute(createHandlerBoundToURL('/'), { denylist: [/^\/s\//, /^\/api\//, /\/[^/]*\.[^/]*$/] }),
+  );
+}
+
+// The largest libraries (the map, the video player), left out of the list: kept once a page has fetched them.
+registerRoute(
+  ({ url, sameOrigin }) => sameOrigin && url.pathname.startsWith('/_nuxt/on-demand-'),
+  new CacheFirst({ cacheName: 'oizo-on-demand', plugins: [new ExpirationPlugin({ maxEntries: 10 })] }),
+);
 
 // A new worker waits until the page says when to move to the new version (`app/plugins/update.client.ts`).
 self.addEventListener('message', event => {

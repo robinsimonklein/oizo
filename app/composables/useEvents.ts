@@ -65,11 +65,12 @@ export const useEvents = <T extends AppEvent['type']>(
   refresh: (event?: Extract<AppEvent, { type: T }>) => unknown,
 ) => {
   const visibility = useDocumentVisibility();
+  const active = useActive();
   const wanted = (event: AppEvent): event is Extract<AppEvent, { type: T }> => types.includes(event.type as T);
 
-  // What a hidden page misses, `useRefresh` fetches when it is shown again.
+  // What a hidden page, or one kept aside, misses, `useRefresh` fetches when it is shown again.
   const listener: Listener = event => {
-    if (visibility.value === 'hidden') return;
+    if (visibility.value === 'hidden' || !active.value) return;
     if (!event) refresh();
     else if (wanted(event)) refresh(event);
   };
