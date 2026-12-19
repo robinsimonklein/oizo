@@ -9,8 +9,9 @@ export default defineNuxtConfig({
 
   modules: ['@nuxt/eslint', '@nuxt/ui', '@nuxt/image', '@nuxtjs/i18n', '@vueuse/nuxt', '@vite-pwa/nuxt'],
   // The installed application's service worker (`/sw.js`, from `service-worker/sw.js`): the build writes the list of the
-  // application's scripts and styles in it, so that it changes with every version. A page learns from it that a new
-  // version is there, and `app/plugins/update.client.ts` chooses when to move to it. Nothing is kept for offline use.
+  // application's scripts and styles in it, so that it changes with every version. It keeps them on the device with the
+  // application's shell, so that a page opens without waiting for the server; the data always comes from it. A page
+  // learns from it that a new version is there, and `app/plugins/update.client.ts` chooses when to move to it.
   pwa: {
     // The manifest is a route of the server, in the language of the request (`server/routes/manifest.webmanifest.ts`).
     manifest: false,
@@ -69,8 +70,12 @@ export default defineNuxtConfig({
 
   // Private instance: every response (pages, API, files) asks search engines not to index or follow it. No response is
   // sniffed into another type, and no page can be framed by another site.
+  // The pages of the application are rendered in the browser: the server sends the same page for all of them, which the
+  // service worker keeps and serves at once (`service-worker/sw.js`), and the data follows. Only shared links are
+  // rendered on the server, for the previews of messaging apps, which read the page without running it.
   routeRules: {
     '/**': {
+      ssr: false,
       headers: {
         'X-Robots-Tag': 'noindex, nofollow',
         'X-Content-Type-Options': 'nosniff',
@@ -78,6 +83,7 @@ export default defineNuxtConfig({
         'X-Frame-Options': 'DENY',
       },
     },
+    '/s/**': { ssr: true },
   },
 
   nitro: {

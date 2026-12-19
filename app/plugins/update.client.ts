@@ -36,11 +36,19 @@ export default defineNuxtPlugin({
         .catch(() => {});
     });
 
-    // A change of page is a full load once a new version waits: the new worker takes over, the server gives the page.
+    // A change of page is a full load once a new version waits. The load waits for the new worker to take over: the
+    // current one would give the shell of the version being left. Past a few seconds, it goes anyway.
     useRouter().beforeEach(to => {
       if (!pwa.needRefresh) return;
+      let reloading = false;
+      const reload = () => {
+        if (reloading) return;
+        reloading = true;
+        reloadNuxtApp({ path: to.fullPath, force: true });
+      };
+      navigator.serviceWorker.addEventListener('controllerchange', reload, { once: true });
+      setTimeout(reload, 3000);
       void pwa.updateServiceWorker(false);
-      reloadNuxtApp({ path: to.fullPath, force: true });
       return false;
     });
   },

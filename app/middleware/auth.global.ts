@@ -12,9 +12,12 @@ declare module '#app' {
 }
 
 export default defineNuxtRouteMiddleware(async to => {
-  const { loggedIn, isAdmin } = useUserSession();
+  const { loggedIn, isAdmin, confirmed } = useUserSession();
   const auth = to.meta.auth ?? true;
   if (auth === false) return;
+  // A session kept on the device opens the account's pages at once; to send it away from the sign-in, or to tell an
+  // administrator, the server's answer is awaited.
+  if (auth !== true) await confirmed();
 
   if (loggedIn.value) {
     if (auth === 'guest' || auth === 'setup' || (auth === 'admin' && !isAdmin.value)) return navigateTo('/');

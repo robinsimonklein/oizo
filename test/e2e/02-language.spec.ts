@@ -35,8 +35,10 @@ test('saves the language chosen in the settings on the account', async ({ page, 
   await page.getByRole('option', { name: NAMES.fr }).click();
   await expect(page.getByRole('link', { name: text('nav.today', {}, 'fr') }).first()).toBeVisible();
 
-  // Signed in again from a browser in English, the account keeps French.
+  // Signed in again from a browser in English, the account keeps French. Another browser: neither the cookies nor the
+  // session kept on the device.
   await page.context().clearCookies();
+  await page.evaluate(() => localStorage.clear());
   await goto('/login', { waitUntil: 'hydration' });
   await page.getByLabel(text('auth.username')).fill(ADMIN.username);
   await page.getByLabel(text('auth.password'), { exact: true }).fill(ADMIN.password);

@@ -120,7 +120,7 @@ browser reconnects by itself after a cut (and the page every 15 seconds after a 
 while the server restarts), then fetches everything again, since events may have been missed. Every page still
 fetches again every 5 minutes, whatever the stream says. A hidden page asks nothing, events or not, and fetches again
 at once when shown: so does everything else that refreshes at intervals (`useRefresh`: the camera's image, the
-weather).
+weather). The same goes for a main tab kept aside while another is shown (see "Pages and their shell").
 The "To review" queue is frozen on opening and does not follow the stream.
 
 ## Species identification
@@ -453,6 +453,27 @@ ahead when the link is created. Without an image, the application's icon. `robot
 Two sets: `test/unit/` for server and shared logic, on a temporary SQLite database created from `schema.ts`, with
 Frigate, GBIF, Open-Meteo and the model simulated; `test/nuxt/` for components, in the application's environment.
 
+## Pages and their shell
+
+The application's pages are rendered in the browser (`routeRules` in `nuxt.config.ts`): the server sends the same page
+for all of them, a shell with the application's scripts, and the data follows from the API. Only shared links (`/s/…`)
+are rendered on the server, for the previews of messaging apps, which read the page without running it.
+
+The service worker (see "Moving to a new version") keeps that shell and the version's scripts and styles on the device.
+Opening the application, or any of its pages, takes them from there at once, and the shell is fetched again behind it
+for the next time. The data never is: the page always asks the server for it. The account the device was signed in
+with is kept too (`localStorage`, without its token, the `httpOnly` cookie stays the proof), so that the pages open
+without waiting for the server, which confirms the session behind them; signed out meanwhile, the page asks for the
+sign-in again (`app/plugins/auth.ts`).
+
+Nothing jumps while data arrives:
+
+- until a page's first answer, a skeleton of the same shapes and sizes stands in for its content
+  (`LoadingSkeleton`), never the message of an empty list;
+- the four main tabs (Today, Visits, Species, Statistics) are kept aside when another is shown (`keepalive`), and found
+  again as they were left, scroll and filters included. Kept aside, they ask nothing and stop their live view and
+  videos; shown again, they fetch their data behind what they show (`useActive`, `useRefresh`, `useEvents`).
+
 ## Versions
 
 The version is in `package.json`, shown in Settings > About (`runtimeConfig.public.version`). To release:
@@ -466,13 +487,16 @@ again: the phone brings back the page it kept, sometimes for days. So the servic
 
 The worker (`/sw.js`, built from `service-worker/sw.js` by `@vite-pwa/nuxt`, `pwa` in `nuxt.config.ts`) carries the
 list of the application's scripts and styles and the build's identifier, which the build writes in it: it changes with
-every build. It keeps nothing for offline use, and serves no page, script or media itself: everything comes from the
-server. The browser fetches it again on each load, and the page asks for it each time it is shown again
-(`app/plugins/update.client.ts`). A new worker waits, and the page knows a new version is there (`$pwa.needRefresh`).
+every build. It keeps that version's scripts and styles and the application's shell, in caches named after the
+version (see "Pages and their shell"); media, data and shared links always come from the server. The browser fetches
+it again on each load, and the page asks for it each time it is shown again (`app/plugins/update.client.ts`). A new
+worker fetches its version's files and shell while the current one is in use, then waits, and the page knows a new
+version is there (`$pwa.needRefresh`). Once it takes over, the caches of the other versions go.
 
 The page then moves to it without interrupting anyone:
 
-- on the next change of page, which becomes a full load;
+- on the next change of page, which becomes a full load once the new worker has taken over (the current one would give
+  the shell of the version being left);
 - or as soon as it is hidden, by reloading, unless a video is playing (on iPhone the native player hides the page), the
   page is in full screen, or a field is being filled.
 
