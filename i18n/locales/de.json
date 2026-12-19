@@ -17,7 +17,8 @@
     "none": "Keine",
     "add": "Hinzufügen",
     "refresh": "Aktualisieren",
-    "error": "Etwas ist schiefgelaufen"
+    "error": "Etwas ist schiefgelaufen",
+    "loading": "Wird geladen…"
   },
   "format": {
     "onDay": "am {day}",

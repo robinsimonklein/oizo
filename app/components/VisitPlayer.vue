@@ -390,6 +390,8 @@ onBeforeUnmount(() => {
   destroyed = true;
   hls?.destroy();
 });
+// Its page kept aside while another is shown (`keepalive`): the video stops, and is found where it was left.
+onDeactivated(() => video.value?.pause());
 
 const toggle = () => {
   if (!video.value || unavailable.value) return;

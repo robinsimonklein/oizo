@@ -17,7 +17,8 @@
     "none": "Aucun",
     "add": "Ajouter",
     "refresh": "Actualiser",
-    "error": "Une erreur est survenue"
+    "error": "Une erreur est survenue",
+    "loading": "Chargement…"
   },
   "format": {
     "onDay": "le {day}",

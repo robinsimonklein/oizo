@@ -103,6 +103,8 @@ watch(live, value => !value && (nativeFullscreen.value = false));
 const visibility = useDocumentVisibility();
 const pageHidden = () => visibility.value === 'hidden' && !nativeFullscreen.value && (live.value = false);
 watch([visibility, nativeFullscreen], pageHidden);
+// Its page kept aside while another is shown: the live view stops, as when the page is hidden.
+onDeactivated(() => (live.value = false));
 
 // Fullscreen for the whole frame (image or live view, with our buttons) when the browser allows it. On iPhone, only a
 // video can go fullscreen: the button only appears in live view and opens the native player.

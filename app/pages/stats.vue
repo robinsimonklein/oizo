@@ -24,9 +24,12 @@
               <UTabs v-model="period" :items="periods" :content="false" size="sm" />
             </header>
             <KeyFigures v-if="visits.length" :figures="figures" />
+            <LoadingSkeleton v-else-if="!data && !error" kind="figures" :count="3" />
           </section>
 
           <UAlert v-if="error" color="error" variant="subtle" :title="t('stats.loadFailed')" />
+
+          <LoadingSkeleton v-else-if="!data" kind="charts" :count="2" />
 
           <template v-else-if="visits.length">
             <div class="detail:grid-cols-2 grid items-start gap-x-10 gap-y-8 sm:gap-y-10">
@@ -99,6 +102,9 @@
 
 <script setup lang="ts">
 import type { StackedBar } from '~/components/StackedBars.vue';
+
+// A main tab: kept aside when another is shown, and found again as it was left (see `useRefresh`).
+definePageMeta({ keepalive: true });
 
 const t = useTranslate();
 const {

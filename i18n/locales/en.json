@@ -17,7 +17,8 @@
     "none": "None",
     "add": "Add",
     "refresh": "Refresh",
-    "error": "Something went wrong"
+    "error": "Something went wrong",
+    "loading": "Loading…"
   },
   "format": {
     "onDay": "on {day}",

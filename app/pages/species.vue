@@ -9,14 +9,16 @@
       <template #body>
         <UAlert v-if="error" color="error" variant="subtle" :title="t('species.loadFailed')" />
         <UEmpty
-          v-else-if="status === 'success' && !species.length"
+          v-else-if="loaded && !species.length"
           variant="naked"
           icon="i-ph-bird"
           :description="t('species.empty')"
           class="flex-1"
         />
 
-        <template v-else-if="species.length">
+        <LoadingSkeleton v-else-if="!loaded" kind="portraits" :count="12" />
+
+        <template v-else>
           <header class="flex flex-wrap items-end justify-between gap-x-4 gap-y-3">
             <div>
               <h2 class="text-highlighted text-2xl font-semibold tracking-tight sm:text-3xl">
@@ -60,6 +62,8 @@
 </template>
 
 <script setup lang="ts">
+// A main tab: kept aside when another is shown, and found again as it was left (see `useRefresh`).
+definePageMeta({ keepalive: true });
 const t = useTranslate();
 const { locale } = useI18n();
 const { formatShortDay, intlLocale } = useFormat();
@@ -80,6 +84,7 @@ const {
   default: () => [],
 });
 useVisitEvents(() => refresh());
+const loaded = useLoaded(status);
 
 const sort = ref('visits');
 const sorts = computed(() => [

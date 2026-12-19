@@ -17,7 +17,8 @@
     "none": "Ninguno",
     "add": "Añadir",
     "refresh": "Actualizar",
-    "error": "Ha ocurrido un error"
+    "error": "Ha ocurrido un error",
+    "loading": "Cargando…"
   },
   "format": {
     "onDay": "el {day}",
