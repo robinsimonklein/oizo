@@ -1,4 +1,6 @@
-type Camera = { id: number; siteId: number; site: string; online: boolean | null };
+import type { Reserve } from '~~/shared/utils/reserve';
+
+type Camera = { id: number; siteId: number; site: string; online: boolean | null; reserve: Reserve | null };
 
 /**
  * The cameras, most recently active first, and whether each gives images: followed live. Their order stays the one

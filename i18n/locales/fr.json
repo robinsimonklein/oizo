@@ -48,6 +48,8 @@
     "cannotMerge": "Ces visites ne peuvent pas être fusionnées.",
     "cannotSplit": "La visite ne peut pas être coupée ici.",
     "cameraOrSiteInvalid": "Caméra ou site invalide.",
+    "reserveZoneInvalid": "Tracez une zone plus grande, dans l’image.",
+    "reserveNotFound": "Cette caméra n’a pas de réserve de graines.",
     "siteNotFound": "Site introuvable.",
     "siteInvalid": "Nom, type ou position invalide.",
     "imageInvalid": "Image invalide.",
@@ -217,6 +219,10 @@
         "label": "Visites à vérifier",
         "description": "Un rappel quand plusieurs visites attendent un avis."
       },
+      "seeds": {
+        "label": "Graines bientôt épuisées",
+        "description": "La réserve de graines est presque vide, ou vide."
+      },
       "health": {
         "label": "Santé du système",
         "description": "Caméra silencieuse, Frigate ou MQTT coupé (administrateurs)."
@@ -266,6 +272,16 @@
         "title": "Caméra « {camera} » muette",
         "body": "Frigate ne reçoit plus ses images depuis {time} : plus rien n’est suivi sur {site}.",
         "bodySingle": "Frigate ne reçoit plus ses images depuis {time} : plus rien n’est suivi."
+      },
+      "seedsLow": {
+        "title": "Pensez à remettre des graines",
+        "body": "À ce rythme, la réserve de {site} sera vide d’ici un jour.",
+        "bodySingle": "À ce rythme, la réserve sera vide d’ici un jour."
+      },
+      "seedsEmpty": {
+        "title": "Plus de graines",
+        "body": "La réserve de {site} semble vide.",
+        "bodySingle": "La réserve semble vide."
       },
       "digest": "{count} nouveauté | {count} nouveautés",
       "digestMore": "{count} autre | {count} autres",
@@ -906,6 +922,31 @@
     "liveFailedHint": "Frigate ne répond pas, ou ce navigateur ne sait pas le lire.",
     "silent": "Aucune image reçue"
   },
+  "reserve": {
+    "title": "Réserve de graines : {camera}",
+    "description": "Quand la réserve est pleine, tracez une zone qui ne contient que des graines. Oizo vous prévient ensuite quand elles s’épuisent.",
+    "hint": "Glissez sur l’image, là où les graines sont visibles : ni bois, ni arrière-plan. Si la caméra ne les voit pas, laissez cette fonction désactivée.",
+    "needsPosition": "Placez d’abord ce site sur la carte : la réserve n’est lue que de jour.",
+    "imageAlt": "Image de la caméra, pour y tracer les graines",
+    "tooSmall": "Cette zone est trop petite pour être lue : tracez-en une plus grande.",
+    "level": "Niveau : {level}.",
+    "states": {
+      "learning": "Oizo apprend à quoi ressemble la réserve pleine. Il lui faut quelques heures de jour.",
+      "unreadable": "Dans cette zone, les graines ne se distinguent pas d’une réserve vide. Tracez-en une autre ; en attendant, Oizo continue d’essayer.",
+      "ok": "La réserve est surveillée.",
+      "low": "La réserve est bientôt vide.",
+      "empty": "La réserve semble vide."
+    },
+    "refilled": "J’ai rempli",
+    "refillSaved": "C’est noté : la réserve est pleine",
+    "saved": "Zone enregistrée",
+    "remove": "Ne plus surveiller",
+    "removed": "La réserve n’est plus surveillée",
+    "lowTitle": "Graines bientôt épuisées : {site}",
+    "lowHint": "À ce rythme, la réserve sera vide d’ici un jour.",
+    "emptyTitle": "Plus de graines : {site}",
+    "emptyHint": "La réserve semble vide."
+  },
   "account": {
     "changePassword": "Changer mon mot de passe",
     "changePasswordHint": "Vos autres sessions seront fermées.",
@@ -1031,6 +1072,7 @@
       "backfill": "Rattrapage de l’historique de Frigate",
       "notify": "Notifications",
       "monitor": "Mesures des machines",
+      "reserve": "Réserves de graines",
       "weather": "Météo",
       "weather-stations": "Stations météo locales",
       "visit-gap": "Écart automatique entre les visites",

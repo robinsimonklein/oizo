@@ -48,6 +48,8 @@
     "cannotMerge": "Estas visitas no se pueden fusionar.",
     "cannotSplit": "La visita no se puede dividir aquí.",
     "cameraOrSiteInvalid": "Cámara o lugar no válidos.",
+    "reserveZoneInvalid": "Traza una zona más grande, dentro de la imagen.",
+    "reserveNotFound": "Esta cámara no tiene reserva de semillas.",
     "siteNotFound": "Lugar no encontrado.",
     "siteInvalid": "Nombre, tipo o posición no válidos.",
     "imageInvalid": "Imagen no válida.",
@@ -217,6 +219,10 @@
         "label": "Visitas por revisar",
         "description": "Un recordatorio cuando varias visitas esperan una opinión."
       },
+      "seeds": {
+        "label": "Semillas a punto de agotarse",
+        "description": "La reserva de semillas está casi vacía o vacía."
+      },
       "health": {
         "label": "Estado del sistema",
         "description": "Cámara silenciosa, Frigate o MQTT caídos (administradores)."
@@ -266,6 +272,16 @@
         "title": "Cámara «{camera}» sin imagen",
         "body": "Frigate no recibe sus imágenes desde las {time}: {site} ya no se vigila.",
         "bodySingle": "Frigate no recibe sus imágenes desde las {time}: ya no se vigila nada."
+      },
+      "seedsLow": {
+        "title": "Es hora de reponer las semillas",
+        "body": "A este ritmo, la reserva de {site} estará vacía en menos de un día.",
+        "bodySingle": "A este ritmo, la reserva estará vacía en menos de un día."
+      },
+      "seedsEmpty": {
+        "title": "No quedan semillas",
+        "body": "La reserva de {site} parece vacía.",
+        "bodySingle": "La reserva parece vacía."
       },
       "digest": "{count} novedad | {count} novedades",
       "digestMore": "{count} más | {count} más",
@@ -906,6 +922,31 @@
     "liveFailedHint": "Frigate no responde, o este navegador no puede reproducirla.",
     "silent": "No se recibe imagen"
   },
+  "reserve": {
+    "title": "Reserva de semillas: {camera}",
+    "description": "Con la reserva llena, traza una zona que solo contenga semillas. Oizo te avisará cuando se agoten.",
+    "hint": "Arrastra sobre la imagen, donde se vean las semillas: ni madera ni fondo. Si la cámara no las ve, deja esta función desactivada.",
+    "needsPosition": "Sitúa primero este lugar en el mapa: la reserva solo se lee de día.",
+    "imageAlt": "Imagen de la cámara, para trazar las semillas",
+    "tooSmall": "Esta zona es demasiado pequeña: traza una más grande.",
+    "level": "Nivel: {level}.",
+    "states": {
+      "learning": "Oizo está aprendiendo cómo es la reserva llena. Necesita unas horas de luz.",
+      "unreadable": "En esta zona, las semillas no se distinguen de una reserva vacía. Traza otra; mientras tanto, Oizo sigue intentándolo.",
+      "ok": "La reserva está vigilada.",
+      "low": "La reserva se está agotando.",
+      "empty": "La reserva parece vacía."
+    },
+    "refilled": "La he rellenado",
+    "refillSaved": "Anotado: la reserva está llena",
+    "saved": "Zona guardada",
+    "remove": "Dejar de vigilar",
+    "removed": "La reserva ya no se vigila",
+    "lowTitle": "Quedan pocas semillas: {site}",
+    "lowHint": "A este ritmo, la reserva estará vacía en menos de un día.",
+    "emptyTitle": "No quedan semillas: {site}",
+    "emptyHint": "La reserva parece vacía."
+  },
   "account": {
     "changePassword": "Cambiar mi contraseña",
     "changePasswordHint": "Se cerrarán tus otras sesiones.",
@@ -1031,6 +1072,7 @@
       "backfill": "Recuperación del historial de Frigate",
       "notify": "Notificaciones",
       "monitor": "Mediciones de las máquinas",
+      "reserve": "Reservas de semillas",
       "weather": "Tiempo",
       "weather-stations": "Estaciones meteorológicas locales",
       "visit-gap": "Intervalo automático entre visitas",

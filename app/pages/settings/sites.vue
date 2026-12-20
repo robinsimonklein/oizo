@@ -78,6 +78,14 @@
                 color="warning"
                 variant="subtle"
               />
+              <UButton
+                v-if="camera.id && camera.feeder"
+                icon="i-ph-grains"
+                :color="reserveOf(camera.id) ? 'primary' : 'neutral'"
+                variant="ghost"
+                :aria-label="t('reserve.title', { camera: camera.frigateName })"
+                @click="reserveCameraId = camera.id"
+              />
               <USelect
                 :model-value="camera.siteId"
                 :items="siteItems"
@@ -144,6 +152,16 @@
         </template>
       </UModal>
 
+      <SeedReserveModal
+        v-if="reserveCamera"
+        :open="true"
+        :camera-id="reserveCamera.id!"
+        :frigate-name="reserveCamera.frigateName"
+        :reserve="reserveOf(reserveCamera.id)"
+        :placed="reserveCamera.placed"
+        @update:open="value => !value && (reserveCameraId = undefined)"
+      />
+
       <ShareModal
         v-if="sharingSite"
         :open="!!sharingSite"
@@ -194,12 +212,25 @@ const cameras = computed(() => {
   const inFrigate = frigate.value?.ok ? frigate.value.cameras : [];
   const known = sites.value.flatMap(site => site.cameras.map(camera => ({ ...camera, siteId: site.id })));
   const names = [...new Set([...known.map(camera => camera.frigateName), ...inFrigate])].sort();
-  return names.map(frigateName => ({
-    frigateName,
-    siteId: known.find(camera => camera.frigateName === frigateName)?.siteId,
-    inFrigate: !frigate.value?.ok || inFrigate.includes(frigateName),
-  }));
+  return names.map(frigateName => {
+    const camera = known.find(item => item.frigateName === frigateName);
+    const site = sites.value.find(item => item.id === camera?.siteId);
+    return {
+      id: camera?.id,
+      frigateName,
+      siteId: camera?.siteId,
+      feeder: site?.type === 'feeder',
+      placed: site?.latitude != null && site.longitude != null,
+      inFrigate: !frigate.value?.ok || inFrigate.includes(frigateName),
+    };
+  });
 });
+
+// The seed reserve seen by a feeder's camera.
+const watched = useCameras();
+const reserveOf = (id?: number) => watched.value.find(camera => camera.id === id)?.reserve ?? null;
+const reserveCameraId = ref<number>();
+const reserveCamera = computed(() => cameras.value.find(camera => camera.id && camera.id === reserveCameraId.value));
 
 const fail = (failure: unknown) => {
   const data = (failure as { data?: { message?: string } }).data;

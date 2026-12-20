@@ -1,5 +1,6 @@
 import { index, integer, primaryKey, real, snakeCase, text, unique } from 'drizzle-orm/sqlite-core';
 import type { DeviceKind, DeviceReport } from '../../shared/utils/device';
+import type { ReserveView } from '../../shared/utils/reserve';
 
 // better-auth tables (https://better-auth.com/docs/concepts/database), with the fields of the
 // `username` and `admin` plugins, and the `locale` additional field.
@@ -245,6 +246,47 @@ export const cameraTable = snakeCase.table(
     createdAt: integer({ mode: 'timestamp_ms' }).notNull(),
   },
   t => [index('camera_site_id_idx').on(t.siteId)],
+);
+
+// The seed reserve seen by a camera: a zone of its image, and how much of it still looks full
+// (`server/utils/reserve.ts`).
+export const reserveTable = snakeCase.table('reserve', {
+  cameraId: integer()
+    .primaryKey()
+    .references(() => cameraTable.id, { onDelete: 'cascade' }),
+  // In shares of the image's width and height.
+  x: real().notNull(),
+  y: real().notNull(),
+  width: real().notNull(),
+  height: real().notNull(),
+  // When it was last filled, said by hand or seen.
+  filledAt: integer({ mode: 'timestamp_ms' }).notNull(),
+  // What it looks like full is learned during the day that follows.
+  learnedFrom: integer({ mode: 'timestamp_ms' }).notNull(),
+  // After a whole day, seeds could not be told from a plain surface.
+  unreadable: integer({ mode: 'boolean' }).notNull().default(false),
+  // Share of the zone that still looks full (0 to 1), when it was read. Empty as long as nothing can be compared.
+  level: real(),
+  readAt: integer({ mode: 'timestamp_ms' }),
+  // The level of the last hour alone: a fall counts once two hours in a row agree.
+  lastLevel: real(),
+  // For each part of the zone, since when (ms) it has had another color than full; null: it has not.
+  recoloredSince: text({ mode: 'json' }).$type<(number | null)[]>(),
+});
+
+// What the full reserve looks like, by hour of the day.
+export const reserveViewTable = snakeCase.table(
+  'reserve_view',
+  {
+    cameraId: integer()
+      .notNull()
+      .references(() => reserveTable.cameraId, { onDelete: 'cascade' }),
+    // 0 to 23, in the solar time of the site: the same light all year, whatever the clock says.
+    hour: integer().notNull(),
+    view: text({ mode: 'json' }).$type<ReserveView>().notNull(),
+    learnedAt: integer({ mode: 'timestamp_ms' }).notNull(),
+  },
+  t => [primaryKey({ columns: [t.cameraId, t.hour] })],
 );
 
 // A moment of activity on a site: birds of any species, until none has been seen for a while (`visitGapSeconds`).

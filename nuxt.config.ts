@@ -120,6 +120,8 @@ export default defineNuxtConfig({
     // Identification queue, emptied every minute.
     scheduledTasks: {
       '* * * * *': ['identify', 'notify', 'media', 'monitor'],
+      // What is left in the feeders' seed reserves.
+      '2-59/5 * * * *': ['reserve'],
       '*/15 * * * *': ['weather'],
       // Local weather stations (Netatmo updates its data every 10 minutes).
       '*/10 * * * *': ['weather-stations'],

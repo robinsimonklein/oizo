@@ -25,6 +25,7 @@ import {
 import { sendPush, type PushMessage } from './push';
 import { isFrigateReadOnly } from './settings';
 import { checkHealth } from './notification-health';
+import { reserveDrafts } from './reserve';
 
 const DAY = 24 * 3600 * 1000;
 /** Titles listed in the grouped message; the others are counted. */
@@ -234,6 +235,7 @@ export const runNotifications = async (now = new Date()) => {
     ...visitDrafts(now),
     ...[await reviewDraft(now)].filter(draft => draft !== null),
     ...(await checkHealth(now)),
+    ...reserveDrafts(),
     // Last: a visit announced above is not announced twice.
     ...everyVisitDrafts(now),
   ];

@@ -127,4 +127,28 @@ describe('migrations', () => {
       none: [],
     });
   });
+
+  it('add the seeds to the saved preferences, but to those that turned everything off', () => {
+    const client = new DatabaseSync(':memory:');
+    const directories = readdirSync(folder).sort();
+    const index = directories.findIndex(directory => directory.endsWith('_seed_reserve'));
+    const run = (directory: string) =>
+      readFileSync(join(folder, directory, 'migration.sql'), 'utf8')
+        .split('--> statement-breakpoint')
+        .forEach(statement => client.exec(statement));
+    directories.slice(0, index).forEach(run);
+    client.exec('PRAGMA foreign_keys = OFF');
+    const insert = client.prepare(
+      'insert into notification_preference (user_id, types, quiet_start, quiet_end, timezone) values (?, ?, 0, 0, ?)',
+    );
+    insert.run('some', JSON.stringify(['rare']), 'UTC');
+    insert.run('none', '[]', 'UTC');
+    run(directories[index]!);
+
+    const rows = client.prepare('select user_id, types from notification_preference').all();
+    expect(Object.fromEntries(rows.map(row => [row.user_id, JSON.parse(String(row.types))]))).toEqual({
+      some: ['rare', 'seeds'],
+      none: [],
+    });
+  });
 });

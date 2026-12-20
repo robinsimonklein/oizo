@@ -2,6 +2,7 @@ import { max } from 'drizzle-orm';
 import { defineHandler } from 'nitro/h3';
 import { detectionTable } from '../database/schema';
 import { isCameraOnline } from '../utils/camera-state';
+import { listReserves } from '../utils/reserve';
 
 /** The known cameras, most recently active first: the one the home page shows when no site is selected. */
 export default defineHandler(async event => {
@@ -18,7 +19,14 @@ export default defineHandler(async event => {
       .map(row => [row.cameraId, row.at?.getTime() ?? 0]),
   );
 
+  const reserves = listReserves();
   return cameras
-    .map(({ id, frigateName, site }) => ({ id, siteId: site.id, site: site.name, online: isCameraOnline(frigateName) }))
+    .map(({ id, frigateName, site }) => ({
+      id,
+      siteId: site.id,
+      site: site.name,
+      online: isCameraOnline(frigateName),
+      reserve: reserves.get(id) ?? null,
+    }))
     .sort((a, b) => (lastSeen.get(b.id) ?? 0) - (lastSeen.get(a.id) ?? 0) || a.id - b.id);
 });
