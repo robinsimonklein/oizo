@@ -48,6 +48,8 @@
     "cannotMerge": "Diese Besuche können nicht zusammengeführt werden.",
     "cannotSplit": "Der Besuch kann hier nicht geteilt werden.",
     "cameraOrSiteInvalid": "Ungültige Kamera oder Stelle.",
+    "reserveZoneInvalid": "Zeichne einen größeren Bereich ohne Einbuchtung innerhalb des Bildes.",
+    "reserveNotFound": "Diese Kamera hat keinen Futtervorrat.",
     "siteNotFound": "Stelle nicht gefunden.",
     "siteInvalid": "Ungültiger Name, Typ oder Standort.",
     "imageInvalid": "Ungültiges Bild.",
@@ -217,6 +219,10 @@
         "label": "Besuche zu prüfen",
         "description": "Eine Erinnerung, wenn mehrere Besuche auf eine Einschätzung warten."
       },
+      "seeds": {
+        "label": "Futter geht zur Neige",
+        "description": "Der Futtervorrat ist fast oder ganz leer."
+      },
       "health": {
         "label": "Systemzustand",
         "description": "Stumme oder verdeckte Kamera, Frigate oder MQTT ausgefallen (Administratoren)."
@@ -266,6 +272,16 @@
         "title": "Kamera „{camera}“ stumm",
         "body": "Seit {time} empfängt Frigate keine Bilder mehr von ihr: {site} wird nicht mehr beobachtet.",
         "bodySingle": "Seit {time} empfängt Frigate keine Bilder mehr von ihr: Nichts wird mehr beobachtet."
+      },
+      "seedsLow": {
+        "title": "Zeit zum Nachfüllen",
+        "body": "Bei diesem Tempo ist der Vorrat an der Stelle {site} innerhalb eines Tages leer.",
+        "bodySingle": "Bei diesem Tempo ist der Vorrat innerhalb eines Tages leer."
+      },
+      "seedsEmpty": {
+        "title": "Kein Futter mehr",
+        "body": "Der Vorrat an der Stelle {site} scheint leer zu sein.",
+        "bodySingle": "Der Vorrat scheint leer zu sein."
       },
       "cameraObstructed": {
         "title": "Kamera „{camera}“: Sicht beeinträchtigt",
@@ -931,6 +947,34 @@
       "condensation": "Unscharfe Sicht: Kondenswasser?"
     }
   },
+  "reserve": {
+    "title": "Futtervorrat: {camera}",
+    "description": "Zeichne bei vollem Vorrat einen Bereich ein, der nur Futter enthält. Oizo meldet dann, wenn es zur Neige geht.",
+    "hint": "Setze die vier Ecken um das Futter: kein Holz, kein Hintergrund. Ziehe sie danach zurecht. Wenn die Kamera das Futter nicht sieht, lass dies ausgeschaltet.",
+    "needsPosition": "Platziere diese Stelle zuerst auf der Karte: Der Vorrat wird nur bei Tageslicht gelesen.",
+    "imageAlt": "Kamerabild zum Einzeichnen des Futters",
+    "tooSmall": "Dieser Bereich ist zu klein: Zeichne einen größeren.",
+    "hollow": "Der Bereich hat eine Einbuchtung: Ziehe eine Ecke nach außen.",
+    "corner": "Ecke {number}: ziehen oder die Pfeiltasten verwenden",
+    "retrace": "Ecken neu setzen",
+    "level": "Füllstand: {level}.",
+    "states": {
+      "learning": "Oizo lernt, wie der volle Vorrat aussieht. Das dauert einige Stunden Tageslicht.",
+      "unreadable": "In diesem Bereich lässt sich Futter nicht von einem leeren Vorrat unterscheiden. Zeichne einen anderen ein; Oizo versucht es inzwischen weiter.",
+      "ok": "Der Vorrat wird überwacht.",
+      "low": "Der Vorrat geht zur Neige.",
+      "empty": "Der Vorrat scheint leer zu sein."
+    },
+    "refilled": "Nachgefüllt",
+    "refillSaved": "Notiert: Der Vorrat ist voll",
+    "saved": "Bereich gespeichert",
+    "remove": "Nicht mehr überwachen",
+    "removed": "Der Vorrat wird nicht mehr überwacht",
+    "lowTitle": "Futter geht zur Neige: {site}",
+    "lowHint": "Bei diesem Tempo ist der Vorrat innerhalb eines Tages leer.",
+    "emptyTitle": "Kein Futter mehr: {site}",
+    "emptyHint": "Der Vorrat scheint leer zu sein."
+  },
   "account": {
     "changePassword": "Mein Passwort ändern",
     "changePasswordHint": "Deine anderen Sitzungen werden beendet.",
@@ -1056,6 +1100,7 @@
       "backfill": "Nachholen des Frigate-Verlaufs",
       "notify": "Benachrichtigungen",
       "monitor": "Messwerte der Geräte",
+      "reserve": "Futtervorräte",
       "camera-view": "Klare Sicht der Kameras",
       "weather": "Wetter",
       "weather-stations": "Lokale Wetterstationen",

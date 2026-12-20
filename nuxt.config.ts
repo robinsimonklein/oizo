@@ -120,6 +120,8 @@ export default defineNuxtConfig({
     // Identification queue, emptied every minute.
     scheduledTasks: {
       '* * * * *': ['identify', 'notify', 'media', 'monitor'],
+      // What is left in the feeders' seed reserves.
+      '2-59/5 * * * *': ['reserve'],
       // Whether something hides a camera's view.
       '*/5 * * * *': ['camera-view'],
       '*/15 * * * *': ['weather'],

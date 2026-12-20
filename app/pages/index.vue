@@ -20,6 +20,7 @@
         <!-- The day, its hours and the sun follow the browser's clock and time zone: nothing of it is rendered by the server. -->
         <ClientOnly>
           <div class="flex flex-col gap-8 sm:gap-10">
+            <SeedReserveAlert />
             <!-- Right now: the camera, and the conditions on its site. -->
             <section
               class="grid grid-cols-1 gap-4"

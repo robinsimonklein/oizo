@@ -95,6 +95,14 @@
                 color="warning"
                 variant="subtle"
               />
+              <UButton
+                v-if="camera.id && camera.feeder"
+                icon="i-ph-grains"
+                :color="reserveOf(camera.id) ? 'primary' : 'neutral'"
+                variant="ghost"
+                :aria-label="t('reserve.title', { camera: camera.frigateName })"
+                @click="reserveCameraId = camera.id"
+              />
               <USelect
                 :model-value="camera.siteId"
                 :items="siteItems"
@@ -161,6 +169,15 @@
         </template>
       </UModal>
 
+      <SeedReserveModal
+        v-if="reserveCamera"
+        :open="true"
+        :camera-id="reserveCamera.id!"
+        :frigate-name="reserveCamera.frigateName"
+        :reserve="reserveOf(reserveCamera.id)"
+        :placed="!!reserveCamera.placed"
+        @update:open="value => !value && (reserveCameraId = undefined)"
+      />
       <UModal
         :open="!!relearning"
         :title="t('settings.sites.relearn')"
@@ -225,6 +242,7 @@ const cameras = computed(() => {
     site.cameras.map(camera => ({
       ...camera,
       siteId: site.id,
+      feeder: site.type === 'feeder',
       // Without a position, daylight is not known and the view is not watched.
       placed: site.latitude !== null && site.longitude !== null,
     })),
@@ -236,6 +254,12 @@ const cameras = computed(() => {
     inFrigate: !frigate.value?.ok || inFrigate.includes(frigateName),
   }));
 });
+
+// The seed reserve seen by a feeder's camera.
+const watched = useCameras();
+const reserveOf = (id?: number) => watched.value.find(camera => camera.id === id)?.reserve ?? null;
+const reserveCameraId = ref<number>();
+const reserveCamera = computed(() => cameras.value.find(camera => camera.id && camera.id === reserveCameraId.value));
 
 const fail = (failure: unknown) => {
   const data = (failure as { data?: { message?: string } }).data;

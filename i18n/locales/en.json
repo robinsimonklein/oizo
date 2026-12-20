@@ -48,6 +48,8 @@
     "cannotMerge": "These visits cannot be merged.",
     "cannotSplit": "The visit cannot be split here.",
     "cameraOrSiteInvalid": "Invalid camera or site.",
+    "reserveZoneInvalid": "Trace a larger zone, without a hollow, inside the image.",
+    "reserveNotFound": "This camera has no seed reserve.",
     "siteNotFound": "Site not found.",
     "siteInvalid": "Invalid name, type or position.",
     "imageInvalid": "Invalid image.",
@@ -217,6 +219,10 @@
         "label": "Visits to review",
         "description": "A reminder when several visits are waiting for an opinion."
       },
+      "seeds": {
+        "label": "Seeds running out",
+        "description": "The seed reserve is almost empty, or empty."
+      },
       "health": {
         "label": "System health",
         "description": "Silent or obstructed camera, Frigate or MQTT down (administrators)."
@@ -266,6 +272,16 @@
         "title": "Camera “{camera}” is silent",
         "body": "Frigate has received no image from it since {time}: {site} is not being watched.",
         "bodySingle": "Frigate has received no image from it since {time}: nothing is being watched."
+      },
+      "seedsLow": {
+        "title": "Time to refill the seeds",
+        "body": "At this pace, the reserve at {site} will be empty within a day.",
+        "bodySingle": "At this pace, the reserve will be empty within a day."
+      },
+      "seedsEmpty": {
+        "title": "No seeds left",
+        "body": "The reserve at {site} looks empty.",
+        "bodySingle": "The reserve looks empty."
       },
       "cameraObstructed": {
         "title": "Camera “{camera}” cannot see well",
@@ -931,6 +947,34 @@
       "condensation": "View blurred: condensation?"
     }
   },
+  "reserve": {
+    "title": "Seed reserve: {camera}",
+    "description": "With the reserve full, trace a zone that holds only seeds. Oizo then tells you when they run out.",
+    "hint": "Place the four corners around the seeds: no wood, no background. Then drag them to adjust. If the camera does not see the seeds, leave this off.",
+    "needsPosition": "Place this site on the map first: the reserve is only read by daylight.",
+    "imageAlt": "Camera image, to trace the seeds on",
+    "tooSmall": "This zone is too small to be read: trace a larger one.",
+    "hollow": "The zone has a hollow: move a corner outwards.",
+    "corner": "Corner {number}: drag it, or use the arrow keys",
+    "retrace": "Place the corners again",
+    "level": "Level: {level}.",
+    "states": {
+      "learning": "Oizo is learning what the full reserve looks like. It takes a few hours of daylight.",
+      "unreadable": "Seeds cannot be told from an empty reserve in this zone. Trace another one; Oizo keeps trying in the meantime.",
+      "ok": "The reserve is being watched.",
+      "low": "The reserve is running low.",
+      "empty": "The reserve looks empty."
+    },
+    "refilled": "I refilled it",
+    "refillSaved": "Noted: the reserve is full",
+    "saved": "Zone saved",
+    "remove": "Stop watching",
+    "removed": "The reserve is no longer watched",
+    "lowTitle": "Seeds running low: {site}",
+    "lowHint": "At this pace, the reserve will be empty within a day.",
+    "emptyTitle": "No seeds left: {site}",
+    "emptyHint": "The reserve looks empty."
+  },
   "account": {
     "changePassword": "Change my password",
     "changePasswordHint": "Your other sessions will be closed.",
@@ -1056,6 +1100,7 @@
       "backfill": "Catching up on Frigate’s history",
       "notify": "Notifications",
       "monitor": "Machine measurements",
+      "reserve": "Seed reserves",
       "camera-view": "Clear view of the cameras",
       "weather": "Weather",
       "weather-stations": "Local weather stations",

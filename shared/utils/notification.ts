@@ -9,6 +9,7 @@ export const NOTIFICATION_TYPES = [
   'back',
   'rare',
   'to_review',
+  'seeds',
   'health',
 ] as const;
 export type NotificationType = (typeof NOTIFICATION_TYPES)[number];

@@ -303,6 +303,46 @@ compared with the day before over the same duration, the species and what is lef
 per clock hour, stacked by the main species of each visit (the one with the most birds), with the twilight tinted and a
 line at the present time; the day's species are shown as portraits whose dot is their color in the chart.
 
+## Seed reserve
+
+Where the camera sees the seeds of a feeder (a hopper's window, a tube, a tray), Oizo can tell when they run out. In
+Settings › Sites and cameras, an administrator traces, with the reserve full, a zone that holds nothing but seeds: four
+corners placed freely, then dragged to follow the reserve in perspective (any shape without a hollow). A camera that does not see them
+has no such zone, and nothing else stands in for it: fewer visits can have many other causes. The site needs a position,
+since the reserve is only read by daylight.
+
+Every 5 minutes, the `reserve` task measures Frigate's latest image (`shared/utils/reserve.ts`). The zone is cut into
+4 × 4 parts that follow its shape; each has its fine detail (spread of the Laplacian, high on seeds and low on a bare
+back) and its color relative to the rest of the image, which cancels the color of the light. The median of an hour leaves out the birds.
+During the day that follows the tracing, each hour becomes the reference of what full looks like at that solar hour.
+
+Afterwards each part is compared with the closest hour known. **No threshold is set on the image**: the only number
+chosen is the false alerts accepted, one a year. From it, from how much the part varies over a day while full and from
+the number of hours known follows how far it must move (one-sided Student prediction interval). So a camera with
+changing light asks for a clearer change, and a few hours of reference ask for more than a whole day:
+
+- a part that lost its detail is empty; a part that only changed color is too, once it has lasted a whole day, since
+  direct sun does the same for an hour or two;
+- while the camera's view is known to be obstructed, the reserve is not read. Sooner than that, when the image around the
+  zone lost its own detail (condensation, drops, broken image), the hour is skipped, and an hour learned in that state
+  is left out of the reference;
+- if most parts could not be told from the plainest surface of the image, the zone is said to be unreadable, and Oizo
+  learns it again each day.
+
+The level is the share of parts that still look full. It goes down when two hours in a row agree, and up only when it
+comes back closer to full than to where it was. **Empty** is no part left. **Low** is a delay rather than a level: at
+the pace since it was filled, what is left lasts less than a day (known after a first whole day). Today then shows an
+alert, with a button "I refilled it" that anyone of the household can press, and the notification goes out.
+
+A low or empty reserve that comes back up was filled: the pace starts over, and the reference is renewed hour by hour as
+each is found full. "I refilled it" forgets the reference and learns it again from now on, which takes a few hours of
+daylight: use it after changing the kind of seeds. After moving the camera or the feeder, trace the zone again.
+
+Measured on a week of a real garden (December, 419 images, with sun, rain, drops and condensation on the lens): no
+false alert with three different days as the reference, and a day of condensation as the reference was found unreadable
+rather than trusted. The reserve was not emptied during that week; emptying was simulated by
+covering the seeds with the hopper's bare back from the same images, and was followed down to empty.
+
 ## System
 
 The "System" screen (administrators) shows the machines an installation runs on: processor, memory, storage and
@@ -479,6 +519,7 @@ gap) and queues a notification for each subscribed account that chose that type:
 - **Back after an absence**: seen again after 14 days or more, whatever the season ("Blue tit is back"), when the
   visit is neither a new species, nor rare, nor the first of the season;
 - **Visits to review**: at least 5 waiting, once a day;
+- **Seeds running out**: the reserve of a feeder is low, then empty, once each until it is filled (see Seed reserve);
 - **Health** (administrators): MQTT cut, Frigate unreachable, or a silent camera, for more than 10 minutes, one
   alert per outage. A camera is silent when it is attached to a site and enabled in Frigate's configuration, but
   Frigate receives no frame from its stream (`camera_fps` at 0 in `/api/stats`, checked every 5 minutes with Frigate).
