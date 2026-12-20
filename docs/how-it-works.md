@@ -185,6 +185,33 @@ species its region knows; the observations are kept for every species of the ref
 model without asking GBIF again. The mapping between the species and GBIF is in `server/database/gbif.json`
 (`node scripts/gbif/match.mjs` redoes it).
 
+**What the site already knows** decides between the model's candidates when it hesitates, that is when none of them
+reaches the "to review" threshold (`shared/utils/local-prior.ts`, `server/utils/local-history.ts`). Each site learns
+from its own visits, with nothing to set:
+
+- **Sightings**: a species counts once per visit where it is certain, set by hand or recognized above the threshold.
+  Species the model is sure of count too: they are never asked about, so counting only the confirmations would make the
+  most ordinary birds look as if they had never come.
+- **Expectation**: a candidate's probability is multiplied by `1 + sightings / α`, and a species never seen keeps its
+  own. `α` is the site's diversity, [Fisher's alpha](https://en.wikipedia.org/wiki/Diversity_index) (`S = α ln(1 + N / α)`
+  for S species in N sightings): where the same few species keep coming a newcomer gives way more, where new ones keep
+  turning up hardly at all. While every sighting was of another species, nothing changes.
+- **Trust**: that factor is raised to a power between 0 (the image alone) and 1 (the history counts in full), learned
+  from the birds set by hand after the model hesitated: each says which powers would have found it, with only what was
+  known before its visit. The birds of one species in one visit weigh as one. The power used is the mean over all of
+  them (Bayes, none favored to begin with), so one half until birds have been set by hand.
+
+The history only changes which species is suggested. The score shown and stored is the model's own for that species, so
+it can be below the "Unknown species" threshold, the bird is still to review, and the model's other candidates are in
+the menu. A species the model is sure of is never replaced, even the first time it comes, and a bird the image is not
+enough to name stays unnamed. As a suggestion is not a sighting until someone confirms it, the history does not feed on
+itself.
+
+`node scripts/evaluate-local-prior.mjs <copy of db.sqlite>` measures it on an installation: it replays its visits in
+order and says, for the birds set by hand after the model hesitated, how many the model alone had right, and how many
+with the history. It only reads the file. People confirm a suggestion more readily than they correct it, so birds reviewed
+after this came favor it a little: the ones reviewed before are the fairest measure.
+
 **How common a species is in the sector** comes from the same GBIF observations, asked month by month
 (`shared/utils/rarity.ts`, `server/utils/seasonal-rarity.ts`): its share of the bird observations within 25 km of a
 site. **Common** from 0.5 %, **uncommon** from 0.05 %, **rare** below (a species GBIF never saw around the site
