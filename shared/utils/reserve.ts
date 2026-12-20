@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { studentTail } from './camera-view';
 
 // How much is left in a feeder's seed reserve, from a zone of the camera's image that holds nothing but seeds when the
 // reserve is full. Nothing is assumed of what an empty one looks like: each part of the zone is only compared with what
@@ -189,22 +190,6 @@ export const typicalView = (views: ReserveView[]): ReserveView => ({
   around: median(views.map(view => view.around)),
   plain: median(views.map(view => view.plain)),
 });
-
-/** The chance that a Student variable with `freedom` degrees (a whole number) goes beyond `t`, 0 or more. */
-const studentTail = (t: number, freedom: number) => {
-  // Closed form for whole degrees of freedom (Abramowitz and Stegun, 26.7.3 and 26.7.4).
-  const angle = Math.atan(t / Math.sqrt(freedom));
-  const cosine = Math.cos(angle);
-  const odd = freedom % 2 === 1;
-  let term = odd ? cosine : 1;
-  let sum = freedom === 1 ? 0 : term;
-  for (let k = odd ? 3 : 2; k < freedom; k += 2) {
-    term *= ((k - 1) / k) * cosine ** 2;
-    sum += term;
-  }
-  const within = odd ? (2 / Math.PI) * (angle + Math.sin(angle) * sum) : Math.sin(angle) * sum;
-  return (1 - within) / 2;
-};
 
 /**
  * The false alerts accepted: one a year. It is the only choice made here, and it is about alerts, not images: how much

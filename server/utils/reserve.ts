@@ -143,6 +143,7 @@ export const watchReserves = async (now = new Date()) => {
     .select({
       reserve: reserveTable,
       frigateName: cameraTable.frigateName,
+      obstructedAt: cameraTable.obstructedAt,
       latitude: siteTable.latitude,
       longitude: siteTable.longitude,
     })
@@ -154,11 +155,13 @@ export const watchReserves = async (now = new Date()) => {
   let read = 0;
   let changed = false;
   const failures: string[] = [];
-  for (const { reserve, frigateName, latitude, longitude } of reserves) {
+  for (const { reserve, frigateName, obstructedAt, latitude, longitude } of reserves) {
     if (latitude === null || longitude === null) continue;
     const { cameraId } = reserve;
     const hour = solarHour(now, longitude);
     changed = closeHour(cameraId, hour, now) || changed;
+    // Behind condensation or drops, seeds look like a bare back.
+    if (obstructedAt) continue;
     // Frigate goes on serving the last image of a silent camera.
     if (sunAltitude(now, latitude, longitude) <= 0 || isCameraOnline(frigateName) === false) continue;
     try {

@@ -62,6 +62,14 @@
       variant="solid"
       class="absolute top-11 left-2"
     />
+    <UBadge
+      v-else-if="camera?.obstruction && !failed"
+      :label="camera.obstruction.cause ? t(`camera.causes.${camera.obstruction.cause}`) : t('camera.obstructed')"
+      icon="i-ph-drop-half"
+      color="warning"
+      variant="solid"
+      class="absolute top-11 left-2"
+    />
     <!-- What is happening on the site, over the bottom of the image. -->
     <div v-if="$slots.default && camera" class="absolute inset-x-2 bottom-2 flex">
       <slot />

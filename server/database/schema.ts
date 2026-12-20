@@ -244,6 +244,9 @@ export const cameraTable = snakeCase.table(
     // Name of the camera in Frigate's configuration.
     frigateName: text().notNull().unique(),
     createdAt: integer({ mode: 'timestamp_ms' }).notNull(),
+    // Since when something has hidden or blurred its view (`server/utils/camera-view.ts`). Empty: the view is clear, or
+    // not known yet.
+    obstructedAt: integer({ mode: 'timestamp_ms' }),
   },
   t => [index('camera_site_id_idx').on(t.siteId)],
 );
@@ -284,6 +287,22 @@ export const reserveViewTable = snakeCase.table(
     learnedAt: integer({ mode: 'timestamp_ms' }).notNull(),
   },
   t => [primaryKey({ columns: [t.cameraId, t.hour] })],
+);
+
+// How little detail a camera's view came down to on each of the last days: what its view of today is compared to.
+export const cameraViewTable = snakeCase.table(
+  'camera_view',
+  {
+    cameraId: integer()
+      .notNull()
+      .references(() => cameraTable.id, { onDelete: 'cascade' }),
+    // Day since the Unix epoch, in the solar time of the site: daylight never straddles two of them.
+    day: integer().notNull(),
+    // The lowest detail that lasted (`shared/utils/camera-view.ts`). Empty for a day the view was obstructed: such a
+    // day teaches nothing about the clear view.
+    detail: real(),
+  },
+  t => [primaryKey({ columns: [t.cameraId, t.day] })],
 );
 
 // A moment of activity on a site: birds of any species, until none has been seen for a while (`visitGapSeconds`).

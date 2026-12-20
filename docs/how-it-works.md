@@ -118,7 +118,8 @@ models' state again, in any tab that shows it.
 
 It also says when a camera goes silent or comes back (`{ type: 'cameras' }`): every minute, the `monitor` task reads the
 frames per second Frigate receives from each camera, and the home page writes "No image received" over the image of one
-that gives none, since Frigate goes on serving the last it got. And it says when a job starts or ends
+that gives none, since Frigate goes on serving the last it got. The same event tells that a camera's view got blurred or
+hidden, or clear again (see "Obstructed view"). And it says when a job starts or ends
 (`{ type: 'jobs' }`), for the list of the "System" screen. The history regrouped and the nightly purge announce every
 site.
 
@@ -306,13 +307,13 @@ line at the present time; the day's species are shown as portraits whose dot is 
 
 Where the camera sees the seeds of a feeder (a hopper's window, a tube, a tray), Oizo can tell when they run out. In
 Settings › Sites and cameras, an administrator traces, with the reserve full, a zone that holds nothing but seeds: four
-corners placed freely, then dragged to follow the reserve in perspective (any shape without a hollow). A
-camera that does not see them has no such zone, and nothing else stands in for it: fewer visits can have many other
-causes. The site needs a position, since the reserve is only read by daylight.
+corners placed freely, then dragged to follow the reserve in perspective (any shape without a hollow). A camera that does not see them
+has no such zone, and nothing else stands in for it: fewer visits can have many other causes. The site needs a position,
+since the reserve is only read by daylight.
 
 Every 5 minutes, the `reserve` task measures Frigate's latest image (`shared/utils/reserve.ts`). The zone is cut into
-4 × 4 parts that follow its shape; each has its fine detail (spread of the Laplacian, high on seeds and low on a bare back) and its color
-relative to the rest of the image, which cancels the color of the light. The median of an hour leaves out the birds.
+4 × 4 parts that follow its shape; each has its fine detail (spread of the Laplacian, high on seeds and low on a bare
+back) and its color relative to the rest of the image, which cancels the color of the light. The median of an hour leaves out the birds.
 During the day that follows the tracing, each hour becomes the reference of what full looks like at that solar hour.
 
 Afterwards each part is compared with the closest hour known. **No threshold is set on the image**: the only number
@@ -322,8 +323,9 @@ changing light asks for a clearer change, and a few hours of reference ask for m
 
 - a part that lost its detail is empty; a part that only changed color is too, once it has lasted a whole day, since
   direct sun does the same for an hour or two;
-- when the image around the zone lost its own detail (condensation, drops, broken image), the hour is skipped, and an
-  hour learned in that state is left out of the reference;
+- while the camera's view is known to be obstructed, the reserve is not read. Sooner than that, when the image around the
+  zone lost its own detail (condensation, drops, broken image), the hour is skipped, and an hour learned in that state
+  is left out of the reference;
 - if most parts could not be told from the plainest surface of the image, the zone is said to be unreadable, and Oizo
   learns it again each day.
 
@@ -368,7 +370,7 @@ Limits to know:
   and how many times Frigate had to connect to it again over the last hour.
 
 The screen also lists what the application does by itself (`trackJob` in `server/utils/jobs.ts`): identification, with
-how many birds wait, copies of images and videos, catching up on Frigate's history, notifications, weather, purge. For
+how many birds wait, copies of images and videos, catching up on Frigate's history, notifications, the cameras' view, weather, purge. For
 each: whether it is running, when its last run ended and how long it took, or why it failed. This is kept in memory, so
 it starts empty after a restart.
 
@@ -391,6 +393,43 @@ get a chart each (see `examples/device-agent/README.md`). A device that has not 
 3 minutes is shown offline, with its last values; an agent's device that is gone can then be forgotten (it comes back
 if it reports again). The screen follows the reports live, over server-sent events (`GET /api/devices/events`): each
 one updates the figures and adds its point to the charts.
+
+## Obstructed view
+
+Condensation, raindrops, frost, snow or dirt in front of a lens blur the image or hide part of it: Frigate still
+receives it, but misses birds. Every 5 minutes, the `camera-view` task reads the last image of each camera
+(`server/utils/camera-view.ts`, `shared/utils/camera-view.ts`) and the home page says over it when the view is
+obstructed, with the probable cause. Administrators are notified.
+
+**What is measured**: the fine detail of the image (spread of the Laplacian), cell by cell on a grid of 8 by 6, averaged
+on a logarithmic scale. Over the whole image, the busiest part would hide the rest: a lens fogged on one side would
+barely show.
+
+**What it is compared to**: the camera's own clear days, never a value set in advance, since a clear view depends on
+the camera, its stream and what it films. For each day (by the sun), the lowest detail that lasted is kept
+(`camera_view`), over the last 30 days. The view is obstructed when today's is too low to be one more of those days: a
+one-sided prediction interval (Student), whose only setting is the number of false alerts accepted, one a year per
+camera if its days look alike. The more the clear days differ, and the fewer they are, the further the detail must
+fall. In practice nothing is reported during the first days.
+
+**What lasts**: a reading counts for the best of the last half hour, so a bird on the lens, someone at the feeder or a
+broken image changes nothing. The view is clear again at the first clear reading.
+
+**The reference follows by itself**: each clear day enters it, and leaves it 30 days later. A day obstructed at some
+point is left out. Settings › Sites and cameras shows how many days it holds, and an administrator can have it learned
+again from nothing, after moving or cleaning the camera for example.
+
+**The probable cause** comes from the site's weather: snow in the 12 hours before, then, over the last 3 hours, rain,
+fog, or a dew point that reached the coldest air temperature (condensation, or frost below 0 °C). It only words the
+message, and decides nothing.
+
+Limits to know:
+
+- Only by daylight, so only for a site placed on the map, and not for a camera Frigate gets no image from.
+- An image can lose its detail with a clean lens: thick fog, or a garden white with snow. The first such day may be
+  reported.
+- A lens that gets dirty over weeks takes the reference down with it, and is not reported.
+- A camera already obstructed while its first days are learned makes a poor reference: learn it again once clean.
 
 ## Weather and sun
 
@@ -484,10 +523,11 @@ gap) and queues a notification for each subscribed account that chose that type:
 - **Health** (administrators): MQTT cut, Frigate unreachable, or a silent camera, for more than 10 minutes, one
   alert per outage. A camera is silent when it is attached to a site and enabled in Frigate's configuration, but
   Frigate receives no frame from its stream (`camera_fps` at 0 in `/api/stats`, checked every 5 minutes with Frigate).
-  While Frigate itself is unreachable, its own alert covers the cameras.
+  While Frigate itself is unreachable, its own alert covers the cameras. A view blurred or hidden (see "Obstructed
+  view") is announced too, at most once a day per camera, and waits for the end of the quiet hours.
 
 Anti-spam: a unique key per account and per event (`notification.key`), quiet hours per account (10 pm to 7 am by
-default, only health gets through), and beyond 3 pending notifications a single grouped message goes out ("4
+default, only outages get through), and beyond 3 pending notifications a single grouped message goes out ("4
 updates": the first three titles, then how many more).
 
 **First screen of an account** (`/onboarding`): after signing in for the first time (and after the wizard, `/welcome`,

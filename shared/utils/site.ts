@@ -69,7 +69,8 @@ export const parsePosition = (latitude: string, longitude: string): GeoPoint | n
 
 export type Site = SiteFields & {
   id: number;
-  cameras: { id: number; frigateName: string }[];
+  /** `clearDays`: days its clear view was learned from (`shared/utils/camera-view.ts`). */
+  cameras: { id: number; frigateName: string; clearDays: number }[];
   visits: number;
   /** Local species list obtained from GBIF, otherwise every species of the model. */
   speciesFetchedAt: string | null;

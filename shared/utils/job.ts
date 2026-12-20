@@ -6,6 +6,7 @@ export const JOBS = [
   'notify',
   'monitor',
   'reserve',
+  'camera-view',
   'weather',
   'weather-stations',
   'visit-gap',

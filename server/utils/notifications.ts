@@ -24,7 +24,7 @@ import {
 } from './notification-rules';
 import { sendPush, type PushMessage } from './push';
 import { isFrigateReadOnly } from './settings';
-import { checkHealth } from './notification-health';
+import { checkHealth, isUrgent } from './notification-health';
 import { reserveDrafts } from './reserve';
 
 const DAY = 24 * 3600 * 1000;
@@ -135,7 +135,7 @@ const isVisitHeld = (userId: string, now: Date) =>
     .get();
 
 /**
- * Sends what is waiting, account by account: during quiet hours only health goes through, visits close together make
+ * Sends what is waiting, account by account: during quiet hours only outages go through, visits close together make
  * one message, and beyond three messages only one goes out.
  */
 export const dispatchPending = async (now: Date) => {
@@ -156,7 +156,7 @@ export const dispatchPending = async (now: Date) => {
   const dispatchUser = async (userId: string, rows: typeof pending) => {
     const preference = preferenceOf(userId);
     const quiet = isQuiet(now, preference);
-    const due = quiet ? rows.filter(row => row.type === 'health') : rows;
+    const due = quiet ? rows.filter(isUrgent) : rows;
     if (!due.length) return;
 
     const locale = db

@@ -1,7 +1,7 @@
 {
   "version": "7",
   "dialect": "sqlite",
-  "id": "85fa0fab-dd16-4e38-8621-9b512ac65d08",
+  "id": "941339fe-d19a-48c1-83ed-04e1f6da35da",
   "prevIds": [
     "77145f2c-c504-4aea-bdd0-7374058a890c"
   ],
@@ -12,6 +12,10 @@
     },
     {
       "name": "camera",
+      "entityType": "tables"
+    },
+    {
+      "name": "camera_view",
       "entityType": "tables"
     },
     {
@@ -44,14 +48,6 @@
     },
     {
       "name": "push_subscription",
-      "entityType": "tables"
-    },
-    {
-      "name": "reserve",
-      "entityType": "tables"
-    },
-    {
-      "name": "reserve_view",
       "entityType": "tables"
     },
     {
@@ -275,6 +271,46 @@
       "name": "created_at",
       "type": "integer",
       "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "camera",
+      "name": "obstructed_at",
+      "type": "integer",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "camera_view",
+      "name": "camera_id",
+      "type": "integer",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "camera_view",
+      "name": "day",
+      "type": "integer",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "camera_view",
+      "name": "detail",
+      "type": "real",
+      "notNull": false,
       "autoincrement": false,
       "default": null,
       "generated": null,
@@ -933,136 +969,6 @@
     {
       "table": "push_subscription",
       "name": "created_at",
-      "type": "integer",
-      "notNull": true,
-      "autoincrement": false,
-      "default": null,
-      "generated": null,
-      "entityType": "columns"
-    },
-    {
-      "table": "reserve",
-      "name": "camera_id",
-      "type": "integer",
-      "notNull": false,
-      "autoincrement": false,
-      "default": null,
-      "generated": null,
-      "entityType": "columns"
-    },
-    {
-      "table": "reserve",
-      "name": "zone",
-      "type": "text",
-      "notNull": true,
-      "autoincrement": false,
-      "default": null,
-      "generated": null,
-      "entityType": "columns"
-    },
-    {
-      "table": "reserve",
-      "name": "filled_at",
-      "type": "integer",
-      "notNull": true,
-      "autoincrement": false,
-      "default": null,
-      "generated": null,
-      "entityType": "columns"
-    },
-    {
-      "table": "reserve",
-      "name": "learned_from",
-      "type": "integer",
-      "notNull": true,
-      "autoincrement": false,
-      "default": null,
-      "generated": null,
-      "entityType": "columns"
-    },
-    {
-      "table": "reserve",
-      "name": "unreadable",
-      "type": "integer",
-      "notNull": true,
-      "autoincrement": false,
-      "default": "false",
-      "generated": null,
-      "entityType": "columns"
-    },
-    {
-      "table": "reserve",
-      "name": "level",
-      "type": "real",
-      "notNull": false,
-      "autoincrement": false,
-      "default": null,
-      "generated": null,
-      "entityType": "columns"
-    },
-    {
-      "table": "reserve",
-      "name": "read_at",
-      "type": "integer",
-      "notNull": false,
-      "autoincrement": false,
-      "default": null,
-      "generated": null,
-      "entityType": "columns"
-    },
-    {
-      "table": "reserve",
-      "name": "last_level",
-      "type": "real",
-      "notNull": false,
-      "autoincrement": false,
-      "default": null,
-      "generated": null,
-      "entityType": "columns"
-    },
-    {
-      "table": "reserve",
-      "name": "recolored_since",
-      "type": "text",
-      "notNull": false,
-      "autoincrement": false,
-      "default": null,
-      "generated": null,
-      "entityType": "columns"
-    },
-    {
-      "table": "reserve_view",
-      "name": "camera_id",
-      "type": "integer",
-      "notNull": true,
-      "autoincrement": false,
-      "default": null,
-      "generated": null,
-      "entityType": "columns"
-    },
-    {
-      "table": "reserve_view",
-      "name": "hour",
-      "type": "integer",
-      "notNull": true,
-      "autoincrement": false,
-      "default": null,
-      "generated": null,
-      "entityType": "columns"
-    },
-    {
-      "table": "reserve_view",
-      "name": "view",
-      "type": "text",
-      "notNull": true,
-      "autoincrement": false,
-      "default": null,
-      "generated": null,
-      "entityType": "columns"
-    },
-    {
-      "table": "reserve_view",
-      "name": "learned_at",
       "type": "integer",
       "notNull": true,
       "autoincrement": false,
@@ -2467,6 +2373,21 @@
       "entityType": "fks"
     },
     {
+      "table": "camera_view",
+      "name": "fk_camera_view_camera_id_camera_id_fk",
+      "columns": [
+        "camera_id"
+      ],
+      "tableTo": "camera",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "CASCADE",
+      "nameExplicit": false,
+      "entityType": "fks"
+    },
+    {
       "table": "detection",
       "name": "fk_detection_camera_id_camera_id_fk",
       "columns": [
@@ -2595,36 +2516,6 @@
       "tableTo": "session",
       "columnsTo": [
         "id"
-      ],
-      "onUpdate": "NO ACTION",
-      "onDelete": "CASCADE",
-      "nameExplicit": false,
-      "entityType": "fks"
-    },
-    {
-      "table": "reserve",
-      "name": "fk_reserve_camera_id_camera_id_fk",
-      "columns": [
-        "camera_id"
-      ],
-      "tableTo": "camera",
-      "columnsTo": [
-        "id"
-      ],
-      "onUpdate": "NO ACTION",
-      "onDelete": "CASCADE",
-      "nameExplicit": false,
-      "entityType": "fks"
-    },
-    {
-      "table": "reserve_view",
-      "name": "fk_reserve_view_camera_id_reserve_camera_id_fk",
-      "columns": [
-        "camera_id"
-      ],
-      "tableTo": "reserve",
-      "columnsTo": [
-        "camera_id"
       ],
       "onUpdate": "NO ACTION",
       "onDelete": "CASCADE",
@@ -2827,6 +2718,16 @@
       "entityType": "fks"
     },
     {
+      "table": "camera_view",
+      "name": "camera_view_pk",
+      "columns": [
+        "camera_id",
+        "day"
+      ],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
       "table": "device_metric",
       "name": "device_metric_pk",
       "columns": [
@@ -2846,16 +2747,6 @@
         "name",
         "instance",
         "time"
-      ],
-      "nameExplicit": false,
-      "entityType": "pks"
-    },
-    {
-      "table": "reserve_view",
-      "name": "reserve_view_pk",
-      "columns": [
-        "camera_id",
-        "hour"
       ],
       "nameExplicit": false,
       "entityType": "pks"
@@ -2978,15 +2869,6 @@
       "name": "push_subscription_pk",
       "columns": [
         "id"
-      ],
-      "nameExplicit": false,
-      "entityType": "pks"
-    },
-    {
-      "table": "reserve",
-      "name": "reserve_pk",
-      "columns": [
-        "camera_id"
       ],
       "nameExplicit": false,
       "entityType": "pks"

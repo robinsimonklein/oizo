@@ -194,6 +194,15 @@ describe('seed reserve', () => {
     expect(reserveDrafts()).toEqual([]);
   });
 
+  it('is not read while the view of its camera is obstructed', async () => {
+    setReserveZone(cameraId, CORNERS, day(0, 5));
+    const obstructed = (obstructedAt: Date | null) => useDrizzle().update(cameraTable).set({ obstructedAt }).run();
+    obstructed(day(0, 11));
+    expect(await watchReserves(day(0, 12))).toBe(0);
+    obstructed(null);
+    expect(await watchReserves(day(0, 12))).toBe(1);
+  });
+
   it('reads nothing at night, from a silent camera or without a position', async () => {
     expect(await watchReserves(day(0, 0))).toBe(0);
     expect(await watchReserves(day(0, 12))).toBe(1);

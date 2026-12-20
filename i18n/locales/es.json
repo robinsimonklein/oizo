@@ -225,7 +225,7 @@
       },
       "health": {
         "label": "Estado del sistema",
-        "description": "Cámara silenciosa, Frigate o MQTT caídos (administradores)."
+        "description": "Cámara silenciosa u obstruida, Frigate o MQTT caídos (administradores)."
       }
     },
     "seasons": {
@@ -282,6 +282,17 @@
         "title": "No quedan semillas",
         "body": "La reserva de {site} parece vacía.",
         "bodySingle": "La reserva parece vacía."
+      },
+      "cameraObstructed": {
+        "title": "Cámara «{camera}»: vista dificultada",
+        "body": "La vista de {site} está borrosa o tapada desde las {time}.",
+        "causes": {
+          "snow": "Probablemente nieve en el objetivo.",
+          "rain": "Probablemente gotas de lluvia en el objetivo.",
+          "fog": "Probablemente niebla.",
+          "frost": "Probablemente escarcha en el objetivo.",
+          "condensation": "Probablemente condensación en el objetivo."
+        }
       },
       "digest": "{count} novedad | {count} novedades",
       "digestMore": "{count} más | {count} más",
@@ -677,7 +688,13 @@
       "openMeteoOnly": "Solo Open-Meteo",
       "noStation": "Conecta una estación meteorológica en Integraciones para elegirla aquí.",
       "stationMeasures": "Mide: {fields}.",
-      "stationError": "Último error: {message}"
+      "stationError": "Último error: {message}",
+      "clearView": "Vista nítida: nada aprendido aún | Vista nítida aprendida de {count} día | Vista nítida aprendida de {count} días",
+      "clearViewUnplaced": "Coloca el sitio en el mapa para recibir un aviso cuando la vista esté borrosa o tapada.",
+      "relearn": "Volver a aprender la vista nítida",
+      "relearnOf": "Volver a aprender la vista nítida de {name}",
+      "relearnHint": "Oizo aprende por sí solo cómo es una vista nítida y la actualiza cada día. Empieza de nuevo después de mover o limpiar la cámara, o si se indica que la vista está borrosa cuando no lo está. Hasta que se hayan aprendido unos días, no se avisa de una vista borrosa.",
+      "relearnStarted": "Se está volviendo a aprender la vista nítida."
     },
     "notifications": {
       "title": "Notificaciones",
@@ -920,7 +937,15 @@
     "fullscreen": "Pantalla completa",
     "liveFailed": "Vista en directo no disponible",
     "liveFailedHint": "Frigate no responde, o este navegador no puede reproducirla.",
-    "silent": "No se recibe imagen"
+    "silent": "No se recibe imagen",
+    "obstructed": "Vista borrosa o tapada",
+    "causes": {
+      "snow": "Vista borrosa: ¿nieve?",
+      "rain": "Vista borrosa: ¿gotas de lluvia?",
+      "fog": "Vista borrosa: ¿niebla?",
+      "frost": "Vista borrosa: ¿escarcha?",
+      "condensation": "Vista borrosa: ¿condensación?"
+    }
   },
   "reserve": {
     "title": "Reserva de semillas: {camera}",
@@ -1076,6 +1101,7 @@
       "notify": "Notificaciones",
       "monitor": "Mediciones de las máquinas",
       "reserve": "Reservas de semillas",
+      "camera-view": "Nitidez de la vista de las cámaras",
       "weather": "Tiempo",
       "weather-stations": "Estaciones meteorológicas locales",
       "visit-gap": "Intervalo automático entre visitas",

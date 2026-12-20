@@ -1,5 +1,6 @@
-import { eq } from 'drizzle-orm';
+import { eq, isNotNull } from 'drizzle-orm';
 import { cameraTable, siteTable } from '../database/schema';
+import { obstructionOf } from './camera-view';
 import { useDrizzle } from './drizzle';
 import { getSettings } from './settings';
 import { brokerStatus } from './mqtt';
@@ -74,7 +75,41 @@ const findSilentCameras = async (frigateUrl: string, enabled: string[]) => {
   return new Map(watched.filter(({ camera }) => !fps.get(camera)).map(({ camera, site }) => [camera, site]));
 };
 
-/** Current outages: MQTT broker cut, Frigate unreachable, camera silent. */
+/** Starts the key of an alert that is not urgent: it waits for the end of the quiet hours. */
+const OBSTRUCTED = 'health:obstructed:';
+export const isUrgent = ({ type, key }: { type: string; key: string }) =>
+  type === 'health' && !key.startsWith(OBSTRUCTED);
+
+/** The cameras whose view is obstructed: `camera-view.ts` already waited for it to last. */
+const obstructionDrafts = (): NotificationDraft[] => {
+  const cameras = useDrizzle()
+    .select({ camera: cameraTable, site: siteTable.name })
+    .from(cameraTable)
+    .innerJoin(siteTable, eq(cameraTable.siteId, siteTable.id))
+    .where(isNotNull(cameraTable.obstructedAt))
+    .all();
+  return cameras.map(({ camera, site }) => {
+    const since = camera.obstructedAt!;
+    return {
+      type: 'health',
+      // At most one a day per camera, even if the view comes and goes: rain on the lens, for example.
+      key: `${OBSTRUCTED}${camera.frigateName}:${since.toISOString().slice(0, 10)}`,
+      url: '/',
+      render: (locale, timeZone) => {
+        const t = translator(locale);
+        const cause = obstructionOf(camera)?.cause;
+        const key = 'notifications.messages.cameraObstructed';
+        const body = t(`${key}.body`, { site, time: clock(since, locale, timeZone) });
+        return {
+          title: t(`${key}.title`, { camera: camera.frigateName }),
+          body: cause ? `${body} ${t(`${key}.causes.${cause}`)}` : body,
+        };
+      },
+    };
+  });
+};
+
+/** Current outages: MQTT broker cut, Frigate unreachable, camera silent or obstructed. */
 export const checkHealth = async (now: Date): Promise<NotificationDraft[]> => {
   const { mqttUrl, frigateUrl } = getSettings();
   const drafts: (NotificationDraft | null)[] = [];
@@ -109,6 +144,8 @@ export const checkHealth = async (now: Date): Promise<NotificationDraft[]> => {
   for (const [camera, site] of silentCameras) {
     drafts.push(track(`camera:${camera}`, true, now, { key: 'cameraSilent', params: { camera, site }, single }));
   }
+
+  if (frigateUrl) drafts.push(...obstructionDrafts());
 
   return drafts.filter(draft => draft !== null);
 };

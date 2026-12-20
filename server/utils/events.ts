@@ -92,7 +92,7 @@ export const statusChanged = () => emit({ type: 'status' });
 /** Says that a model's download started, went on or ended. */
 export const modelChanged = () => emit({ type: 'model' });
 
-/** Says that a camera went silent or came back, or that the cameras are not the same. */
+/** Says that a camera went silent or came back, that its view got obstructed or clear again, or that the cameras are not the same. */
 export const camerasChanged = () => emit({ type: 'cameras' });
 
 /** Several jobs start every minute, most for a few milliseconds: what they say within this time makes one event. */
