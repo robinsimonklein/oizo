@@ -16,7 +16,7 @@ export const statusEventSchema = z.object({ type: z.literal('status') });
 /** A model's download started, went on or ended (`ModelState`). */
 export const modelEventSchema = z.object({ type: z.literal('model') });
 
-/** A camera went silent or came back, or the list of cameras changed (`GET /api/cameras`). */
+/** A camera went silent or came back, its view got obstructed or clear again, or the list of cameras changed (`GET /api/cameras`). */
 export const camerasEventSchema = z.object({ type: z.literal('cameras') });
 
 /** A job started or ended (`JobsState`). */

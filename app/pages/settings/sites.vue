@@ -71,7 +71,24 @@
           <ul class="divide-default border-default divide-y rounded-lg border">
             <li v-for="camera in cameras" :key="camera.frigateName" class="flex items-center gap-3 px-4 py-3">
               <UIcon name="i-ph-security-camera" class="text-muted size-5" />
-              <span class="grow font-mono text-sm">{{ camera.frigateName }}</span>
+              <div class="min-w-0 grow">
+                <p class="truncate font-mono text-sm">{{ camera.frigateName }}</p>
+                <p v-if="camera.id" class="text-muted text-sm">
+                  {{
+                    camera.placed
+                      ? t('settings.sites.clearView', { count: camera.clearDays })
+                      : t('settings.sites.clearViewUnplaced')
+                  }}
+                </p>
+              </div>
+              <UButton
+                v-if="camera.id && camera.placed"
+                icon="i-ph-arrow-counter-clockwise"
+                color="neutral"
+                variant="ghost"
+                :aria-label="t('settings.sites.relearnOf', { name: camera.frigateName })"
+                @click="relearning = camera"
+              />
               <UBadge
                 v-if="!camera.inFrigate"
                 :label="t('settings.sites.missingInFrigate')"
@@ -144,6 +161,18 @@
         </template>
       </UModal>
 
+      <UModal
+        :open="!!relearning"
+        :title="t('settings.sites.relearn')"
+        :description="t('settings.sites.relearnHint')"
+        @update:open="value => !value && (relearning = undefined)"
+      >
+        <template #footer>
+          <UButton :label="t('settings.sites.relearn')" loading-auto @click="relearn" />
+          <UButton :label="t('common.cancel')" color="neutral" variant="ghost" @click="relearning = undefined" />
+        </template>
+      </UModal>
+
       <ShareModal
         v-if="sharingSite"
         :open="!!sharingSite"
@@ -192,11 +221,18 @@ const typeItems = computed(() => SITE_TYPES.map(value => ({ label: t(`sites.type
 // The cameras known to Oizo, and those Frigate declares before any detection has arrived.
 const cameras = computed(() => {
   const inFrigate = frigate.value?.ok ? frigate.value.cameras : [];
-  const known = sites.value.flatMap(site => site.cameras.map(camera => ({ ...camera, siteId: site.id })));
+  const known = sites.value.flatMap(site =>
+    site.cameras.map(camera => ({
+      ...camera,
+      siteId: site.id,
+      // Without a position, daylight is not known and the view is not watched.
+      placed: site.latitude !== null && site.longitude !== null,
+    })),
+  );
   const names = [...new Set([...known.map(camera => camera.frigateName), ...inFrigate])].sort();
   return names.map(frigateName => ({
+    ...known.find(camera => camera.frigateName === frigateName),
     frigateName,
-    siteId: known.find(camera => camera.frigateName === frigateName)?.siteId,
     inFrigate: !frigate.value?.ok || inFrigate.includes(frigateName),
   }));
 });
@@ -314,6 +350,18 @@ const saveSite = async () => {
 const remove = async (site: Site) => {
   try {
     await $fetch(`/api/sites/${site.id}`, { method: 'DELETE' });
+    await refresh();
+  } catch (failure) {
+    fail(failure);
+  }
+};
+
+const relearning = ref<{ id?: number }>();
+const relearn = async () => {
+  try {
+    await $fetch(`/api/cameras/${relearning.value!.id}/relearn`, { method: 'POST' });
+    relearning.value = undefined;
+    toast.add({ title: t('settings.sites.relearnStarted'), color: 'success' });
     await refresh();
   } catch (failure) {
     fail(failure);
