@@ -3,6 +3,7 @@ import { detectionTable, visitTable } from '../database/schema';
 import { MAX_MEDIA_ATTEMPTS } from './media-copy';
 import { clipPath, DETECTION_IMAGES, detectionImagePath, removeFile } from './media-store';
 import { useDrizzle } from './drizzle';
+import { allVisitsChanged } from './events';
 import { getSettings } from './settings';
 
 const DAY = 24 * 60 * 60_000;
@@ -55,6 +56,7 @@ export const purgeOldVisits = (now = Date.now()) => {
   // Files go once the database is up to date: an orphan file is harmless, a row without a file is not.
   for (const id of removedDetections) for (const image of DETECTION_IMAGES) removeFile(detectionImagePath(id, image));
   for (const id of removedVisits) removeFile(clipPath(id));
+  if (count) allVisitsChanged();
   return count;
 };
 

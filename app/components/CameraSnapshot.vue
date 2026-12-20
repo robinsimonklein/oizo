@@ -53,8 +53,17 @@
       class="absolute top-2 right-2"
       @click="toggleFullscreen"
     />
+    <!-- Frigate's image stays the last one it got: without this, a silent camera looks like a quiet one. -->
+    <UBadge
+      v-if="camera?.online === false && !failed"
+      :label="t('camera.silent')"
+      icon="i-ph-video-camera-slash"
+      color="warning"
+      variant="solid"
+      class="absolute top-11 left-2"
+    />
     <!-- What is happening on the site, over the bottom of the image. -->
-    <div v-if="$slots.default && camera && !fullscreen" class="absolute inset-x-2 bottom-2 flex">
+    <div v-if="$slots.default && camera" class="absolute inset-x-2 bottom-2 flex">
       <slot />
     </div>
   </div>
@@ -62,7 +71,7 @@
 
 <script setup lang="ts">
 const t = useTranslate();
-const { data: cameras } = useFetch('/api/cameras', { server: false, default: () => [] });
+const cameras = useCameras();
 const site = useSite();
 // The camera of the selected site, otherwise the most recently active one (the API sorts them that way).
 const camera = computed(() => cameras.value.find(item => item.siteId === site.value) ?? cameras.value[0]);

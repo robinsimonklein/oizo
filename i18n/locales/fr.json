@@ -903,7 +903,8 @@
     "exitFullscreen": "Quitter le plein écran",
     "fullscreen": "Plein écran",
     "liveFailed": "Direct indisponible",
-    "liveFailedHint": "Frigate ne répond pas, ou ce navigateur ne sait pas le lire."
+    "liveFailedHint": "Frigate ne répond pas, ou ce navigateur ne sait pas le lire.",
+    "silent": "Aucune image reçue"
   },
   "account": {
     "changePassword": "Changer mon mot de passe",
@@ -1017,5 +1018,23 @@
     "presenceSite": "Dans le secteur de {site} au fil de l’année",
     "common": "Courant",
     "noData": "Pas assez d’observations"
+  },
+  "jobs": {
+    "title": "Tâches de fond",
+    "running": "En cours",
+    "notYet": "Pas encore exécutée",
+    "waiting": "{count} oiseau en attente | {count} oiseaux en attente",
+    "seconds": "{value} s",
+    "name": {
+      "identify": "Identification des oiseaux",
+      "media": "Copie des images et des vidéos",
+      "backfill": "Rattrapage de l’historique de Frigate",
+      "notify": "Notifications",
+      "monitor": "Mesures des machines",
+      "weather": "Météo",
+      "weather-stations": "Stations météo locales",
+      "visit-gap": "Écart automatique entre les visites",
+      "purge": "Suppression des anciennes données"
+    }
   }
 }

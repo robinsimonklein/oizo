@@ -14,10 +14,12 @@ const picture = (width: number, height: number, format: 'jpeg' | 'webp') =>
 /**
  * Just enough of Frigate's HTTP API for Oizo (https://docs.frigate.video/integrations/api): its configuration and
  * version, the images of any event, an empty history and no recordings. Sub-labels written by Oizo are kept and
- * listed under `/__e2e/sub-labels`, for the tests to check what was (or was not) written back.
+ * listed under `/__e2e/sub-labels`, for the tests to check what was (or was not) written back. `/__e2e/fps/<n>` sets
+ * the frames per second of every camera: 0 makes them silent.
  */
 export const startFakeFrigate = async (port: number) => {
   const writes: SubLabelWrite[] = [];
+  let fps = 5;
   const [jpeg, webp] = await Promise.all([picture(640, 480, 'jpeg'), picture(160, 120, 'webp')]);
 
   const server: Server = createServer(async (request, response) => {
@@ -32,6 +34,11 @@ export const startFakeFrigate = async (port: number) => {
     };
 
     if (request.method === 'POST') {
+      const rate = pathname.match(/^\/__e2e\/fps\/(\d+)$/);
+      if (rate) {
+        fps = Number(rate[1]);
+        return json({ success: true });
+      }
       const subLabel = pathname.match(/^\/api\/events\/([^/]+)\/sub_label$/);
       if (!subLabel) return json({ success: false }, 404);
       let body = '';
@@ -51,7 +58,7 @@ export const startFakeFrigate = async (port: number) => {
       return json({
         cpu_usages: { 'frigate.full_system': { cpu: '12.5', mem: '40.0' } },
         detectors: { cpu: { inference_speed: 42.1, pid: 1 } },
-        cameras: Object.fromEntries(CAMERAS.map(name => [name, { camera_fps: 5, detection_fps: 0.4 }])),
+        cameras: Object.fromEntries(CAMERAS.map(name => [name, { camera_fps: fps, detection_fps: 0.4 }])),
         service: {
           uptime: 3600,
           version: FRIGATE_VERSION,

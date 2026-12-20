@@ -1,7 +1,7 @@
 import { eq } from 'drizzle-orm';
 import { cameraTable, detectionTable, siteTable } from '../database/schema';
 import { useDrizzle } from './drizzle';
-import { detectionChanged } from './events';
+import { camerasChanged, detectionChanged } from './events';
 import type { Detection } from './frigate';
 import { regroupVisits } from './visits';
 
@@ -20,12 +20,14 @@ const findCamera = (tx: Transaction, frigateName: string) => {
 
 /** Saves a detection (several messages complete it) and puts it in a visit. */
 export const ingestDetection = ({ frigateId, camera: frigateName, ...detection }: Detection) => {
+  let newCamera = false;
   useDrizzle().transaction(tx => {
     const known = tx.select().from(detectionTable).where(eq(detectionTable.id, frigateId)).get();
 
     if (known) {
       tx.update(detectionTable).set(detection).where(eq(detectionTable.id, frigateId)).run();
     } else {
+      newCamera = !tx.select().from(cameraTable).where(eq(cameraTable.frigateName, frigateName)).get();
       const camera = findCamera(tx, frigateName);
       tx.insert(detectionTable)
         .values({ id: frigateId, cameraId: camera.id, ...detection })
@@ -33,5 +35,6 @@ export const ingestDetection = ({ frigateId, camera: frigateName, ...detection }
     }
     regroupVisits(tx, frigateId);
   });
+  if (newCamera) camerasChanged();
   detectionChanged(frigateId);
 };

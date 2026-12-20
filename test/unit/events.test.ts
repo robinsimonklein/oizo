@@ -83,7 +83,8 @@ describe('events', () => {
     ingestDetection(detection('a', 0, null));
 
     const [visit] = await visits();
-    expect(events).toMatchObject([{ type: 'visits', visitIds: [visit!.id] }]);
+    // Its camera, seen for the first time, is announced too.
+    expect(events).toMatchObject([{ type: 'cameras' }, { type: 'visits', visitIds: [visit!.id] }]);
   });
 
   it('means the whole site once any visit may have changed', () => {

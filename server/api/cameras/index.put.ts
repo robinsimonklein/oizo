@@ -1,5 +1,6 @@
 import { defineHandler, readValidatedBody } from 'nitro/h3';
 import { z } from 'zod';
+import { camerasChanged } from '../../utils/events';
 
 const bodySchema = z.object({ frigateName: z.string().min(1).max(100), siteId: z.number().int().positive() });
 
@@ -12,5 +13,7 @@ export default defineHandler(async event => {
   const site = await useDrizzle().query.siteTable.findFirst({ where: { id: body.siteId } });
   if (!site) throw httpError(event, 404, 'errors.siteNotFound');
 
-  return { id: assignCamera(body.frigateName, site.id) };
+  const id = assignCamera(body.frigateName, site.id);
+  camerasChanged();
+  return { id };
 });

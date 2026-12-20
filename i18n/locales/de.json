@@ -903,7 +903,8 @@
     "exitFullscreen": "Vollbild beenden",
     "fullscreen": "Vollbild",
     "liveFailed": "Live-Ansicht nicht verfügbar",
-    "liveFailedHint": "Frigate antwortet nicht, oder dieser Browser kann sie nicht abspielen."
+    "liveFailedHint": "Frigate antwortet nicht, oder dieser Browser kann sie nicht abspielen.",
+    "silent": "Kein Bild empfangen"
   },
   "account": {
     "changePassword": "Mein Passwort ändern",
@@ -1017,5 +1018,23 @@
     "presenceSite": "In der Gegend von {site} im Lauf des Jahres",
     "common": "Häufig",
     "noData": "Zu wenige Beobachtungen"
+  },
+  "jobs": {
+    "title": "Hintergrundaufgaben",
+    "running": "Läuft",
+    "notYet": "Noch nicht ausgeführt",
+    "waiting": "{count} Vogel wartet | {count} Vögel warten",
+    "seconds": "{value} s",
+    "name": {
+      "identify": "Bestimmung der Vögel",
+      "media": "Kopieren der Bilder und Videos",
+      "backfill": "Nachholen des Frigate-Verlaufs",
+      "notify": "Benachrichtigungen",
+      "monitor": "Messwerte der Geräte",
+      "weather": "Wetter",
+      "weather-stations": "Lokale Wetterstationen",
+      "visit-gap": "Automatischer Abstand zwischen Besuchen",
+      "purge": "Löschen alter Daten"
+    }
   }
 }

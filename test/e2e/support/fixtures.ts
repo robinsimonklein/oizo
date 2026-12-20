@@ -23,8 +23,12 @@ export const text = (key: string, params: Record<string, string | number> = {}, 
 type Fixtures = {
   /** The browser of the project: it names the data folder and the MQTT topics of its own application. */
   target: string;
-  /** Publishes a bird seen by a camera, from its arrival to its departure, as Frigate does. Returns the event id. */
-  publishBird: (_camera: string) => Promise<string>;
+  /**
+   * Publishes a bird seen by a camera, from its arrival (20 s ago by default) to its departure, as Frigate does.
+   * Returns the event id. `gone`: only its departure is published, for a bird of the past: its arrival alone would
+   * count as a bird there ever since.
+   */
+  publishBird: (_camera: string, _secondsAgo?: number, _gone?: boolean) => Promise<string>;
   /** What Oizo wrote back to the fake Frigate. */
   subLabels: () => Promise<SubLabelWrite[]>;
 };
@@ -36,9 +40,9 @@ export const test = base.extend<Fixtures>({
 
   publishBird: async ({ target }, use) => {
     const client = await mqtt.connectAsync(BROKER_URL);
-    await use(async camera => {
+    await use(async (camera, secondsAgo = 20, gone = false) => {
       const id = `${(Date.now() / 1000).toFixed(6)}-${randomUUID().slice(0, 6)}`;
-      const start = Date.now() / 1000 - 20;
+      const start = Date.now() / 1000 - secondsAgo;
       const event = (type: 'new' | 'end', end: number | null) => ({
         type,
         after: {
@@ -54,7 +58,7 @@ export const test = base.extend<Fixtures>({
         },
       });
       const topic = `${topicPrefix(target)}/events`;
-      await client.publishAsync(topic, JSON.stringify(event('new', null)), { qos: 1 });
+      if (!gone) await client.publishAsync(topic, JSON.stringify(event('new', null)), { qos: 1 });
       await client.publishAsync(topic, JSON.stringify(event('end', start + 12)), { qos: 1 });
       return id;
     });
