@@ -387,6 +387,14 @@ seconds counts as a failed delivery.
 A Nitro task (`notify`, every minute) spots settled visits (sure or confirmed species, no new detection for the visit
 gap) and queues a notification for each subscribed account that chose that type:
 
+- **Evening summary** (on by default): the day's visits and species, what stands out, the busiest hour, an hour after
+  sunset at the sites' position, and nothing on a day without visits. When the account's quiet hours start before that
+  (summer evenings), it goes out just ahead of them, up to an hour before sunset; otherwise it waits for their end.
+  Without a placed site, or where the sun does not set, it comes at 8 pm in the account's time zone
+  (`server/utils/evening-summary.ts`);
+- **Every visit** (off by default): each visit once settled, whatever its species, named when it is certain. At most one
+  message every 10 minutes: the visits settled meanwhile are grouped ("3 visits", with their species). A visit
+  announced by another type is not announced again;
 - **New species**: never seen on the site;
 - **Rare here**: rare in the sector at that time of year (see the suggested species), back after 7 days or more;
 - **First of the season**: back after 30 days or more, at the start of a meteorological season (depending on the
@@ -402,6 +410,13 @@ gap) and queues a notification for each subscribed account that chose that type:
 Anti-spam: a unique key per account and per event (`notification.key`), quiet hours per account (10 pm to 7 am by
 default, only health gets through), and beyond 3 pending notifications a single grouped message goes out ("4
 updates": the first three titles, then how many more).
+
+**First screen of an account** (`/onboarding`): after signing in for the first time (and after the wizard, `/welcome`,
+for the administrator of a new instance), each account is shown one screen, once (`user.onboarded_at`): the switches of
+the two types above, and the button that asks for the permission, right on the tap as iOS requires. On an iPhone
+outside the installed application, where Web Push does not exist, it explains how to install Oizo instead; it is then
+only put off for that browser, and shows up again in the installed application. The same choices stay in Settings ›
+Notifications.
 
 **What a notification shows.** iOS keeps only the title and the body of a Web Push notification, under the
 application's icon and name: no picture, no icon of our own, no buttons (`image`, `icon`, `badge`, `actions` and `tag`

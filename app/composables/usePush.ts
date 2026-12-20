@@ -38,9 +38,23 @@ export const syncPushSubscription = async () => {
   }
 };
 
+// An iPad presents itself as a Mac, which has no touch screen.
+const isIos = () =>
+  /iPhone|iPad|iPod/.test(navigator.userAgent) ||
+  (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+const isStandalone = () =>
+  window.matchMedia('(display-mode: standalone)').matches ||
+  (navigator as { standalone?: boolean }).standalone === true;
+
 /** This device's Web Push subscription. On iPhone, the application must be installed on the home screen. */
 export const usePush = () => {
+  /** True once the browser has been looked at: what follows means nothing before. */
+  const ready = ref(false);
   const supported = ref(false);
+  /** An iPhone or iPad outside the installed application: Web Push does not exist there, we say so. */
+  const needsInstall = ref(false);
+  /** Opened over plain http: the browser has neither service worker nor Web Push. */
+  const insecure = ref(false);
   const permission = ref<NotificationPermission>('default');
   const subscribed = ref(false);
   const busy = ref(false);
@@ -54,6 +68,9 @@ export const usePush = () => {
 
   onMounted(async () => {
     supported.value = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+    insecure.value = !window.isSecureContext;
+    needsInstall.value = !supported.value && !insecure.value && isIos() && !isStandalone();
+    ready.value = true;
     if (!supported.value) return;
     permission.value = Notification.permission;
     subscribed.value = await registration()
@@ -103,10 +120,5 @@ export const usePush = () => {
     }
   };
 
-  // On iPhone, outside the installed application, Web Push does not exist: we say so rather than hide the button.
-  const standalone = () =>
-    window.matchMedia('(display-mode: standalone)').matches ||
-    (navigator as { standalone?: boolean }).standalone === true;
-
-  return { supported, permission, subscribed, busy, subscribe, unsubscribe, standalone };
+  return { ready, supported, needsInstall, insecure, permission, subscribed, busy, subscribe, unsubscribe };
 };

@@ -40,6 +40,8 @@ const createAuth = () => {
       additionalFields: {
         // The account's language, which an account sets for itself (`authClient.updateUser`).
         locale: { type: 'string', required: false, input: true, validator: { input: z.enum(LOCALES) } },
+        // Set by `/api/onboarding` only.
+        onboardedAt: { type: 'date', required: false, input: false },
       },
     },
     plugins: [username(), admin({ defaultRole: 'user', adminRoles: [ADMIN_ROLE] })],

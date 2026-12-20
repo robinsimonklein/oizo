@@ -3,11 +3,16 @@ import { adminClient, inferAdditionalFields, usernameClient } from 'better-auth/
 
 // better-auth client for actions (sign-in, sign-out…). To read the session, go through `useUserSession()`.
 export const authClient = createAuthClient({
-  // `locale`: the additional field declared in `server/utils/auth.ts`.
+  // `locale`, `onboardedAt`: the additional fields declared in `server/utils/auth.ts`.
   plugins: [
     usernameClient(),
     adminClient(),
-    inferAdditionalFields({ user: { locale: { type: 'string', required: false } } }),
+    inferAdditionalFields({
+      user: {
+        locale: { type: 'string', required: false },
+        onboardedAt: { type: 'date', required: false, input: false },
+      },
+    }),
   ],
 });
 

@@ -21,6 +21,10 @@ export default defineNuxtRouteMiddleware(async to => {
 
   if (loggedIn.value) {
     if (auth === 'guest' || auth === 'setup' || (auth === 'admin' && !isAdmin.value)) return navigateTo('/');
+    // The account's first screen, once. The wizard of a new instance comes first.
+    if (auth === true && to.path !== '/onboarding' && (await useOnboarding().needed())) {
+      return navigateTo('/onboarding', { replace: true });
+    }
     return;
   }
 

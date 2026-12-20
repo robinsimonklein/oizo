@@ -189,6 +189,14 @@
   },
   "notifications": {
     "types": {
+      "evening_summary": {
+        "label": "Abendliche Zusammenfassung",
+        "description": "Die Besuche des Tages, etwa eine Stunde nach Sonnenuntergang."
+      },
+      "visit": {
+        "label": "Jeder Besuch",
+        "description": "Für Neugierige: jeder Besuch, sobald er vorbei ist, höchstens eine Nachricht alle 10 Minuten."
+      },
       "new_species": {
         "label": "Neue Art",
         "description": "Eine Art, die an der Stelle noch nie gesehen wurde."
@@ -264,6 +272,17 @@
       "test": {
         "title": "Benachrichtigungen aktiv",
         "body": "Wichtige Besuche werden hier angezeigt."
+      },
+      "visit": {
+        "body": "Besuch bei {site} um {time}.",
+        "bodySingle": "Besuch um {time}.",
+        "grouped": "{species}. Der erste um {time}.",
+        "unknown": "Unbestimmter Vogel",
+        "others": "{count} weitere Art | {count} weitere Arten"
+      },
+      "eveningSummary": {
+        "body": "Heute: {visits}, {species}.",
+        "peak": "Am meisten los zwischen {from} und {to}."
       }
     },
     "durations": {
@@ -439,6 +458,18 @@
     "noModel": "Ohne Modell werden Besuche ohne Art gespeichert; sie werden bestimmt, sobald das Modell installiert ist.",
     "skip": "Überspringen",
     "finish": "Fertig"
+  },
+  "onboarding": {
+    "pageTitle": "Benachrichtigungen",
+    "title": "Neues von den Vögeln?",
+    "description": "Oizo kann dir sagen, was im Garten passiert, auch wenn die App geschlossen ist.",
+    "installTitle": "Füge Oizo zum Home-Bildschirm hinzu",
+    "installHint": "Auf iPhone und iPad funktionieren Benachrichtigungen nur in der installierten App: Tippe auf Teilen, dann auf „Zum Home-Bildschirm“, und öffne Oizo über das Symbol. Dort findest du diesen Bildschirm wieder.",
+    "insecureHint": "Browser erlauben sie nur über https. Öffne Oizo unter seiner https-Adresse, um sie zu aktivieren.",
+    "unsupportedHint": "Dieser Browser unterstützt sie nicht. Du kannst sie auf einem anderen Gerät aktivieren.",
+    "deniedHint": "Erlaube sie für Oizo in den Einstellungen des Geräts oder Browsers und aktiviere sie dann unter Einstellungen, Benachrichtigungen.",
+    "later": "Später",
+    "settingsHint": "Du erfährst auch von neuen Arten und seltenen Gästen. Alles lässt sich unter Einstellungen, Benachrichtigungen ändern."
   },
   "sites": {
     "all": "Alle Stellen",
