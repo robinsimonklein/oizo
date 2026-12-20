@@ -305,12 +305,13 @@ line at the present time; the day's species are shown as portraits whose dot is 
 ## Seed reserve
 
 Where the camera sees the seeds of a feeder (a hopper's window, a tube, a tray), Oizo can tell when they run out. In
-Settings › Sites and cameras, an administrator traces, with the reserve full, a zone that holds nothing but seeds. A
+Settings › Sites and cameras, an administrator traces, with the reserve full, a zone that holds nothing but seeds: four
+corners placed freely, then dragged to follow the reserve in perspective (any shape without a hollow). A
 camera that does not see them has no such zone, and nothing else stands in for it: fewer visits can have many other
 causes. The site needs a position, since the reserve is only read by daylight.
 
 Every 5 minutes, the `reserve` task measures Frigate's latest image (`shared/utils/reserve.ts`). The zone is cut into
-4 × 4 parts; each has its fine detail (spread of the Laplacian, high on seeds and low on a bare back) and its color
+4 × 4 parts that follow its shape; each has its fine detail (spread of the Laplacian, high on seeds and low on a bare back) and its color
 relative to the rest of the image, which cancels the color of the light. The median of an hour leaves out the birds.
 During the day that follows the tracing, each hour becomes the reference of what full looks like at that solar hour.
 

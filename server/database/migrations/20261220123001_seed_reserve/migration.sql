@@ -1,9 +1,6 @@
 CREATE TABLE `reserve` (
 	`camera_id` integer PRIMARY KEY,
-	`x` real NOT NULL,
-	`y` real NOT NULL,
-	`width` real NOT NULL,
-	`height` real NOT NULL,
+	`zone` text NOT NULL,
 	`filled_at` integer NOT NULL,
 	`learned_from` integer NOT NULL,
 	`unreadable` integer DEFAULT false NOT NULL,

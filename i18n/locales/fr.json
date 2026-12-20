@@ -48,7 +48,7 @@
     "cannotMerge": "Ces visites ne peuvent pas être fusionnées.",
     "cannotSplit": "La visite ne peut pas être coupée ici.",
     "cameraOrSiteInvalid": "Caméra ou site invalide.",
-    "reserveZoneInvalid": "Tracez une zone plus grande, dans l’image.",
+    "reserveZoneInvalid": "Tracez une zone plus grande, sans creux, dans l’image.",
     "reserveNotFound": "Cette caméra n’a pas de réserve de graines.",
     "siteNotFound": "Site introuvable.",
     "siteInvalid": "Nom, type ou position invalide.",
@@ -925,10 +925,13 @@
   "reserve": {
     "title": "Réserve de graines : {camera}",
     "description": "Quand la réserve est pleine, tracez une zone qui ne contient que des graines. Oizo vous prévient ensuite quand elles s’épuisent.",
-    "hint": "Glissez sur l’image, là où les graines sont visibles : ni bois, ni arrière-plan. Si la caméra ne les voit pas, laissez cette fonction désactivée.",
+    "hint": "Placez les quatre coins autour des graines : ni bois, ni arrière-plan. Faites-les ensuite glisser pour ajuster. Si la caméra ne voit pas les graines, laissez cette fonction désactivée.",
     "needsPosition": "Placez d’abord ce site sur la carte : la réserve n’est lue que de jour.",
     "imageAlt": "Image de la caméra, pour y tracer les graines",
     "tooSmall": "Cette zone est trop petite pour être lue : tracez-en une plus grande.",
+    "hollow": "La zone a un creux : écartez un coin vers l’extérieur.",
+    "corner": "Coin {number} : faites-le glisser, ou utilisez les flèches du clavier",
+    "retrace": "Replacer les coins",
     "level": "Niveau : {level}.",
     "states": {
       "learning": "Oizo apprend à quoi ressemble la réserve pleine. Il lui faut quelques heures de jour.",

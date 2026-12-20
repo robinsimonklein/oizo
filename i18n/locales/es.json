@@ -48,7 +48,7 @@
     "cannotMerge": "Estas visitas no se pueden fusionar.",
     "cannotSplit": "La visita no se puede dividir aquí.",
     "cameraOrSiteInvalid": "Cámara o lugar no válidos.",
-    "reserveZoneInvalid": "Traza una zona más grande, dentro de la imagen.",
+    "reserveZoneInvalid": "Traza una zona más grande, sin entrantes, dentro de la imagen.",
     "reserveNotFound": "Esta cámara no tiene reserva de semillas.",
     "siteNotFound": "Lugar no encontrado.",
     "siteInvalid": "Nombre, tipo o posición no válidos.",
@@ -925,10 +925,13 @@
   "reserve": {
     "title": "Reserva de semillas: {camera}",
     "description": "Con la reserva llena, traza una zona que solo contenga semillas. Oizo te avisará cuando se agoten.",
-    "hint": "Arrastra sobre la imagen, donde se vean las semillas: ni madera ni fondo. Si la cámara no las ve, deja esta función desactivada.",
+    "hint": "Coloca las cuatro esquinas alrededor de las semillas: ni madera ni fondo. Luego arrástralas para ajustarlas. Si la cámara no ve las semillas, deja esta función desactivada.",
     "needsPosition": "Sitúa primero este lugar en el mapa: la reserva solo se lee de día.",
     "imageAlt": "Imagen de la cámara, para trazar las semillas",
     "tooSmall": "Esta zona es demasiado pequeña: traza una más grande.",
+    "hollow": "La zona tiene un entrante: mueve una esquina hacia fuera.",
+    "corner": "Esquina {number}: arrástrala o usa las flechas del teclado",
+    "retrace": "Volver a colocar las esquinas",
     "level": "Nivel: {level}.",
     "states": {
       "learning": "Oizo está aprendiendo cómo es la reserva llena. Necesita unas horas de luz.",

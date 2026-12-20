@@ -1,7 +1,7 @@
 {
   "version": "7",
   "dialect": "sqlite",
-  "id": "b079c1c1-d1db-4260-8428-24af5f787aec",
+  "id": "85fa0fab-dd16-4e38-8621-9b512ac65d08",
   "prevIds": [
     "77145f2c-c504-4aea-bdd0-7374058a890c"
   ],
@@ -952,38 +952,8 @@
     },
     {
       "table": "reserve",
-      "name": "x",
-      "type": "real",
-      "notNull": true,
-      "autoincrement": false,
-      "default": null,
-      "generated": null,
-      "entityType": "columns"
-    },
-    {
-      "table": "reserve",
-      "name": "y",
-      "type": "real",
-      "notNull": true,
-      "autoincrement": false,
-      "default": null,
-      "generated": null,
-      "entityType": "columns"
-    },
-    {
-      "table": "reserve",
-      "name": "width",
-      "type": "real",
-      "notNull": true,
-      "autoincrement": false,
-      "default": null,
-      "generated": null,
-      "entityType": "columns"
-    },
-    {
-      "table": "reserve",
-      "name": "height",
-      "type": "real",
+      "name": "zone",
+      "type": "text",
       "notNull": true,
       "autoincrement": false,
       "default": null,

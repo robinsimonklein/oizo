@@ -48,7 +48,7 @@
     "cannotMerge": "Diese Besuche können nicht zusammengeführt werden.",
     "cannotSplit": "Der Besuch kann hier nicht geteilt werden.",
     "cameraOrSiteInvalid": "Ungültige Kamera oder Stelle.",
-    "reserveZoneInvalid": "Zeichne einen größeren Bereich innerhalb des Bildes.",
+    "reserveZoneInvalid": "Zeichne einen größeren Bereich ohne Einbuchtung innerhalb des Bildes.",
     "reserveNotFound": "Diese Kamera hat keinen Futtervorrat.",
     "siteNotFound": "Stelle nicht gefunden.",
     "siteInvalid": "Ungültiger Name, Typ oder Standort.",
@@ -925,10 +925,13 @@
   "reserve": {
     "title": "Futtervorrat: {camera}",
     "description": "Zeichne bei vollem Vorrat einen Bereich ein, der nur Futter enthält. Oizo meldet dann, wenn es zur Neige geht.",
-    "hint": "Ziehe über das Bild, wo das Futter sichtbar ist: kein Holz, kein Hintergrund. Wenn die Kamera es nicht sieht, lass dies ausgeschaltet.",
+    "hint": "Setze die vier Ecken um das Futter: kein Holz, kein Hintergrund. Ziehe sie danach zurecht. Wenn die Kamera das Futter nicht sieht, lass dies ausgeschaltet.",
     "needsPosition": "Platziere diese Stelle zuerst auf der Karte: Der Vorrat wird nur bei Tageslicht gelesen.",
     "imageAlt": "Kamerabild zum Einzeichnen des Futters",
     "tooSmall": "Dieser Bereich ist zu klein: Zeichne einen größeren.",
+    "hollow": "Der Bereich hat eine Einbuchtung: Ziehe eine Ecke nach außen.",
+    "corner": "Ecke {number}: ziehen oder die Pfeiltasten verwenden",
+    "retrace": "Ecken neu setzen",
     "level": "Füllstand: {level}.",
     "states": {
       "learning": "Oizo lernt, wie der volle Vorrat aussieht. Das dauert einige Stunden Tageslicht.",

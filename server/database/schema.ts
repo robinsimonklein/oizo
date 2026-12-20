@@ -1,6 +1,6 @@
 import { index, integer, primaryKey, real, snakeCase, text, unique } from 'drizzle-orm/sqlite-core';
 import type { DeviceKind, DeviceReport } from '../../shared/utils/device';
-import type { ReserveView } from '../../shared/utils/reserve';
+import type { ReserveView, ReserveZone } from '../../shared/utils/reserve';
 
 // better-auth tables (https://better-auth.com/docs/concepts/database), with the fields of the
 // `username` and `admin` plugins, and the `locale` additional field.
@@ -254,11 +254,8 @@ export const reserveTable = snakeCase.table('reserve', {
   cameraId: integer()
     .primaryKey()
     .references(() => cameraTable.id, { onDelete: 'cascade' }),
-  // In shares of the image's width and height.
-  x: real().notNull(),
-  y: real().notNull(),
-  width: real().notNull(),
-  height: real().notNull(),
+  // Its four corners, clockwise, in shares of the image's width and height.
+  zone: text({ mode: 'json' }).$type<ReserveZone>().notNull(),
   // When it was last filled, said by hand or seen.
   filledAt: integer({ mode: 'timestamp_ms' }).notNull(),
   // What it looks like full is learned during the day that follows.

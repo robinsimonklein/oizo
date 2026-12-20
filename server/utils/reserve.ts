@@ -37,8 +37,6 @@ export const resetReserveReadings = () => readings.clear();
 /** Hours since the Unix epoch at a longitude, by the sun: light is compared at the same height of the sun. */
 const solarHour = (at: Date, longitude: number) => Math.floor((at.getTime() + (longitude / 360) * DAY) / HOUR);
 
-const zoneOf = ({ x, y, width, height }: ReserveRow): ReserveZone => ({ x, y, width, height });
-
 /** What an image of the camera says of a zone. */
 export const readReserve = async (image: Buffer, zone: ReserveZone) => {
   const { data, info } = await sharp(image)
@@ -167,7 +165,7 @@ export const watchReserves = async (now = new Date()) => {
       const url = frigateEndpoint(frigateUrl, `api/${encodeURIComponent(frigateName)}/latest.jpg`);
       const response = await fetch(url, { signal: AbortSignal.timeout(10_000) });
       if (!response.ok) throw new Error(`Frigate answered ${response.status}`);
-      const view = await readReserve(Buffer.from(await response.arrayBuffer()), zoneOf(reserve));
+      const view = await readReserve(Buffer.from(await response.arrayBuffer()), reserve.zone);
       // The zone may have been traced again, or the reserve filled, while the image was coming.
       const still = useDrizzle()
         .select({ learnedFrom: reserveTable.learnedFrom })
@@ -200,7 +198,7 @@ const startOver = (now: Date) => ({
 
 /** Sets where the seeds are in a camera's image, taken to be full as it is. */
 export const setReserveZone = (cameraId: number, zone: ReserveZone, now = new Date()) => {
-  const values = { ...zone, ...startOver(now) };
+  const values = { zone, ...startOver(now) };
   readings.delete(cameraId);
   useDrizzle().transaction(tx => {
     tx.delete(reserveViewTable).where(eq(reserveViewTable.cameraId, cameraId)).run();
@@ -234,7 +232,7 @@ export const removeReserve = (cameraId: number) => {
 };
 
 const reserveOf = (row: ReserveRow): Reserve => ({
-  zone: zoneOf(row),
+  zone: row.zone,
   level: row.level,
   filledAt: row.filledAt.toISOString(),
   state:

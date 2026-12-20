@@ -48,7 +48,7 @@
     "cannotMerge": "These visits cannot be merged.",
     "cannotSplit": "The visit cannot be split here.",
     "cameraOrSiteInvalid": "Invalid camera or site.",
-    "reserveZoneInvalid": "Trace a larger zone, inside the image.",
+    "reserveZoneInvalid": "Trace a larger zone, without a hollow, inside the image.",
     "reserveNotFound": "This camera has no seed reserve.",
     "siteNotFound": "Site not found.",
     "siteInvalid": "Invalid name, type or position.",
@@ -925,10 +925,13 @@
   "reserve": {
     "title": "Seed reserve: {camera}",
     "description": "With the reserve full, trace a zone that holds only seeds. Oizo then tells you when they run out.",
-    "hint": "Drag over the image, where the seeds are visible: no wood, no background. If the camera does not see them, leave this off.",
+    "hint": "Place the four corners around the seeds: no wood, no background. Then drag them to adjust. If the camera does not see the seeds, leave this off.",
     "needsPosition": "Place this site on the map first: the reserve is only read by daylight.",
     "imageAlt": "Camera image, to trace the seeds on",
     "tooSmall": "This zone is too small to be read: trace a larger one.",
+    "hollow": "The zone has a hollow: move a corner outwards.",
+    "corner": "Corner {number}: drag it, or use the arrow keys",
+    "retrace": "Place the corners again",
     "level": "Level: {level}.",
     "states": {
       "learning": "Oizo is learning what the full reserve looks like. It takes a few hours of daylight.",

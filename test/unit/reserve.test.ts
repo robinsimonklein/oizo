@@ -13,13 +13,15 @@ import {
   watchReserves,
 } from '../../server/utils/reserve';
 import { saveSettings } from '../../server/utils/settings';
-import { reserveStateOf, reserveZoneSchema } from '../../shared/utils/reserve';
+import { reserveStateOf, reserveView, reserveZoneSchema } from '../../shared/utils/reserve';
 import { emptyDatabase } from '../helpers';
 
 const HOUR = 3600 * 1000;
 const WIDTH = 320;
 const HEIGHT = 180;
 const ZONE = { x: 0.5, y: 0.25, width: 0.25, height: 0.5 };
+const corner = (x: number, y: number) => ({ x, y });
+const CORNERS = [corner(0.5, 0.25), corner(0.75, 0.25), corner(0.75, 0.75), corner(0.5, 0.75)];
 // On the equator at 0° of longitude: the sun rises around 6 am UTC and sets around 6 pm, all year.
 const day = (index: number, hour: number) => new Date(Date.UTC(2026, 2, 20 + index, hour));
 
@@ -90,7 +92,7 @@ beforeEach(() => {
     .get().id;
   recordCameras([{ name: 'garden', fps: 5 }] as Parameters<typeof recordCameras>[0]);
   vi.stubGlobal('fetch', async () => new Response(new Uint8Array(await image())));
-  setReserveZone(cameraId, ZONE, day(0, 7));
+  setReserveZone(cameraId, CORNERS, day(0, 7));
 });
 
 afterEach(() => {
@@ -100,7 +102,7 @@ afterEach(() => {
 
 describe('seed reserve', () => {
   it('learns what the full reserve looks like, then finds it full', async () => {
-    expect(reserve()).toMatchObject({ state: 'learning', level: null, zone: ZONE });
+    expect(reserve()).toMatchObject({ state: 'learning', level: null, zone: CORNERS });
     await watchHours(0, 7, 16);
     await watchHours(1, 8, 10);
     expect(reserve()).toMatchObject({ state: 'ok', level: 1 });
@@ -221,9 +223,35 @@ describe('what a level means', () => {
     expect(reserveStateOf(0, filled, day(0, 14))).toBe('empty');
   });
 
-  it('refuses a zone outside the image or too small to be measured', () => {
-    expect(reserveZoneSchema.safeParse(ZONE).success).toBe(true);
-    expect(reserveZoneSchema.safeParse({ ...ZONE, x: 0.9 }).success).toBe(false);
-    expect(reserveZoneSchema.safeParse({ ...ZONE, width: 0.01 }).success).toBe(false);
+  it('takes four corners of any shape, in any order', () => {
+    const slanted = [corner(0.6, 0.8), corner(0.5, 0.3), corner(0.75, 0.2), corner(0.7, 0.7)];
+    const { data } = reserveZoneSchema.safeParse(slanted);
+    expect(data).toEqual([slanted[1], slanted[2], slanted[3], slanted[0]]);
+  });
+
+  it('refuses corners outside the image, too close, or that make a hollow', () => {
+    const refused = (corners: { x: number; y: number }[]) => !reserveZoneSchema.safeParse(corners).success;
+    expect(refused(CORNERS)).toBe(false);
+    expect(refused(CORNERS.slice(1))).toBe(true);
+    expect(refused([...CORNERS.slice(0, 3), corner(-0.1, 0.75)])).toBe(true);
+    expect(refused([corner(0.5, 0.5), corner(0.51, 0.5), corner(0.51, 0.9), corner(0.5, 0.9)])).toBe(true);
+    expect(refused([corner(0.2, 0.2), corner(0.8, 0.2), corner(0.45, 0.45), corner(0.2, 0.8)])).toBe(true);
+  });
+
+  it('only measures what is inside the corners', () => {
+    // Plain inside the slanted zone, noisy right outside of it: its bounding box would read the noise.
+    const [width, height] = [320, 180];
+    const zone = [corner(0.4, 0.2), corner(0.8, 0.2), corner(0.6, 0.8), corner(0.2, 0.8)];
+    const data = new Uint8Array(width * height * 3);
+    for (let y = 0; y < height; y++) {
+      const left = (0.4 - ((y / height - 0.2) / 0.6) * 0.2) * width;
+      for (let x = 0; x < width; x++) {
+        const inside = y >= 0.2 * height - 2 && y <= 0.8 * height + 2 && x >= left - 3 && x <= left + 0.4 * width + 3;
+        data.fill(inside ? 100 : random() * 255, (y * width + x) * 3, (y * width + x) * 3 + 3);
+      }
+    }
+    const view = reserveView({ data, width, height, channels: 3 }, zone);
+    expect(view.cells.map(cell => cell[0])).toEqual(Array(16).fill(0));
+    expect(view.around).toBeGreaterThan(3);
   });
 });

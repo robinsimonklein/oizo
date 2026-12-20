@@ -6,6 +6,8 @@ import { z } from 'zod';
 
 const DAY = 24 * 3600 * 1000;
 
+const average = (values: number[]) => values.reduce((sum, value) => sum + value, 0) / values.length;
+
 /** Columns and rows the zone is cut into: the share of them that still looks full is the level. */
 const GRID = 4;
 /** Columns and rows the whole image is cut into, to know how clear the view is around the zone. */
@@ -14,18 +16,45 @@ const VIEW_ROWS = 6;
 /** Width images are measured at (smaller ones are left as they are). */
 export const RESERVE_IMAGE_WIDTH = 640;
 /**
- * The smallest zone, in shares of the image: each of its parts then spans at least 8 pixels of a 16:9 image. Video and
+ * The smallest zone, in pixels of a 16:9 image of that width: each of its parts then spans at least 8 of them. Video and
  * JPEG are compressed by blocks of 8 pixels, so below that the measure would be about the compression.
  */
-export const MIN_ZONE = { width: (8 * GRID) / RESERVE_IMAGE_WIDTH, height: (8 * GRID) / 360 };
+const MIN_SPAN = 8 * GRID;
+const FRAME = { width: RESERVE_IMAGE_WIDTH, height: (RESERVE_IMAGE_WIDTH * 9) / 16 };
+
+/** A point of the image, in shares of its width and height, whatever its resolution. */
+export type ZonePoint = { x: number; y: number };
+
+/** Twice the area of a triangle, positive when its points turn clockwise on the image. */
+const turn = (a: ZonePoint, b: ZonePoint, c: ZonePoint) => (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x);
+
+/** Corners put clockwise around their middle: in whatever order they were placed, the sides do not cross. */
+export const orderCorners = (corners: ZonePoint[]) => {
+  const x = average(corners.map(corner => corner.x));
+  const y = average(corners.map(corner => corner.y));
+  const angle = (corner: ZonePoint) => Math.atan2(corner.y - y, corner.x - x);
+  return corners.toSorted((a, b) => angle(a) - angle(b));
+};
+
+/** Why four corners, in order, do not make a zone that can be read; nothing when they do. */
+export const zoneProblem = (corners: ZonePoint[]): 'hollow' | 'tooSmall' | null => {
+  const points = corners.map(({ x, y }) => ({ x: x * FRAME.width, y: y * FRAME.height }));
+  const next = (index: number) => points[(index + 1) % points.length]!;
+  const sides = points.map((point, index) => Math.hypot(next(index).x - point.x, next(index).y - point.y));
+  const area = points.reduce((sum, point, index) => sum + point.x * next(index).y - next(index).x * point.y, 0) / 2;
+  // The area over the longest side is how thick the zone is.
+  if (Math.min(...sides) < MIN_SPAN || area / Math.max(...sides) < MIN_SPAN) return 'tooSmall';
+  return points.every((point, index) => turn(point, next(index), next(index + 1)) > 0) ? null : 'hollow';
+};
 
 const share = z.number().min(0).max(1);
-/** Where the seeds are in the image, in shares of its width and height, whatever its resolution. */
+/** Where the seeds are in the image: four corners, clockwise, of any shape without a hollow. */
 export const reserveZoneSchema = z
-  .object({ x: share, y: share, width: share.min(MIN_ZONE.width), height: share.min(MIN_ZONE.height) })
-  // Rounding in the browser may go a hair over the edge.
-  .refine(zone => zone.x + zone.width <= 1.001 && zone.y + zone.height <= 1.001);
-export type ReserveZone = z.infer<typeof reserveZoneSchema>;
+  .array(z.object({ x: share, y: share }))
+  .length(4)
+  .transform(orderCorners)
+  .refine(corners => !zoneProblem(corners));
+export type ReserveZone = ZonePoint[];
 
 /**
  * - `learning`: what the full reserve looks like is not known well enough yet;
@@ -58,10 +87,12 @@ export type ReserveView = {
 type Image = { data: Uint8Array; width: number; height: number; channels: number };
 type Box = { left: number; top: number; right: number; bottom: number };
 
-const average = (values: number[]) => values.reduce((sum, value) => sum + value, 0) / values.length;
-
-/** The spread of the Laplacian (as detail) and the mean colors of a part of an image. */
-const measure = ({ data, width, height, channels }: Image, { left, top, right, bottom }: Box): Cell => {
+/** The spread of the Laplacian (as detail) and the mean colors of a part of an image: a box, or what `holds` keeps of it. */
+const measure = (
+  { data, width, height, channels }: Image,
+  { left, top, right, bottom }: Box,
+  holds: (_point: ZonePoint) => boolean = () => true,
+): Cell => {
   const grey = (index: number) => 0.299 * data[index]! + 0.587 * data[index + 1]! + 0.114 * data[index + 2]!;
   const row = width * channels;
   let sum = 0;
@@ -70,6 +101,7 @@ const measure = ({ data, width, height, channels }: Image, { left, top, right, b
   const colors = [0, 0, 0];
   for (let y = Math.max(top, 1); y < Math.min(bottom, height - 1); y++) {
     for (let x = Math.max(left, 1); x < Math.min(right, width - 1); x++) {
+      if (!holds({ x: x + 0.5, y: y + 0.5 })) continue;
       const at = y * row + x * channels;
       const value = 4 * grey(at) - grey(at - channels) - grey(at + channels) - grey(at - row) - grey(at + row);
       sum += value;
@@ -95,15 +127,34 @@ const split = (box: Box, columns: number, rows: number): Box[] =>
     return { left: x(column), right: x(column + 1), top: y(row), bottom: y(row + 1) };
   });
 
+const boxAround = (points: ZonePoint[]): Box => ({
+  left: Math.floor(Math.min(...points.map(point => point.x))),
+  top: Math.floor(Math.min(...points.map(point => point.y))),
+  right: Math.ceil(Math.max(...points.map(point => point.x))),
+  bottom: Math.ceil(Math.max(...points.map(point => point.y))),
+});
+
+/** Four corners cut into a grid that follows their shape, as four corners each. */
+const splitCorners = (corners: ZonePoint[]): ZonePoint[][] => {
+  const [a, b, c, d] = corners as [ZonePoint, ZonePoint, ZonePoint, ZonePoint];
+  const between = (from: ZonePoint, to: ZonePoint, part: number) => ({
+    x: from.x + (to.x - from.x) * part,
+    y: from.y + (to.y - from.y) * part,
+  });
+  const at = (column: number, row: number) =>
+    between(between(a, b, column / GRID), between(d, c, column / GRID), row / GRID);
+  return Array.from({ length: GRID * GRID }, (_, index) => {
+    const column = index % GRID;
+    const row = Math.floor(index / GRID);
+    return [at(column, row), at(column + 1, row), at(column + 1, row + 1), at(column, row + 1)];
+  });
+};
+
 /** What an RGB image says of the zone and of the rest of the view. */
 export const reserveView = (image: Image, zone: ReserveZone): ReserveView => {
   const { width, height } = image;
-  const box = {
-    left: zone.x * width,
-    top: zone.y * height,
-    right: (zone.x + zone.width) * width,
-    bottom: (zone.y + zone.height) * height,
-  };
+  const corners = zone.map(({ x, y }) => ({ x: x * width, y: y * height }));
+  const box = boxAround(corners);
   const all = split({ left: 0, top: 0, right: width, bottom: height }, VIEW_COLUMNS, VIEW_ROWS);
   const outside = all.filter(
     cell => cell.right <= box.left || cell.left >= box.right || cell.bottom <= box.top || cell.top >= box.bottom,
@@ -113,8 +164,10 @@ export const reserveView = (image: Image, zone: ReserveZone): ReserveView => {
   const red = average(around.map(cell => cell[1]));
   const blue = average(around.map(cell => cell[2]));
   return {
-    cells: split(box, GRID, GRID).map(cell => {
-      const measured = measure(image, cell);
+    cells: splitCorners(corners).map(cell => {
+      const inside = (point: ZonePoint) =>
+        cell.every((corner, index) => turn(corner, cell[(index + 1) % cell.length]!, point) >= 0);
+      const measured = measure(image, boxAround(cell), inside);
       return [measured[0], measured[1] - red, measured[2] - blue];
     }),
     around: average(around.map(cell => cell[0])),
