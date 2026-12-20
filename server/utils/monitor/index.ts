@@ -1,4 +1,5 @@
 import { consola } from 'consola';
+import { camerasUnreachable, forgetCameras, recordCameras } from '../camera-state';
 import { recordReport } from '../devices';
 import { getSettings } from '../settings';
 import { fetchFrigateStats } from './frigate';
@@ -17,12 +18,18 @@ export const sampleDevices = async (now = new Date()) => {
   recordReport('oizo', 'oizo', 'Oizo', hostReport(now.getTime()), now);
 
   const { frigateUrl } = getSettings();
-  if (!frigateUrl) return 1;
+  if (!frigateUrl) {
+    forgetCameras();
+    return 1;
+  }
   try {
-    recordReport('frigate', 'frigate', 'Frigate', await fetchFrigateStats(frigateUrl), now);
+    const report = await fetchFrigateStats(frigateUrl);
+    recordCameras(report.cameras);
+    recordReport('frigate', 'frigate', 'Frigate', report, now);
     frigateDown = false;
     return 2;
   } catch (error) {
+    camerasUnreachable();
     // Its device keeps its last report, and shows as offline by itself.
     if (!frigateDown)
       logger.warn(`Could not read Frigate's statistics: ${error instanceof Error ? error.message : error}`);

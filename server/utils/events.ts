@@ -1,6 +1,6 @@
 import { eq } from 'drizzle-orm';
 import type { AppEvent } from '../../shared/utils/events';
-import { cameraTable, detectionTable, visitTable } from '../database/schema';
+import { cameraTable, detectionTable, siteTable, visitTable } from '../database/schema';
 import { useDrizzle } from './drizzle';
 
 // The application's events, for the browsers that listen to them (`/api/events`). One process, one SQLite database:
@@ -80,11 +80,34 @@ export const visitChange = (visitId: number) => {
   return () => visit && visitsChanged(visit.siteId, null);
 };
 
+/** Says that visits of every site may have changed (history regrouped, old visits removed). */
+export const allVisitsChanged = () => {
+  if (!listeners.size) return;
+  for (const { id } of useDrizzle().select({ id: siteTable.id }).from(siteTable).all()) visitsChanged(id, null);
+};
+
 /** Says that the detection listener's state changed. */
 export const statusChanged = () => emit({ type: 'status' });
 
 /** Says that a model's download started, went on or ended. */
 export const modelChanged = () => emit({ type: 'model' });
+
+/** Says that a camera went silent or came back, or that the cameras are not the same. */
+export const camerasChanged = () => emit({ type: 'cameras' });
+
+/** Several jobs start every minute, most for a few milliseconds: what they say within this time makes one event. */
+export const JOBS_WINDOW_MS = 500;
+let jobsTimer: ReturnType<typeof setTimeout> | undefined;
+
+/** Says that a job started or ended. */
+export const jobsChanged = () => {
+  if (jobsTimer || !listeners.size) return;
+  jobsTimer = setTimeout(() => {
+    jobsTimer = undefined;
+    emit({ type: 'jobs' });
+  }, JOBS_WINDOW_MS);
+  jobsTimer.unref?.();
+};
 
 /** Says that a detection changed (new, completed, identified): its visit, where it is now. */
 export const detectionChanged = (detectionId: string) => {

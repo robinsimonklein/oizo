@@ -127,7 +127,7 @@ const now = ref(new Date());
 
 const site = useSiteQuery();
 const { data: sites } = useSites();
-const { data: cameras } = useFetch('/api/cameras', { server: false, default: () => [] });
+const cameras = useCameras();
 const selected = computed(() => sites.value.find(item => item.id === site.value));
 // The site whose sun and weather the page follows: the selected one, otherwise the one of the camera shown.
 const place = computed(

@@ -5,7 +5,9 @@ import { backfillDetections } from './backfill';
 import { recordAgentMessage } from './devices';
 import { statusChanged } from './events';
 import { parseDetection } from './frigate';
+import { identifySoon } from './identify-soon';
 import { ingestDetection } from './ingest';
+import { trackJob } from './jobs';
 import type { Settings } from '../../shared/utils/settings';
 import type { Translate } from '../../shared/utils/locale';
 import type { BrokerStatus } from '../../shared/utils/status';
@@ -93,7 +95,7 @@ export const startIngestion = async () => {
     if (!frigateUrl || backfilling || !isCurrent()) return;
     backfilling = true;
     try {
-      const count = await backfillDetections(frigateUrl);
+      const count = await trackJob('backfill', () => backfillDetections(frigateUrl));
       failures = 0;
       logger.info(`Frigate history replayed (${count} detections)`);
     } catch (error) {
@@ -152,6 +154,7 @@ export const startIngestion = async () => {
     status.lastMessageAt = new Date().toISOString();
     try {
       ingestDetection(detection);
+      if (detection.endedAt) identifySoon();
     } catch (error) {
       logger.error(error);
     }

@@ -77,6 +77,7 @@ function versionClick() {
 onBeforeUnmount(() => clearTimeout(resetTimer));
 
 const { data: status, error, refresh } = useFetch<AppStatus>('/api/status', { key: 'status', server: false });
+useEvents(['status'], () => refresh());
 
 const checks = computed(() => {
   const { frigate, broker, model, identification, database, storage } = status.value!;

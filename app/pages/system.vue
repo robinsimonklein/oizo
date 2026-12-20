@@ -17,6 +17,8 @@
           @forgotten="refresh()"
         />
 
+        <JobList />
+
         <UAlert
           v-if="!hasAgent"
           color="neutral"

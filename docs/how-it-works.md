@@ -116,6 +116,12 @@ unreachable), which the Frigate settings show without asking every few seconds, 
 (`{ type: 'model' }`, once a second while it lasts, then when it ends or fails): the administration then asks for the
 models' state again, in any tab that shows it.
 
+It also says when a camera goes silent or comes back (`{ type: 'cameras' }`): every minute, the `monitor` task reads the
+frames per second Frigate receives from each camera, and the home page writes "No image received" over the image of one
+that gives none, since Frigate goes on serving the last it got. And it says when a job starts or ends
+(`{ type: 'jobs' }`), for the list of the "System" screen. The history regrouped and the nightly purge announce every
+site.
+
 A comment goes through the stream every 25 seconds, so that no proxy closes it as idle, and checks the session. The
 browser reconnects by itself after a cut (and the page every 15 seconds after a refusal, such as a proxy answering
 while the server restarts), then fetches everything again, since events may have been missed. Every page still
@@ -126,7 +132,8 @@ The "To review" queue is frozen on opening and does not follow the stream.
 
 ## Species identification
 
-Every minute, finished detections are identified, each on a crop of its own bird, with the chosen model (see below).
+A bird is identified about 15 seconds after it left (`server/utils/identify-soon.ts`), the time for Frigate to write the
+recording it is best identified on; a task passes every minute for what is left. Each is identified on a crop of its own bird, with the chosen model (see below).
 Below 40 %, the detection stays "Unknown
 species" ("Identification in progress…" while it waits its turn); below 70 % it is "to review" (adjustable
 thresholds). The crop is made by the application from a full frame and the bird's box (`data.box` of the event, the box
@@ -320,6 +327,11 @@ Limits to know:
   shared with other applications, "Oizo itself" tells its own share apart.
 - A camera that cannot run a script (an off-the-shelf IP camera) only shows through Frigate: its frames per second,
   and how many times Frigate had to connect to it again over the last hour.
+
+The screen also lists what the application does by itself (`trackJob` in `server/utils/jobs.ts`): identification, with
+how many birds wait, copies of images and videos, catching up on Frigate's history, notifications, weather, purge. For
+each: whether it is running, when its last run ended and how long it took, or why it failed. This is kept in memory, so
+it starts empty after a restart.
 
 **The agent** is anything that publishes a JSON message on `oizo/devices/<id>`, on the broker Oizo already listens to:
 `examples/device-agent/` has a shell script that does it every minute, an installer that sets it up as a systemd

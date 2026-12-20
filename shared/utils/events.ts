@@ -16,7 +16,19 @@ export const statusEventSchema = z.object({ type: z.literal('status') });
 /** A model's download started, went on or ended (`ModelState`). */
 export const modelEventSchema = z.object({ type: z.literal('model') });
 
-export const appEventSchema = z.discriminatedUnion('type', [visitsEventSchema, statusEventSchema, modelEventSchema]);
+/** A camera went silent or came back, or the list of cameras changed (`GET /api/cameras`). */
+export const camerasEventSchema = z.object({ type: z.literal('cameras') });
+
+/** A job started or ended (`JobsState`). */
+export const jobsEventSchema = z.object({ type: z.literal('jobs') });
+
+export const appEventSchema = z.discriminatedUnion('type', [
+  visitsEventSchema,
+  statusEventSchema,
+  modelEventSchema,
+  camerasEventSchema,
+  jobsEventSchema,
+]);
 
 export type VisitsEvent = z.infer<typeof visitsEventSchema>;
 export type AppEvent = z.infer<typeof appEventSchema>;

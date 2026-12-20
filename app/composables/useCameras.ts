@@ -1,0 +1,22 @@
+type Camera = { id: number; siteId: number; site: string; online: boolean | null };
+
+/**
+ * The cameras, most recently active first, and whether each gives images: followed live. Their order stays the one
+ * found when the page opened, so that the camera shown does not change while it is watched.
+ */
+export const useCameras = () => {
+  const known = useNuxtData<Camera[]>('cameras').data;
+  const { data, refresh } = useFetch<Camera[]>('/api/cameras', {
+    key: 'cameras',
+    server: false,
+    default: () => [],
+    transform: cameras => {
+      const order = new Map(known.value?.map(({ id }, index) => [id, index]));
+      const rank = ({ id }: Camera) => order.get(id) ?? order.size;
+      return cameras.toSorted((a, b) => rank(a) - rank(b));
+    },
+  });
+  // Several components may follow them: one request is enough.
+  useEvents(['cameras'], () => refresh({ dedupe: 'defer' }));
+  return data;
+};

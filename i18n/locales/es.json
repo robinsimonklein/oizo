@@ -903,7 +903,8 @@
     "exitFullscreen": "Salir de pantalla completa",
     "fullscreen": "Pantalla completa",
     "liveFailed": "Vista en directo no disponible",
-    "liveFailedHint": "Frigate no responde, o este navegador no puede reproducirla."
+    "liveFailedHint": "Frigate no responde, o este navegador no puede reproducirla.",
+    "silent": "No se recibe imagen"
   },
   "account": {
     "changePassword": "Cambiar mi contraseña",
@@ -1017,5 +1018,23 @@
     "presenceSite": "En la zona de {site} a lo largo del año",
     "common": "Común",
     "noData": "Pocas observaciones"
+  },
+  "jobs": {
+    "title": "Tareas en segundo plano",
+    "running": "En curso",
+    "notYet": "Aún sin ejecutar",
+    "waiting": "{count} ave en espera | {count} aves en espera",
+    "seconds": "{value} s",
+    "name": {
+      "identify": "Identificación de las aves",
+      "media": "Copia de imágenes y vídeos",
+      "backfill": "Recuperación del historial de Frigate",
+      "notify": "Notificaciones",
+      "monitor": "Mediciones de las máquinas",
+      "weather": "Tiempo",
+      "weather-stations": "Estaciones meteorológicas locales",
+      "visit-gap": "Intervalo automático entre visitas",
+      "purge": "Eliminación de datos antiguos"
+    }
   }
 }

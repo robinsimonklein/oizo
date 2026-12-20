@@ -903,7 +903,8 @@
     "exitFullscreen": "Exit fullscreen",
     "fullscreen": "Fullscreen",
     "liveFailed": "Live view unavailable",
-    "liveFailedHint": "Frigate is not responding, or this browser cannot play it."
+    "liveFailedHint": "Frigate is not responding, or this browser cannot play it.",
+    "silent": "No image received"
   },
   "account": {
     "changePassword": "Change my password",
@@ -1017,5 +1018,23 @@
     "presenceSite": "In the area of {site} through the year",
     "common": "Common",
     "noData": "Not enough observations"
+  },
+  "jobs": {
+    "title": "Background jobs",
+    "running": "Running",
+    "notYet": "Not run yet",
+    "waiting": "{count} bird waiting | {count} birds waiting",
+    "seconds": "{value} s",
+    "name": {
+      "identify": "Identifying birds",
+      "media": "Copying images and videos",
+      "backfill": "Catching up on Frigate’s history",
+      "notify": "Notifications",
+      "monitor": "Machine measurements",
+      "weather": "Weather",
+      "weather-stations": "Local weather stations",
+      "visit-gap": "Automatic gap between visits",
+      "purge": "Removing old data"
+    }
   }
 }

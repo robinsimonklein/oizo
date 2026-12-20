@@ -1,9 +1,7 @@
 import { defineTask } from 'nitro/task';
-import { hasModel } from '../utils/classifier';
-import { identifyPending } from '../utils/identification';
+import { runIdentification } from '../utils/identify-soon';
 
 export default defineTask({
   meta: { name: 'identify', description: 'Identifies the detected birds' },
-  // Without a model, the application works without identification.
-  run: async () => ({ result: hasModel() ? await identifyPending() : 0 }),
+  run: async () => ({ result: await runIdentification() }),
 });
