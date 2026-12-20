@@ -71,6 +71,7 @@ const sections = computed<SettingsRow[]>(() => [
   { label: t('settings.shares.title'), icon: 'i-ph-share-network', to: '/settings/shares' },
   { label: t('settings.users.title'), icon: 'i-ph-users', to: '/settings/users' },
   { label: t('settings.storage.title'), icon: 'i-ph-hard-drives', to: '/settings/storage' },
+  { label: t('nav.system'), icon: 'i-ph-pulse', to: '/system' },
   { label: t('settings.about.title'), icon: 'i-ph-info', to: '/settings/about' },
 ]);
 

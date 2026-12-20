@@ -1,7 +1,7 @@
 <template>
   <UDashboardPanel id="system">
     <template #header>
-      <AppNavbar :title="t('nav.system')" />
+      <AppNavbar :title="t('nav.system')" back="/settings" />
     </template>
 
     <template #body>

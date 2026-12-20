@@ -5,6 +5,10 @@ import { expect, test, text } from './support/fixtures';
 test('shows the machines of the installation, and a device as soon as it reports', async ({ page, goto, target }) => {
   await goto('/', { waitUntil: 'hydration' });
   await page
+    .getByRole('link', { name: text('nav.settings') })
+    .first()
+    .click();
+  await page
     .getByRole('link', { name: text('nav.system') })
     .first()
     .click();
