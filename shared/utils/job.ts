@@ -5,6 +5,7 @@ export const JOBS = [
   'backfill',
   'notify',
   'monitor',
+  'camera-view',
   'weather',
   'weather-stations',
   'visit-gap',

@@ -219,7 +219,7 @@
       },
       "health": {
         "label": "System health",
-        "description": "Silent camera, Frigate or MQTT down (administrators)."
+        "description": "Silent or obstructed camera, Frigate or MQTT down (administrators)."
       }
     },
     "seasons": {
@@ -266,6 +266,17 @@
         "title": "Camera “{camera}” is silent",
         "body": "Frigate has received no image from it since {time}: {site} is not being watched.",
         "bodySingle": "Frigate has received no image from it since {time}: nothing is being watched."
+      },
+      "cameraObstructed": {
+        "title": "Camera “{camera}” cannot see well",
+        "body": "Its view of {site} has been blurred or hidden since {time}.",
+        "causes": {
+          "snow": "Probably snow on the lens.",
+          "rain": "Probably raindrops on the lens.",
+          "fog": "Probably fog.",
+          "frost": "Probably frost on the lens.",
+          "condensation": "Probably condensation on the lens."
+        }
       },
       "digest": "{count} update | {count} updates",
       "digestMore": "{count} more | {count} more",
@@ -661,7 +672,13 @@
       "openMeteoOnly": "Open-Meteo only",
       "noStation": "Connect a weather station in Integrations to choose it here.",
       "stationMeasures": "Measures: {fields}.",
-      "stationError": "Last error: {message}"
+      "stationError": "Last error: {message}",
+      "clearView": "Clear view: nothing learned yet | Clear view learned from {count} day | Clear view learned from {count} days",
+      "clearViewUnplaced": "Place the site on the map to be told when the view is blurred or hidden.",
+      "relearn": "Learn the clear view again",
+      "relearnOf": "Learn the clear view of {name} again",
+      "relearnHint": "Oizo learns by itself what a clear view looks like, and updates it every day. Start again after moving or cleaning the camera, or if the view is said to be blurred when it is not. Until a few days have been learned, a blurred view is not reported.",
+      "relearnStarted": "The clear view is being learned again."
     },
     "notifications": {
       "title": "Notifications",
@@ -904,7 +921,15 @@
     "fullscreen": "Fullscreen",
     "liveFailed": "Live view unavailable",
     "liveFailedHint": "Frigate is not responding, or this browser cannot play it.",
-    "silent": "No image received"
+    "silent": "No image received",
+    "obstructed": "View blurred or hidden",
+    "causes": {
+      "snow": "View blurred: snow?",
+      "rain": "View blurred: raindrops?",
+      "fog": "View blurred: fog?",
+      "frost": "View blurred: frost?",
+      "condensation": "View blurred: condensation?"
+    }
   },
   "account": {
     "changePassword": "Change my password",
@@ -1031,6 +1056,7 @@
       "backfill": "Catching up on Frigate’s history",
       "notify": "Notifications",
       "monitor": "Machine measurements",
+      "camera-view": "Clear view of the cameras",
       "weather": "Weather",
       "weather-stations": "Local weather stations",
       "visit-gap": "Automatic gap between visits",

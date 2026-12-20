@@ -120,6 +120,8 @@ export default defineNuxtConfig({
     // Identification queue, emptied every minute.
     scheduledTasks: {
       '* * * * *': ['identify', 'notify', 'media', 'monitor'],
+      // Whether something hides a camera's view.
+      '*/5 * * * *': ['camera-view'],
       '*/15 * * * *': ['weather'],
       // Local weather stations (Netatmo updates its data every 10 minutes).
       '*/10 * * * *': ['weather-stations'],

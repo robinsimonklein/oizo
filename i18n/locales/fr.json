@@ -219,7 +219,7 @@
       },
       "health": {
         "label": "Santé du système",
-        "description": "Caméra silencieuse, Frigate ou MQTT coupé (administrateurs)."
+        "description": "Caméra silencieuse ou obstruée, Frigate ou MQTT coupé (administrateurs)."
       }
     },
     "seasons": {
@@ -266,6 +266,17 @@
         "title": "Caméra « {camera} » muette",
         "body": "Frigate ne reçoit plus ses images depuis {time} : plus rien n’est suivi sur {site}.",
         "bodySingle": "Frigate ne reçoit plus ses images depuis {time} : plus rien n’est suivi."
+      },
+      "cameraObstructed": {
+        "title": "Caméra « {camera} » : vue gênée",
+        "body": "La vue sur {site} est floue ou masquée depuis {time}.",
+        "causes": {
+          "snow": "Probablement de la neige sur l’objectif.",
+          "rain": "Probablement des gouttes de pluie sur l’objectif.",
+          "fog": "Probablement du brouillard.",
+          "frost": "Probablement du givre sur l’objectif.",
+          "condensation": "Probablement de la buée sur l’objectif."
+        }
       },
       "digest": "{count} nouveauté | {count} nouveautés",
       "digestMore": "{count} autre | {count} autres",
@@ -661,7 +672,13 @@
       "openMeteoOnly": "Open-Meteo seul",
       "noStation": "Connectez une station météo dans Intégrations pour la choisir ici.",
       "stationMeasures": "Mesure : {fields}.",
-      "stationError": "Dernière erreur : {message}"
+      "stationError": "Dernière erreur : {message}",
+      "clearView": "Vue nette : rien d’appris pour le moment | Vue nette : apprise sur {count} jour | Vue nette : apprise sur {count} jours",
+      "clearViewUnplaced": "Placez le site sur la carte pour être prévenu quand la vue est floue ou masquée.",
+      "relearn": "Réapprendre la vue nette",
+      "relearnOf": "Réapprendre la vue nette de {name}",
+      "relearnHint": "Oizo apprend seul à quoi ressemble une vue nette, et la met à jour chaque jour. Recommencez après avoir déplacé ou nettoyé la caméra, ou si la vue est dite floue alors qu’elle ne l’est pas. Tant que quelques jours n’ont pas été appris, une vue floue n’est pas signalée.",
+      "relearnStarted": "La vue nette est en cours de réapprentissage."
     },
     "notifications": {
       "title": "Notifications",
@@ -904,7 +921,15 @@
     "fullscreen": "Plein écran",
     "liveFailed": "Direct indisponible",
     "liveFailedHint": "Frigate ne répond pas, ou ce navigateur ne sait pas le lire.",
-    "silent": "Aucune image reçue"
+    "silent": "Aucune image reçue",
+    "obstructed": "Vue floue ou masquée",
+    "causes": {
+      "snow": "Vue floue : neige ?",
+      "rain": "Vue floue : gouttes de pluie ?",
+      "fog": "Vue floue : brouillard ?",
+      "frost": "Vue floue : givre ?",
+      "condensation": "Vue floue : buée ?"
+    }
   },
   "account": {
     "changePassword": "Changer mon mot de passe",
@@ -1031,6 +1056,7 @@
       "backfill": "Rattrapage de l’historique de Frigate",
       "notify": "Notifications",
       "monitor": "Mesures des machines",
+      "camera-view": "Netteté de la vue des caméras",
       "weather": "Météo",
       "weather-stations": "Stations météo locales",
       "visit-gap": "Écart automatique entre les visites",

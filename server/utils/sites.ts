@@ -2,6 +2,7 @@ import { count, eq } from 'drizzle-orm';
 import type { Translate } from '../../shared/utils/locale';
 import type { Site } from '../../shared/utils/site';
 import { cameraTable, siteTable, visitTable } from '../database/schema';
+import { clearDaysKnown } from './camera-view';
 import { useDrizzle } from './drizzle';
 import { translator } from './i18n';
 import { listSiteSpecies } from './site-species';
@@ -13,6 +14,7 @@ export const listSites = async (t: Translate = translator()): Promise<Site[]> =>
   const stations = siteStations(t);
   const sites = await db.query.siteTable.findMany({ orderBy: { id: 'asc' } });
   const cameras = await db.query.cameraTable.findMany({ orderBy: { id: 'asc' } });
+  const clearDays = clearDaysKnown();
   const visits = new Map(
     db
       .select({ siteId: visitTable.siteId, total: count() })
@@ -30,7 +32,9 @@ export const listSites = async (t: Translate = translator()): Promise<Site[]> =>
     longitude,
     speciesFetchedAt: speciesFetchedAt?.toISOString() ?? null,
     allowedSpecies: listSiteSpecies(id).filter(item => item.allowed).length,
-    cameras: cameras.filter(camera => camera.siteId === id).map(({ id, frigateName }) => ({ id, frigateName })),
+    cameras: cameras
+      .filter(camera => camera.siteId === id)
+      .map(({ id, frigateName }) => ({ id, frigateName, clearDays: clearDays.get(id) ?? 0 })),
     visits: visits.get(id) ?? 0,
     weatherStation: stations.get(id) ?? null,
   }));

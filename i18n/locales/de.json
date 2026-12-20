@@ -219,7 +219,7 @@
       },
       "health": {
         "label": "Systemzustand",
-        "description": "Stumme Kamera, Frigate oder MQTT ausgefallen (Administratoren)."
+        "description": "Stumme oder verdeckte Kamera, Frigate oder MQTT ausgefallen (Administratoren)."
       }
     },
     "seasons": {
@@ -266,6 +266,17 @@
         "title": "Kamera „{camera}“ stumm",
         "body": "Seit {time} empfängt Frigate keine Bilder mehr von ihr: {site} wird nicht mehr beobachtet.",
         "bodySingle": "Seit {time} empfängt Frigate keine Bilder mehr von ihr: Nichts wird mehr beobachtet."
+      },
+      "cameraObstructed": {
+        "title": "Kamera „{camera}“: Sicht beeinträchtigt",
+        "body": "Die Sicht auf {site} ist seit {time} unscharf oder verdeckt.",
+        "causes": {
+          "snow": "Wahrscheinlich Schnee auf dem Objektiv.",
+          "rain": "Wahrscheinlich Regentropfen auf dem Objektiv.",
+          "fog": "Wahrscheinlich Nebel.",
+          "frost": "Wahrscheinlich Frost auf dem Objektiv.",
+          "condensation": "Wahrscheinlich Kondenswasser auf dem Objektiv."
+        }
       },
       "digest": "{count} Neuigkeit | {count} Neuigkeiten",
       "digestMore": "{count} weitere | {count} weitere",
@@ -661,7 +672,13 @@
       "openMeteoOnly": "Nur Open-Meteo",
       "noStation": "Verbinde unter Integrationen eine Wetterstation, um sie hier auszuwählen.",
       "stationMeasures": "Misst: {fields}.",
-      "stationError": "Letzter Fehler: {message}"
+      "stationError": "Letzter Fehler: {message}",
+      "clearView": "Klare Sicht: noch nichts gelernt | Klare Sicht aus {count} Tag gelernt | Klare Sicht aus {count} Tagen gelernt",
+      "clearViewUnplaced": "Platziere den Standort auf der Karte, um bei unscharfer oder verdeckter Sicht benachrichtigt zu werden.",
+      "relearn": "Klare Sicht neu lernen",
+      "relearnOf": "Klare Sicht von {name} neu lernen",
+      "relearnHint": "Oizo lernt von selbst, wie eine klare Sicht aussieht, und aktualisiert sie täglich. Beginne neu, nachdem du die Kamera bewegt oder gereinigt hast, oder wenn die Sicht fälschlich als unscharf gemeldet wird. Bis einige Tage gelernt sind, wird eine unscharfe Sicht nicht gemeldet.",
+      "relearnStarted": "Die klare Sicht wird neu gelernt."
     },
     "notifications": {
       "title": "Benachrichtigungen",
@@ -904,7 +921,15 @@
     "fullscreen": "Vollbild",
     "liveFailed": "Live-Ansicht nicht verfügbar",
     "liveFailedHint": "Frigate antwortet nicht, oder dieser Browser kann sie nicht abspielen.",
-    "silent": "Kein Bild empfangen"
+    "silent": "Kein Bild empfangen",
+    "obstructed": "Sicht unscharf oder verdeckt",
+    "causes": {
+      "snow": "Unscharfe Sicht: Schnee?",
+      "rain": "Unscharfe Sicht: Regentropfen?",
+      "fog": "Unscharfe Sicht: Nebel?",
+      "frost": "Unscharfe Sicht: Frost?",
+      "condensation": "Unscharfe Sicht: Kondenswasser?"
+    }
   },
   "account": {
     "changePassword": "Mein Passwort ändern",
@@ -1031,6 +1056,7 @@
       "backfill": "Nachholen des Frigate-Verlaufs",
       "notify": "Benachrichtigungen",
       "monitor": "Messwerte der Geräte",
+      "camera-view": "Klare Sicht der Kameras",
       "weather": "Wetter",
       "weather-stations": "Lokale Wetterstationen",
       "visit-gap": "Automatischer Abstand zwischen Besuchen",

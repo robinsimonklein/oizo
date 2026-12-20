@@ -1,6 +1,7 @@
 import species from '../server/database/species.json';
 import {
   cameraTable,
+  cameraViewTable,
   deviceTable,
   detectionTable,
   siteSpeciesTable,
@@ -71,6 +72,7 @@ export const emptyDatabase = () => {
     detectionTable,
     visitSpeciesTable,
     visitTable,
+    cameraViewTable,
     cameraTable,
     siteTable,
     speciesTable,
