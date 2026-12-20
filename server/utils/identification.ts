@@ -5,6 +5,7 @@ import { classifyBird } from './classifier';
 import { detectionFrame, fetchBirdImage, type Frame } from './crop';
 import { useDrizzle } from './drizzle';
 import { detectionChanged } from './events';
+import { siteHistory } from './local-history';
 import { getSettings } from './settings';
 import { allowedSpecies } from './site-species';
 import { seedSpecies, subLabelName } from './species';
@@ -30,9 +31,14 @@ const MIN_ALTERNATIVE_SCORE = 0.03;
 
 /**
  * Identifies one detection on its own bird's crop, and writes the species as a sub-label in Frigate. `offline` when
- * Frigate cannot be reached, `gone` when it no longer has the images.
+ * Frigate cannot be reached, `gone` when it no longer has the images. `historyOf` gives what a site's visits taught.
  */
-const recognize = async (frigateUrl: string, detection: Detection, minSpeciesScore: number): Promise<Outcome> => {
+const recognize = async (
+  frigateUrl: string,
+  detection: Detection,
+  historyOf: (_siteId: number) => ReturnType<typeof siteHistory>,
+): Promise<Outcome> => {
+  const { minSpeciesScore, sureSpeciesScore } = getSettings();
   const db = useDrizzle();
   // Each bird is identified on its own box: with several birds on the same image, each gets its species.
   const frame = await detectionFrame(frigateUrl, detection);
@@ -63,10 +69,21 @@ const recognize = async (frigateUrl: string, detection: Detection, minSpeciesSco
     const { species, score } = best!;
     if (species === null || score < minSpeciesScore) return { status: 'done', alternatives, frame };
 
-    const match = known(species);
-    if (!match) throw new Error(`Species missing from the reference: ${species}`);
-    await writeSubLabel(frigateUrl, detection.id, subLabelName(match), score);
-    return { status: 'done', match: { speciesId: match.id, score }, alternatives, frame };
+    const seen = known(species);
+    if (!seen) throw new Error(`Species missing from the reference: ${species}`);
+    // When the model hesitates, what the site already knows says which of its candidates to suggest. The score stays the
+    // model's own: the bird is to review all the same.
+    const hesitates = score < sureSpeciesScore && alternatives.length > 1;
+    const match = (hesitates && camera && historyOf(camera.siteId).rank(alternatives)[0]) || {
+      speciesId: seen.id,
+      score,
+    };
+    const named =
+      match.speciesId === seen.id
+        ? seen
+        : db.select().from(speciesTable).where(eq(speciesTable.id, match.speciesId)).get()!;
+    await writeSubLabel(frigateUrl, detection.id, subLabelName(named), match.score);
+    return { status: 'done', match, alternatives, frame };
   } catch (error) {
     return { status: 'failed', error };
   }
@@ -109,7 +126,7 @@ export const identificationQueue = () =>
   useDrizzle().select({ total: count() }).from(detectionTable).where(waitingForIdentification).get()?.total ?? 0;
 
 export const identifyPending = async () => {
-  const { frigateUrl, minSpeciesScore } = getSettings();
+  const { frigateUrl } = getSettings();
   if (!frigateUrl) return 0;
 
   const db = useDrizzle();
@@ -123,6 +140,14 @@ export const identifyPending = async () => {
     .limit(BATCH)
     .all();
 
+  // Read once per run, and only for the sites where the model hesitates.
+  const histories = new Map<number, ReturnType<typeof siteHistory>>();
+  const historyOf = (siteId: number) => {
+    const history = histories.get(siteId) ?? siteHistory(siteId);
+    histories.set(siteId, history);
+    return history;
+  };
+
   let done = 0;
   for (const detection of pending) {
     const fail = (error: unknown) => {
@@ -135,7 +160,7 @@ export const identifyPending = async () => {
       detectionChanged(detection.id);
     };
 
-    const outcome = await recognize(frigateUrl, detection, minSpeciesScore);
+    const outcome = await recognize(frigateUrl, detection, historyOf);
     // Frigate unreachable: we will resume on the next run, without counting an attempt.
     if (outcome.status === 'offline') break;
     if (outcome.status === 'failed') {

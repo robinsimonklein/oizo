@@ -286,6 +286,60 @@ describe('identification', () => {
     });
   });
 
+  describe('when the model hesitates', () => {
+    const hesitate = (first: number, second: number) =>
+      vi.mocked(classifyBird).mockResolvedValueOnce([
+        { species: englishOf('Geai des chênes'), score: first },
+        { species: englishOf('Pie bavarde'), score: second },
+      ]);
+
+    // Ten visits of magpies and one of a robin, the model being sure, each in its own visit.
+    const pastVisits = async () => {
+      for (let i = 0; i < 11; i++) {
+        ingestDetection(detection(`past-${i}`, i * 1000, i * 1000 + 10));
+        predict(`past-${i}`, i === 10 ? 'Rougegorge familier' : 'Pie bavarde', 0.9);
+      }
+      await identifyPending();
+      subLabels.length = 0;
+    };
+
+    it('suggests the species the site knows, to review with the score of the model', async () => {
+      await pastVisits();
+      ingestDetection(detection('a', 20_000, 20_010));
+      hesitate(0.45, 0.35);
+      await identifyPending();
+
+      expect((await visits()).at(-1)).toMatchObject({ species: ['Pie bavarde'] });
+      const bird = stored().find(item => item.id === 'a')!;
+      expect(bird.speciesScore).toBe(0.35);
+      // What the model saw is kept as it said it.
+      expect(bird.alternatives!.map(item => item.score)).toEqual([0.45, 0.35]);
+      expect(subLabels[0]!.body).toEqual({ subLabel: 'Eurasian magpie', subLabelScore: 0.35 });
+    });
+
+    it('does not replace a new species the model is sure of', async () => {
+      await pastVisits();
+      ingestDetection(detection('a', 20_000, 20_010));
+      hesitate(0.7, 0.29);
+      await identifyPending();
+
+      expect((await visits()).at(-1)).toMatchObject({ species: ['Geai des chênes'] });
+    });
+
+    it('does not count an unconfirmed suggestion as a sighting', async () => {
+      for (let i = 0; i < 10; i++) {
+        ingestDetection(detection(`past-${i}`, i * 1000, i * 1000 + 10));
+        predict(`past-${i}`, i === 9 ? 'Rougegorge familier' : 'Pie bavarde', 0.6);
+      }
+      await identifyPending();
+      ingestDetection(detection('a', 20_000, 20_010));
+      hesitate(0.45, 0.35);
+      await identifyPending();
+
+      expect((await visits()).at(-1)).toMatchObject({ species: ['Geai des chênes'] });
+    });
+  });
+
   it('ignore la classe « Unknown » du modèle', async () => {
     ingestDetection(detection('a', 0, 10));
     predictions.set('a', { species: null, score: 0.99 });
