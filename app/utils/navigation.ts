@@ -4,7 +4,6 @@ export const NAV_ITEMS: { key: string; icon: string; activeIcon: string; to: str
   { key: 'visits', icon: 'i-ph-list-bullets', activeIcon: 'i-ph-list-bullets-fill', to: '/visits' },
   { key: 'species', icon: 'i-ph-bird', activeIcon: 'i-ph-bird-fill', to: '/species' },
   { key: 'stats', icon: 'i-ph-chart-bar', activeIcon: 'i-ph-chart-bar-fill', to: '/stats' },
-  { key: 'system', icon: 'i-ph-pulse', activeIcon: 'i-ph-pulse-fill', to: '/system', admin: true },
   { key: 'settings', icon: 'i-ph-gear', activeIcon: 'i-ph-gear-fill', to: '/settings' },
 ];
 
