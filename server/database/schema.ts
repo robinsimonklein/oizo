@@ -22,6 +22,8 @@ export const userTable = snakeCase.table('user', {
   locale: text(),
   createdAt: integer({ mode: 'timestamp_ms' }).notNull(),
   updatedAt: integer({ mode: 'timestamp_ms' }).notNull(),
+  // When the account went through its first screen (`/onboarding`), declared like `locale`. Empty: to be shown.
+  onboardedAt: integer({ mode: 'timestamp_ms' }),
 });
 
 export const sessionTable = snakeCase.table(

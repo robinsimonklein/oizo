@@ -1,4 +1,4 @@
-import { and, desc, eq, gte, isNotNull, isNull, lt, lte, ne, or } from 'drizzle-orm';
+import { and, desc, eq, gte, inArray, isNotNull, isNull, lt, lte, ne, or } from 'drizzle-orm';
 import {
   BACK_AFTER_DAYS,
   RARE_OCCURRENCES,
@@ -70,7 +70,7 @@ const absenceText = (t: ReturnType<typeof translator>, milliseconds: number) => 
 };
 
 /** The crop of the visit's best detection of a species, for the notification's photo. */
-const photoOf = (visitId: number, speciesId: number) => {
+export const photoOf = (visitId: number, speciesId: number) => {
   const detection = useDrizzle()
     .select({ id: detectionTable.id })
     .from(detectionTable)
@@ -86,6 +86,18 @@ const photoOf = (visitId: number, speciesId: number) => {
     .limit(1)
     .get();
   return detection ? `/api/detections/${encodeURIComponent(detection.id)}/crop.jpg?w=640` : undefined;
+};
+
+/** The same, of the visit's most certain bird, whatever its species. */
+const bestPhotoOf = (visitId: number) => {
+  const best = useDrizzle()
+    .select({ id: visitSpeciesTable.speciesId })
+    .from(visitSpeciesTable)
+    .where(eq(visitSpeciesTable.visitId, visitId))
+    .orderBy(desc(visitSpeciesTable.score))
+    .limit(1)
+    .get();
+  return best && photoOf(visitId, best.id);
 };
 
 /** A species kept to judge novelty: the model is sure of it, or someone set it by hand. */
@@ -245,6 +257,83 @@ export const visitDrafts = (now: Date): NotificationDraft[] => {
     }
   }
   return drafts;
+};
+
+/** Older visits are not announced one by one, unlike a rare event: the news would be stale. */
+const VISIT_LOOKBACK = 30 * 60 * 1000;
+/** Species named in a message about several visits; the others are counted. */
+const VISIT_NAMED = 4;
+
+const visitKey = (id: number) => `visit:${id}`;
+
+/** The names of a visit's species the model is sure of, or set by hand. */
+const namesOf = (visitIds: number[]) => {
+  const rows = useDrizzle()
+    .select({ species: speciesTable, visitId: visitSpeciesTable.visitId })
+    .from(visitSpeciesTable)
+    .innerJoin(speciesTable, eq(visitSpeciesTable.speciesId, speciesTable.id))
+    .where(and(inArray(visitSpeciesTable.visitId, visitIds), trusted(getSettings().sureSpeciesScore)))
+    .all();
+  // The species of the most visits first.
+  const bySpecies = [...Map.groupBy(rows, row => row.species.id).values()].sort((a, b) => b.length - a.length);
+  return (locale: Locale) => {
+    const t = translator(locale);
+    const names = bySpecies.slice(0, VISIT_NAMED).map(([row]) => speciesName(row!.species, locale));
+    const others = bySpecies.length - names.length;
+    if (others) names.push(t('notifications.messages.visit.others', { count: others }));
+    if (!names.length) return t('notifications.messages.visit.unknown');
+    return new Intl.ListFormat(locale, { type: 'conjunction' }).format(names);
+  };
+};
+
+/** Every recent, settled visit, for the accounts that want them all. */
+export const everyVisitDrafts = (now: Date): NotificationDraft[] => {
+  const settled = now.getTime() - (getSettings().visitGapSeconds + 30) * 1000;
+  const visits = useDrizzle()
+    .select({ visit: visitTable, site: siteTable })
+    .from(visitTable)
+    .innerJoin(siteTable, eq(visitTable.siteId, siteTable.id))
+    .where(and(lte(visitTable.endedAt, new Date(settled)), gte(visitTable.endedAt, new Date(settled - VISIT_LOOKBACK))))
+    .orderBy(visitTable.startedAt)
+    .all();
+  const single = isSingleSite();
+
+  return visits.map(({ visit, site }) => ({
+    type: 'visit',
+    key: visitKey(visit.id),
+    url: `/visits/${visit.id}`,
+    image: bestPhotoOf(visit.id),
+    render: (locale, timeZone) => ({
+      title: namesOf([visit.id])(locale),
+      body: translator(locale)(siteVariant('notifications.messages.visit.body', single), {
+        site: site.name,
+        time: clock(visit.startedAt, locale, timeZone),
+      }),
+    }),
+  }));
+};
+
+/**
+ * One text for several visits that wait together, from the keys of their notifications. Null when none is left: they
+ * were merged or removed meanwhile.
+ */
+export const groupedVisitsText = (keys: string[], locale: Locale, timeZone?: string): NotificationText | null => {
+  const ids = keys.map(key => Number(key.split(':')[1]));
+  const visits = useDrizzle()
+    .select({ id: visitTable.id, startedAt: visitTable.startedAt })
+    .from(visitTable)
+    .where(inArray(visitTable.id, ids))
+    .orderBy(visitTable.startedAt)
+    .all();
+  if (!visits.length) return null;
+  const t = translator(locale);
+  return {
+    title: t('summary.visits', { count: visits.length }),
+    body: t('notifications.messages.visit.grouped', {
+      species: namesOf(visits.map(visit => visit.id))(locale),
+      time: clock(visits[0]!.startedAt, locale, timeZone),
+    }),
+  };
 };
 
 /** Species named in the reminder of visits to review; the others are counted. */

@@ -1,4 +1,4 @@
-import { and, eq, gte, inArray, isNull, lt } from 'drizzle-orm';
+import { and, eq, gt, gte, inArray, isNull, lt, ne } from 'drizzle-orm';
 import { ADMIN_ROLE } from '../../shared/utils/account';
 import { DEFAULT_LOCALE, isLocale } from '../../shared/utils/locale';
 import {
@@ -9,12 +9,20 @@ import {
   MAX_INDIVIDUAL,
   type NotificationPreference,
   type NotificationType,
+  VISIT_GROUP_MINUTES,
 } from '../../shared/utils/notification';
 import { notificationPreferenceTable, notificationTable, pushSubscriptionTable, userTable } from '../database/schema';
 import { useDrizzle } from './drizzle';
 import { translator } from './i18n';
-import { reviewDraft, visitDrafts, type NotificationDraft } from './notification-rules';
-import { sendPush } from './push';
+import { eveningSummaryDraft } from './evening-summary';
+import {
+  everyVisitDrafts,
+  groupedVisitsText,
+  reviewDraft,
+  visitDrafts,
+  type NotificationDraft,
+} from './notification-rules';
+import { sendPush, type PushMessage } from './push';
 import { isFrigateReadOnly } from './settings';
 import { checkHealth } from './notification-health';
 
@@ -44,9 +52,15 @@ export const preferenceOf = (userId: string): NotificationPreference => {
       };
 };
 
-/** Puts notifications in the queue of the accounts concerned: subscribed to Web Push, having chosen this type. */
-export const enqueue = (drafts: NotificationDraft[], now: Date) => {
-  if (!drafts.length) return 0;
+/**
+ * Puts notifications in the queue of the accounts concerned: subscribed to Web Push, having chosen this type.
+ * `personal` adds the ones that depend on the account's own settings.
+ */
+export const enqueue = (
+  drafts: NotificationDraft[],
+  now: Date,
+  personal: (_preference: NotificationPreference) => NotificationDraft[] = () => [],
+) => {
   const db = useDrizzle();
   const subscribed = new Set(
     db
@@ -64,10 +78,13 @@ export const enqueue = (drafts: NotificationDraft[], now: Date) => {
 
   let created = 0;
   for (const user of users) {
-    const { types, timezone } = preferenceOf(user.id);
-    for (const draft of drafts) {
+    const preference = preferenceOf(user.id);
+    const { types, timezone } = preference;
+    for (const draft of [...drafts, ...personal(preference)]) {
       if (!types.includes(draft.type)) continue;
       if (draft.type === 'health' && user.role !== ADMIN_ROLE) continue;
+      // A visit already announced for what makes it special is not announced again as a mere visit.
+      if (draft.type === 'visit' && isAnnounced(user.id, draft.url)) continue;
       // The unique key avoids sending again an event already announced to this account.
       const { title, body } = draft.render(isLocale(user.locale) ? user.locale : DEFAULT_LOCALE, timezone);
       const result = db
@@ -90,7 +107,36 @@ export const enqueue = (drafts: NotificationDraft[], now: Date) => {
   return created;
 };
 
-/** Sends what is waiting, account by account: during quiet hours only health goes through, beyond three messages only one goes out. */
+/** True when the account was told about this page by something else than a visit's own notification. */
+const isAnnounced = (userId: string, url: string) =>
+  !!useDrizzle()
+    .select({ id: notificationTable.id })
+    .from(notificationTable)
+    .where(
+      and(eq(notificationTable.userId, userId), eq(notificationTable.url, url), ne(notificationTable.type, 'visit')),
+    )
+    .limit(1)
+    .get();
+
+/** True when the account was told about visits a moment ago: the next ones wait, to be grouped. */
+const isVisitHeld = (userId: string, now: Date) =>
+  !!useDrizzle()
+    .select({ id: notificationTable.id })
+    .from(notificationTable)
+    .where(
+      and(
+        eq(notificationTable.userId, userId),
+        eq(notificationTable.type, 'visit'),
+        gt(notificationTable.sentAt, new Date(now.getTime() - VISIT_GROUP_MINUTES * 60 * 1000)),
+      ),
+    )
+    .limit(1)
+    .get();
+
+/**
+ * Sends what is waiting, account by account: during quiet hours only health goes through, visits close together make
+ * one message, and beyond three messages only one goes out.
+ */
 export const dispatchPending = async (now: Date) => {
   // Read-only Frigate: nothing is sent.
   if (isFrigateReadOnly()) return 0;
@@ -107,7 +153,8 @@ export const dispatchPending = async (now: Date) => {
 
   // Accounts are served side by side: a slow device of one account does not hold back the others.
   const dispatchUser = async (userId: string, rows: typeof pending) => {
-    const quiet = isQuiet(now, preferenceOf(userId));
+    const preference = preferenceOf(userId);
+    const quiet = isQuiet(now, preference);
     const due = quiet ? rows.filter(row => row.type === 'health') : rows;
     if (!due.length) return;
 
@@ -119,38 +166,54 @@ export const dispatchPending = async (now: Date) => {
     const language = isLocale(locale) ? locale : DEFAULT_LOCALE;
     const t = translator(language);
 
-    let ids: number[] = [];
-    if (due.length > MAX_INDIVIDUAL) {
-      // The titles are mostly species names: the body lists the first ones and counts the rest.
-      const titles = due.slice(0, DIGEST_NAMED).map(row => row.title);
-      if (due.length > DIGEST_NAMED) {
-        titles.push(t('notifications.messages.digestMore', { count: due.length - DIGEST_NAMED }));
+    // A message to send, and the notifications it stands for.
+    type Parcel = { ids: number[]; message: PushMessage };
+    const parcelOf = (row: (typeof due)[number]): Parcel => ({
+      ids: [row.id],
+      message: {
+        title: row.title,
+        body: row.body,
+        url: row.url,
+        tag: row.key,
+        ...(row.image ? { image: row.image } : {}),
+      },
+    });
+
+    const ids: number[] = [];
+    const parcels = due.filter(row => row.type !== 'visit').map(parcelOf);
+    const visits = due.filter(row => row.type === 'visit');
+    if (visits.length && !isVisitHeld(userId, now)) {
+      const last = visits.at(-1)!;
+      const text = groupedVisitsText(
+        visits.map(row => row.key),
+        language,
+        preference.timezone,
+      );
+      if (!text) {
+        // Every visit is gone since: nothing left to say.
+        ids.push(...visits.map(row => row.id));
+      } else if (visits.length === 1) {
+        parcels.push(parcelOf(last));
+      } else {
+        const { message } = parcelOf(last);
+        parcels.push({ ids: visits.map(row => row.id), message: { ...message, ...text, url: '/visits' } });
       }
+    }
+
+    if (parcels.length > MAX_INDIVIDUAL) {
+      // The titles are mostly species names: the body lists the first ones and counts the rest.
+      const titles = parcels.slice(0, DIGEST_NAMED).map(({ message }) => message.title);
+      titles.push(t('notifications.messages.digestMore', { count: parcels.length - DIGEST_NAMED }));
       const body = new Intl.ListFormat(language, { type: 'conjunction' }).format(titles);
-      if (
-        await sendPush(userId, {
-          title: t('notifications.messages.digest', { count: due.length }),
-          body,
-          url: '/',
-          tag: 'digest',
-        })
-      ) {
-        ids = due.map(row => row.id);
+      const title = t('notifications.messages.digest', { count: parcels.length });
+      if (await sendPush(userId, { title, body, url: '/', tag: 'digest' })) {
+        ids.push(...parcels.flatMap(parcel => parcel.ids));
       }
     } else {
       const results = await Promise.all(
-        due.map(async row => ({
-          id: row.id,
-          ok: await sendPush(userId, {
-            title: row.title,
-            body: row.body,
-            url: row.url,
-            tag: row.key,
-            ...(row.image ? { image: row.image } : {}),
-          }),
-        })),
+        parcels.map(async parcel => ((await sendPush(userId, parcel.message)) ? parcel.ids : [])),
       );
-      ids = results.filter(result => result.ok).map(result => result.id);
+      ids.push(...results.flat());
     }
 
     if (ids.length) {
@@ -171,8 +234,14 @@ export const runNotifications = async (now = new Date()) => {
     ...visitDrafts(now),
     ...[await reviewDraft(now)].filter(draft => draft !== null),
     ...(await checkHealth(now)),
+    // Last: a visit announced above is not announced twice.
+    ...everyVisitDrafts(now),
   ];
-  enqueue(drafts, now);
+  enqueue(drafts, now, preference => {
+    if (!preference.types.includes('evening_summary')) return [];
+    const summary = eveningSummaryDraft(now, preference);
+    return summary ? [summary] : [];
+  });
   const sent = await dispatchPending(now);
   useDrizzle()
     .delete(notificationTable)

@@ -9,11 +9,11 @@
         <section class="space-y-3">
           <h2 class="text-highlighted font-medium">{{ t('settings.notifications.thisDevice') }}</h2>
           <UAlert
-            v-if="!push.supported.value"
+            v-if="push.ready.value && !push.supported.value"
             color="neutral"
             variant="subtle"
             :title="t('settings.notifications.unavailable')"
-            :description="t('settings.notifications.unavailableHint')"
+            :description="unavailableHint"
           />
           <UAlert
             v-else-if="push.permission.value === 'denied'"
@@ -54,15 +54,7 @@
         <UForm v-else-if="state" :state="state" class="space-y-6" @submit="save">
           <section class="space-y-3">
             <h2 class="text-highlighted font-medium">{{ t('settings.notifications.whatToReceive') }}</h2>
-            <ul class="divide-default border-default divide-y rounded-lg border">
-              <li v-for="type in types" :key="type" class="flex items-center gap-3 px-4 py-3">
-                <div class="grow">
-                  <p class="text-highlighted text-sm">{{ t(`notifications.types.${type}.label`) }}</p>
-                  <p class="text-muted text-xs">{{ t(`notifications.types.${type}.description`) }}</p>
-                </div>
-                <USwitch :model-value="state.types.includes(type)" @update:model-value="toggle(type, $event)" />
-              </li>
-            </ul>
+            <NotificationTypeList :types="types" :selected="state.types" @toggle="toggle" />
           </section>
 
           <section class="space-y-3">
@@ -101,7 +93,7 @@
 </template>
 
 <script setup lang="ts">
-import { NOTIFICATION_TYPES, type NotificationPreference, type NotificationType } from '~~/shared/utils/notification';
+import { NOTIFICATION_TYPES } from '~~/shared/utils/notification';
 
 const t = useTranslate();
 useHead({ title: () => `${t('settings.notifications.title')} · Oizo` });
@@ -114,15 +106,14 @@ const saveContact = () => saveSettings({ pushContact: contact.value });
 const toast = useToast();
 const push = usePush();
 const { isAdmin } = useUserSession();
-
-const { data: preference, error } = useFetch<NotificationPreference>('/api/notifications/preferences', {
-  key: 'notification-preferences',
+const unavailableHint = computed(() => {
+  if (push.insecure.value) return t('onboarding.insecureHint');
+  return t(push.needsInstall.value ? 'settings.notifications.unavailableHint' : 'onboarding.unsupportedHint');
 });
 
-const types = computed(() => NOTIFICATION_TYPES.filter(type => type !== 'health' || isAdmin.value));
+const { state, error, toggle, save: savePreferences } = useNotificationPreferences();
 
-const state = ref<NotificationPreference>();
-watch(preference, value => value && (state.value = { ...value, types: [...value.types] }), { immediate: true });
+const types = computed(() => NOTIFICATION_TYPES.filter(type => type !== 'health' || isAdmin.value));
 
 const toTime = (minutes: number) =>
   `${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`;
@@ -138,12 +129,6 @@ const quietEnd = computed({
   get: () => toTime(state.value?.quietEnd ?? 0),
   set: value => state.value && (state.value.quietEnd = toMinutes(value)),
 });
-
-const toggle = (type: NotificationType, on: boolean | 'indeterminate') => {
-  if (!state.value) return;
-  const others = state.value.types.filter(item => item !== type);
-  state.value.types = on === true ? [...others, type] : others;
-};
 
 const activate = async () => {
   try {
@@ -166,13 +151,8 @@ const test = async () => {
 };
 
 const save = async () => {
-  if (!state.value) return;
   try {
-    // The browser's time zone is used to place the quiet hours.
-    await $fetch('/api/notifications/preferences', {
-      method: 'PUT',
-      body: { ...state.value, timezone: Intl.DateTimeFormat().resolvedOptions().timeZone },
-    });
+    await savePreferences();
     toast.add({ title: t('settings.saved'), color: 'success' });
   } catch {
     toast.add({ title: t('settings.rejected'), color: 'error' });

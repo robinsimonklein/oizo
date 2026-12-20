@@ -189,6 +189,14 @@
   },
   "notifications": {
     "types": {
+      "evening_summary": {
+        "label": "Résumé du soir",
+        "description": "Les visites de la journée, environ une heure après le coucher du soleil."
+      },
+      "visit": {
+        "label": "Chaque visite",
+        "description": "Pour les curieux : chaque visite une fois terminée, un message toutes les 10 minutes au plus."
+      },
       "new_species": {
         "label": "Nouvelle espèce",
         "description": "Une espèce jamais vue sur le site."
@@ -264,6 +272,17 @@
       "test": {
         "title": "Notifications activées",
         "body": "Les visites qui comptent s’afficheront ici."
+      },
+      "visit": {
+        "body": "Visite sur {site} à {time}.",
+        "bodySingle": "Visite à {time}.",
+        "grouped": "{species}. La première à {time}.",
+        "unknown": "Oiseau non identifié",
+        "others": "{count} autre espèce | {count} autres espèces"
+      },
+      "eveningSummary": {
+        "body": "Aujourd’hui : {visits}, {species}.",
+        "peak": "Le plus de passage entre {from} et {to}."
       }
     },
     "durations": {
@@ -439,6 +458,18 @@
     "noModel": "Sans modèle, les visites sont enregistrées sans espèce ; elles seront identifiées une fois le modèle installé.",
     "skip": "Passer",
     "finish": "Terminer"
+  },
+  "onboarding": {
+    "pageTitle": "Notifications",
+    "title": "Des nouvelles des oiseaux ?",
+    "description": "Oizo peut vous dire ce qui se passe au jardin, même quand l’application est fermée.",
+    "installTitle": "Ajoutez Oizo à l’écran d’accueil",
+    "installHint": "Sur iPhone et iPad, les notifications ne marchent que dans l’application installée : touchez Partager, puis Sur l’écran d’accueil, et ouvrez Oizo depuis son icône. Vous y retrouverez cet écran.",
+    "insecureHint": "Les navigateurs ne les autorisent qu’en https. Ouvrez Oizo à son adresse https pour les activer.",
+    "unsupportedHint": "Ce navigateur ne les prend pas en charge. Vous pourrez les activer depuis un autre appareil.",
+    "deniedHint": "Autorisez-les pour Oizo dans les réglages de l’appareil ou du navigateur, puis activez-les dans Réglages, Notifications.",
+    "later": "Plus tard",
+    "settingsHint": "Oizo vous préviendra aussi des nouvelles espèces et des visiteurs rares. Tout se modifie dans Réglages, Notifications."
   },
   "sites": {
     "all": "Tous les sites",

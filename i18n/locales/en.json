@@ -189,6 +189,14 @@
   },
   "notifications": {
     "types": {
+      "evening_summary": {
+        "label": "Evening summary",
+        "description": "The day’s visits, about an hour after sunset."
+      },
+      "visit": {
+        "label": "Every visit",
+        "description": "For the curious: each visit once it is over, one message every 10 minutes at most."
+      },
       "new_species": {
         "label": "New species",
         "description": "A species never seen at the site."
@@ -264,6 +272,17 @@
       "test": {
         "title": "Notifications on",
         "body": "Visits that matter will show up here."
+      },
+      "visit": {
+        "body": "Visit at {site} at {time}.",
+        "bodySingle": "Visit at {time}.",
+        "grouped": "{species}. First one at {time}.",
+        "unknown": "Unidentified bird",
+        "others": "{count} other species | {count} other species"
+      },
+      "eveningSummary": {
+        "body": "Today: {visits}, {species}.",
+        "peak": "Busiest between {from} and {to}."
       }
     },
     "durations": {
@@ -439,6 +458,18 @@
     "noModel": "Without a model, visits are recorded without a species; they will be identified once the model is installed.",
     "skip": "Skip",
     "finish": "Finish"
+  },
+  "onboarding": {
+    "pageTitle": "Notifications",
+    "title": "News from the birds?",
+    "description": "Oizo can let you know what happens in the garden, even when it is closed.",
+    "installTitle": "Add Oizo to the home screen",
+    "installHint": "On iPhone and iPad, notifications only work in the installed application: tap Share, then Add to Home Screen, and open Oizo from its icon. This screen will be waiting for you there.",
+    "insecureHint": "Browsers only allow them over https. Open Oizo at its https address to enable them.",
+    "unsupportedHint": "This browser does not support them. You can enable them from another device.",
+    "deniedHint": "Allow them for Oizo in the device or browser settings, then enable them in Settings, Notifications.",
+    "later": "Not now",
+    "settingsHint": "You will also hear about new species and rare visitors. Everything can be changed in Settings, Notifications."
   },
   "sites": {
     "all": "All sites",

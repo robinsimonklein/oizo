@@ -38,7 +38,7 @@ actually enjoy. Self-hosted, private, one Docker container.
   by species, the hours of each species, newcomers, peak headcount, and how rain and temperature change things.
 - 📍 **Several sites.** A feeder, a nest box… each Frigate camera belongs to a site.
 - 🔴 **Live view and notifications.** Watch the camera live, and get push notifications (PWA) for a new species, a
-  rare visitor or the first of the season.
+  rare visitor, the first of the season, every visit if you are curious, and a summary of the day after sunset.
 - 🩺 **Keep an eye on the machines.** Processor, memory, storage and temperature of the server, of Frigate's machine
   and of the device holding the camera, as live charts with a week of history
   ([how to add a device](examples/device-agent/README.md)).

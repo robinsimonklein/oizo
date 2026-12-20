@@ -1,19 +1,34 @@
 import { z } from 'zod';
 
 /** What can trigger a notification. */
-export const NOTIFICATION_TYPES = ['new_species', 'season_first', 'back', 'rare', 'to_review', 'health'] as const;
+export const NOTIFICATION_TYPES = [
+  'evening_summary',
+  'visit',
+  'new_species',
+  'season_first',
+  'back',
+  'rare',
+  'to_review',
+  'health',
+] as const;
 export type NotificationType = (typeof NOTIFICATION_TYPES)[number];
 
 // The label and description of each type are `notifications.types.<type>.label` and `.description`.
 
-/** Types received as long as the account has chosen nothing. */
-export const DEFAULT_TYPES: NotificationType[] = ['new_species', 'season_first', 'back', 'rare', 'to_review', 'health'];
+/** Types received as long as the account has chosen nothing: all but every single visit, for the curious only. */
+export const DEFAULT_TYPES: NotificationType[] = NOTIFICATION_TYPES.filter(type => type !== 'visit');
 /** Default quiet hours: 10 pm to 7 am. */
 export const DEFAULT_QUIET_START = 22 * 60;
 export const DEFAULT_QUIET_END = 7 * 60;
 
 /** Beyond this, pending notifications go out as a single message. */
 export const MAX_INDIVIDUAL = 3;
+/** Visits are announced at most once in this many minutes: those that come closer together are grouped. */
+export const VISIT_GROUP_MINUTES = 10;
+/** The evening summary comes this many minutes after sunset. */
+export const SUMMARY_AFTER_SUNSET = 60;
+/** Without a sunset (no site placed, polar day or night), it comes at 8 pm, in minutes since midnight. */
+export const SUMMARY_WITHOUT_SUNSET = 20 * 60;
 /** Visits to review from which a reminder is sent. */
 export const REVIEW_REMINDER_THRESHOLD = 5;
 /** A species observed fewer times than this around the site is called rare. */

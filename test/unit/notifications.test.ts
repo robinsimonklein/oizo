@@ -20,7 +20,7 @@ import { dispatchPending, enqueue } from '../../server/utils/notifications';
 import { getVapid, PUSH_TIMEOUT_MS, resetVapidCache } from '../../server/utils/push';
 import { isEncrypted } from '../../server/utils/secrets';
 import { resetSettingsCache, saveSettings } from '../../server/utils/settings';
-import { reviewDraft, visitDrafts } from '../../server/utils/notification-rules';
+import { everyVisitDrafts, reviewDraft, visitDrafts } from '../../server/utils/notification-rules';
 import { seedSpecies } from '../../server/utils/species';
 import { isPushEndpoint, isQuiet, seasonOf, seasonStart, subscriptionSchema } from '../../shared/utils/notification';
 import { emptyDatabase } from '../helpers';
@@ -551,5 +551,75 @@ describe('VAPID keys', () => {
     expect(keys.publicKey).not.toBe('old');
     expect(isEncrypted(stored().privateKey)).toBe(true);
     expect(db().select().from(pushSubscriptionTable).all()).toHaveLength(0);
+  });
+});
+
+describe('every visit', () => {
+  const at = (minutes: number) => new Date(NOW.getTime() + minutes * 60 * 1000);
+  const told = () => sent.map(({ payload }) => JSON.parse(payload) as { title: string; body: string; url: string });
+  const curious = (types = ['visit']) => {
+    user('alice');
+    db().update(userTable).set({ locale: 'fr' }).where(eq(userTable.id, 'alice')).run();
+    subscribe('alice');
+    db()
+      .insert(notificationPreferenceTable)
+      .values({ userId: 'alice', types, quietStart: 0, quietEnd: 0, timezone: 'UTC' })
+      .run();
+  };
+  const run = async (now: Date) => {
+    enqueue([...visitDrafts(now), ...everyVisitDrafts(now)], now);
+    return dispatchPending(now);
+  };
+
+  it('is off by default', async () => {
+    user('alice');
+    subscribe('alice');
+    visit('European robin', 0.3);
+    expect(enqueue(everyVisitDrafts(NOW), NOW)).toBe(0);
+  });
+
+  it('announces a visit, then groups those of the next ten minutes', async () => {
+    curious();
+    const first = visit('European robin', 0.3);
+    await run(NOW);
+    expect(told()).toEqual([
+      expect.objectContaining({
+        title: 'Rougegorge familier',
+        body: 'Visite sur Mangeoire à 13:42.',
+        url: `/visits/${first.id}`,
+      }),
+    ]);
+
+    visit('Eurasian blue tit', 0.25);
+    expect(await run(at(1))).toBe(0);
+    visit('Eurasian blue tit', 0.2);
+    visit('European robin', 0.2, 0.4);
+    expect(await run(at(9))).toBe(0);
+    expect(await run(at(10))).toBe(3);
+    // The doubtful robin counts as a visit, but is not named.
+    expect(told()[1]).toMatchObject({
+      title: '3 visites',
+      body: 'Mésange bleue. La première à 13:45.',
+      url: '/visits',
+    });
+    expect(await run(at(21))).toBe(0);
+  });
+
+  it('does not announce twice a visit that is special', async () => {
+    curious(['visit', 'new_species']);
+    visit('European robin', 0.3);
+    await run(NOW);
+    expect(told()).toMatchObject([{ title: 'Rougegorge familier', body: expect.stringContaining('Nouvelle espèce') }]);
+    expect(await run(at(11))).toBe(0);
+  });
+
+  it('forgets the visits merged or removed while they waited', async () => {
+    curious();
+    const gone = visit('European robin', 0.3);
+    enqueue(everyVisitDrafts(NOW), NOW);
+    db().delete(visitTable).where(eq(visitTable.id, gone.id)).run();
+    await dispatchPending(NOW);
+    expect(sent).toEqual([]);
+    expect(db().select().from(notificationTable).get()?.sentAt).toEqual(NOW);
   });
 });
