@@ -266,6 +266,8 @@ stream (`docker compose up -d --build`).
   contributors), place search by [Photon](https://photon.komoot.io).
 - Weather: [Open-Meteo](https://open-meteo.com) (CC BY 4.0), and optionally your own [Netatmo](https://dev.netatmo.com)
   station (the Netatmo logo in the settings is Netatmo's trademark, used only to identify the integration).
+- Observations: [iNaturalist](https://www.inaturalist.org) (the iNaturalist logo in the settings is iNaturalist's
+  trademark, used only to identify the service; Oizo is not endorsed by iNaturalist).
 - Observations sent at your request: [iNaturalist](https://www.inaturalist.org), with your own account and application.
 - Species photos and descriptions: [Wikipedia](https://www.wikipedia.org) (in the language of the account) and
   [Wikidata](https://www.wikidata.org).

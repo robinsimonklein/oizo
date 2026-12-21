@@ -2,11 +2,8 @@
   <UCard>
     <template #header>
       <div class="flex items-center gap-3">
-        <span class="bg-success/10 text-success flex size-8 shrink-0 items-center justify-center rounded-md">
-          <UIcon name="i-ph-binoculars" class="size-5" />
-        </span>
-        <div class="min-w-0 grow">
-          <h2 class="text-highlighted font-medium">iNaturalist</h2>
+        <div class="min-w-0 grow space-y-1.5">
+          <h2><InaturalistLogo class="text-highlighted h-5 w-auto" /></h2>
           <p class="text-muted text-sm">{{ t('integrations.inaturalist.description') }}</p>
         </div>
         <UBadge
