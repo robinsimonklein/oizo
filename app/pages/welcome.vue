@@ -5,7 +5,7 @@
         <h1 class="text-highlighted text-2xl font-semibold">{{ t('welcome.title') }}</h1>
         <p class="text-muted">{{ t('welcome.description') }}</p>
       </div>
-      <LocaleSwitcher size="sm" class="ms-auto" />
+      <LocaleSwitcher class="ms-auto" />
     </div>
 
     <UStepper v-model="step" :items="steps" disabled class="w-full" />

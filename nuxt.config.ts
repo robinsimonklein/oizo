@@ -1,4 +1,5 @@
 import pkg from './package.json' with { type: 'json' };
+import { imagetools } from 'vite-imagetools';
 
 // https://nuxt.com/docs/api/configuration/nuxt-config
 export default defineNuxtConfig({
@@ -38,6 +39,8 @@ export default defineNuxtConfig({
   // The largest libraries, which few pages use (the sites' map, the video player outside Safari), are named apart, so
   // that the service worker does not fetch them ahead with the rest.
   vite: {
+    // The sign-in page's prints are resized at build time (`app/utils/prints.ts`).
+    plugins: [imagetools()],
     $client: {
       build: {
         rolldownOptions: {

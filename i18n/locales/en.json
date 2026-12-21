@@ -445,12 +445,16 @@
     "about": "About"
   },
   "language": {
-    "label": "Language"
+    "label": "Language",
+    "current": "Language: {language}"
   },
   "auth": {
     "signIn": "Sign in",
     "signInTitle": "Sign in",
     "signInDescription": "Sign in to see the feeder.",
+    "welcomeBack": "Welcome back",
+    "noAccount": "No account? Ask the administrator of this instance.",
+    "tagline": "Every visit to the feeder, kept and identified.",
     "username": "Username",
     "password": "Password",
     "confirmPassword": "Confirm the password",
@@ -463,6 +467,22 @@
       "BANNED_USER": "This account is suspended.",
       "tooManyAttempts": "Too many attempts, try again in a moment.",
       "failed": "The operation failed, try again."
+    }
+  },
+  "prints": {
+    "credit": "Ohara Koson, {title} · Rijksmuseum",
+    "titles": {
+      "great-tit-paulownia": "Great tit on a paulownia branch",
+      "great-tits-cherry": "Two great tits on a branch with white cherry blossom",
+      "great-tit-camellia": "Great tit on a branch with pink flowers",
+      "long-tailed-tit-storm": "Long-tailed tit in a storm",
+      "sparrows-snowy-bush": "Sparrows on a snow-covered berry bush",
+      "sparrows-snowy-plum": "Sparrows and a snow-covered plum tree",
+      "sparrows-wisteria": "Tree sparrows by wisteria",
+      "kingfisher-snow": "Kingfisher in snow",
+      "waxwing-snow": "Waxwing on a snow-covered branch",
+      "crow-full-moon": "Crow at full moon",
+      "pigeons-autumn": "Two pigeons on an autumn branch"
     }
   },
   "setup": {

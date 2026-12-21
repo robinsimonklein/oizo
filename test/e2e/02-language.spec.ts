@@ -10,9 +10,12 @@ test.describe('signed out', () => {
     await goto('/login', { waitUntil: 'hydration' });
     await expect(page.getByText(text('auth.signInDescription'))).toBeVisible();
 
+    // The language button names the current language; its menu lists them all.
+    let current: Locale = 'en';
     for (const locale of ['fr', 'de', 'es', 'en'] as Locale[]) {
-      await page.getByRole('combobox').click();
-      await page.getByRole('option', { name: NAMES[locale] }).click();
+      await page.getByRole('button', { name: text('language.current', { language: NAMES[current] }, current) }).click();
+      await page.getByRole('menuitemcheckbox', { name: NAMES[locale] }).click();
+      current = locale;
       await expect(page.getByText(text('auth.signInDescription', {}, locale))).toBeVisible();
       await expect(page.getByRole('button', { name: text('auth.signIn', {}, locale) })).toBeVisible();
       await expect(page.locator('html')).toHaveAttribute('lang', new RegExp(`^${locale}`));
