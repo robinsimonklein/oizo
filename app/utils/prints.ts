@@ -46,7 +46,7 @@ export const PRINTS: Print[] = [
     objectNumber: 'RP-P-1999-416',
     title: 'Koolmees op tak met roze bloemen',
     species: 'Great tit',
-    focus: '50% 30%',
+    focus: '50% 38%',
     desktopFocus: '50% 28%',
   },
   {
@@ -55,7 +55,7 @@ export const PRINTS: Print[] = [
     objectNumber: 'RP-P-1999-573',
     title: 'Staartmees in storm',
     species: 'Long-tailed tit',
-    focus: '50% 41%',
+    focus: '50% 25%',
     desktopFocus: '50% 57%',
   },
   {
@@ -64,7 +64,7 @@ export const PRINTS: Print[] = [
     objectNumber: 'RP-P-2005-463',
     title: 'Mussen op besneeuwde bessenstruik',
     species: 'Eurasian tree sparrow',
-    focus: '50% 27%',
+    focus: '50% 35%',
     desktopFocus: '50% 25%',
   },
   {
@@ -73,7 +73,7 @@ export const PRINTS: Print[] = [
     objectNumber: 'RP-P-1999-433',
     title: 'Mussen en besneeuwde pruimenboom',
     species: 'Eurasian tree sparrow',
-    focus: '50% 24%',
+    focus: '50% 33%',
     desktopFocus: '50% 0%',
   },
   {
@@ -82,7 +82,7 @@ export const PRINTS: Print[] = [
     objectNumber: 'RP-P-1999-436',
     title: 'Ringmussen bij wisteria',
     species: 'Eurasian tree sparrow',
-    focus: '50% 59%',
+    focus: '50% 55%',
     desktopFocus: '50% 100%',
   },
   {
@@ -91,7 +91,7 @@ export const PRINTS: Print[] = [
     objectNumber: 'RP-P-2000-348',
     title: 'Kingfisher in snow',
     species: 'Common kingfisher',
-    focus: '50% 68%',
+    focus: '50% 72%',
     desktopFocus: '50% 50%',
   },
   {
@@ -100,7 +100,7 @@ export const PRINTS: Print[] = [
     objectNumber: 'RP-P-1999-450',
     title: 'Waxwing on snow-covered branch',
     species: 'Bohemian waxwing',
-    focus: '50% 49%',
+    focus: '50% 38%',
     desktopFocus: '50% 79%',
   },
   {
@@ -109,7 +109,7 @@ export const PRINTS: Print[] = [
     objectNumber: 'RP-P-1961-155',
     title: 'Kraai bij volle maan',
     species: 'Crow',
-    focus: '50% 41%',
+    focus: '50% 15%',
     desktopFocus: '50% 64%',
   },
   {
@@ -118,7 +118,7 @@ export const PRINTS: Print[] = [
     objectNumber: 'RP-P-1999-486',
     title: 'Twee duiven op herfsttak',
     species: 'Pigeon',
-    focus: '50% 55%',
+    focus: '50% 28%',
     desktopFocus: '55% 50%',
   },
 ];
