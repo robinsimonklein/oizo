@@ -1,3 +1,4 @@
+import { ANOMALY_BAND_KEYS, type AnomalyBand, anomalyBand, calendarDay, type ClimateNormal } from './climate';
 import { isDaylight, sunDay } from './sun';
 import { type Precipitation, precipitationOf, TEMPERATURE_BANDS, temperatureBand, type Weather } from './weather';
 
@@ -128,7 +129,11 @@ export const hourRange = (counts: number[], sun: { sunrise: number; sunset: numb
 };
 
 /** One hour of a site's weather. */
-export type StatsWeather = Pick<Weather, 'time' | 'temperature' | 'precipitation' | 'snowfall'> & { siteId: number };
+export type StatsWeather = Pick<Weather, 'time' | 'temperature' | 'precipitation' | 'snowfall'> & {
+  siteId: number;
+  /** Open-Meteo's temperature where a station replaces it, to compare with the normal (`temperature` otherwise). */
+  areaTemperature?: number | null;
+};
 export type StatsSite = { id: number; latitude: number; longitude: number };
 
 export type StatsData = {
@@ -140,6 +145,8 @@ export type StatsData = {
   sites: StatsSite[];
   /** What GBIF said around the sites about the species, to tell how common they are on a day (`rarityAt`). */
   sectors: StatsSector[];
+  /** The seasonal normals of the placed sites, by calendar day. */
+  normals: ClimateNormal[];
 };
 
 /**
@@ -273,7 +280,10 @@ export type Affluence<Key> = { key: Key; hours: number; visits: number; perHour:
  * Visits per daylight hour depending on the weather: dry, rain or snow, and by temperature band. Only
  * elapsed daytime hours (at mid-hour) count, so the effect of night is not mixed with that of the weather.
  */
-export const weatherAffluence = (data: Pick<StatsData, 'visits' | 'weather' | 'sites'>, now = new Date()) => {
+export const weatherAffluence = (
+  data: Pick<StatsData, 'visits' | 'weather' | 'sites'> & Partial<Pick<StatsData, 'normals'>>,
+  now = new Date(),
+) => {
   const sites = new Map(data.sites.map(site => [site.id, site]));
   // Visits per site and per hour.
   const counts = new Map<string, number>();
@@ -288,6 +298,8 @@ export const weatherAffluence = (data: Pick<StatsData, 'visits' | 'weather' | 's
 
   const precipitation = new Map<Precipitation, { hours: number; visits: number }>();
   const bands = TEMPERATURE_BANDS.map(() => ({ hours: 0, visits: 0 }));
+  const { days: gaps } = normalGaps(data, now);
+  const anomalies = new Map<AnomalyBand, { hours: number; visits: number }>();
   for (const hour of data.weather) {
     const time = Date.parse(hour.time);
     const site = sites.get(hour.siteId);
@@ -303,6 +315,11 @@ export const weatherAffluence = (data: Pick<StatsData, 'visits' | 'weather' | 's
       band.hours++;
       band.visits += visits;
     }
+    const gap = gaps.get(dayKey(hour.siteId, new Date(time)));
+    if (gap !== undefined) {
+      const total = anomalies.get(anomalyBand(gap)) ?? { hours: 0, visits: 0 };
+      anomalies.set(anomalyBand(gap), { hours: total.hours + 1, visits: total.visits + visits });
+    }
   }
 
   const rate = <Key>(key: Key, { hours, visits }: { hours: number; visits: number }): Affluence<Key> => ({
@@ -316,6 +333,49 @@ export const weatherAffluence = (data: Pick<StatsData, 'visits' | 'weather' | 's
       .filter(kind => precipitation.has(kind))
       .map(kind => rate(kind, precipitation.get(kind)!)),
     temperature: bands.flatMap((band, index) => (band.hours ? [rate(index, band)] : [])),
+    anomaly: ANOMALY_BAND_KEYS.filter(band => anomalies.has(band)).map(band => rate(band, anomalies.get(band)!)),
+  };
+};
+
+const dayKey = (siteId: number, time: Date) => `${siteId}:${time.toDateString()}`;
+/** A day counts once most of its hours are known and it is over. */
+const MIN_DAY_HOURS = 20;
+
+/**
+ * How far each elapsed day of the period was from the seasonal normal on each site (its mean temperature, Open-Meteo's,
+ * minus the normal of its date), and the mean of those gaps: negative when colder. Days follow the browser's time zone.
+ */
+export const normalGaps = (
+  data: Pick<StatsData, 'weather'> & Partial<Pick<StatsData, 'normals'>>,
+  now = new Date(),
+) => {
+  const normals = new Map(
+    (data.normals ?? []).map(({ siteId, day, temperature }) => [`${siteId}:${day}`, temperature]),
+  );
+  const days = new Map<string, { siteId: number; date: Date; sum: number; hours: number }>();
+  for (const hour of data.weather) {
+    const temperature = hour.areaTemperature ?? hour.temperature;
+    if (temperature === null) continue;
+    const date = new Date(hour.time);
+    const key = dayKey(hour.siteId, date);
+    const day = days.get(key) ?? { siteId: hour.siteId, date, sum: 0, hours: 0 };
+    day.sum += temperature;
+    day.hours++;
+    days.set(key, day);
+  }
+
+  const gaps = new Map<string, number>();
+  for (const [key, { siteId, date, sum, hours }] of days) {
+    const end = new Date(date);
+    end.setHours(24, 0, 0, 0);
+    const normal = normals.get(`${siteId}:${calendarDay(date)}`);
+    if (normal === undefined || hours < MIN_DAY_HOURS || end > now) continue;
+    gaps.set(key, sum / hours - normal);
+  }
+  const values = [...gaps.values()];
+  return {
+    days: gaps,
+    mean: values.length ? values.reduce((total, gap) => total + gap, 0) / values.length : null,
   };
 };
 

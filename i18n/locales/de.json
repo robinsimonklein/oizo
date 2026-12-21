@@ -147,7 +147,13 @@
       "windSpeed": "Wind"
     },
     "via": "über {source}",
-    "sourceDetail": "{fields} von {source}, der Rest von Open-Meteo"
+    "sourceDetail": "{fields} von {source}, der Rest von Open-Meteo",
+    "normal": {
+      "below": "{gap} unter dem Normalwert",
+      "above": "{gap} über dem Normalwert",
+      "near": "Nahe am jahreszeitlichen Normalwert",
+      "detail": "Tagesmittel, Vorhersage inbegriffen: {mean}. Normalwert für das Datum ({from}–{to}): {normal}."
+    }
   },
   "visit": {
     "identifying": "Bestimmung läuft …",
@@ -832,7 +838,22 @@
     "visitsPerHourByRain": "Besuche pro Stunde nach Regen oder Schnee",
     "visitsPerHourByTemperature": "Besuche pro Stunde nach Temperatur",
     "presence": "Anwesenheit",
-    "maxCount": "Höchstzahl"
+    "maxCount": "Höchstzahl",
+    "comparedWithNormal": "Im Vergleich zum Normalwert",
+    "visitsPerHourByNormal": "Besuche pro Stunde nach Abweichung vom jahreszeitlichen Normalwert",
+    "normalBands": {
+      "muchColder": "Viel kälter",
+      "colder": "Kälter",
+      "near": "Normal",
+      "warmer": "Milder",
+      "muchWarmer": "Viel milder"
+    },
+    "normalHint": "Mitteltemperatur jedes Tages im Vergleich zum Normalwert {from}–{to} für sein Datum: innerhalb von {near} normal, ab {far} Abweichung viel kälter oder milder.",
+    "normalGap": {
+      "below": "Im Schnitt waren die Tage {gap} kälter als normal.",
+      "above": "Im Schnitt waren die Tage {gap} milder als normal.",
+      "near": "Im Schnitt lagen die Tage nahe am Normalwert."
+    }
   },
   "system": {
     "loadFailed": "Die Geräte konnten nicht geladen werden.",

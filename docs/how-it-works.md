@@ -279,8 +279,9 @@ species of each visit (the one with the most birds): one color for each of the s
 gray. Under the days, the busiest one and how many species a day (over the days with visits); under the hours, the
 busiest one and the usual time of the first bird relative to sunrise. The hours shown go from an hour before the first
 arrival (or sunrise) to an hour after the last one (or sunset), with the night tinted after the period's mean sunrise
-and sunset at the first placed site. By weather: visits per daylight hour depending on rain or snow and on temperature,
-a kind of weather with fewer than 5 hours behind it in gray. The species of the period are portraits, the most present
+and sunset at the first placed site. By weather: visits per daylight hour depending on rain or snow, on temperature,
+and on how far the day was from the seasonal normal (much colder, colder, normal within 1 °C, milder, much milder beyond
+5 °C), with the period's mean gap under it; a kind of weather with fewer than 5 hours behind it in gray. The species of the period are portraits, the most present
 first, with their color in the charts, their visits, time of presence and largest group, and the marks of the today
 page (new, uncommon or rare in the sector); the hours of the eight most present follow.
 
@@ -288,8 +289,8 @@ page (new, uncommon or rare in the sector); the hours of the eight most present 
 
 The home page has two parts. "Right now": the camera of the selected site (otherwise the most recently active one),
 with the visit in progress or the time since the last one written over it, and next to it the site's conditions: the
-sky as a colored icon (Meteocons), the current quarter hour's temperature, wind and humidity, the rain since midnight,
-and the sun on its arc with where it is in its course (see below: since it rose, then until it sets). Around sunrise and sunset the sky lights up behind
+sky as a colored icon (Meteocons), the current quarter hour's temperature, how the day compares with the seasonal
+normal (see "Seasonal normals"), wind and humidity, the rain since midnight, and the sun on its arc with where it is in its course (see below: since it rose, then until it sets). Around sunrise and sunset the sky lights up behind
 the arc, from the horizon and around the sun, with colors that follow its actual height (`suncalc`): an ember glow
 under a night blue in twilight, amber then gold under a day blue while it is low, with a touch of rose in between
 (more at dawn than at dusk), nothing at night or once it is 10° high. Every fade follows a smooth curve, since the eye sees a line where a linear one stops. The
@@ -438,6 +439,20 @@ weather every 15 minutes (`minutely_15`, falling back to hourly data where the a
 `weather` table. The first time, it goes back to the site's oldest visit
 (92 days at most); a moved site starts over from zero. Each visit shows the weather of the quarter hour it started in (or of its hour for older data), and the stats compare
 activity per hour of daylight depending on rain and temperature (quarter hours are merged into hours there).
+
+### Seasonal normals
+
+Birds feed more when it is colder than usual for the season, not only when it is cold: 5 °C is mild in January and
+cold in May. So the `weather` task also fetches, once per placed site (again when it moves), the daily mean temperature
+of 1991–2020 from Open-Meteo's [historical API](https://open-meteo.com/en/docs/historical-weather-api) (ERA5
+reanalysis, in the area's local days; a single request of about 80 of the 10,000 daily calls allowed). The normal of a
+calendar day is the mean of the days within a week of it over those thirty years, so one cold spell does not stand out;
+29 February has its own. They are stored in `climate_normal` (366 rows per site).
+
+A day's gap is its mean temperature minus the normal of its date, both from Open-Meteo: a station in a garden measures
+its own corner, warmer or cooler than the area, so its readings are left out of the comparison. Today compares the
+whole day, the forecast for the hours to come included (`/api/sites/:id/normal`, with the browser's day); the stats
+only count days that are over, with most of their hours known. Within 1 °C, a day is close to normal.
 
 ### Local weather stations
 

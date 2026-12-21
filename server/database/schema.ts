@@ -182,6 +182,22 @@ export const weatherTable = snakeCase.table(
   t => [primaryKey({ columns: [t.siteId, t.time] })],
 );
 
+// A site's seasonal normal: the mean daily temperature of each calendar day over 1991–2020 (Open-Meteo's historical
+// API), smoothed over the 15 days around it. Fetched once per site, again when it moves.
+export const climateNormalTable = snakeCase.table(
+  'climate_normal',
+  {
+    siteId: integer()
+      .notNull()
+      .references(() => siteTable.id, { onDelete: 'cascade' }),
+    // Calendar day as month × 100 + day: 101 for 1 January, 229 for 29 February, 1231 for 31 December.
+    day: integer().notNull(),
+    // °C.
+    temperature: real().notNull(),
+  },
+  t => [primaryKey({ columns: [t.siteId, t.day] })],
+);
+
 // A connected service (Netatmo, later iNaturalist…): its credentials and tokens, as JSON whose shape belongs to the
 // integration (`server/utils/integrations/`). Never sent to the browser as is.
 export const integrationTable = snakeCase.table('integration', {

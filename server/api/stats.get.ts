@@ -4,6 +4,7 @@ import { z } from 'zod';
 import type { StatsData } from '../../shared/utils/stats';
 import { maxSimultaneous } from '../../shared/utils/visit';
 import { siteTable, speciesTable, visitSpeciesTable, visitTable } from '../database/schema';
+import { siteNormals } from '../utils/climate-normal';
 import { presenceEnd } from '../utils/grouping';
 import { sectorCounts } from '../utils/seasonal-rarity';
 import { speciesName } from '../utils/species';
@@ -90,10 +91,12 @@ export default defineHandler(async (event): Promise<StatsData> => {
       latitude !== null && longitude !== null && (!siteId || id === siteId) ? [{ id, latitude, longitude }] : [],
     );
   const weather = weatherBetween(since ?? new Date(0), new Date(), siteId).map(
-    ({ siteId: hourSiteId, time, temperature, precipitation, snowfall }) => ({
+    ({ siteId: hourSiteId, time, temperature, areaTemperature, precipitation, snowfall }) => ({
       siteId: hourSiteId,
       time: time.toISOString(),
       temperature,
+      // Only when a station replaced it: otherwise the same as `temperature`.
+      ...(areaTemperature !== temperature && { areaTemperature }),
       precipitation,
       snowfall,
     }),
@@ -102,6 +105,7 @@ export default defineHandler(async (event): Promise<StatsData> => {
   return {
     sites,
     weather,
+    normals: siteNormals(siteId),
     sectors: sectorCounts(
       rows.map(visit => visit.siteId),
       [...species.keys()],
