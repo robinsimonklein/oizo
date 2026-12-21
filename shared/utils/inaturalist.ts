@@ -1,5 +1,6 @@
 // Observations sent to iNaturalist, one species of a visit at a time, by a person who looked at it first.
 
+import type { Translate } from './locale';
 import type { Box } from './visit';
 
 /** How a sent observation's position is shown on iNaturalist: blurred by default, since a feeder is at home. */
@@ -87,3 +88,7 @@ export const pickTaxon = (
   );
   return (matches.find(taxon => taxon.iconic_taxon_name === 'Aves') ?? matches[0])?.id;
 };
+
+/** The name of a geoprivacy, as the settings show it. */
+export const geoprivacyLabel = (t: Translate, geoprivacy: Geoprivacy) =>
+  t(`integrations.inaturalist.geoprivacy${geoprivacy[0]!.toUpperCase()}${geoprivacy.slice(1)}`);

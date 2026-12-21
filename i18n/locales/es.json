@@ -1239,23 +1239,16 @@
       "reviewed": "Especie comprobada por la persona observadora.",
       "model": "Especie sugerida por un clasificador de imágenes ({score} % de confianza), sin comprobar a mano."
     },
-    "intro": "Descargue sus observaciones para guardarlas o compartirlas con naturalistas.",
-    "formats": {
-      "inaturalist": {
-        "label": "iNaturalist",
-        "description": "Una observación por especie, por día y por sitio, con su mejor foto. Las fotos llevan su fecha, lugar y especie, así que iNaturalist rellena las observaciones solo."
-      }
+    "inaturalist": "Una observación por especie y por día, con su mejor foto, lista para iNaturalist.",
+    "periods": {
+      "week": "7 días",
+      "month": "30 días",
+      "year": "Este año",
+      "custom": "Fechas"
     },
-    "period": "Periodo",
     "from": "Desde",
     "to": "Hasta",
-    "site": "Sitio",
     "allSites": "Todos los sitios",
-    "reliability": "Aves que incluir",
-    "reliabilities": {
-      "sure": "Comprobadas a mano, o reconocidas con {score} o más",
-      "reviewed": "Solo comprobadas a mano"
-    },
     "summary": "Ninguna observación | {count} observación | {count} observaciones",
     "species": "{count} especie | {count} especies",
     "leftOut": "{count} ave omitida: su especie no es lo bastante segura. | {count} aves omitidas: su especie no es lo bastante segura.",
@@ -1263,21 +1256,21 @@
     "unplaced": "Sin posición para {sites}: sus observaciones no tendrán. Un sitio se sitúa en Sitios.",
     "empty": "Ningún ave lo bastante segura esos días.",
     "loadFailed": "No se pudo preparar la exportación.",
+    "showSpecies": "Ver las especies",
+    "hideSpecies": "Ocultar las especies",
     "download": "Descargar el archivo",
+    "howTo": "¿Cómo importarlo?",
     "steps": {
       "title": "Después, en iNaturalist",
       "unzip": "Descomprima el archivo.",
       "upload": "Abra el cargador y suelte en él las fotos de la carpeta photos. Cada una se convierte en una observación, con su fecha, lugar y especie ya rellenados.",
-      "geoprivacy": "Para un jardín, selecciónelas todas y ponga la Geoprivacidad en Oculta, luego revíselas y envíelas.",
+      "geoprivacy": "Selecciónelas todas y ajuste su geoprivacidad ({geoprivacy} en Oizo), luego revíselas y envíelas. El archivo CSV ya la indica.",
       "csv": "Sin fotos, el archivo observations.csv también se puede importar tal cual.",
       "openUploader": "Abrir el cargador",
       "openImport": "Importar CSV"
     },
-    "geoprivacy": "Ubicación en el archivo CSV",
-    "geoprivacies": {
-      "obscured": "Oculta",
-      "open": "Abierta",
-      "private": "Privada"
-    }
+    "options": "Opciones",
+    "reviewedOnly": "Solo aves comprobadas a mano",
+    "reviewedOnlyHint": "Si no, también las reconocidas con {score} o más."
   }
 }

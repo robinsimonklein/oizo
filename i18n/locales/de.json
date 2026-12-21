@@ -1239,23 +1239,16 @@
       "reviewed": "Art von der beobachtenden Person geprüft.",
       "model": "Art von einem Bildklassifikator vorgeschlagen ({score} % sicher), nicht von Hand geprüft."
     },
-    "intro": "Laden Sie Ihre Beobachtungen herunter, um sie aufzubewahren oder mit Naturkundigen zu teilen.",
-    "formats": {
-      "inaturalist": {
-        "label": "iNaturalist",
-        "description": "Eine Beobachtung pro Art, Tag und Standort, mit ihrem besten Foto. Die Fotos tragen Datum, Ort und Art, sodass iNaturalist die Beobachtungen selbst ausfüllt."
-      }
+    "inaturalist": "Eine Beobachtung pro Art und Tag, mit ihrem besten Foto, bereit für iNaturalist.",
+    "periods": {
+      "week": "7 Tage",
+      "month": "30 Tage",
+      "year": "Dieses Jahr",
+      "custom": "Daten"
     },
-    "period": "Zeitraum",
     "from": "Von",
     "to": "Bis",
-    "site": "Standort",
     "allSites": "Alle Standorte",
-    "reliability": "Einzubeziehende Vögel",
-    "reliabilities": {
-      "sure": "Von Hand geprüft oder mit mindestens {score} erkannt",
-      "reviewed": "Nur von Hand geprüft"
-    },
     "summary": "Keine Beobachtung | {count} Beobachtung | {count} Beobachtungen",
     "species": "{count} Art | {count} Arten",
     "leftOut": "{count} Vogel ausgelassen: Seine Art ist nicht sicher genug. | {count} Vögel ausgelassen: Ihre Art ist nicht sicher genug.",
@@ -1263,21 +1256,21 @@
     "unplaced": "Keine Position für {sites}: Ihre Beobachtungen haben keine. Ein Standort wird unter Standorte platziert.",
     "empty": "An diesen Tagen kein ausreichend sicherer Vogel.",
     "loadFailed": "Der Export konnte nicht vorbereitet werden.",
+    "showSpecies": "Arten anzeigen",
+    "hideSpecies": "Arten ausblenden",
     "download": "Archiv herunterladen",
+    "howTo": "Wie importieren?",
     "steps": {
       "title": "Danach auf iNaturalist",
       "unzip": "Entpacken Sie das Archiv.",
       "upload": "Öffnen Sie den Uploader und legen Sie die Fotos aus dem Ordner photos hinein. Jedes wird zu einer Beobachtung, mit Datum, Ort und Art bereits ausgefüllt.",
-      "geoprivacy": "Für einen Garten alle auswählen und Geoprivacy auf Verschleiert stellen, dann prüfen und absenden.",
+      "geoprivacy": "Alle auswählen und ihre Geoprivacy einstellen ({geoprivacy} in Oizo), dann prüfen und absenden. Die CSV-Datei enthält sie bereits.",
       "csv": "Ohne Fotos lässt sich die Datei observations.csv auch direkt importieren.",
       "openUploader": "Uploader öffnen",
       "openImport": "CSV-Import"
     },
-    "geoprivacy": "Position in der CSV-Datei",
-    "geoprivacies": {
-      "obscured": "Verschleiert",
-      "open": "Offen",
-      "private": "Privat"
-    }
+    "options": "Optionen",
+    "reviewedOnly": "Nur von Hand geprüfte Vögel",
+    "reviewedOnlyHint": "Sonst auch die mit {score} oder mehr erkannten."
   }
 }

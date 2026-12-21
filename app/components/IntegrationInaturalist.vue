@@ -53,18 +53,7 @@
         />
       </div>
 
-      <!-- How the position of what is sent shows on iNaturalist: blurred unless the administrator says otherwise. -->
-      <UFormField
-        :label="t('integrations.inaturalist.geoprivacy')"
-        :help="t('integrations.inaturalist.geoprivacyHint')"
-      >
-        <USelect
-          :model-value="status.geoprivacy"
-          :items="geoprivacyItems"
-          class="w-full sm:w-56"
-          @update:model-value="saveGeoprivacy($event as Geoprivacy)"
-        />
-      </UFormField>
+      <InaturalistGeoprivacy :model-value="status.geoprivacy" @changed="emit('changed', $event)" />
 
       <!-- Setup: open until connected, then behind the Setup button. -->
       <UForm v-if="setupOpen" :state="state" class="space-y-4" @submit="save">
@@ -158,13 +147,6 @@ const canConnect = computed(
 
 const connectedDay = computed(() => formatShortDay(props.status.connectedAt ?? new Date()));
 
-const geoprivacyItems = computed(() =>
-  GEOPRIVACIES.map(value => ({
-    value,
-    label: t(`integrations.inaturalist.geoprivacy${value[0]!.toUpperCase()}${value.slice(1)}`),
-  })),
-);
-
 const fail = (failure: unknown) => {
   const data = (failure as { data?: { message?: string } }).data;
   toast.add({ title: data?.message ?? t('common.error'), color: 'error' });
@@ -181,18 +163,6 @@ const save = async () => {
       }),
     );
     state.clientSecret = '';
-  } catch (failure) {
-    fail(failure);
-  }
-};
-
-const saveGeoprivacy = async (geoprivacy: Geoprivacy) => {
-  try {
-    emit(
-      'changed',
-      await $fetch<Integrations>('/api/integrations/inaturalist', { method: 'PUT', body: { geoprivacy } }),
-    );
-    toast.add({ title: t('integrations.inaturalist.geoprivacySaved'), color: 'success' });
   } catch (failure) {
     fail(failure);
   }

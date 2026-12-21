@@ -1239,23 +1239,16 @@
       "reviewed": "Species checked by the observer.",
       "model": "Species suggested by an image classifier ({score}% confident), not checked by hand."
     },
-    "intro": "Download your observations to keep them or to share them with naturalists.",
-    "formats": {
-      "inaturalist": {
-        "label": "iNaturalist",
-        "description": "One observation per species, per day and per site, with its best photo. The photos carry their date, place and species, so iNaturalist fills in the observations by itself."
-      }
+    "inaturalist": "One observation per species and per day, with its best photo, ready for iNaturalist.",
+    "periods": {
+      "week": "7 days",
+      "month": "30 days",
+      "year": "This year",
+      "custom": "Dates"
     },
-    "period": "Period",
     "from": "From",
     "to": "To",
-    "site": "Site",
     "allSites": "All sites",
-    "reliability": "Birds to include",
-    "reliabilities": {
-      "sure": "Checked by hand, or recognized at {score} or more",
-      "reviewed": "Checked by hand only"
-    },
     "summary": "No observation | {count} observation | {count} observations",
     "species": "{count} species | {count} species",
     "leftOut": "{count} bird left out: its species is not sure enough. | {count} birds left out: their species is not sure enough.",
@@ -1263,21 +1256,21 @@
     "unplaced": "No position for {sites}: their observations will have none. A site is placed in Sites.",
     "empty": "No bird sure enough on these days.",
     "loadFailed": "Could not prepare the export.",
+    "showSpecies": "Show the species",
+    "hideSpecies": "Hide the species",
     "download": "Download the archive",
+    "howTo": "How to import it?",
     "steps": {
       "title": "Then, on iNaturalist",
       "unzip": "Unzip the archive.",
       "upload": "Open the uploader and drop in the photos of the photos folder. Each one becomes an observation, with its date, place and species already filled in.",
-      "geoprivacy": "For a garden, select them all and set Geoprivacy to Obscured, then check them and submit.",
+      "geoprivacy": "Select them all and set their geoprivacy ({geoprivacy} in Oizo), then check them and submit. The CSV file already carries it.",
       "csv": "Without photos, the observations.csv file can also be imported as is.",
       "openUploader": "Open the uploader",
       "openImport": "CSV import"
     },
-    "geoprivacy": "Location in the CSV file",
-    "geoprivacies": {
-      "obscured": "Obscured",
-      "open": "Open",
-      "private": "Private"
-    }
+    "options": "Options",
+    "reviewedOnly": "Only birds checked by hand",
+    "reviewedOnlyHint": "Otherwise, also those recognized at {score} or more."
   }
 }

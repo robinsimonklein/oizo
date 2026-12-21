@@ -571,8 +571,8 @@ tools, written as it goes (`server/utils/zip.ts`, files stored without compressi
   description. The web uploader (Observations > Upload) reads all three: each photo becomes an observation already
   named, dated and placed. The position there is exact: the uploader's Geoprivacy blurs it.
 - `observations.csv`, for the CSV import (Observations > Import): its eight columns in order (the importer reads them by
-  position), the date as `YYYY-MM-DD HH:MM:SS` local time, the geoprivacy chosen (obscured by default, since a feeder
-  is at someone's home), and the tags `Oizo` and the photo's file name, to match the two up. Photos cannot go through
+  position), the date as `YYYY-MM-DD HH:MM:SS` local time, the geoprivacy of the iNaturalist integration (Settings >
+  Integrations, also offered in the export's options: one setting for sending and exporting, obscured by default), and the tags `Oizo` and the photo's file name, to match the two up. Photos cannot go through
   the CSV.
 
 The description of an observation says it comes from a fixed feeder camera, how many times the species was seen that

@@ -5,99 +5,145 @@
     </template>
 
     <template #body>
-      <div class="w-full max-w-2xl space-y-6">
-        <p class="text-muted text-sm">{{ t('export.intro') }}</p>
-
-        <!-- One format for now: the others (plain CSV, Darwin Core, Faune-France) will be chosen here. -->
-        <section class="border-default space-y-5 rounded-lg border p-4">
-          <header class="space-y-1">
-            <h2 class="text-highlighted font-medium">{{ t('export.formats.inaturalist.label') }}</h2>
-            <p class="text-muted text-sm">{{ t('export.formats.inaturalist.description') }}</p>
-          </header>
-
-          <div class="grid gap-4 sm:grid-cols-2">
-            <UFormField :label="t('export.from')">
-              <UInput v-model="from" type="date" :max="to || undefined" class="w-full" data-export-from />
-            </UFormField>
-            <UFormField :label="t('export.to')">
-              <UInput v-model="to" type="date" :min="from || undefined" :max="today" class="w-full" data-export-to />
-            </UFormField>
-            <UFormField v-if="sites.length > 1" :label="t('export.site')" class="sm:col-span-2">
-              <USelect v-model="site" :items="siteItems" class="w-full" />
-            </UFormField>
-            <UFormField :label="t('export.reliability')" class="sm:col-span-2">
-              <URadioGroup v-model="reliability" :items="reliabilities" />
-            </UFormField>
-            <UFormField :label="t('export.geoprivacy')" class="sm:col-span-2">
-              <USelect v-model="geoprivacy" :items="geoprivacies" class="w-full sm:w-60" />
-            </UFormField>
+      <!-- One format for now: the others (plain CSV, Darwin Core, Faune-France) will be cards like this one. -->
+      <UCard class="w-full max-w-2xl">
+        <template #header>
+          <div class="flex items-center gap-3">
+            <span class="bg-success/10 text-success flex size-8 shrink-0 items-center justify-center rounded-md">
+              <UIcon name="i-ph-binoculars" class="size-5" />
+            </span>
+            <div class="min-w-0">
+              <h2 class="text-highlighted font-medium">iNaturalist</h2>
+              <p class="text-muted text-sm">{{ t('export.inaturalist') }}</p>
+            </div>
           </div>
+        </template>
 
-          <UAlert v-if="error" color="error" variant="subtle" :title="t('export.loadFailed')" />
-          <USkeleton v-else-if="!summary" class="h-12 w-full" />
-          <div v-else class="space-y-3" data-export-summary>
-            <p class="text-highlighted font-medium">
-              {{ t('export.summary', { count: summary.observations })
-              }}<template v-if="summary.species.length">
-                · {{ t('export.species', { count: summary.species.length }) }}</template
-              >
-            </p>
-            <p v-if="!summary.observations" class="text-muted text-sm">{{ t('export.empty') }}</p>
-            <ul v-else class="flex flex-wrap gap-1.5">
-              <li v-for="item in summary.species" :key="item.id">
-                <UBadge color="neutral" variant="outline">
-                  {{ item.name }}<span class="text-muted ms-0.5">{{ item.observations }}</span>
-                </UBadge>
-              </li>
-            </ul>
-            <div class="text-muted space-y-1 text-sm">
-              <p v-if="summary.leftOut">{{ t('export.leftOut', { count: summary.leftOut }) }}</p>
-              <p v-if="summary.withoutPhoto">{{ t('export.withoutPhoto', { count: summary.withoutPhoto }) }}</p>
-              <p v-if="summary.unplacedSites.length">
-                {{ t('export.unplaced', { sites: summary.unplacedSites.join(', ') }) }}
-              </p>
+        <div class="space-y-5">
+          <div class="space-y-3">
+            <div class="flex flex-wrap items-center gap-2">
+              <UTabs v-model="period" :items="periods" :content="false" size="sm" data-export-period />
+              <USelect v-if="sites.length > 1" v-model="site" :items="siteItems" size="sm" class="w-44" />
+            </div>
+            <div v-if="period === 'custom'" class="grid max-w-md grid-cols-2 gap-3">
+              <UFormField :label="t('export.from')">
+                <UInput v-model="custom.from" type="date" :max="custom.to || today" class="w-full" />
+              </UFormField>
+              <UFormField :label="t('export.to')">
+                <UInput v-model="custom.to" type="date" :min="custom.from" :max="today" class="w-full" />
+              </UFormField>
             </div>
           </div>
 
-          <UButton
-            :label="t('export.download')"
-            icon="i-ph-download-simple"
-            :href="downloadUrl"
-            :disabled="!summary?.observations"
-            external
-            download
-            data-export-download
-          />
-        </section>
+          <!-- What the archive will hold: a sentence, the species only on demand. -->
+          <UAlert v-if="error" color="error" variant="subtle" :title="t('export.loadFailed')" />
+          <USkeleton v-else-if="!summary" class="h-14 w-full" />
+          <div v-else class="space-y-1" data-export-summary>
+            <p class="text-highlighted text-lg font-semibold">
+              <template v-if="summary.observations">
+                {{ t('export.summary', { count: summary.observations }) }}
+                <span class="text-muted font-normal">
+                  · {{ t('export.species', { count: summary.species.length }) }}
+                </span>
+              </template>
+              <template v-else>{{ t('export.empty') }}</template>
+            </p>
+            <p v-if="notes" class="text-muted text-sm">{{ notes }}</p>
 
-        <section class="space-y-3">
-          <h2 class="text-highlighted text-sm font-medium">{{ t('export.steps.title') }}</h2>
-          <ol class="text-muted list-decimal space-y-1.5 ps-5 text-sm">
-            <li>{{ t('export.steps.unzip') }}</li>
-            <li>{{ t('export.steps.upload') }}</li>
-            <li>{{ t('export.steps.geoprivacy') }}</li>
-            <li>{{ t('export.steps.csv') }}</li>
-          </ol>
-          <div class="flex flex-wrap gap-2">
+            <UCollapsible v-if="summary.observations" v-model:open="speciesOpen" class="pt-1">
+              <UButton
+                :label="t(speciesOpen ? 'export.hideSpecies' : 'export.showSpecies')"
+                :trailing-icon="speciesOpen ? 'i-ph-caret-up' : 'i-ph-caret-down'"
+                color="neutral"
+                variant="link"
+                size="sm"
+                class="px-0"
+              />
+              <template #content>
+                <ul class="max-w-sm space-y-1 pt-2 text-sm" data-export-species>
+                  <li v-for="item in summary.species" :key="item.id" class="flex justify-between gap-3">
+                    <span class="text-default truncate">{{ item.name }}</span>
+                    <span class="text-muted tabular-nums">{{ item.observations }}</span>
+                  </li>
+                </ul>
+              </template>
+            </UCollapsible>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
             <UButton
-              :label="t('export.steps.openUploader')"
-              to="https://www.inaturalist.org/observations/upload"
-              target="_blank"
-              color="neutral"
-              variant="outline"
-              trailing-icon="i-ph-arrow-up-right"
+              :label="t('export.download')"
+              icon="i-ph-download-simple"
+              :href="downloadUrl"
+              :disabled="!summary?.observations"
+              external
+              download
+              data-export-download
             />
             <UButton
-              :label="t('export.steps.openImport')"
-              to="https://www.inaturalist.org/observations/import"
-              target="_blank"
+              :label="t('export.howTo')"
+              :trailing-icon="howToOpen ? 'i-ph-caret-up' : 'i-ph-caret-down'"
               color="neutral"
               variant="ghost"
-              trailing-icon="i-ph-arrow-up-right"
+              @click="howToOpen = !howToOpen"
             />
           </div>
-        </section>
-      </div>
+
+          <div v-if="howToOpen" class="border-default space-y-3 border-t pt-4" data-export-how-to>
+            <ol class="text-muted list-decimal space-y-1.5 ps-5 text-sm">
+              <li>{{ t('export.steps.unzip') }}</li>
+              <li>{{ t('export.steps.upload') }}</li>
+              <li>{{ t('export.steps.geoprivacy', { geoprivacy: geoprivacyLabel(t, geoprivacy) }) }}</li>
+            </ol>
+            <p class="text-muted text-sm">{{ t('export.steps.csv') }}</p>
+            <div class="flex flex-wrap gap-2">
+              <UButton
+                :label="t('export.steps.openUploader')"
+                to="https://www.inaturalist.org/observations/upload"
+                target="_blank"
+                color="neutral"
+                variant="outline"
+                size="sm"
+                trailing-icon="i-ph-arrow-up-right"
+              />
+              <UButton
+                :label="t('export.steps.openImport')"
+                to="https://www.inaturalist.org/observations/import"
+                target="_blank"
+                color="neutral"
+                variant="ghost"
+                size="sm"
+                trailing-icon="i-ph-arrow-up-right"
+              />
+            </div>
+          </div>
+        </div>
+
+        <!-- Options, folded: which birds, and how positions show (the same setting as for sending a bird). -->
+        <template #footer>
+          <UCollapsible v-model:open="optionsOpen">
+            <UButton
+              :label="t('export.options')"
+              icon="i-ph-sliders-horizontal"
+              :trailing-icon="optionsOpen ? 'i-ph-caret-up' : 'i-ph-caret-down'"
+              color="neutral"
+              variant="link"
+              size="sm"
+              class="px-0"
+            />
+            <template #content>
+              <div class="space-y-5 pt-3">
+                <USwitch
+                  v-model="reviewedOnly"
+                  :label="t('export.reviewedOnly')"
+                  :description="t('export.reviewedOnlyHint', { score: formatPercent(sureScore) })"
+                />
+                <InaturalistGeoprivacy :model-value="geoprivacy" @changed="integrations = $event" />
+              </div>
+            </template>
+          </UCollapsible>
+        </template>
+      </UCard>
     </template>
   </UDashboardPanel>
 </template>
@@ -110,18 +156,35 @@ useHead({ title: () => `${t('settings.export.title')} · Oizo` });
 
 const { data: sites } = useSites();
 const { settings } = useAppSettings();
+const { data: integrations } = useFetch<Integrations>('/api/integrations', { key: 'integrations' });
+const geoprivacy = computed(() => integrations.value?.inaturalist.geoprivacy ?? DEFAULT_GEOPRIVACY);
+const sureScore = computed(() => settings.value?.sureSpeciesScore ?? SURE_SPECIES_SCORE);
+
+const speciesOpen = ref(false);
+const howToOpen = ref(false);
+const optionsOpen = ref(false);
 
 // Days are the browser's: they are only known once in it.
+const DAY = 86_400_000;
 const tz = ref('');
 const today = ref('');
-const from = ref('');
-const to = ref('');
+const custom = reactive({ from: '', to: '' });
+const daysAgo = (days: number) => localParts(new Date(Date.now() - days * DAY), tz.value).day;
 onMounted(() => {
   tz.value = Intl.DateTimeFormat().resolvedOptions().timeZone;
-  const now = new Date();
-  today.value = localParts(now, tz.value).day;
-  to.value = today.value;
-  from.value = localParts(new Date(now.getTime() - 6 * 86_400_000), tz.value).day;
+  today.value = localParts(new Date(), tz.value).day;
+  custom.to = today.value;
+  custom.from = daysAgo(29);
+});
+
+const PERIODS = ['week', 'month', 'year', 'custom'] as const;
+const period = ref<(typeof PERIODS)[number]>('week');
+const periods = computed(() => PERIODS.map(value => ({ value, label: t(`export.periods.${value}`) })));
+const range = computed(() => {
+  if (!today.value) return null;
+  if (period.value === 'custom') return { ...custom };
+  if (period.value === 'year') return { from: `${today.value.slice(0, 4)}-01-01`, to: today.value };
+  return { from: daysAgo(period.value === 'week' ? 6 : 29), to: today.value };
 });
 
 const ALL = 'all';
@@ -131,25 +194,12 @@ const siteItems = computed(() => [
   ...sites.value.map(item => ({ label: item.name, value: item.id })),
 ]);
 
-const reliability = ref<ExportReliability>('sure');
-const reliabilities = computed(() =>
-  EXPORT_RELIABILITIES.map(value => ({
-    value,
-    label: t(`export.reliabilities.${value}`, {
-      score: formatPercent(settings.value?.sureSpeciesScore ?? SURE_SPECIES_SCORE),
-    }),
-  })),
-);
-
-const geoprivacy = ref<Geoprivacy>('obscured');
-const geoprivacies = computed(() => GEOPRIVACIES.map(value => ({ value, label: t(`export.geoprivacies.${value}`) })));
+const reviewedOnly = ref(false);
 
 const query = computed(() => ({
-  from: from.value,
-  to: to.value,
+  ...range.value,
   tz: tz.value,
-  reliability: reliability.value,
-  geoprivacy: geoprivacy.value,
+  reliability: (reviewedOnly.value ? 'reviewed' : 'sure') as ExportReliability,
   ...(site.value !== ALL && { site: site.value }),
 }));
 const ready = computed(() => exportQuerySchema.safeParse(query.value).success);
@@ -174,6 +224,19 @@ watchDebounced(
   },
   { debounce: 250, deep: true },
 );
+
+/** What the summary leaves out, in one line: birds not sure enough, photos gone, sites without a position. */
+const notes = computed(() => {
+  if (!summary.value) return '';
+  const { leftOut, withoutPhoto, unplacedSites } = summary.value;
+  return [
+    leftOut && t('export.leftOut', { count: leftOut }),
+    withoutPhoto && t('export.withoutPhoto', { count: withoutPhoto }),
+    unplacedSites.length && t('export.unplaced', { sites: unplacedSites.join(', ') }),
+  ]
+    .filter(Boolean)
+    .join(' ');
+});
 
 const downloadUrl = computed(() =>
   ready.value

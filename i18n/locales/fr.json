@@ -1239,23 +1239,16 @@
       "reviewed": "Espèce vérifiée par l’observateur.",
       "model": "Espèce proposée par un classifieur d’images ({score} % de confiance), non vérifiée à la main."
     },
-    "intro": "Téléchargez vos observations pour les garder ou les partager avec des naturalistes.",
-    "formats": {
-      "inaturalist": {
-        "label": "iNaturalist",
-        "description": "Une observation par espèce, par jour et par site, avec sa meilleure photo. Les photos portent leur date, leur lieu et leur espèce : iNaturalist remplit les observations tout seul."
-      }
+    "inaturalist": "Une observation par espèce et par jour, avec sa meilleure photo, prête pour iNaturalist.",
+    "periods": {
+      "week": "7 jours",
+      "month": "30 jours",
+      "year": "Cette année",
+      "custom": "Dates"
     },
-    "period": "Période",
     "from": "Du",
     "to": "Au",
-    "site": "Site",
     "allSites": "Tous les sites",
-    "reliability": "Oiseaux à inclure",
-    "reliabilities": {
-      "sure": "Vérifiés à la main, ou reconnus à {score} ou plus",
-      "reviewed": "Vérifiés à la main seulement"
-    },
     "summary": "Aucune observation | {count} observation | {count} observations",
     "species": "{count} espèce | {count} espèces",
     "leftOut": "{count} oiseau laissé de côté : son espèce n’est pas assez sûre. | {count} oiseaux laissés de côté : leur espèce n’est pas assez sûre.",
@@ -1263,21 +1256,21 @@
     "unplaced": "Pas de position pour {sites} : leurs observations n’en auront pas. Un site se place dans Sites.",
     "empty": "Aucun oiseau assez sûr ces jours-là.",
     "loadFailed": "Impossible de préparer l’export.",
+    "showSpecies": "Voir les espèces",
+    "hideSpecies": "Masquer les espèces",
     "download": "Télécharger l’archive",
+    "howTo": "Comment l’importer ?",
     "steps": {
       "title": "Ensuite, sur iNaturalist",
       "unzip": "Décompressez l’archive.",
       "upload": "Ouvrez l’outil d’import et déposez-y les photos du dossier photos. Chacune devient une observation, avec sa date, son lieu et son espèce déjà remplis.",
-      "geoprivacy": "Pour un jardin, sélectionnez-les toutes et réglez la Géoconfidentialité sur Masquée, puis vérifiez-les et envoyez.",
+      "geoprivacy": "Sélectionnez-les toutes et réglez leur géoconfidentialité ({geoprivacy} dans Oizo), puis vérifiez-les et envoyez. Le fichier CSV l’indique déjà.",
       "csv": "Sans les photos, le fichier observations.csv peut aussi être importé tel quel.",
       "openUploader": "Ouvrir l’outil d’import",
       "openImport": "Import CSV"
     },
-    "geoprivacy": "Position dans le fichier CSV",
-    "geoprivacies": {
-      "obscured": "Masquée",
-      "open": "Visible",
-      "private": "Privée"
-    }
+    "options": "Options",
+    "reviewedOnly": "Seulement les oiseaux vérifiés à la main",
+    "reviewedOnlyHint": "Sinon, aussi ceux reconnus à {score} ou plus."
   }
 }

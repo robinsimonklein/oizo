@@ -7,6 +7,7 @@ import { detectionTable, siteTable, speciesTable } from '../../server/database/s
 import { useDrizzle } from '../../server/utils/drizzle';
 import { translator } from '../../server/utils/i18n';
 import { ingestDetection } from '../../server/utils/ingest';
+import { saveInaturalistSettings } from '../../server/utils/integrations/inaturalist';
 import { detectionImagePath } from '../../server/utils/media-store';
 import {
   exportSummary,
@@ -56,7 +57,7 @@ describe('days and times', () => {
 
   it('accepts a year at most, in order, in a real time zone', () => {
     const query = { from: '2026-01-01', to: '2026-12-31', tz: PARIS };
-    expect(exportQuerySchema.parse(query)).toMatchObject({ reliability: 'sure', geoprivacy: 'obscured' });
+    expect(exportQuerySchema.parse(query)).toMatchObject({ reliability: 'sure' });
     expect(exportQuerySchema.safeParse({ ...query, to: '2027-01-02' }).success).toBe(false);
     expect(exportQuerySchema.safeParse({ ...query, from: '2027-01-01' }).success).toBe(false);
     expect(exportQuerySchema.safeParse({ ...query, tz: 'Mars/Olympus' }).success).toBe(false);
@@ -226,6 +227,7 @@ describe('export of the database', () => {
       withoutPhoto: 0,
       unplacedSites: [],
       leftOut: 1,
+      geoprivacy: 'obscured',
     });
     expect(exportSummary({ ...query, reliability: 'reviewed' }, 'en')).toMatchObject({ observations: 1, leftOut: 2 });
   });
@@ -246,5 +248,13 @@ describe('export of the database', () => {
     expect(csv[1]).toMatch(
       /^Parus major,2026-12-08 11:00:00,Photographed .* Seen 2 times that day\. Species checked by the observer\.,,48\.058300,7\.355000,"Oizo, 2026-12-08_parus-major\.jpg",obscured$/,
     );
+  });
+
+  it('shows positions as the iNaturalist integration says, as for sending', async () => {
+    saveInaturalistSettings({ geoprivacy: 'private' });
+    expect(exportSummary(query, 'en').geoprivacy).toBe('private');
+    const files = unzip(await collect(inaturalistFiles(query, translator('en'))));
+    const csv = files[`${inaturalistArchiveName(query)}/observations.csv`]!.toString().split('\r\n');
+    expect(csv[1]).toMatch(/,private$/);
   });
 });

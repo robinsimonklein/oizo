@@ -19,6 +19,7 @@ import { detectionTable, siteTable, speciesTable, visitTable } from '../database
 import { cropToBox } from './crop';
 import { useDrizzle } from './drizzle';
 import { detectionImagePath, fileExists } from './media-store';
+import { inaturalistAccount } from './integrations/inaturalist';
 import { getSettings } from './settings';
 import { speciesName } from './species';
 import type { ZipEntry } from './zip';
@@ -130,6 +131,7 @@ export const exportSummary = (query: ExportQuery, locale: Locale): ExportSummary
       .filter(site => site.latitude === null || site.longitude === null)
       .map(site => site.name),
     leftOut,
+    geoprivacy: inaturalistAccount().geoprivacy,
   };
 };
 
@@ -244,6 +246,8 @@ export async function* inaturalistFiles(
   const severalSites = new Set(observations.map(observation => observation.siteId)).size > 1;
   const rows: InaturalistRow[] = [];
   const names = new Set<string>();
+  // The same as for sending a bird: one setting for both (Settings › Integrations).
+  const { geoprivacy } = inaturalistAccount();
 
   for (const observation of observations) {
     const { scientificName } = species.get(observation.speciesId)!;
@@ -280,7 +284,7 @@ export async function* inaturalistFiles(
       description,
       latitude: site.latitude,
       longitude: site.longitude,
-      geoprivacy: query.geoprivacy,
+      geoprivacy,
       photo,
     });
   }

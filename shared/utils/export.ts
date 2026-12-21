@@ -3,6 +3,7 @@
 // birds whose species is settled (set by hand, or sure enough), and illustrated by the best photo among them.
 
 import { z } from 'zod';
+import type { Geoprivacy } from './inaturalist';
 
 /** The formats an export can take. Next: a plain CSV, Darwin Core, Faune-France. */
 export const EXPORT_FORMATS = ['inaturalist'] as const;
@@ -14,10 +15,6 @@ export type ExportFormat = (typeof EXPORT_FORMATS)[number];
  */
 export const EXPORT_RELIABILITIES = ['sure', 'reviewed'] as const;
 export type ExportReliability = (typeof EXPORT_RELIABILITIES)[number];
-
-/** How an observation's position is shown on iNaturalist: blurred by default, since a feeder is at someone's home. */
-export const GEOPRIVACIES = ['obscured', 'open', 'private'] as const;
-export type Geoprivacy = (typeof GEOPRIVACIES)[number];
 
 /** The longest period an export covers, in days: a year and a day, so a whole year fits whatever the leap years. */
 export const MAX_EXPORT_DAYS = 366;
@@ -42,7 +39,6 @@ export const exportQuerySchema = z
     tz: z.string().max(64).refine(isTimeZone),
     site: z.preprocess(value => (value === '' ? undefined : value), z.coerce.number().int().positive().optional()),
     reliability: z.enum(EXPORT_RELIABILITIES).default('sure'),
-    geoprivacy: z.enum(GEOPRIVACIES).default('obscured'),
   })
   .refine(({ from, to }) => from <= to && dayCount(from, to) <= MAX_EXPORT_DAYS);
 export type ExportQuery = z.infer<typeof exportQuerySchema>;
@@ -260,4 +256,6 @@ export type ExportSummary = {
   unplacedSites: string[];
   /** Birds of the period left out because their species is not settled enough. */
   leftOut: number;
+  /** How positions show on iNaturalist: the setting of the iNaturalist integration, shared with sending. */
+  geoprivacy: Geoprivacy;
 };
