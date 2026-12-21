@@ -2,6 +2,13 @@
 // displayed without interrupting anyone: on the next change of page, or while the page is hidden. An installed
 // application is rarely started again, the phone brings back the page it kept: so a new version is looked for each
 // time the page is shown again, and not only when it loads.
+import { START_LOCATION } from 'vue-router';
+
+/** When the page last loaded itself for a new version (`sessionStorage`). */
+const RELOADED_KEY = 'oizo-update-reload';
+/** How long after such a load the page does not load itself again for a new version. */
+const RELOAD_PAUSE_MS = 60_000;
+
 export default defineNuxtPlugin({
   name: 'oizo:update',
   // `$pwa` comes from the PWA module's own plugin.
@@ -37,13 +44,17 @@ export default defineNuxtPlugin({
     });
 
     // A change of page is a full load once a new version waits. The load waits for the new worker to take over: the
-    // current one would give the shell of the version being left. Past a few seconds, it goes anyway.
-    useRouter().beforeEach(to => {
-      if (!pwa.needRefresh) return;
+    // current one would give the shell of the version being left. Past a few seconds, it goes anyway. The page's first
+    // route is not a change of page: blocking it would leave the page blank. Nor is a page that was just loaded for a
+    // new version blocked again: a worker that never takes over would otherwise load the page over and over.
+    useRouter().beforeEach((to, from) => {
+      if (!pwa.needRefresh || from === START_LOCATION) return;
+      if (Date.now() - Number(sessionStorage.getItem(RELOADED_KEY) ?? 0) < RELOAD_PAUSE_MS) return;
       let reloading = false;
       const reload = () => {
         if (reloading) return;
         reloading = true;
+        sessionStorage.setItem(RELOADED_KEY, String(Date.now()));
         reloadNuxtApp({ path: to.fullPath, force: true });
       };
       navigator.serviceWorker.addEventListener('controllerchange', reload, { once: true });

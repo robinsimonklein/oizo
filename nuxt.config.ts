@@ -1,6 +1,9 @@
 import pkg from './package.json' with { type: 'json' };
 import { imagetools } from 'vite-imagetools';
 
+/** The service worker in development (`pwa.devOptions`), off unless asked. */
+const devServiceWorker = process.env.OIZO_DEV_SERVICE_WORKER === 'true';
+
 // https://nuxt.com/docs/api/configuration/nuxt-config
 export default defineNuxtConfig({
   compatibilityDate: '2025-07-15',
@@ -29,8 +32,14 @@ export default defineNuxtConfig({
       // The map and the video player are only fetched when a page needs them (see `vite` below).
       globIgnores: ['_nuxt/on-demand-*'],
     },
-    // In development too, so that notifications can be tried there.
-    devOptions: { enabled: true },
+    // In development only when asked (`OIZO_DEV_SERVICE_WORKER=true` in `.env`), to try notifications or the move to a
+    // new version: the development worker changes with every start of the server, and once registered, it stays in the
+    // browser and goes through each of the development server's hundreds of modules.
+    devOptions: { enabled: devServiceWorker },
+  },
+  $development: {
+    // Without it, `app/plugins/dev-service-worker.client.ts` removes the worker an earlier run left in the browser.
+    runtimeConfig: { public: { devServiceWorker } },
   },
   $production: {
     // The shell: the same page for all the application's pages (see `routeRules`), a new one with every build.

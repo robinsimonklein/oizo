@@ -212,6 +212,10 @@ Before proposing a change: `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm bui
 too (see [`CONTRIBUTING.md`](CONTRIBUTING.md)). Migrations (`pnpm db:generate`) are only generated at commit time.
 `.env.example` lists the optional variables.
 
+`pnpm dev` runs without the service worker, which the installed application uses for notifications and to move to a new
+version: to try those, set `OIZO_DEV_SERVICE_WORKER=true` in `.env` and start the server again. Once it is off again, the
+next page removes it from the browser.
+
 To work without a feeder, `node scripts/seed-demo.mjs` fills the dev database with a week of fake visits (several
 species at once, birds to review, generated images) once the application has been started and the account created; with
 `ffmpeg` installed, the latest visits also get a generated video. Running it again replaces what it seeded.
