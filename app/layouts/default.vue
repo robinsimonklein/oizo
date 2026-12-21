@@ -23,6 +23,7 @@
     <AppTabBar />
 
     <ChangePasswordModal v-model:open="passwordOpen" />
+    <PasskeyOfferModal />
   </UDashboardGroup>
 </template>
 

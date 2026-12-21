@@ -781,9 +781,7 @@
       "title": "Llaves de acceso",
       "hint": "Inicia sesión con tu huella, tu rostro o el código de tu dispositivo, sin escribir tu contraseña. Tu contraseña sigue siendo válida.",
       "empty": "Todavía no hay ninguna llave de acceso.",
-      "add": "Añadir una llave de acceso",
       "name": "Nombre",
-      "nameHint": "Para distinguir tus llaves de acceso, por ejemplo el dispositivo que la guarda.",
       "unnamed": "Llave de acceso sin nombre",
       "addedOn": "Añadida el {date}",
       "added": "Llave de acceso añadida",
@@ -794,7 +792,13 @@
       "deleteHint": "Ya no iniciará tu sesión. Quítala también de tu dispositivo o de tu gestor de contraseñas.",
       "loadFailed": "No se han podido cargar tus llaves de acceso.",
       "unavailable": "Llaves de acceso no disponibles aquí",
-      "unavailableHint": "Hace falta un navegador compatible, y Oizo abierto en https en la dirección de OIZO_AUTH_URL."
+      "unavailableHint": "Hace falta un navegador compatible, y Oizo abierto en https en la dirección de OIZO_AUTH_URL.",
+      "offer": {
+        "title": "Inicia sesión más rápido la próxima vez",
+        "description": "Crea una llave de acceso: tu huella, tu rostro o el código de este dispositivo iniciará tu sesión aquí, sin tu contraseña.",
+        "create": "Crear una llave de acceso",
+        "later": "Ahora no"
+      }
     }
   },
   "model": {

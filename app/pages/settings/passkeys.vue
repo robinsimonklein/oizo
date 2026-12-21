@@ -2,7 +2,7 @@
   <UDashboardPanel id="settings-passkeys">
     <template #header>
       <AppNavbar :title="t('settings.passkeys.title')" back="/settings">
-        <UButton v-if="available" :label="t('common.add')" icon="i-ph-plus" @click="openAdd" />
+        <UButton v-if="available" :label="t('common.add')" icon="i-ph-plus" loading-auto @click="add" />
       </AppNavbar>
     </template>
 
@@ -48,17 +48,6 @@
           </li>
         </ul>
       </div>
-
-      <UModal v-model:open="addOpen" :title="t('settings.passkeys.add')">
-        <template #body>
-          <UForm :schema="nameSchema" :state="added" class="space-y-4" @submit="add">
-            <UFormField :label="t('settings.passkeys.name')" name="name" :help="t('settings.passkeys.nameHint')">
-              <UInput v-model="added.name" autocomplete="off" class="w-full" />
-            </UFormField>
-            <UButton type="submit" :label="t('common.add')" block loading-auto />
-          </UForm>
-        </template>
-      </UModal>
 
       <UModal v-model:open="renameOpen" :title="t('settings.passkeys.renameTitle')">
         <template #body>
@@ -132,24 +121,10 @@ const nameSchema = computed(() =>
   }),
 );
 
-const addOpen = ref(false);
-const added = reactive({ name: '' });
-
-const openAdd = () => {
-  added.name = '';
-  addOpen.value = true;
-};
-
+// No name asked: the passkey is named after this browser, and can be renamed.
+const { create } = usePasskeyOffer();
 const add = async () => {
-  // The browser asks the device, or a password manager, to create and keep the passkey.
-  const { error } = await authClient.passkey.addPasskey({ name: added.name.trim() });
-  if (error) {
-    if (!isPasskeyDismissed(error)) showError(error);
-    return;
-  }
-  addOpen.value = false;
-  toast.add({ title: t('settings.passkeys.added'), color: 'success' });
-  await refresh();
+  if (await create()) await refresh();
 };
 
 const renaming = ref<Passkey>();

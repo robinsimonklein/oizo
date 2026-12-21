@@ -781,9 +781,7 @@
       "title": "Passkeys",
       "hint": "Melde dich mit Fingerabdruck, Gesicht oder dem Code deines Geräts an, ohne dein Passwort einzugeben. Dein Passwort bleibt gültig.",
       "empty": "Noch kein Passkey.",
-      "add": "Passkey hinzufügen",
       "name": "Name",
-      "nameHint": "Um deine Passkeys zu unterscheiden, zum Beispiel das Gerät, das ihn aufbewahrt.",
       "unnamed": "Passkey ohne Namen",
       "addedOn": "Hinzugefügt am {date}",
       "added": "Passkey hinzugefügt",
@@ -794,7 +792,13 @@
       "deleteHint": "Er meldet dich nicht mehr an. Entferne ihn auch von deinem Gerät oder aus deinem Passwortmanager.",
       "loadFailed": "Deine Passkeys konnten nicht geladen werden.",
       "unavailable": "Passkeys hier nicht verfügbar",
-      "unavailableHint": "Nötig sind ein Browser, der sie unterstützt, und Oizo über https unter der Adresse von OIZO_AUTH_URL."
+      "unavailableHint": "Nötig sind ein Browser, der sie unterstützt, und Oizo über https unter der Adresse von OIZO_AUTH_URL.",
+      "offer": {
+        "title": "Beim nächsten Mal schneller anmelden",
+        "description": "Erstelle einen Passkey: Dein Fingerabdruck, dein Gesicht oder der Code dieses Geräts meldet dich hier an, ohne dein Passwort.",
+        "create": "Passkey erstellen",
+        "later": "Nicht jetzt"
+      }
     }
   },
   "model": {

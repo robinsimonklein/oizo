@@ -781,9 +781,7 @@
       "title": "Passkeys",
       "hint": "Sign in with your fingerprint, your face or the code of your device, without typing your password. Your password still works.",
       "empty": "No passkey yet.",
-      "add": "Add a passkey",
       "name": "Name",
-      "nameHint": "To tell your passkeys apart, for example the device that keeps it.",
       "unnamed": "Unnamed passkey",
       "addedOn": "Added on {date}",
       "added": "Passkey added",
@@ -794,7 +792,13 @@
       "deleteHint": "It will no longer sign you in. Remove it from your device or password manager too.",
       "loadFailed": "Could not load your passkeys.",
       "unavailable": "Passkeys unavailable here",
-      "unavailableHint": "They need a browser that supports them, and Oizo opened over https at the address of OIZO_AUTH_URL."
+      "unavailableHint": "They need a browser that supports them, and Oizo opened over https at the address of OIZO_AUTH_URL.",
+      "offer": {
+        "title": "Sign in faster next time",
+        "description": "Create a passkey: your fingerprint, your face or the code of this device will sign you in here, without your password.",
+        "create": "Create a passkey",
+        "later": "Not now"
+      }
     }
   },
   "model": {

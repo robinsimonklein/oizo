@@ -75,6 +75,15 @@ const enter = async () => {
   await navigateTo('/', { replace: true });
 };
 
+const offer = usePasskeyOffer();
+
+const enterWithPasskey = async () => {
+  await fetchSession();
+  offer.signedInWithPasskey();
+  await adopt();
+  await navigateTo('/', { replace: true });
+};
+
 const signInWithPasskey = async () => {
   passkeyLoading.value = true;
   errorMessage.value = undefined;
@@ -85,7 +94,7 @@ const signInWithPasskey = async () => {
     passkeyLoading.value = false;
     return;
   }
-  await enter();
+  await enterWithPasskey();
 };
 
 const onSubmit = async (event: FormSubmitEvent<{ username: string; password: string }>) => {
@@ -99,6 +108,8 @@ const onSubmit = async (event: FormSubmitEvent<{ username: string; password: str
     return;
   }
 
+  // The password was typed: the moment to offer a passkey, once in the application.
+  offer.pending.value = true;
   await enter();
 };
 </script>
