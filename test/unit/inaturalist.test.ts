@@ -1,0 +1,236 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import {
+  inaturalistBlocker,
+  inaturalistUrl,
+  observationBody,
+  OBSERVATION_NOTE,
+  pickTaxon,
+} from '../../shared/utils/inaturalist';
+import { translator } from '../../server/utils/i18n';
+import {
+  connectInaturalist,
+  createInaturalistObservation,
+  deleteInaturalistObservation,
+  disconnectInaturalist,
+  inaturalistAuthorizeUrl,
+  inaturalistStatus,
+  inaturalistTaxon,
+  saveInaturalistSettings,
+} from '../../server/utils/integrations/inaturalist';
+import { readIntegration } from '../../server/utils/integrations/store';
+import { emptyDatabase } from '../helpers';
+
+const REDIRECT = 'https://oizo.test/api/integrations/inaturalist/callback';
+
+type Call = { url: URL; init?: RequestInit };
+const calls: Call[] = [];
+/** Answers each request with `answer(url, init)`, and keeps the requests. */
+const answerFetch = (answer: (_url: URL, _init?: RequestInit) => Response) =>
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async (input: URL | string, init?: RequestInit) => {
+      const url = new URL(String(input));
+      calls.push({ url, init });
+      return answer(url, init);
+    }),
+  );
+
+/** iNaturalist as it answers when all goes well. */
+const inaturalist = (url: URL, init?: RequestInit) => {
+  if (url.pathname === '/oauth/token') return Response.json({ access_token: 'access', token_type: 'Bearer' });
+  if (url.pathname === '/users/api_token') return Response.json({ api_token: 'jwt' });
+  if (url.pathname === '/v1/users/me') return Response.json({ results: [{ login: 'gardener' }] });
+  if (url.pathname === '/v1/observations' && init?.method === 'POST') return Response.json({ id: 42 });
+  if (url.pathname === '/v1/observation_photos') return Response.json({ id: 7 });
+  if (url.pathname === '/v1/observations/42' && init?.method === 'DELETE') return Response.json({});
+  return Response.json({ error: 'not found' }, { status: 404 });
+};
+
+const connect = async () => {
+  saveInaturalistSettings({ clientId: 'app', clientSecret: 'secret' });
+  const state = new URL(inaturalistAuthorizeUrl(REDIRECT)).searchParams.get('state')!;
+  answerFetch(inaturalist);
+  await connectInaturalist({ code: 'code', state });
+  calls.length = 0;
+};
+
+const paths = () => calls.map(call => `${call.init?.method ?? 'GET'} ${call.url.pathname}`);
+const photo = new Uint8Array([1, 2, 3]);
+const observation = { observation: { taxon_id: 1 } };
+
+beforeEach(() => {
+  emptyDatabase();
+  calls.length = 0;
+});
+afterEach(() => vi.unstubAllGlobals());
+
+describe('iNaturalist observation', () => {
+  it('only lets a settled species of a finished visit, with an image, be sent', () => {
+    const species = { toReview: false, coverId: 'a' };
+    expect(inaturalistBlocker({ endedAt: null }, species)).toBe('inProgress');
+    expect(inaturalistBlocker({ endedAt: '2026-12-01T10:00:00Z' }, { ...species, toReview: true })).toBe('toReview');
+    expect(inaturalistBlocker({ endedAt: '2026-12-01T10:00:00Z' }, { ...species, coverId: null })).toBe('noImage');
+    expect(inaturalistBlocker({ endedAt: '2026-12-01T10:00:00Z' }, species)).toBeNull();
+  });
+
+  it('says the time with its offset, the privacy of the position and how the photo was taken', () => {
+    const body = observationBody({
+      taxonId: 13094,
+      scientificName: 'Erithacus rubecula',
+      observedAt: new Date('2026-12-01T09:30:00Z'),
+      latitude: 48.1,
+      longitude: -1.6,
+      geoprivacy: 'obscured',
+    });
+    expect(body.observation).toEqual({
+      taxon_id: 13094,
+      species_guess: 'Erithacus rubecula',
+      observed_on_string: '2026-12-01T09:30:00.000Z',
+      latitude: 48.1,
+      longitude: -1.6,
+      geoprivacy: 'obscured',
+      description: OBSERVATION_NOTE,
+    });
+    expect(inaturalistUrl(42)).toBe('https://www.inaturalist.org/observations/42');
+  });
+
+  it('takes the active species of the exact name, a bird first, and nothing for another name', () => {
+    const results = [
+      { id: 1, name: 'Erithacus', rank: 'genus' },
+      { id: 2, name: 'Erithacus rubecula', rank: 'species', is_active: false },
+      { id: 3, name: 'Erithacus rubecula', rank: 'species', iconic_taxon_name: 'Plantae' },
+      { id: 4, name: 'erithacus rubecula', rank: 'species', iconic_taxon_name: 'Aves' },
+    ];
+    expect(pickTaxon('Erithacus rubecula', results)).toBe(4);
+    expect(pickTaxon('Parus major', results)).toBeUndefined();
+  });
+});
+
+describe('iNaturalist connection', () => {
+  it('sends the administrator to iNaturalist with a state, then keeps the token and whose account it is', async () => {
+    saveInaturalistSettings({ clientId: 'app', clientSecret: 'secret' });
+    const url = new URL(inaturalistAuthorizeUrl(REDIRECT));
+    expect(url.origin + url.pathname).toBe('https://www.inaturalist.org/oauth/authorize');
+    expect(url.searchParams.get('client_id')).toBe('app');
+    expect(url.searchParams.get('redirect_uri')).toBe(REDIRECT);
+    expect(url.searchParams.get('response_type')).toBe('code');
+    expect(url.searchParams.get('scope')).toBe('write');
+
+    answerFetch(inaturalist);
+    await connectInaturalist({ code: 'code', state: url.searchParams.get('state')! });
+    expect(paths()).toEqual(['POST /oauth/token', 'GET /users/api_token', 'GET /v1/users/me']);
+    const sent = calls[0]!.init!.body as URLSearchParams;
+    expect(sent.get('grant_type')).toBe('authorization_code');
+    expect(sent.get('redirect_uri')).toBe(REDIRECT);
+    // The API takes the short-lived token as it is, without `Bearer`.
+    expect(new Headers(calls[2]!.init!.headers).get('authorization')).toBe('jwt');
+
+    const status = inaturalistStatus(translator(), REDIRECT);
+    expect(status).toMatchObject({ connected: true, login: 'gardener', geoprivacy: 'obscured', clientSecretSet: true });
+    expect(JSON.stringify(status)).not.toMatch(/secret"|access|jwt/);
+  });
+
+  it('refuses an authorization that did not start here, and one that was denied', async () => {
+    saveInaturalistSettings({ clientId: 'app', clientSecret: 'secret' });
+    inaturalistAuthorizeUrl(REDIRECT);
+    answerFetch(inaturalist);
+    await expect(connectInaturalist({ code: 'code', state: 'other' })).rejects.toMatchObject({
+      key: 'errors.inaturalistState',
+    });
+    const state = new URL(inaturalistAuthorizeUrl(REDIRECT)).searchParams.get('state')!;
+    await expect(connectInaturalist({ error: 'access_denied', state })).rejects.toMatchObject({
+      key: 'errors.inaturalistDenied',
+    });
+    expect(calls).toHaveLength(0);
+    expect(inaturalistStatus(translator(), REDIRECT).connected).toBe(false);
+  });
+
+  it('asks for credentials before sending anyone to iNaturalist', () => {
+    expect(() => inaturalistAuthorizeUrl(REDIRECT)).toThrowError(
+      expect.objectContaining({ key: 'errors.inaturalistCredentials' }),
+    );
+  });
+
+  it('drops the tokens with another application, and keeps the privacy of positions', async () => {
+    await connect();
+    saveInaturalistSettings({ geoprivacy: 'private' });
+    expect(inaturalistStatus(translator(), REDIRECT)).toMatchObject({ connected: true, geoprivacy: 'private' });
+    saveInaturalistSettings({ clientId: 'other' });
+    expect(inaturalistStatus(translator(), REDIRECT)).toMatchObject({
+      connected: false,
+      login: null,
+      geoprivacy: 'private',
+    });
+  });
+
+  it('keeps the API token between calls, and asks for a new one when iNaturalist refuses it', async () => {
+    await connect();
+    let refused = true;
+    answerFetch((url, init) => {
+      if (url.pathname === '/v1/taxa' && refused && !(refused = false)) return Response.json({}, { status: 401 });
+      if (url.pathname === '/v1/taxa')
+        return Response.json({ results: [{ id: 13094, name: 'Erithacus rubecula', rank: 'species' }] });
+      return inaturalist(url, init);
+    });
+    expect(await inaturalistTaxon('Erithacus rubecula')).toBe(13094);
+    expect(paths()).toEqual(['GET /v1/taxa', 'GET /users/api_token', 'GET /v1/taxa']);
+    calls.length = 0;
+    expect(await inaturalistTaxon('Erithacus rubecula')).toBe(13094);
+    expect(paths()).toEqual(['GET /v1/taxa']);
+  });
+
+  it('ends the connection when iNaturalist no longer knows the access token', async () => {
+    await connect();
+    answerFetch(() => Response.json({}, { status: 401 }));
+    await expect(inaturalistTaxon('Erithacus rubecula')).rejects.toMatchObject({
+      key: 'errors.inaturalistReconnect',
+    });
+    const status = inaturalistStatus(translator(), REDIRECT);
+    expect(status.connected).toBe(false);
+    expect(status.lastError).toContain('iNaturalist');
+    expect(readIntegration('inaturalist').config.accessToken).toBeUndefined();
+  });
+});
+
+describe('iNaturalist sending', () => {
+  it('creates the observation, then adds its photo', async () => {
+    await connect();
+    answerFetch(inaturalist);
+    expect(await createInaturalistObservation(observation, photo)).toBe(42);
+    expect(paths()).toEqual(['POST /v1/observations', 'POST /v1/observation_photos']);
+    expect(JSON.parse(calls[0]!.init!.body as string)).toEqual(observation);
+    const form = calls[1]!.init!.body as FormData;
+    expect(form.get('observation_photo[observation_id]')).toBe('42');
+    expect((form.get('file') as File).type).toBe('image/jpeg');
+  });
+
+  it('takes the observation back when its photo is refused', async () => {
+    await connect();
+    answerFetch((url, init) =>
+      url.pathname === '/v1/observation_photos'
+        ? Response.json({ error: 'too large' }, { status: 422 })
+        : inaturalist(url, init),
+    );
+    await expect(createInaturalistObservation(observation, photo)).rejects.toMatchObject({
+      key: 'errors.inaturalistApi',
+      params: { status: 422 },
+    });
+    expect(paths()).toEqual(['POST /v1/observations', 'POST /v1/observation_photos', 'DELETE /v1/observations/42']);
+  });
+
+  it('counts an observation already gone from iNaturalist as removed', async () => {
+    await connect();
+    answerFetch(() => Response.json({ error: 'not found' }, { status: 404 }));
+    await expect(deleteInaturalistObservation(42)).resolves.toBeUndefined();
+  });
+
+  it('sends nothing once disconnected', async () => {
+    await connect();
+    disconnectInaturalist();
+    answerFetch(inaturalist);
+    await expect(createInaturalistObservation(observation, photo)).rejects.toMatchObject({
+      key: 'errors.inaturalistNotConnected',
+    });
+    expect(calls).toHaveLength(0);
+  });
+});

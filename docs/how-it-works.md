@@ -491,6 +491,32 @@ usual time of the first bird relative to sunrise. A moment is said relative to t
 sunrise until the middle of the day, then before sunset; after sunset until the middle of the night (halfway to the
 next sunrise, not midnight), then before sunrise. The home page says the same of the current moment.
 
+## Sending to iNaturalist
+
+A species of a visit can be sent to [iNaturalist](https://www.inaturalist.org) as an observation, from the visit's
+menu ("Send to iNaturalist", administrators only). Nothing is ever sent by itself: iNaturalist does not take what a
+machine posts on its own, so each observation is asked for by a person, one species of one visit at a time, and only
+once that species is settled (sure, or set by hand). A visit in progress, a species still to review or one without an
+image cannot be sent, and neither can a visit of a site without a position.
+
+An observation carries the species (iNaturalist's taxon, found by scientific name; a species iNaturalist names
+otherwise is refused rather than guessed), the time of the bird whose image represents the species, the site's
+position, a note saying the photo comes from a feeder camera and that the species was checked by the observer, and one
+photo: the bird cut from the best frame Frigate has, at full size, otherwise the copied snapshot cropped on the bird.
+An observation whose photo cannot be added is taken back at once. The position is blurred by default (iNaturalist's
+"obscured" geoprivacy, about 20 km): a feeder is at home. Settings › Integrations offers the exact position or none.
+
+What was sent is kept in `inaturalist_observation`, tied to the detection whose image was sent, so it follows that
+bird through a merge or a split: the window then shows the link to the observation, and "Remove" deletes it on
+iNaturalist (asked twice). A species already sent cannot be sent again.
+
+Connection (`server/utils/integrations/inaturalist.ts`): as for Netatmo, each installation uses its own application.
+Create one on [iNaturalist](https://www.inaturalist.org/oauth/applications/new) with the redirect URI shown in
+Settings › Integrations, paste its application ID and secret, then "Connect to iNaturalist" (OAuth authorization
+code, `write` scope). iNaturalist only lets accounts of some standing create an application. The OAuth token buys a
+short-lived API token (24 hours), asked again when needed; a token iNaturalist no longer knows ends the connection,
+said in the settings. Observations go out in the name of that one account, whoever is signed in to Oizo.
+
 ## Data
 
 Three locations, by kind of data:

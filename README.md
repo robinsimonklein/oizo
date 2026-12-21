@@ -46,6 +46,8 @@ actually enjoy. Self-hosted, private, one Docker container.
   ([how to add a device](examples/device-agent/README.md)).
 - 🔗 **Share without an account.** A read-only link to a visit or a whole site, for friends or a local nature group:
   no exact position, times of day optional, an expiry if you want one, revoked in one tap.
+- 🔬 **Contribute to science, by hand.** Send a bird you have checked to [iNaturalist](https://www.inaturalist.org) as an
+  observation: one species of one visit at a time, with its photo, never by itself, and a blurred position by default.
 - 🌍 **Four languages.** English, French, German and Spanish, down to species names, dates and notifications.
 - 🏠 **Your data stays at home.** A SQLite database and a folder of media. Images and videos are copied out of Frigate,
   which purges its own.
@@ -99,7 +101,7 @@ and the broker, puts each camera on a site and downloads the identification mode
 [`compose.yaml`](compose.yaml) pulls the published image (`ghcr.io/robinsimonklein/oizo`) and mounts a single volume,
 `/data`, which holds everything. Oizo listens on port 3000.
 
-`OIZO_APP_SECRET` is Oizo's root secret: sessions and the encryption of the secrets it stores (Netatmo tokens, the
+`OIZO_APP_SECRET` is Oizo's root secret: sessions and the encryption of the secrets it stores (Netatmo and iNaturalist tokens, the
 broker password, the push notification key) derive their keys from it. The server does not start without it. Keep it stable (changing it signs
 everyone out and forgets the connected services) and out of the `/data` backups: a copy of the database alone then
 reveals none of them. Every variable is prefixed with `OIZO_`.
@@ -263,6 +265,7 @@ stream (`docker compose up -d --build`).
   contributors), place search by [Photon](https://photon.komoot.io).
 - Weather: [Open-Meteo](https://open-meteo.com) (CC BY 4.0), and optionally your own [Netatmo](https://dev.netatmo.com)
   station (the Netatmo logo in the settings is Netatmo's trademark, used only to identify the integration).
+- Observations sent at your request: [iNaturalist](https://www.inaturalist.org), with your own account and application.
 - Species photos and descriptions: [Wikipedia](https://www.wikipedia.org) (in the language of the account) and
   [Wikidata](https://www.wikidata.org).
 - Font: [Geist](https://github.com/vercel/geist-font) (SIL Open Font License 1.1), bundled for the text burnt into

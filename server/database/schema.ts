@@ -532,6 +532,26 @@ export const notificationTable = snakeCase.table(
   t => [index('notification_user_id_created_at_idx').on(t.userId, t.createdAt), unique().on(t.userId, t.key)],
 );
 
+// An observation sent to iNaturalist: one species of a visit, by a person who asked for it. It follows the detection
+// whose image was sent, which survives a merge or a split of its visit. A detection that disappears leaves the row:
+// the observation still exists on iNaturalist.
+export const inaturalistObservationTable = snakeCase.table(
+  'inaturalist_observation',
+  {
+    id: integer().primaryKey({ autoIncrement: true }),
+    // The observation's identifier on iNaturalist.
+    observationId: integer().notNull().unique(),
+    detectionId: text().references(() => detectionTable.id, { onDelete: 'set null' }),
+    speciesId: integer()
+      .notNull()
+      .references(() => speciesTable.id),
+    // The account that sent it.
+    userId: text().references(() => userTable.id, { onDelete: 'set null' }),
+    sentAt: integer({ mode: 'timestamp_ms' }).notNull(),
+  },
+  t => [index('inaturalist_observation_detection_id_idx').on(t.detectionId)],
+);
+
 // A read-only public link, opened without an account at `/s/<token>`: one visit, or a whole site (its species, its
 // latest visits). Exactly one of `visitId` and `siteId` is set. Deleting the link revokes it; a visit that disappears
 // (merged into another, removed) takes its links with it.
