@@ -84,7 +84,10 @@ export default defineNuxtConfig({
         { name: 'viewport', content: 'width=device-width, initial-scale=1, viewport-fit=cover' },
         // Added to the home screen, the application opens without the browser bar.
         { name: 'apple-mobile-web-app-capable', content: 'yes' },
-        { name: 'apple-mobile-web-app-status-bar-style', content: 'black' },
+        // `black-translucent`: the page runs under the status bar, so that the sign-in's print reaches the top of the
+        // screen; the other pages keep clear of it with `safe-area-inset-top` (`main.css`, the default layout). iOS
+        // keeps the value an icon was added with: changing it takes adding the app to the home screen again.
+        { name: 'apple-mobile-web-app-status-bar-style', content: 'black-translucent' },
         { name: 'theme-color', content: '#244331' },
         // Private instance: kept out of search engines (with `robots.txt` and the `X-Robots-Tag` header).
         { name: 'robots', content: 'noindex, nofollow' },

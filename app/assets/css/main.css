@@ -96,3 +96,9 @@
     background-position: 0 0;
   }
 }
+
+/* Added to the home screen, the application runs under the status bar (`black-translucent`, `nuxt.config.ts`): pages
+   keep clear of it, but for the sign-in's print, which goes behind it (`AuthShell`). 0 in a browser tab. */
+body {
+  padding-top: env(safe-area-inset-top);
+}

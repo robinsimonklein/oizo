@@ -1,9 +1,11 @@
 <template>
-  <div class="flex min-h-dvh flex-col md:flex-row">
+  <div class="-mt-[env(safe-area-inset-top)] flex min-h-dvh flex-col md:flex-row">
+    <!-- Pulled up over the room the body keeps for the status bar (`main.css`): the print goes behind it. -->
     <!-- One of Ohara Koson's prints, cropped around its bird: a band on a phone, a panel of the same width for every
-         print on a computer. It keeps its colors in the dark theme. -->
+         print on a computer. It keeps its colors in the dark theme. On a phone it reaches the top of the screen, behind
+         the status bar of an app added to the home screen (`safe-area-inset-top`, 0 in a browser tab). -->
     <aside
-      class="@container relative h-[40dvh] shrink-0 overflow-hidden bg-[#0b100d] md:sticky md:top-0 md:h-dvh md:w-[clamp(26.25rem,45vw,45rem)]"
+      class="@container relative h-[calc(40dvh+env(safe-area-inset-top))] shrink-0 overflow-hidden bg-[#0b100d] md:sticky md:top-0 md:h-dvh md:w-[clamp(26.25rem,45vw,45rem)]"
     >
       <img
         :src="image.src"
@@ -25,13 +27,13 @@
 
       <!-- The white logo and language, on a shade at the top that keeps them legible on the light prints. -->
       <div
-        class="absolute inset-x-0 top-0 h-28 bg-[linear-gradient(to_bottom,rgba(11,16,13,0.55)_0%,transparent_100%)] md:h-[22%] md:bg-[linear-gradient(to_bottom,rgba(11,16,13,0.45)_0%,transparent_100%)]"
+        class="absolute inset-x-0 top-0 h-[calc(7rem+env(safe-area-inset-top))] bg-[linear-gradient(to_bottom,rgba(11,16,13,0.55)_0%,transparent_100%)] md:h-[22%] md:bg-[linear-gradient(to_bottom,rgba(11,16,13,0.45)_0%,transparent_100%)]"
       />
-      <div class="absolute top-4 left-4 flex items-center gap-2 md:top-8 md:left-8">
+      <div class="absolute top-[calc(env(safe-area-inset-top)+1rem)] left-4 flex items-center gap-2 md:top-8 md:left-8">
         <img src="/logo-white.svg" alt="" class="size-7 md:size-8" />
         <span class="text-lg font-semibold tracking-tight text-[#fcfdfb]">Oizo</span>
       </div>
-      <LocaleSwitcher on-print class="absolute top-3.5 right-4 md:hidden" />
+      <LocaleSwitcher on-print class="absolute top-[calc(env(safe-area-inset-top)+0.875rem)] right-4 md:hidden" />
 
       <div class="absolute inset-x-0 bottom-0 p-5 text-[#f1f6f2] md:p-8">
         <p
