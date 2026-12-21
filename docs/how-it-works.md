@@ -715,3 +715,12 @@ The page then moves to it without interrupting anyone:
 
 Nuxt's own check stays as a second way: an open page asks for the build's identifier every hour, and reloads on the
 next change of page.
+
+The page's first route is never held back (the page would stay blank until the new worker takes over), and a page that
+was just loaded for a new version is not loaded again for one for a minute: a worker that never takes over cannot make
+the page load itself over and over.
+
+In development (`pnpm dev`), the worker only runs with `OIZO_DEV_SERVICE_WORKER=true`: the development server gives a
+new one at each start, and it goes through each of the server's hundreds of modules. Without it, a worker that an
+earlier run left in the browser is removed, with what it kept, and the page loads again once
+(`app/plugins/dev-service-worker.client.ts`).
