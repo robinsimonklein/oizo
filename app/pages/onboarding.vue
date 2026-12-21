@@ -3,7 +3,7 @@
     <div class="space-y-1">
       <div class="flex items-start gap-3">
         <h1 class="text-highlighted text-2xl font-semibold">{{ t('onboarding.title') }}</h1>
-        <LocaleSwitcher size="sm" class="ms-auto" />
+        <LocaleSwitcher class="ms-auto" />
       </div>
       <p class="text-muted">{{ t('onboarding.description') }}</p>
     </div>

@@ -17,8 +17,10 @@ export interface Print {
   species: string;
   width: number;
   height: number;
-  /** `object-position` where the print is cropped (phones): its bird above the tagline. `50% 40%` when absent. */
+  /** `object-position` on a phone, where the print is cropped to a band: its bird above the tagline. `50% 40%` when absent. */
   focus?: string;
+  /** `object-position` on a computer, in a panel of the same width for all prints. Centered when absent. */
+  desktopFocus?: string;
 }
 
 export const PRINTS: Print[] = [
@@ -31,6 +33,7 @@ export const PRINTS: Print[] = [
     width: 1710,
     height: 2400,
     focus: '50% 80%',
+    desktopFocus: '50% 50%',
   },
   {
     file: 'great-tits-cherry',
@@ -41,6 +44,7 @@ export const PRINTS: Print[] = [
     width: 1348,
     height: 2400,
     focus: '50% 17%',
+    desktopFocus: '50% 0%',
   },
   {
     file: 'great-tit-camellia',
@@ -51,6 +55,7 @@ export const PRINTS: Print[] = [
     width: 1238,
     height: 2400,
     focus: '50% 30%',
+    desktopFocus: '50% 28%',
   },
   {
     file: 'long-tailed-tit-storm',
@@ -61,6 +66,7 @@ export const PRINTS: Print[] = [
     width: 1343,
     height: 2400,
     focus: '50% 41%',
+    desktopFocus: '50% 57%',
   },
   {
     file: 'sparrows-snowy-bush',
@@ -71,6 +77,7 @@ export const PRINTS: Print[] = [
     width: 882,
     height: 2400,
     focus: '50% 27%',
+    desktopFocus: '50% 25%',
   },
   {
     file: 'sparrows-snowy-plum',
@@ -81,6 +88,7 @@ export const PRINTS: Print[] = [
     width: 1509,
     height: 2400,
     focus: '50% 24%',
+    desktopFocus: '50% 0%',
   },
   {
     file: 'sparrows-wisteria',
@@ -91,6 +99,7 @@ export const PRINTS: Print[] = [
     width: 1521,
     height: 2400,
     focus: '50% 59%',
+    desktopFocus: '50% 100%',
   },
   {
     file: 'kingfisher-snow',
@@ -101,6 +110,7 @@ export const PRINTS: Print[] = [
     width: 2139,
     height: 2400,
     focus: '50% 68%',
+    desktopFocus: '50% 50%',
   },
   {
     file: 'waxwing-snow',
@@ -111,6 +121,7 @@ export const PRINTS: Print[] = [
     width: 1340,
     height: 2400,
     focus: '50% 49%',
+    desktopFocus: '50% 79%',
   },
   {
     file: 'crow-full-moon',
@@ -121,6 +132,7 @@ export const PRINTS: Print[] = [
     width: 1411,
     height: 2400,
     focus: '50% 41%',
+    desktopFocus: '50% 64%',
   },
   {
     file: 'pigeons-autumn',
@@ -131,10 +143,11 @@ export const PRINTS: Print[] = [
     width: 2115,
     height: 2400,
     focus: '50% 55%',
+    desktopFocus: '55% 50%',
   },
 ];
 
-/** Widths `/api/prints/<file>` serves: up to 1920 px, for the desktop panel at 2×. */
+/** Widths `/api/prints/<file>` serves: up to 1920 px, for the desktop panel at 2× (at most 720 px wide, but cropped). */
 export const PRINT_WIDTHS = [480, 960, 1440, 1920] as const;
 
 /** The print named `file`, if there is one. */

@@ -4,7 +4,7 @@
     <header class="border-default flex items-center gap-2 border-b px-4 py-2">
       <span class="text-highlighted font-semibold tracking-tight">Oizo</span>
       <span class="grow" />
-      <LocaleSwitcher size="sm" />
+      <LocaleSwitcher />
       <ColorModeMenu />
     </header>
     <main class="mx-auto w-full max-w-3xl grow px-4 py-6">

@@ -445,7 +445,8 @@
     "about": "Über die Art"
   },
   "language": {
-    "label": "Sprache"
+    "label": "Sprache",
+    "current": "Sprache: {language}"
   },
   "auth": {
     "signIn": "Anmelden",

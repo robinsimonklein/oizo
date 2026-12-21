@@ -445,7 +445,8 @@
     "about": "Acerca de"
   },
   "language": {
-    "label": "Idioma"
+    "label": "Idioma",
+    "current": "Idioma: {language}"
   },
   "auth": {
     "signIn": "Iniciar sesión",
