@@ -3,7 +3,7 @@
     <UAuthForm
       :schema="schema"
       :fields="fields"
-      :submit="{ label: t('setup.submit'), block: true }"
+      :submit="{ label: t('setup.submit'), block: true, size: 'xl', class: 'py-3' }"
       :loading="loading"
       @submit="onSubmit"
     >
@@ -23,26 +23,29 @@ useHead({ title: () => `${t('setup.pageTitle')} · Oizo` });
 
 const schema = computed(() => accountSchemas(t).newAccountSchema);
 
-const fields = computed<AuthFormField[]>(() => [
-  {
-    name: 'username',
-    type: 'text',
-    label: t('auth.username'),
-    autocomplete: 'username',
-    autocapitalize: 'none',
-    autocorrect: 'off',
-    spellcheck: false,
-    required: true,
-  },
-  { name: 'password', type: 'password', label: t('auth.password'), autocomplete: 'new-password', required: true },
-  {
-    name: 'passwordConfirm',
-    type: 'password',
-    label: t('auth.confirmPassword'),
-    autocomplete: 'new-password',
-    required: true,
-  },
-]);
+// Large, as is the button, for a thumb on a phone.
+const fields = computed<AuthFormField[]>(() =>
+  [
+    {
+      name: 'username',
+      type: 'text',
+      label: t('auth.username'),
+      autocomplete: 'username',
+      autocapitalize: 'none',
+      autocorrect: 'off',
+      spellcheck: false,
+      required: true,
+    },
+    { name: 'password', type: 'password', label: t('auth.password'), autocomplete: 'new-password', required: true },
+    {
+      name: 'passwordConfirm',
+      type: 'password',
+      label: t('auth.confirmPassword'),
+      autocomplete: 'new-password',
+      required: true,
+    },
+  ].map(field => ({ ...field, size: 'xl' })),
+);
 
 const { fetchSession } = useUserSession();
 const { remember } = useLocale();

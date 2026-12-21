@@ -3,7 +3,7 @@
     <UAuthForm
       :schema="schema"
       :fields="fields"
-      :submit="{ label: t('auth.signIn'), block: true }"
+      :submit="{ label: t('auth.signIn'), block: true, size: 'xl', class: 'py-3' }"
       :loading="loading"
       @submit="onSubmit"
     >
@@ -30,19 +30,22 @@ const schema = computed(() =>
   }),
 );
 
-const fields = computed<AuthFormField[]>(() => [
-  {
-    name: 'username',
-    type: 'text',
-    label: t('auth.username'),
-    autocomplete: 'username',
-    autocapitalize: 'none',
-    autocorrect: 'off',
-    spellcheck: false,
-    required: true,
-  },
-  { name: 'password', type: 'password', label: t('auth.password'), autocomplete: 'current-password', required: true },
-]);
+// Large, as is the button, for a thumb on a phone.
+const fields = computed<AuthFormField[]>(() =>
+  [
+    {
+      name: 'username',
+      type: 'text',
+      label: t('auth.username'),
+      autocomplete: 'username',
+      autocapitalize: 'none',
+      autocorrect: 'off',
+      spellcheck: false,
+      required: true,
+    },
+    { name: 'password', type: 'password', label: t('auth.password'), autocomplete: 'current-password', required: true },
+  ].map(field => ({ ...field, size: 'xl' })),
+);
 
 const { fetchSession } = useUserSession();
 const { adopt } = useLocale();
