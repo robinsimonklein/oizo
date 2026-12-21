@@ -73,13 +73,22 @@
     "netatmoState": "Cette autorisation Netatmo a expiré ou n’a pas été lancée d’ici. Réessayez.",
     "netatmoDenied": "L’accès n’a pas été accordé sur Netatmo.",
     "netatmoNotConnected": "Netatmo n’est pas connecté.",
+    "inaturalistCredentials": "Saisissez d’abord l’identifiant et le secret de votre application iNaturalist.",
+    "inaturalistReconnect": "iNaturalist n’accepte plus la connexion : reconnectez-vous dans Intégrations.",
+    "inaturalistApi": "iNaturalist a répondu par une erreur ({status}) {message}",
+    "inaturalistState": "Cette autorisation iNaturalist a expiré ou n’a pas commencé ici. Réessayez.",
+    "inaturalistDenied": "L’accès n’a pas été accordé sur iNaturalist.",
+    "inaturalistNotConnected": "iNaturalist n’est pas connecté.",
+    "inaturalistAlreadySent": "Cette espèce de la visite a déjà été envoyée à iNaturalist.",
+    "inaturalistTaxon": "iNaturalist ne connaît pas {species} sous ce nom.",
     "stationUnavailable": "Cette station météo n’est pas disponible.",
     "stationNotConnected": "Le service de cette station météo n’est pas connecté.",
     "detectionOrSpeciesNotFound": "Détection ou espèce introuvable.",
     "shareNotFound": "Ce lien n’existe pas ou n’est plus valide.",
     "placesUnavailable": "La recherche de lieux est indisponible.",
     "deviceNotFound": "Appareil introuvable.",
-    "deviceBuiltIn": "Cet appareil fait partie de l’installation et ne peut pas être oublié."
+    "deviceBuiltIn": "Cet appareil fait partie de l’installation et ne peut pas être oublié.",
+    "exportQuery": "Cet export est impossible : vérifiez ses jours (un an au plus)."
   },
   "validation": {
     "required": "Requis",
@@ -759,6 +768,9 @@
       "title": "Liens partagés",
       "hint": "Des liens en lecture seule vers une visite ou un site, qu’on ouvre sans compte. Révoquer un lien le coupe aussitôt.",
       "empty": "Aucun lien partagé pour l’instant. Partagez une visite depuis sa page, ou un site depuis Sites et caméras."
+    },
+    "export": {
+      "title": "Export"
     }
   },
   "model": {
@@ -1066,7 +1078,59 @@
       "failed": "Impossible de connecter Netatmo",
       "setup": "Configuration",
       "openDeveloper": "Ouvrir dev.netatmo.com"
+    },
+    "inaturalist": {
+      "description": "Envoyez les oiseaux que vous avez vérifiés comme observations, un à la fois.",
+      "steps": "Créez une application sur iNaturalist avec cette URI de redirection, puis collez ses identifiants.",
+      "requirement": "iNaturalist ne laisse créer une application qu’aux comptes établis : au moins deux mois d’ancienneté, avec des identifications récentes.",
+      "clientId": "Identifiant de l’application",
+      "clientSecret": "Secret",
+      "unchanged": "Inchangé",
+      "redirectUri": "URI de redirection",
+      "copy": "Copier",
+      "copied": "Copié",
+      "connect": "Se connecter à iNaturalist",
+      "reconnect": "Se reconnecter",
+      "disconnect": "Déconnecter",
+      "connectedAs": "Connecté en tant que {login} depuis le {date}",
+      "connectedSince": "Connecté depuis le {date}",
+      "done": "iNaturalist est connecté.",
+      "failed": "La connexion à iNaturalist a échoué",
+      "setup": "Configuration",
+      "openDeveloper": "Ouvrir iNaturalist",
+      "geoprivacy": "Position des observations",
+      "geoprivacyHint": "Une mangeoire est chez vous : floutée, iNaturalist montre l’observation quelque part dans un rayon d’environ 20 km.",
+      "geoprivacyObscured": "Floutée",
+      "geoprivacyOpen": "Exacte",
+      "geoprivacyPrivate": "Masquée",
+      "geoprivacySaved": "Enregistré."
     }
+  },
+  "inaturalist": {
+    "action": "Envoyer à iNaturalist",
+    "description": "Chaque espèce devient une observation sur le compte {login} : cette image, l’heure et la position du site. Rien n’est envoyé tout seul.",
+    "notConnected": "Connectez d’abord un compte iNaturalist dans Intégrations.",
+    "openSettings": "Ouvrir Intégrations",
+    "notPlaced": "Donnez d’abord une position à ce site : une observation en a besoin.",
+    "loadFailed": "Impossible de charger ce qui peut être envoyé.",
+    "blocker": {
+      "inProgress": "La visite est encore en cours.",
+      "toReview": "Confirmez ou corrigez d’abord cette espèce.",
+      "noImage": "Il n’y a pas d’image de cet oiseau."
+    },
+    "send": "Envoyer",
+    "sent": "Envoyée le {date}",
+    "view": "Voir sur iNaturalist",
+    "remove": "Retirer",
+    "confirmRemove": "Retirer d’iNaturalist",
+    "sentDone": "Observation envoyée à iNaturalist.",
+    "removedDone": "Observation retirée d’iNaturalist.",
+    "position": {
+      "obscured": "La position est floutée sur iNaturalist.",
+      "open": "La position exacte est visible sur iNaturalist.",
+      "private": "La position est masquée sur iNaturalist."
+    },
+    "note": "L’observation précise que la photo vient d’une caméra de mangeoire et que vous avez vérifié l’espèce."
   },
   "share": {
     "action": "Partager",
@@ -1166,5 +1230,47 @@
       "visit-gap": "Écart automatique entre les visites",
       "purge": "Suppression des anciennes données"
     }
+  },
+  "export": {
+    "description": {
+      "camera": "Photographié par une caméra fixe sur une mangeoire de jardin et enregistré avec Oizo.",
+      "birds": "Vu une fois ce jour-là. | Vu {count} fois ce jour-là.",
+      "together": "Jusqu’à {count} oiseaux en même temps.",
+      "reviewed": "Espèce vérifiée par l’observateur.",
+      "model": "Espèce proposée par un classifieur d’images ({score} % de confiance), non vérifiée à la main."
+    },
+    "inaturalist": "Une observation par espèce et par jour, avec sa meilleure photo, prête pour iNaturalist.",
+    "periods": {
+      "week": "7 jours",
+      "month": "30 jours",
+      "year": "Cette année",
+      "custom": "Dates"
+    },
+    "from": "Du",
+    "to": "Au",
+    "allSites": "Tous les sites",
+    "summary": "Aucune observation | {count} observation | {count} observations",
+    "species": "{count} espèce | {count} espèces",
+    "leftOut": "{count} oiseau laissé de côté : son espèce n’est pas assez sûre. | {count} oiseaux laissés de côté : leur espèce n’est pas assez sûre.",
+    "withoutPhoto": "{count} observation n’a plus de photo : elle n’est que dans le fichier CSV. | {count} observations n’ont plus de photo : elles ne sont que dans le fichier CSV.",
+    "unplaced": "Pas de position pour {sites} : leurs observations n’en auront pas. Un site se place dans Sites.",
+    "empty": "Aucun oiseau assez sûr ces jours-là.",
+    "loadFailed": "Impossible de préparer l’export.",
+    "showSpecies": "Voir les espèces",
+    "hideSpecies": "Masquer les espèces",
+    "download": "Télécharger l’archive",
+    "howTo": "Comment l’importer ?",
+    "steps": {
+      "title": "Ensuite, sur iNaturalist",
+      "unzip": "Décompressez l’archive.",
+      "upload": "Ouvrez l’outil d’import et déposez-y les photos du dossier photos. Chacune devient une observation, avec sa date, son lieu et son espèce déjà remplis.",
+      "geoprivacy": "Sélectionnez-les toutes et réglez leur géoconfidentialité ({geoprivacy} dans Oizo), puis vérifiez-les et envoyez. Le fichier CSV l’indique déjà.",
+      "csv": "Sans les photos, le fichier observations.csv peut aussi être importé tel quel.",
+      "openUploader": "Ouvrir l’outil d’import",
+      "openImport": "Import CSV"
+    },
+    "options": "Options",
+    "reviewedOnly": "Seulement les oiseaux vérifiés à la main",
+    "reviewedOnlyHint": "Sinon, aussi ceux reconnus à {score} ou plus."
   }
 }

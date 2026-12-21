@@ -1,0 +1,135 @@
+<template>
+  <UModal v-model:open="open" :title="t('inaturalist.action')" :description="description">
+    <template #body>
+      <UAlert v-if="error" color="error" variant="subtle" :title="t('inaturalist.loadFailed')" />
+      <LoadingSkeleton v-else-if="!data" kind="rows" :count="2" />
+
+      <div v-else-if="!data.connected" class="space-y-3">
+        <p class="text-muted text-sm">{{ t('inaturalist.notConnected') }}</p>
+        <UButton
+          :label="t('inaturalist.openSettings')"
+          to="/settings/integrations"
+          color="neutral"
+          variant="outline"
+          trailing-icon="i-ph-arrow-right"
+        />
+      </div>
+
+      <div v-else class="space-y-4">
+        <UAlert v-if="!data.placed" color="warning" variant="subtle" :title="t('inaturalist.notPlaced')" />
+
+        <ul class="divide-default border-default divide-y rounded-lg border">
+          <li v-for="species in data.species" :key="species.id" class="flex items-center gap-3 p-3">
+            <img
+              v-if="species.coverId"
+              :src="`/api/detections/${species.coverId}/crop.jpg?w=160&f=webp`"
+              alt=""
+              class="bg-elevated size-14 shrink-0 rounded-md object-cover"
+            />
+            <span v-else class="bg-elevated size-14 shrink-0 rounded-md" />
+
+            <div class="min-w-0 grow">
+              <p class="text-highlighted font-medium">{{ species.name }}</p>
+              <p class="text-muted truncate text-sm italic">{{ species.scientificName }}</p>
+              <p v-if="species.sent" class="text-muted text-xs">
+                {{ t('inaturalist.sent', { date: formatShortDay(species.sent.sentAt) }) }}
+              </p>
+              <p v-else-if="species.blocker" class="text-muted text-xs">
+                {{ t(`inaturalist.blocker.${species.blocker}`) }}
+              </p>
+            </div>
+
+            <div v-if="species.sent" class="flex shrink-0 flex-wrap justify-end gap-1">
+              <UButton
+                :label="t('inaturalist.view')"
+                :to="species.sent.url"
+                target="_blank"
+                external
+                trailing-icon="i-ph-arrow-square-out"
+                color="neutral"
+                variant="outline"
+                size="sm"
+              />
+              <!-- Removing deletes the observation on iNaturalist: asked twice. -->
+              <UButton
+                :label="t(removing === species.id ? 'inaturalist.confirmRemove' : 'inaturalist.remove')"
+                color="error"
+                :variant="removing === species.id ? 'soft' : 'ghost'"
+                size="sm"
+                loading-auto
+                @click="remove(species.id)"
+              />
+            </div>
+            <UButton
+              v-else
+              :label="t('inaturalist.send')"
+              icon="i-ph-paper-plane-tilt"
+              size="sm"
+              class="shrink-0"
+              :disabled="!!species.blocker || !data.placed"
+              loading-auto
+              @click="send(species.id)"
+            />
+          </li>
+        </ul>
+
+        <p class="text-muted text-xs">{{ t(`inaturalist.position.${data.geoprivacy}`) }} {{ t('inaturalist.note') }}</p>
+      </div>
+    </template>
+  </UModal>
+</template>
+
+<script setup lang="ts">
+const props = defineProps<{ visitId: number }>();
+const open = defineModel<boolean>('open', { default: false });
+
+const t = useTranslate();
+const toast = useToast();
+const { formatShortDay } = useFormat();
+
+// Asked when the window opens: the visit may have been corrected since.
+const { data, error, refresh } = useFetch<InaturalistVisit>(() => `/api/visits/${props.visitId}/inaturalist`, {
+  immediate: false,
+  watch: false,
+  server: false,
+});
+watch(open, value => value && ((removing.value = undefined), void refresh()));
+
+const description = computed(() =>
+  data.value?.connected && data.value.login ? t('inaturalist.description', { login: data.value.login }) : undefined,
+);
+
+const fail = (failure: unknown) => {
+  const message = (failure as { data?: { message?: string } }).data?.message;
+  toast.add({ title: message ?? t('common.error'), color: 'error' });
+};
+
+const send = async (speciesId: number) => {
+  try {
+    data.value = await $fetch<InaturalistVisit>(`/api/visits/${props.visitId}/inaturalist/${speciesId}`, {
+      method: 'POST',
+    });
+    toast.add({ title: t('inaturalist.sentDone'), color: 'success' });
+  } catch (failure) {
+    fail(failure);
+  }
+};
+
+// The species whose removal was asked once.
+const removing = ref<number>();
+const remove = async (speciesId: number) => {
+  if (removing.value !== speciesId) {
+    removing.value = speciesId;
+    return;
+  }
+  try {
+    data.value = await $fetch<InaturalistVisit>(`/api/visits/${props.visitId}/inaturalist/${speciesId}`, {
+      method: 'DELETE',
+    });
+    removing.value = undefined;
+    toast.add({ title: t('inaturalist.removedDone'), color: 'success' });
+  } catch (failure) {
+    fail(failure);
+  }
+};
+</script>

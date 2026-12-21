@@ -491,6 +491,32 @@ usual time of the first bird relative to sunrise. A moment is said relative to t
 sunrise until the middle of the day, then before sunset; after sunset until the middle of the night (halfway to the
 next sunrise, not midnight), then before sunrise. The home page says the same of the current moment.
 
+## Sending to iNaturalist
+
+A species of a visit can be sent to [iNaturalist](https://www.inaturalist.org) as an observation, from the visit's
+menu ("Send to iNaturalist", administrators only). Nothing is ever sent by itself: iNaturalist does not take what a
+machine posts on its own, so each observation is asked for by a person, one species of one visit at a time, and only
+once that species is settled (sure, or set by hand). A visit in progress, a species still to review or one without an
+image cannot be sent, and neither can a visit of a site without a position.
+
+An observation carries the species (iNaturalist's taxon, found by scientific name; a species iNaturalist names
+otherwise is refused rather than guessed), the time of the bird whose image represents the species, the site's
+position, a note saying the photo comes from a feeder camera and that the species was checked by the observer, and one
+photo: the bird cut from the best frame Frigate has, at full size, otherwise the copied snapshot cropped on the bird.
+An observation whose photo cannot be added is taken back at once. The position is blurred by default (iNaturalist's
+"obscured" geoprivacy, about 20 km): a feeder is at home. Settings › Integrations offers the exact position or none.
+
+What was sent is kept in `inaturalist_observation`, tied to the detection whose image was sent, so it follows that
+bird through a merge or a split: the window then shows the link to the observation, and "Remove" deletes it on
+iNaturalist (asked twice). A species already sent cannot be sent again.
+
+Connection (`server/utils/integrations/inaturalist.ts`): as for Netatmo, each installation uses its own application.
+Create one on [iNaturalist](https://www.inaturalist.org/oauth/applications/new) with the redirect URI shown in
+Settings › Integrations, paste its application ID and secret, then "Connect to iNaturalist" (OAuth authorization
+code, `write` scope). iNaturalist only lets accounts of some standing create an application. The OAuth token buys a
+short-lived API token (24 hours), asked again when needed; a token iNaturalist no longer knows ends the connection,
+said in the settings. Observations go out in the name of that one account, whoever is signed in to Oizo.
+
 ## Data
 
 Three locations, by kind of data:
@@ -515,6 +541,44 @@ move the files from the old folder to the new one yourself (the database, or `me
 are no more visits or accounts; with an empty media or cache folder, the old images, videos and the model are missing.
 At startup, it writes this to the logs (a new database, images or the model not found while the database mentions
 them), and Settings > About and diagnostics > Storage shows the paths and the gap.
+
+## Export
+
+Settings > Export (administrators) downloads the observations of a period, to keep them or hand them to a naturalist
+platform. Every format starts from the same observations (`shared/utils/export.ts`):
+
+- **Which birds.** Only those whose species is settled: set by hand (`detection.reviewedAt`), or, unless the export asks
+  for checked birds only, recognized at the "sure" threshold or above. Birds dismissed as "not a bird", and species
+  without a scientific name, are left out. The summary says how many birds were left out.
+- **One observation per species, per day and per site.** Days are those of the browser's time zone (`tz`), from `from`
+  to `to` included, a year at most. The community of a naturalist platform does not want the same tit fifty times a
+  day.
+- **Its photo.** The best bird of the observation: one whose images were copied, the sharpest (`photoScore`), then one
+  set by hand, then the one the model is surest of. Its crop (`crop.jpg`, from the recording when Frigate had it) is
+  the photo; otherwise its snapshot cropped on its box. Its time is the observation's.
+
+The formats are listed in `EXPORT_FORMATS`; each one answers `/api/exports/<format>` (the download) and
+`/api/exports/<format>/summary` (what it would hold, shown before downloading). The next ones: a plain CSV, Darwin Core,
+Faune-France.
+
+### iNaturalist
+
+Unlike "Sending to iNaturalist", it needs no iNaturalist application (which iNaturalist does not grant to everyone)
+and takes a whole period at once. It is a ZIP archive for iNaturalist's own tools, written as it goes
+(`server/utils/zip.ts`, files stored without compression):
+
+- `photos/<day>_<scientific-name>.jpg` (plus the site when there are several): EXIF date and time with their offset,
+  EXIF GPS position of the site, and the scientific name as XMP keyword (`dc:subject`), with the observation's
+  description. The web uploader (Observations > Upload) reads all three: each photo becomes an observation already
+  named, dated and placed. The position there is exact: the uploader's Geoprivacy blurs it.
+- `observations.csv`, for the CSV import (Observations > Import): its eight columns in order (the importer reads them by
+  position), the date as `YYYY-MM-DD HH:MM:SS` local time, the geoprivacy of the iNaturalist integration (Settings >
+  Integrations, also offered in the export's options: one setting for sending and exporting, obscured by default), and the tags `Oizo` and the photo's file name, to match the two up. Photos cannot go through
+  the CSV.
+
+The description of an observation says it comes from a fixed feeder camera, how many times the species was seen that
+day and how many birds at once, and whether the species was checked by hand or only suggested by the model (with its
+confidence).
 
 ## Notifications
 

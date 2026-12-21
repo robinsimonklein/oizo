@@ -1,0 +1,155 @@
+import { readFile } from 'node:fs/promises';
+import { eq, inArray } from 'drizzle-orm';
+import type { H3Event } from 'nitro/h3';
+import {
+  inaturalistBlocker,
+  type InaturalistVisit,
+  inaturalistUrl,
+  observationBody,
+} from '../../shared/utils/inaturalist';
+import { inaturalistObservationTable } from '../database/schema';
+import { cropToBox, fetchBirdImage } from './crop';
+import {
+  createInaturalistObservation,
+  deleteInaturalistObservation,
+  inaturalistAccount,
+  inaturalistTaxon,
+} from './integrations/inaturalist';
+import { detectionImagePath, fileExists } from './media-store';
+import { getSettings } from './settings';
+import { visitWith } from './visit';
+
+// Sending a species of a visit to iNaturalist. Always asked by a person, one species at a time, and only once that
+// species is settled (sure, or set by hand): iNaturalist does not take what a machine posts by itself.
+
+const loadVisit = async (event: H3Event, id: number) => {
+  const visit = await useDrizzle().query.visitTable.findFirst({ where: { id }, with: visitWith });
+  if (!visit) throw httpError(event, 404, 'errors.visitNotFound');
+  return visit;
+};
+
+/** The observations already sent for a visit, by species: those of its detections. */
+const sentOf = (detectionIds: string[]) => {
+  if (!detectionIds.length) return [];
+  return useDrizzle()
+    .select()
+    .from(inaturalistObservationTable)
+    .where(inArray(inaturalistObservationTable.detectionId, detectionIds))
+    .all();
+};
+
+/** What the sending window of a visit shows: each species, whether it can be sent, and what was sent already. */
+export const inaturalistVisit = async (event: H3Event, id: number): Promise<InaturalistVisit> => {
+  const visit = await loadVisit(event, id);
+  const summary = toVisit(visit, requestLocale(event));
+  const sent = sentOf(visit.detections.map(detection => detection.id));
+
+  return {
+    ...inaturalistAccount(),
+    placed: visit.site.latitude !== null && visit.site.longitude !== null,
+    species: summary.species.flatMap(group => {
+      if (group.id === null) return [];
+      const row = sent.find(item => item.speciesId === group.id);
+      return {
+        id: group.id,
+        name: group.name ?? '',
+        scientificName: group.scientificName ?? '',
+        coverId: group.coverId,
+        coverBox: group.coverBox,
+        blocker: inaturalistBlocker(summary, group),
+        sent: row
+          ? {
+              observationId: row.observationId,
+              url: inaturalistUrl(row.observationId),
+              sentAt: row.sentAt.toISOString(),
+            }
+          : null,
+      };
+    }),
+  };
+};
+
+type DetectionRow = Awaited<ReturnType<typeof loadVisit>>['detections'][number];
+
+/**
+ * The photo of an observation: the detection's bird, cut from the best frame Frigate has, at its full size; otherwise
+ * the snapshot copied into the application, cropped on the bird when its box is known.
+ */
+const observationPhoto = async (detection: DetectionRow) => {
+  const { frigateUrl } = getSettings();
+  if (frigateUrl && detection.box) {
+    const frame = { box: detection.box, snapshotAt: detection.snapshotAt };
+    const response = await fetchBirdImage(frigateUrl, detection, frame).catch(() => null);
+    if (response?.ok) return new Uint8Array(await response.arrayBuffer());
+  }
+  const path = detectionImagePath(detection.id, 'snapshot.jpg');
+  if (!fileExists(path)) return null;
+  const snapshot = await readFile(path!);
+  return new Uint8Array(detection.box ? await cropToBox(snapshot, detection.box) : snapshot);
+};
+
+// A species being sent: a second request for it must not create a second observation.
+const sending = new Set<string>();
+
+/** Sends one species of a visit to iNaturalist, as the connected account. */
+export const sendToInaturalist = async (event: H3Event, visitId: number, speciesId: number, userId: string) => {
+  const account = inaturalistAccount();
+  if (!account.connected) throw httpError(event, 409, 'errors.inaturalistNotConnected');
+
+  const visit = await loadVisit(event, visitId);
+  const summary = toVisit(visit);
+  const group = summary.species.find(item => item.id === speciesId);
+  if (!group?.scientificName) throw httpError(event, 404, 'errors.visitNotFound');
+  const blocker = inaturalistBlocker(summary, group);
+  if (blocker) throw httpError(event, 409, `inaturalist.blocker.${blocker}`);
+  const { latitude, longitude } = visit.site;
+  if (latitude === null || longitude === null) throw httpError(event, 409, 'inaturalist.notPlaced');
+  if (sentOf(visit.detections.map(item => item.id)).some(item => item.speciesId === speciesId))
+    throw httpError(event, 409, 'errors.inaturalistAlreadySent');
+
+  const key = `${visitId}:${speciesId}`;
+  if (sending.has(key)) throw httpError(event, 409, 'errors.inaturalistAlreadySent');
+  sending.add(key);
+  try {
+    const detection = visit.detections.find(item => item.id === group.coverId)!;
+    const photo = await observationPhoto(detection);
+    if (!photo) throw httpError(event, 409, 'inaturalist.blocker.noImage');
+    const taxonId = await inaturalistTaxon(group.scientificName);
+    if (!taxonId) throw httpError(event, 409, 'errors.inaturalistTaxon', { species: group.scientificName });
+
+    const observationId = await createInaturalistObservation(
+      observationBody({
+        taxonId,
+        scientificName: group.scientificName,
+        observedAt: detection.startedAt,
+        latitude,
+        longitude,
+        geoprivacy: account.geoprivacy,
+      }),
+      photo,
+    );
+    useDrizzle()
+      .insert(inaturalistObservationTable)
+      .values({ observationId, detectionId: detection.id, speciesId, userId, sentAt: new Date() })
+      .run();
+  } catch (error) {
+    if (error instanceof TranslatedError) throw httpError(event, 502, error.key, error.params);
+    throw error;
+  } finally {
+    sending.delete(key);
+  }
+};
+
+/** Takes an observation of a visit back from iNaturalist. */
+export const removeFromInaturalist = async (event: H3Event, visitId: number, speciesId: number) => {
+  const visit = await loadVisit(event, visitId);
+  const row = sentOf(visit.detections.map(item => item.id)).find(item => item.speciesId === speciesId);
+  if (!row) return;
+  try {
+    await deleteInaturalistObservation(row.observationId);
+  } catch (error) {
+    if (error instanceof TranslatedError) throw httpError(event, 502, error.key, error.params);
+    throw error;
+  }
+  useDrizzle().delete(inaturalistObservationTable).where(eq(inaturalistObservationTable.id, row.id)).run();
+};

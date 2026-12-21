@@ -114,6 +114,7 @@
       <LoadingSkeleton v-else kind="visit" :count="2" />
 
       <ShareModal v-if="visit" v-model:open="shareOpen" :target="{ visitId: visit.id }" />
+      <InaturalistModal v-if="visit && isAdmin" v-model:open="inaturalistOpen" :visit-id="visit.id" />
 
       <SpeciesPicker
         v-if="visit"
@@ -261,6 +262,9 @@ const correct = async (speciesId: number) => {
 };
 
 const shareOpen = ref(false);
+// Sending to iNaturalist is the administrator's: observations go out in the name of the account they connected.
+const { isAdmin } = useUserSession();
+const inaturalistOpen = ref(false);
 const { save: saveVideo, saving: savingVideo } = useVideoExport();
 
 // "Not a bird" for the birds of one species to review (unnamed for `null`): the rest of the visit stays.
@@ -318,6 +322,15 @@ const menu = computed<DropdownMenuItem[][]>(() => {
         disabled: !visit.value!.endedAt || savingVideo.value,
         onSelect: () => void saveVideo(visit.value!),
       },
+      ...(isAdmin.value
+        ? [
+            {
+              label: t('inaturalist.action'),
+              icon: 'i-ph-binoculars',
+              onSelect: () => (inaturalistOpen.value = true),
+            },
+          ]
+        : []),
     ],
     [
       {

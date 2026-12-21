@@ -1,5 +1,7 @@
 // Services connected in the settings (Integrations tab).
 
+import type { Geoprivacy } from './inaturalist';
+
 /** The Netatmo connection, as the settings see it: never the secret nor the tokens. */
 export type NetatmoStatus = {
   clientId: string;
@@ -13,8 +15,24 @@ export type NetatmoStatus = {
   redirectUri: string;
 };
 
+/** The iNaturalist connection, as the settings see it: never the secret nor the tokens. */
+export type InaturalistStatus = {
+  clientId: string;
+  clientSecretSet: boolean;
+  connected: boolean;
+  connectedAt: string | null;
+  /** The iNaturalist account observations are sent as. */
+  login: string | null;
+  geoprivacy: Geoprivacy;
+  /** Last failure, in the language of the request. */
+  lastError: string | null;
+  /** To paste into the iNaturalist application's settings: where iNaturalist sends the person back. */
+  redirectUri: string;
+};
+
 export type Integrations = {
   netatmo: NetatmoStatus;
+  inaturalist: InaturalistStatus;
 };
 
 /** A station a connected service offers for a site. */

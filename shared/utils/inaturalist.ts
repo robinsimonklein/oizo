@@ -1,0 +1,94 @@
+// Observations sent to iNaturalist, one species of a visit at a time, by a person who looked at it first.
+
+import type { Translate } from './locale';
+import type { Box } from './visit';
+
+/** How a sent observation's position is shown on iNaturalist: blurred by default, since a feeder is at home. */
+export const GEOPRIVACIES = ['obscured', 'open', 'private'] as const;
+export type Geoprivacy = (typeof GEOPRIVACIES)[number];
+export const DEFAULT_GEOPRIVACY: Geoprivacy = 'obscured';
+
+/** The page of an observation on iNaturalist. */
+export const inaturalistUrl = (observationId: number) => `https://www.inaturalist.org/observations/${observationId}`;
+
+/** Why a species of a visit cannot be sent (yet). */
+export type InaturalistBlocker = 'inProgress' | 'toReview' | 'noImage';
+
+/** A species of a visit, as the sending window shows it. */
+export type InaturalistSpecies = {
+  id: number;
+  name: string;
+  scientificName: string;
+  /** The image that would be sent: the detection it comes from, and its bird's box. */
+  coverId: string | null;
+  coverBox: Box | null;
+  /** Empty: it can be sent. */
+  blocker: InaturalistBlocker | null;
+  sent: { observationId: number; url: string; sentAt: string } | null;
+};
+
+/** What the sending window of a visit shows. */
+export type InaturalistVisit = {
+  connected: boolean;
+  /** The iNaturalist account observations are sent as. */
+  login: string | null;
+  geoprivacy: Geoprivacy;
+  /** The site has a position: an observation needs one. */
+  placed: boolean;
+  species: InaturalistSpecies[];
+};
+
+/** Why a species cannot be sent: the visit goes on, the species waits for a person's answer, or it has no image. */
+export const inaturalistBlocker = (
+  visit: { endedAt: string | Date | null },
+  species: { toReview: boolean; coverId: string | null },
+): InaturalistBlocker | null => {
+  if (!visit.endedAt) return 'inProgress';
+  if (species.toReview) return 'toReview';
+  if (!species.coverId) return 'noImage';
+  return null;
+};
+
+/** Said with every observation: how the picture was taken, and who named the bird. */
+export const OBSERVATION_NOTE =
+  'Photographed by a fixed camera at a garden feeder, recorded with Oizo. The species was suggested by an image classifier, then checked by the observer before sending.';
+
+/** The observation as iNaturalist's API takes it. */
+export const observationBody = (input: {
+  taxonId: number;
+  scientificName: string;
+  observedAt: Date;
+  latitude: number;
+  longitude: number;
+  geoprivacy: Geoprivacy;
+}) => ({
+  observation: {
+    taxon_id: input.taxonId,
+    species_guess: input.scientificName,
+    // With its offset (`Z`): iNaturalist would otherwise read it in the account's time zone.
+    observed_on_string: input.observedAt.toISOString(),
+    latitude: input.latitude,
+    longitude: input.longitude,
+    geoprivacy: input.geoprivacy,
+    description: OBSERVATION_NOTE,
+  },
+});
+
+/**
+ * The taxon of a scientific name among iNaturalist's answers: the active species of that exact name, a bird when
+ * several kingdoms share it. Nothing when the name is not iNaturalist's (the two taxonomies differ for some species).
+ */
+export const pickTaxon = (
+  scientificName: string,
+  results: { id: number; name?: string; rank?: string; is_active?: boolean; iconic_taxon_name?: string | null }[],
+) => {
+  const wanted = scientificName.trim().toLowerCase();
+  const matches = results.filter(
+    taxon => taxon.name?.toLowerCase() === wanted && taxon.rank === 'species' && taxon.is_active !== false,
+  );
+  return (matches.find(taxon => taxon.iconic_taxon_name === 'Aves') ?? matches[0])?.id;
+};
+
+/** The name of a geoprivacy, as the settings show it. */
+export const geoprivacyLabel = (t: Translate, geoprivacy: Geoprivacy) =>
+  t(`integrations.inaturalist.geoprivacy${geoprivacy[0]!.toUpperCase()}${geoprivacy.slice(1)}`);
