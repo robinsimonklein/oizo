@@ -68,6 +68,7 @@ const sections = computed<SettingsRow[]>(() => [
   { label: t('settings.frigate.title'), icon: 'i-ph-plug', to: '/settings/frigate' },
   { label: t('settings.identification.title'), icon: 'i-ph-binoculars', to: '/settings/identification' },
   { label: t('settings.integrations.title'), icon: 'i-ph-puzzle-piece', to: '/settings/integrations' },
+  { label: t('settings.export.title'), icon: 'i-ph-export', to: '/settings/export' },
   { label: t('settings.shares.title'), icon: 'i-ph-share-network', to: '/settings/shares' },
   { label: t('settings.users.title'), icon: 'i-ph-users', to: '/settings/users' },
   { label: t('settings.storage.title'), icon: 'i-ph-hard-drives', to: '/settings/storage' },

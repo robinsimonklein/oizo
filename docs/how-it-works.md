@@ -516,6 +516,43 @@ are no more visits or accounts; with an empty media or cache folder, the old ima
 At startup, it writes this to the logs (a new database, images or the model not found while the database mentions
 them), and Settings > About and diagnostics > Storage shows the paths and the gap.
 
+## Export
+
+Settings > Export (administrators) downloads the observations of a period, to keep them or hand them to a naturalist
+platform. Every format starts from the same observations (`shared/utils/export.ts`):
+
+- **Which birds.** Only those whose species is settled: set by hand (`detection.reviewedAt`), or, unless the export asks
+  for checked birds only, recognized at the "sure" threshold or above. Birds dismissed as "not a bird", and species
+  without a scientific name, are left out. The summary says how many birds were left out.
+- **One observation per species, per day and per site.** Days are those of the browser's time zone (`tz`), from `from`
+  to `to` included, a year at most. The community of a naturalist platform does not want the same tit fifty times a
+  day.
+- **Its photo.** The best bird of the observation: one whose images were copied, the sharpest (`photoScore`), then one
+  set by hand, then the one the model is surest of. Its crop (`crop.jpg`, from the recording when Frigate had it) is
+  the photo; otherwise its snapshot cropped on its box. Its time is the observation's.
+
+The formats are listed in `EXPORT_FORMATS`; each one answers `/api/exports/<format>` (the download) and
+`/api/exports/<format>/summary` (what it would hold, shown before downloading). The next ones: a plain CSV, Darwin Core,
+Faune-France.
+
+### iNaturalist
+
+iNaturalist gives no access to its API to a self-hosted application, so the export is a ZIP archive for its own
+tools, written as it goes (`server/utils/zip.ts`, files stored without compression):
+
+- `photos/<day>_<scientific-name>.jpg` (plus the site when there are several): EXIF date and time with their offset,
+  EXIF GPS position of the site, and the scientific name as XMP keyword (`dc:subject`), with the observation's
+  description. The web uploader (Observations > Upload) reads all three: each photo becomes an observation already
+  named, dated and placed. The position there is exact: the uploader's Geoprivacy blurs it.
+- `observations.csv`, for the CSV import (Observations > Import): its eight columns in order (the importer reads them by
+  position), the date as `YYYY-MM-DD HH:MM:SS` local time, the geoprivacy chosen (obscured by default, since a feeder
+  is at someone's home), and the tags `Oizo` and the photo's file name, to match the two up. Photos cannot go through
+  the CSV.
+
+The description of an observation says it comes from a fixed feeder camera, how many times the species was seen that
+day and how many birds at once, and whether the species was checked by hand or only suggested by the model (with its
+confidence).
+
 ## Notifications
 
 Web Push (PWA): each account enables notifications on its device in Settings > Notifications (on iPhone, Oizo must

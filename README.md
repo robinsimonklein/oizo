@@ -46,6 +46,8 @@ actually enjoy. Self-hosted, private, one Docker container.
   ([how to add a device](examples/device-agent/README.md)).
 - 🔗 **Share without an account.** A read-only link to a visit or a whole site, for friends or a local nature group:
   no exact position, times of day optional, an expiry if you want one, revoked in one tap.
+- 🌿 **Ready for iNaturalist.** Export a period as one observation per species, per day and per site, with its best
+  photo: the photos carry their date, place and species, so iNaturalist's uploader fills the observations in by itself.
 - 🌍 **Four languages.** English, French, German and Spanish, down to species names, dates and notifications.
 - 🏠 **Your data stays at home.** A SQLite database and a folder of media. Images and videos are copied out of Frigate,
   which purges its own.
