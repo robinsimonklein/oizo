@@ -58,5 +58,7 @@ export default defineAppConfig({
     dashboardNavbar: { slots: { root: 'px-4 sm:px-4' } },
     // In a panel's scrolling column, an alert keeps its height instead of being squeezed and clipped.
     alert: { slots: { root: 'shrink-0' } },
+    // The close button sits over the end of the header: a long title or description wraps before reaching it.
+    modal: { slots: { wrapper: 'min-w-0 pe-10' } },
   },
 });
