@@ -27,9 +27,15 @@ jobs:
       - run: pnpm build
 
   # End-to-end: the built application in a real browser, against a fake Frigate and an in-memory MQTT broker.
+  # In Playwright's own image, which already has the browsers and their system libraries: installing them on the
+  # runner downloaded some 360 MB from Ubuntu's mirror on every run, and that download sometimes hung until the job's
+  # timeout. The image's version must be the one of @playwright/test in pnpm-lock.yaml (checked below).
   e2e:
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    container:
+      image: mcr.microsoft.com/playwright:v1.65.2-noble
+      options: --ipc=host --init
+    timeout-minutes: 12
     strategy:
       fail-fast: false
       matrix:
@@ -42,12 +48,20 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm exec playwright install --with-deps ${{ matrix.browser }}
+      - name: Playwright matches the image
+        run: |
+          IMAGE=1.65.2
+          INSTALLED=$(pnpm exec playwright --version | awk '{print $2}')
+          if [ "$INSTALLED" != "$IMAGE" ]; then
+            echo "::error::@playwright/test is $INSTALLED, the e2e image is $IMAGE: update the image in ci.yml"
+            exit 1
+          fi
       # The every-minute tasks run every 5 seconds in this build: the tests that wait for them do not wait minutes.
       - run: pnpm build
         env:
           E2E_FAST_TASKS: 1
       - run: pnpm exec playwright test --project=${{ matrix.browser }}
+        timeout-minutes: 8
       - if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v7
         with:
