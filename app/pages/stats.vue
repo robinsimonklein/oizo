@@ -25,6 +25,25 @@
             </header>
             <KeyFigures v-if="visits.length" :figures="figures" />
             <LoadingSkeleton v-else-if="!data && !error" kind="figures" :count="3" />
+            <!-- What the period is compared with: the one before it, or the same a year earlier. -->
+            <div v-if="data" class="flex flex-wrap items-center gap-x-3 gap-y-2">
+              <UTabs
+                v-if="period !== 'year'"
+                v-model="basis"
+                :items="bases"
+                :content="false"
+                size="xs"
+                variant="link"
+                :aria-label="t('stats.compareWith')"
+              />
+              <p class="text-muted text-sm" data-comparison>
+                {{
+                  t(compared && !compared.visits.length ? 'stats.nothingToCompare' : 'stats.comparedWith', {
+                    range: formatDayRange(comparison.from, comparison.to),
+                  })
+                }}
+              </p>
+            </div>
           </section>
 
           <UAlert v-if="error" color="error" variant="subtle" :title="t('stats.loadFailed')" />
@@ -78,6 +97,28 @@
               </ul>
             </section>
 
+            <!-- From one period to the other: which species came, which did not come back, which changed. -->
+            <section v-if="changes.length" class="space-y-3" data-species-changes>
+              <h3 class="text-highlighted text-sm font-medium">{{ t('stats.changes.title') }}</h3>
+              <dl class="grid gap-x-10 gap-y-4 sm:grid-cols-2">
+                <div v-for="group in changes" :key="group.key" class="space-y-1.5">
+                  <dt class="text-muted text-xs">{{ group.label }}</dt>
+                  <dd class="flex flex-wrap gap-1.5">
+                    <UButton
+                      v-for="item in group.items"
+                      :key="item.id"
+                      :to="`/species/${item.id}`"
+                      color="neutral"
+                      variant="outline"
+                      size="xs"
+                    >
+                      {{ item.name }}<span v-if="item.note" class="text-muted">{{ item.note }}</span>
+                    </UButton>
+                  </dd>
+                </div>
+              </dl>
+            </section>
+
             <div class="detail:grid-cols-2 grid items-start gap-x-10 gap-y-8 sm:gap-y-10">
               <section class="space-y-3">
                 <h3 class="text-highlighted text-sm font-medium">{{ t('stats.arrivalHours') }}</h3>
@@ -115,7 +156,9 @@ definePageMeta({ keepalive: true });
 const t = useTranslate();
 const {
   dayHeadline,
+  formatChange,
   formatDayRange,
+  formatDifference,
   formatHour,
   formatNumber,
   formatPresence,
@@ -132,6 +175,7 @@ const periods = computed(() => [
   { label: t('stats.periods.week'), value: 'week' },
   { label: t('stats.periods.month'), value: 'month' },
   { label: t('stats.periods.season'), value: 'season' },
+  { label: t('stats.periods.year'), value: 'year' },
 ]);
 
 // Computed in the browser: the period starts at midnight where they are.
@@ -142,6 +186,24 @@ const site = useSiteQuery();
 const { data: sites } = useSites();
 const selected = computed(() => sites.value.find(item => item.id === site.value));
 const { data, error, refresh } = useFetch<StatsData>('/api/stats', { query: { since, site }, server: false });
+
+// The window compared with, as long as the period so far; moved on the hour only, not to fetch it again every minute.
+const basis = ref<ComparisonBasis>('previous');
+const bases = computed(() => [
+  { label: t('stats.bases.previous'), value: 'previous' },
+  { label: t('stats.bases.lastYear'), value: 'lastYear' },
+]);
+const hour = computed(() => new Date(now.value).setMinutes(0, 0, 0));
+const comparison = computed(() => comparisonWindow(period.value, basis.value, new Date(hour.value)));
+const { data: compared } = useFetch<StatsData>('/api/stats', {
+  query: {
+    since: computed(() => comparison.value.from.toISOString()),
+    until: computed(() => comparison.value.to.toISOString()),
+    site,
+  },
+  server: false,
+});
+
 useRefresh(() => (now.value = new Date()), 60_000);
 useVisitEvents(() => {
   now.value = new Date();
@@ -169,12 +231,46 @@ const headline = computed(() => {
   });
 });
 
+// The figures, each with its change from the window compared with, when it had visits.
+const before = computed(() => (compared.value?.visits.length ? compared.value : null));
+const previousRanking = computed(() => (before.value ? topSpecies(before.value) : []));
+const changeNote = (after: number, earlier: number) => {
+  const change = relativeChange(after, earlier);
+  return change === null ? undefined : formatChange(change);
+};
 const figures = computed(() => [
-  { label: t('nav.visits'), value: visits.value.length },
-  { label: t('nav.species'), value: ranking.value.length },
-  { label: t('stats.presence'), value: formatPresence(presence(visits.value)) },
+  {
+    label: t('nav.visits'),
+    value: visits.value.length,
+    note: before.value ? changeNote(visits.value.length, before.value.visits.length) : undefined,
+  },
+  {
+    label: t('nav.species'),
+    value: ranking.value.length,
+    note: before.value ? formatDifference(ranking.value.length - previousRanking.value.length) : undefined,
+  },
+  {
+    label: t('stats.presence'),
+    value: formatPresence(presence(visits.value)),
+    note: before.value ? changeNote(presence(visits.value), presence(before.value.visits)) : undefined,
+  },
   { label: t('stats.maxCount'), value: maxBirds(visits.value).overall },
 ]);
+
+const MOST_CHANGES = 6;
+const changes = computed(() => {
+  if (!before.value) return [];
+  const { arrived, gone, more, fewer } = compareSpecies(ranking.value, previousRanking.value);
+  // The largest changes only.
+  const withChange = (items: typeof more) =>
+    items.slice(0, MOST_CHANGES).map(item => ({ ...item, note: ` ${formatChange(item.change)}` }));
+  return [
+    { key: 'arrived', label: t('stats.changes.arrived'), items: arrived.map(item => ({ ...item, note: '' })) },
+    { key: 'gone', label: t('stats.changes.gone'), items: gone.map(item => ({ ...item, note: '' })) },
+    { key: 'more', label: t('stats.changes.more'), items: withChange(more) },
+    { key: 'fewer', label: t('stats.changes.fewer'), items: withChange(fewer) },
+  ].filter(group => group.items.length);
+});
 
 // Day by day: a label every few days, today's always; its count above each bar while there are few.
 const days = computed(() => periodDays(visits.value, from.value, colors.value, now.value));

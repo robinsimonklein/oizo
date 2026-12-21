@@ -86,8 +86,11 @@ export const formatMonth = (locale: Locale, date: string | Date) => monthFormat(
 export const formatShortDay = (locale: Locale, date: string | Date) => shortDayFormat(locale).format(new Date(date));
 
 /** "8 – 14 December", "8–14 décembre": the days of a period, the month said once when they share it. */
-export const formatDayRange = (locale: Locale, from: string | Date, to: string | Date) =>
-  dayMonthFormat(locale).formatRange(new Date(from), new Date(to));
+export const formatDayRange = (locale: Locale, from: string | Date, to: string | Date, now = new Date()) => {
+  // The year only when the range is not all in the current one.
+  const year = [from, to].some(date => new Date(date).getFullYear() !== now.getFullYear());
+  return (year ? dayMonthYearFormat : dayMonthFormat)(locale).formatRange(new Date(from), new Date(to));
+};
 
 /** Short month names, January first. */
 export const monthNames = (locale: Locale) =>
@@ -169,6 +172,18 @@ export const formatNumber = (locale: Locale, value: number, digits = 0) =>
 /** A ratio as a percentage: 0.7 gives "70%" ("70 %"). */
 export const formatPercent = (locale: Locale, ratio: number) =>
   new Intl.NumberFormat(INTL_LOCALES[locale], { style: 'percent', maximumFractionDigits: 0 }).format(ratio);
+
+/** A change, signed: 0.31 gives "+31%" ("+31 %"), -1 gives "−100%"; no sign for zero. */
+export const formatChange = (locale: Locale, ratio: number) =>
+  new Intl.NumberFormat(INTL_LOCALES[locale], {
+    style: 'percent',
+    maximumFractionDigits: 0,
+    signDisplay: 'exceptZero',
+  }).format(ratio);
+
+/** A difference, signed: 3 gives "+3"; no sign for zero. */
+export const formatDifference = (locale: Locale, value: number) =>
+  new Intl.NumberFormat(INTL_LOCALES[locale], { signDisplay: 'exceptZero' }).format(value);
 
 /** "12 °C". */
 export const formatTemperature = (locale: Locale, temperature: number) =>

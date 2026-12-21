@@ -398,10 +398,13 @@
     "empty": "The species seen will make up your notebook here.",
     "seen": "{count} species seen | {count} species seen",
     "since": "Since {day}",
+    "newThisYear": "{count} new this year | {count} new this year",
+    "firstTime": "First seen {day} · {visits}",
     "sorts": {
       "visits": "Most seen",
       "recent": "Recent",
-      "name": "A to Z"
+      "name": "A to Z",
+      "arrivals": "Arrivals"
     },
     "title": "Species",
     "detailLoadFailed": "Could not load this species.",
@@ -852,7 +855,22 @@
     "periods": {
       "week": "7 days",
       "month": "30 days",
-      "season": "Season"
+      "season": "Season",
+      "year": "Year"
+    },
+    "compareWith": "Compare with",
+    "bases": {
+      "previous": "Previous period",
+      "lastYear": "Last year"
+    },
+    "comparedWith": "Compared with {range}.",
+    "nothingToCompare": "No visits on {range} to compare with.",
+    "changes": {
+      "title": "From one period to the other",
+      "arrived": "Arrived",
+      "gone": "Not back",
+      "more": "Seen more",
+      "fewer": "Seen less"
     },
     "firstBird": "The first bird of the day usually arrives {when}.",
     "visitsPerHourByRain": "Visits per hour by rain or snow",
