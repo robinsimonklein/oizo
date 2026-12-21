@@ -52,6 +52,7 @@
   },
   "devDependencies": {
     "@iconify-json/ph": "^1.2.2",
+    "@nuxt/devtools": "^4.3.0",
     "@nuxt/eslint": "1.17.0",
     "@nuxt/test-utils": "^4.4.0",
     "@playwright/test": "^1.65.2",
