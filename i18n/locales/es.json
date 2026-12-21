@@ -472,13 +472,18 @@
     "confirmPassword": "Confirmar la contraseña",
     "usernameRequired": "Usuario obligatorio",
     "passwordRequired": "Contraseña obligatoria",
+    "or": "o",
+    "signInWithPasskey": "Iniciar sesión con una llave de acceso",
     "errors": {
       "INVALID_USERNAME_OR_PASSWORD": "Usuario o contraseña incorrectos.",
       "INVALID_PASSWORD": "Contraseña actual incorrecta.",
       "USERNAME_IS_ALREADY_TAKEN": "Este usuario ya está en uso.",
       "BANNED_USER": "Esta cuenta está suspendida.",
       "tooManyAttempts": "Demasiados intentos, inténtalo de nuevo en un momento.",
-      "failed": "La operación ha fallado, inténtalo de nuevo."
+      "failed": "La operación ha fallado, inténtalo de nuevo.",
+      "AUTHENTICATION_FAILED": "No se ha reconocido esta llave de acceso.",
+      "PASSKEY_NOT_FOUND": "No se ha reconocido esta llave de acceso.",
+      "ERROR_AUTHENTICATOR_PREVIOUSLY_REGISTERED": "Este dispositivo ya tiene una llave de acceso para tu cuenta."
     }
   },
   "prints": {
@@ -771,6 +776,25 @@
     },
     "export": {
       "title": "Exportar"
+    },
+    "passkeys": {
+      "title": "Llaves de acceso",
+      "hint": "Inicia sesión con tu huella, tu rostro o el código de tu dispositivo, sin escribir tu contraseña. Tu contraseña sigue siendo válida.",
+      "empty": "Todavía no hay ninguna llave de acceso.",
+      "add": "Añadir una llave de acceso",
+      "name": "Nombre",
+      "nameHint": "Para distinguir tus llaves de acceso, por ejemplo el dispositivo que la guarda.",
+      "unnamed": "Llave de acceso sin nombre",
+      "addedOn": "Añadida el {date}",
+      "added": "Llave de acceso añadida",
+      "rename": "Renombrar {name}",
+      "renameTitle": "Renombrar la llave de acceso",
+      "delete": "Eliminar {name}",
+      "deleteTitle": "¿Eliminar {name}?",
+      "deleteHint": "Ya no iniciará tu sesión. Quítala también de tu dispositivo o de tu gestor de contraseñas.",
+      "loadFailed": "No se han podido cargar tus llaves de acceso.",
+      "unavailable": "Llaves de acceso no disponibles aquí",
+      "unavailableHint": "Hace falta un navegador compatible, y Oizo abierto en https en la dirección de OIZO_AUTH_URL."
     }
   },
   "model": {

@@ -11,6 +11,20 @@
         <UAlert color="error" variant="subtle" icon="i-ph-warning-circle" :title="errorMessage" />
       </template>
     </UAuthForm>
+    <template v-if="passkeys.available.value">
+      <USeparator :label="t('auth.or')" class="my-6" />
+      <UButton
+        :label="t('auth.signInWithPasskey')"
+        icon="i-ph-fingerprint"
+        color="neutral"
+        variant="subtle"
+        size="xl"
+        block
+        class="py-3"
+        :loading="passkeyLoading"
+        @click="signInWithPasskey"
+      />
+    </template>
     <template #footer>{{ t('auth.noAccount') }}</template>
   </AuthShell>
 </template>
@@ -52,6 +66,28 @@ const { adopt } = useLocale();
 const loading = ref(false);
 const errorMessage = ref<string>();
 
+const passkeys = usePasskeys();
+const passkeyLoading = ref(false);
+
+const enter = async () => {
+  await fetchSession();
+  await adopt();
+  await navigateTo('/', { replace: true });
+};
+
+const signInWithPasskey = async () => {
+  passkeyLoading.value = true;
+  errorMessage.value = undefined;
+
+  const { error } = await authClient.signIn.passkey();
+  if (error) {
+    if (!isPasskeyDismissed(error)) errorMessage.value = authErrorMessage(t, error);
+    passkeyLoading.value = false;
+    return;
+  }
+  await enter();
+};
+
 const onSubmit = async (event: FormSubmitEvent<{ username: string; password: string }>) => {
   loading.value = true;
   errorMessage.value = undefined;
@@ -63,8 +99,6 @@ const onSubmit = async (event: FormSubmitEvent<{ username: string; password: str
     return;
   }
 
-  await fetchSession();
-  await adopt();
-  await navigateTo('/', { replace: true });
+  await enter();
 };
 </script>

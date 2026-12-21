@@ -143,6 +143,11 @@ writable by the `node` user (uid 1000). Changing a location on an existing insta
 Lost the administrator's password? `docker compose exec oizo node scripts/reset-password.mjs [username]` sets a random
 one (oldest administrator by default), prints it once and signs the account out everywhere.
 
+An account can add **passkeys** (Settings, Passkeys) to sign in with a fingerprint, a face or a device code instead of
+its password, which keeps working. Browsers only allow passkeys over https on a host name, and a passkey belongs to
+that host: Oizo offers them when it is opened over https at the address of `OIZO_AUTH_URL`, and nowhere else (not on
+a local IP address, not over plain http). Changing that address leaves the existing passkeys unusable.
+
 Everything can then be changed in Settings.
 
 ### Updating

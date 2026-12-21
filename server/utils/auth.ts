@@ -1,11 +1,13 @@
 import { betterAuth } from 'better-auth';
 import { drizzleAdapter } from 'better-auth/adapters/drizzle';
+import { passkey } from '@better-auth/passkey';
 import { admin, username } from 'better-auth/plugins';
 import { useRuntimeConfig } from 'nitro/runtime-config';
 import { z } from 'zod';
 import { ADMIN_ROLE, PASSWORD_MIN_LENGTH } from '../../shared/utils/account';
 import { LOCALES } from '../../shared/utils/locale';
 import * as schema from '../database/schema';
+import { passkeyHost } from './passkeys';
 import { authSecret } from './secrets';
 
 let auth: ReturnType<typeof createAuth> | undefined;
@@ -29,6 +31,7 @@ const createAuth = () => {
         session: schema.sessionTable,
         account: schema.accountTable,
         verification: schema.verificationTable,
+        passkey: schema.passkeyTable,
       },
     }),
     // No open sign-up: the first account comes from `/api/setup`, the following ones from the administrator.
@@ -44,7 +47,12 @@ const createAuth = () => {
         onboardedAt: { type: 'date', required: false, input: false },
       },
     },
-    plugins: [username(), admin({ defaultRole: 'user', adminRoles: [ADMIN_ROLE] })],
+    plugins: [
+      username(),
+      admin({ defaultRole: 'user', adminRoles: [ADMIN_ROLE] }),
+      // An account adds its passkeys once signed in; the password stays. See `passkeyHost()` for where they work.
+      passkey({ rpID: passkeyHost(String(authUrl ?? '')) }),
+    ],
     // Sign-in attempt limit, outside dev.
     rateLimit: { enabled: !import.meta.dev },
     advanced: {

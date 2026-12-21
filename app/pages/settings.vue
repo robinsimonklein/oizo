@@ -60,6 +60,7 @@ const t = useTranslate();
 const route = useRoute();
 const { user, isAdmin, signOut } = useUserSession();
 const passwordOpen = usePasswordModal();
+const passkeys = usePasskeys();
 
 const inSection = computed(() => route.path.replace(/\/$/, '') !== '/settings');
 
@@ -79,6 +80,10 @@ const sections = computed<SettingsRow[]>(() => [
 const account = computed<SettingsRow[]>(() => [
   { label: t('settings.notifications.title'), icon: 'i-ph-bell', to: '/settings/notifications' },
   { label: t('account.changePassword'), icon: 'i-ph-key', onSelect: () => (passwordOpen.value = true) },
+  // Only where this browser can use them.
+  ...(passkeys.available.value
+    ? [{ label: t('settings.passkeys.title'), icon: 'i-ph-fingerprint', to: '/settings/passkeys' }]
+    : []),
 ]);
 
 const choices = computed(() => [

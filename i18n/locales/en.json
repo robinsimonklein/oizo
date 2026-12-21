@@ -472,13 +472,18 @@
     "confirmPassword": "Confirm the password",
     "usernameRequired": "Username required",
     "passwordRequired": "Password required",
+    "or": "or",
+    "signInWithPasskey": "Sign in with a passkey",
     "errors": {
       "INVALID_USERNAME_OR_PASSWORD": "Incorrect username or password.",
       "INVALID_PASSWORD": "Incorrect current password.",
       "USERNAME_IS_ALREADY_TAKEN": "This username is already taken.",
       "BANNED_USER": "This account is suspended.",
       "tooManyAttempts": "Too many attempts, try again in a moment.",
-      "failed": "The operation failed, try again."
+      "failed": "The operation failed, try again.",
+      "AUTHENTICATION_FAILED": "This passkey was not recognized.",
+      "PASSKEY_NOT_FOUND": "This passkey was not recognized.",
+      "ERROR_AUTHENTICATOR_PREVIOUSLY_REGISTERED": "This device already holds a passkey for your account."
     }
   },
   "prints": {
@@ -771,6 +776,25 @@
     },
     "export": {
       "title": "Export"
+    },
+    "passkeys": {
+      "title": "Passkeys",
+      "hint": "Sign in with your fingerprint, your face or the code of your device, without typing your password. Your password still works.",
+      "empty": "No passkey yet.",
+      "add": "Add a passkey",
+      "name": "Name",
+      "nameHint": "To tell your passkeys apart, for example the device that keeps it.",
+      "unnamed": "Unnamed passkey",
+      "addedOn": "Added on {date}",
+      "added": "Passkey added",
+      "rename": "Rename {name}",
+      "renameTitle": "Rename the passkey",
+      "delete": "Delete {name}",
+      "deleteTitle": "Delete {name}?",
+      "deleteHint": "It will no longer sign you in. Remove it from your device or password manager too.",
+      "loadFailed": "Could not load your passkeys.",
+      "unavailable": "Passkeys unavailable here",
+      "unavailableHint": "They need a browser that supports them, and Oizo opened over https at the address of OIZO_AUTH_URL."
     }
   },
   "model": {
