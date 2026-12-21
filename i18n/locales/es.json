@@ -451,6 +451,9 @@
     "signIn": "Iniciar sesión",
     "signInTitle": "Inicio de sesión",
     "signInDescription": "Inicia sesión para ver el comedero.",
+    "welcomeBack": "Hola de nuevo",
+    "noAccount": "¿No tienes cuenta? Pídesela a quien administra esta instancia.",
+    "tagline": "Cada visita al comedero, guardada e identificada.",
     "username": "Usuario",
     "password": "Contraseña",
     "confirmPassword": "Confirmar la contraseña",
@@ -463,6 +466,22 @@
       "BANNED_USER": "Esta cuenta está suspendida.",
       "tooManyAttempts": "Demasiados intentos, inténtalo de nuevo en un momento.",
       "failed": "La operación ha fallado, inténtalo de nuevo."
+    }
+  },
+  "prints": {
+    "credit": "Ohara Koson, {title} · Rijksmuseum, dominio público",
+    "titles": {
+      "great-tit-paulownia": "Carbonero común en una rama de paulonia",
+      "great-tits-cherry": "Dos carboneros comunes en una rama con flor de cerezo blanca",
+      "great-tit-camellia": "Carbonero común en una rama con flores rosas",
+      "long-tailed-tit-storm": "Mito en la tormenta",
+      "sparrows-snowy-bush": "Gorriones en un arbusto de bayas nevado",
+      "sparrows-snowy-plum": "Gorriones y ciruelo nevado",
+      "sparrows-wisteria": "Gorriones molineros junto a una glicinia",
+      "kingfisher-snow": "Martín pescador en la nieve",
+      "waxwing-snow": "Ampelis en una rama nevada",
+      "crow-full-moon": "Corneja con luna llena",
+      "pigeons-autumn": "Dos palomas en una rama otoñal"
     }
   },
   "setup": {

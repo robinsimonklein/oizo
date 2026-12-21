@@ -3,8 +3,9 @@
 The prints in this folder are colour woodblock prints by **Ohara Koson** (1877–1945), from the collection of the
 [Rijksmuseum, Amsterdam](https://www.rijksmuseum.nl). The Rijksmuseum releases them under the
 [Public Domain Mark 1.0](https://creativecommons.org/publicdomain/mark/1.0/). They are kept whole, paper margins
-included, 2400 px tall, as served by the Rijksmuseum's IIIF server. `app/utils/prints.ts` lists them with their IIIF
-ids, so each can be fetched again at another size.
+included, 2400 px tall, as served by the Rijksmuseum's IIIF server, and shown by the sign-in page, resized by
+`/api/prints/<file>`. `shared/utils/prints.ts` lists them with their IIIF ids, so each can be fetched again at another
+size.
 
 | File                        | Title                                         | Object number | Link                                                                     |
 | --------------------------- | --------------------------------------------- | ------------- | ------------------------------------------------------------------------ |

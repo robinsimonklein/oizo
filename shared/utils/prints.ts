@@ -1,8 +1,9 @@
 /**
- * Woodblock prints by Ohara Koson (1877–1945) from the Rijksmuseum, Amsterdam (Public Domain Mark 1.0), kept in
- * `public/prints/` for the sign-in page. Each file is the whole print, paper margins included, 2400 px tall.
- * `iiif` lets the original be fetched again at another size:
- * `https://iiif.micr.io/<iiif>/full/,<height>/0/default.jpg`. Credits: `public/prints/CREDITS.md`.
+ * Woodblock prints by Ohara Koson (1877–1945) from the Rijksmuseum, Amsterdam (Public Domain Mark 1.0), shown by the
+ * sign-in page. The originals are kept in `server/assets/prints/`, whole, paper margins included, 2400 px tall, and
+ * served resized by `/api/prints/<file>`. `iiif` lets an original be fetched again at another size:
+ * `https://iiif.micr.io/<iiif>/full/,<height>/0/default.jpg`. Credits: `server/assets/prints/CREDITS.md`; the title
+ * in the interface's language is `prints.titles.<file>`.
  */
 export interface Print {
   /** File name in `public/prints/`, without the extension. */
@@ -16,6 +17,8 @@ export interface Print {
   species: string;
   width: number;
   height: number;
+  /** `object-position` where the print is cropped (phones): its bird above the tagline. `50% 40%` when absent. */
+  focus?: string;
 }
 
 export const PRINTS: Print[] = [
@@ -27,6 +30,7 @@ export const PRINTS: Print[] = [
     species: 'Great tit',
     width: 1710,
     height: 2400,
+    focus: '50% 80%',
   },
   {
     file: 'great-tits-cherry',
@@ -36,6 +40,7 @@ export const PRINTS: Print[] = [
     species: 'Great tit',
     width: 1348,
     height: 2400,
+    focus: '50% 17%',
   },
   {
     file: 'great-tit-camellia',
@@ -45,6 +50,7 @@ export const PRINTS: Print[] = [
     species: 'Great tit',
     width: 1238,
     height: 2400,
+    focus: '50% 30%',
   },
   {
     file: 'long-tailed-tit-storm',
@@ -54,6 +60,7 @@ export const PRINTS: Print[] = [
     species: 'Long-tailed tit',
     width: 1343,
     height: 2400,
+    focus: '50% 41%',
   },
   {
     file: 'sparrows-snowy-bush',
@@ -63,6 +70,7 @@ export const PRINTS: Print[] = [
     species: 'Eurasian tree sparrow',
     width: 882,
     height: 2400,
+    focus: '50% 27%',
   },
   {
     file: 'sparrows-snowy-plum',
@@ -72,6 +80,7 @@ export const PRINTS: Print[] = [
     species: 'Eurasian tree sparrow',
     width: 1509,
     height: 2400,
+    focus: '50% 24%',
   },
   {
     file: 'sparrows-wisteria',
@@ -81,6 +90,7 @@ export const PRINTS: Print[] = [
     species: 'Eurasian tree sparrow',
     width: 1521,
     height: 2400,
+    focus: '50% 59%',
   },
   {
     file: 'kingfisher-snow',
@@ -90,6 +100,7 @@ export const PRINTS: Print[] = [
     species: 'Common kingfisher',
     width: 2139,
     height: 2400,
+    focus: '50% 68%',
   },
   {
     file: 'waxwing-snow',
@@ -99,6 +110,7 @@ export const PRINTS: Print[] = [
     species: 'Bohemian waxwing',
     width: 1340,
     height: 2400,
+    focus: '50% 49%',
   },
   {
     file: 'crow-full-moon',
@@ -108,6 +120,7 @@ export const PRINTS: Print[] = [
     species: 'Crow',
     width: 1411,
     height: 2400,
+    focus: '50% 41%',
   },
   {
     file: 'pigeons-autumn',
@@ -117,11 +130,25 @@ export const PRINTS: Print[] = [
     species: 'Pigeon',
     width: 2115,
     height: 2400,
+    focus: '50% 55%',
   },
 ];
 
-/** Public path of a print's file. */
-export const printSrc = (print: Print) => `/prints/${print.file}.jpg`;
+/** Widths `/api/prints/<file>` serves: up to 1920 px, for the desktop panel at 2×. */
+export const PRINT_WIDTHS = [480, 960, 1440, 1920] as const;
+
+/** The print named `file`, if there is one. */
+export const findPrint = (file: string) => PRINTS.find(print => print.file === file);
+
+/** The URL of a print `width` px wide (one of `PRINT_WIDTHS`, or the original's), in `format`. */
+export const printSrc = (print: Print, width: number, format: 'webp' | 'jpeg' = 'webp') =>
+  `/api/prints/${print.file}?w=${width}&f=${format}`;
+
+/** A `srcset` of the print in `format`, none of its widths beyond the original's. */
+export const printSrcset = (print: Print, format: 'webp' | 'jpeg' = 'webp') =>
+  [...new Set(PRINT_WIDTHS.map(width => Math.min(width, print.width)))]
+    .map(width => `${printSrc(print, width, format)} ${width}w`)
+    .join(', ');
 
 /** The print's page in the Rijksmuseum's collection. */
 export const printUrl = (print: Print) => `https://www.rijksmuseum.nl/en/collection/${print.objectNumber}`;

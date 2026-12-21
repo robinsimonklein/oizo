@@ -451,6 +451,9 @@
     "signIn": "Se connecter",
     "signInTitle": "Connexion",
     "signInDescription": "Connectez-vous pour voir la mangeoire.",
+    "welcomeBack": "Bon retour",
+    "noAccount": "Pas de compte ? Demandez-en un à l’administrateur de cette instance.",
+    "tagline": "Chaque visite à la mangeoire, gardée et reconnue.",
     "username": "Identifiant",
     "password": "Mot de passe",
     "confirmPassword": "Confirmer le mot de passe",
@@ -463,6 +466,22 @@
       "BANNED_USER": "Ce compte est suspendu.",
       "tooManyAttempts": "Trop de tentatives, réessayez dans un instant.",
       "failed": "L’opération a échoué, réessayez."
+    }
+  },
+  "prints": {
+    "credit": "Ohara Koson, {title} · Rijksmuseum, domaine public",
+    "titles": {
+      "great-tit-paulownia": "Mésange charbonnière sur une branche de paulownia",
+      "great-tits-cherry": "Deux mésanges charbonnières sur une branche de cerisier en fleurs blanches",
+      "great-tit-camellia": "Mésange charbonnière sur une branche aux fleurs roses",
+      "long-tailed-tit-storm": "Mésange à longue queue dans la tempête",
+      "sparrows-snowy-bush": "Moineaux sur un buisson de baies enneigé",
+      "sparrows-snowy-plum": "Moineaux et prunier enneigé",
+      "sparrows-wisteria": "Moineaux friquets près d’une glycine",
+      "kingfisher-snow": "Martin-pêcheur dans la neige",
+      "waxwing-snow": "Jaseur sur une branche enneigée",
+      "crow-full-moon": "Corneille à la pleine lune",
+      "pigeons-autumn": "Deux pigeons sur une branche d’automne"
     }
   },
   "setup": {

@@ -451,6 +451,9 @@
     "signIn": "Anmelden",
     "signInTitle": "Anmeldung",
     "signInDescription": "Melde dich an, um die Futterstelle zu sehen.",
+    "welcomeBack": "Willkommen zurück",
+    "noAccount": "Kein Konto? Frag die Administration dieser Instanz.",
+    "tagline": "Jeder Besuch an der Futterstelle, festgehalten und erkannt.",
     "username": "Benutzername",
     "password": "Passwort",
     "confirmPassword": "Passwort bestätigen",
@@ -463,6 +466,22 @@
       "BANNED_USER": "Dieses Konto ist gesperrt.",
       "tooManyAttempts": "Zu viele Versuche, versuche es gleich noch einmal.",
       "failed": "Der Vorgang ist fehlgeschlagen, versuche es erneut."
+    }
+  },
+  "prints": {
+    "credit": "Ohara Koson, {title} · Rijksmuseum, gemeinfrei",
+    "titles": {
+      "great-tit-paulownia": "Kohlmeise auf einem Paulowniazweig",
+      "great-tits-cherry": "Zwei Kohlmeisen auf einem Zweig mit weißer Kirschblüte",
+      "great-tit-camellia": "Kohlmeise auf einem Zweig mit rosa Blüten",
+      "long-tailed-tit-storm": "Schwanzmeise im Sturm",
+      "sparrows-snowy-bush": "Spatzen auf einem verschneiten Beerenstrauch",
+      "sparrows-snowy-plum": "Spatzen und verschneiter Pflaumenbaum",
+      "sparrows-wisteria": "Feldsperlinge an einer Glyzinie",
+      "kingfisher-snow": "Eisvogel im Schnee",
+      "waxwing-snow": "Seidenschwanz auf einem verschneiten Zweig",
+      "crow-full-moon": "Krähe bei Vollmond",
+      "pigeons-autumn": "Zwei Tauben auf einem Herbstzweig"
     }
   },
   "setup": {

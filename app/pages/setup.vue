@@ -1,24 +1,17 @@
 <template>
-  <UContainer class="flex min-h-dvh max-w-sm flex-col justify-center py-12">
-    <div class="mb-3 flex justify-end">
-      <LocaleSwitcher size="sm" />
-    </div>
-    <UPageCard>
-      <UAuthForm
-        :schema="schema"
-        :fields="fields"
-        :title="t('setup.title')"
-        :description="t('setup.description')"
-        :submit="{ label: t('setup.submit'), block: true }"
-        :loading="loading"
-        @submit="onSubmit"
-      >
-        <template v-if="errorMessage" #validation>
-          <UAlert color="error" variant="subtle" icon="i-ph-warning-circle" :title="errorMessage" />
-        </template>
-      </UAuthForm>
-    </UPageCard>
-  </UContainer>
+  <AuthShell :heading="t('setup.title')" :description="t('setup.description')">
+    <UAuthForm
+      :schema="schema"
+      :fields="fields"
+      :submit="{ label: t('setup.submit'), block: true }"
+      :loading="loading"
+      @submit="onSubmit"
+    >
+      <template v-if="errorMessage" #validation>
+        <UAlert color="error" variant="subtle" icon="i-ph-warning-circle" :title="errorMessage" />
+      </template>
+    </UAuthForm>
+  </AuthShell>
 </template>
 
 <script setup lang="ts">

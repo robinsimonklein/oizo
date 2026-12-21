@@ -1,24 +1,18 @@
 <template>
-  <UContainer class="flex min-h-dvh max-w-sm flex-col justify-center py-12">
-    <div class="mb-3 flex justify-end">
-      <LocaleSwitcher size="sm" />
-    </div>
-    <UPageCard>
-      <UAuthForm
-        :schema="schema"
-        :fields="fields"
-        title="Oizo"
-        :description="t('auth.signInDescription')"
-        :submit="{ label: t('auth.signIn'), block: true }"
-        :loading="loading"
-        @submit="onSubmit"
-      >
-        <template v-if="errorMessage" #validation>
-          <UAlert color="error" variant="subtle" icon="i-ph-warning-circle" :title="errorMessage" />
-        </template>
-      </UAuthForm>
-    </UPageCard>
-  </UContainer>
+  <AuthShell :heading="t('auth.welcomeBack')" :description="t('auth.signInDescription')">
+    <UAuthForm
+      :schema="schema"
+      :fields="fields"
+      :submit="{ label: t('auth.signIn'), block: true }"
+      :loading="loading"
+      @submit="onSubmit"
+    >
+      <template v-if="errorMessage" #validation>
+        <UAlert color="error" variant="subtle" icon="i-ph-warning-circle" :title="errorMessage" />
+      </template>
+    </UAuthForm>
+    <template #footer>{{ t('auth.noAccount') }}</template>
+  </AuthShell>
 </template>
 
 <script setup lang="ts">
