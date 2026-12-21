@@ -35,6 +35,19 @@
       :description="t('onboarding.deniedHint')"
     />
 
+    <!-- A passkey, offered here once rather than left to find in the settings. Leaving the screen counts as "not now". -->
+    <UAlert
+      v-if="offer.due.value"
+      color="neutral"
+      variant="subtle"
+      icon="i-ph-fingerprint"
+      :title="t('settings.passkeys.offer.title')"
+      :description="t('settings.passkeys.offer.description')"
+      :actions="[
+        { label: t('settings.passkeys.offer.create'), color: 'neutral', variant: 'outline', onClick: offer.create },
+      ]"
+    />
+
     <div class="space-y-2">
       <template v-if="canEnable">
         <UButton
@@ -74,6 +87,7 @@ const TYPES: NotificationType[] = ['evening_summary', 'visit'];
 const toast = useToast();
 const push = usePush();
 const { finish, postpone } = useOnboarding();
+const offer = usePasskeyOffer();
 const { state, toggle, save } = useNotificationPreferences();
 
 const canEnable = computed(() => push.supported.value && push.permission.value !== 'denied' && !push.subscribed.value);
@@ -83,6 +97,7 @@ const leave = async () => {
   leaving.value = true;
   try {
     await save();
+    if (offer.due.value) offer.later();
     if (push.needsInstall.value) postpone();
     else await finish();
     await navigateTo('/', { replace: true });

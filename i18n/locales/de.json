@@ -472,13 +472,18 @@
     "confirmPassword": "Passwort bestätigen",
     "usernameRequired": "Benutzername erforderlich",
     "passwordRequired": "Passwort erforderlich",
+    "or": "oder",
+    "signInWithPasskey": "Mit einem Passkey anmelden",
     "errors": {
       "INVALID_USERNAME_OR_PASSWORD": "Benutzername oder Passwort falsch.",
       "INVALID_PASSWORD": "Aktuelles Passwort falsch.",
       "USERNAME_IS_ALREADY_TAKEN": "Dieser Benutzername ist bereits vergeben.",
       "BANNED_USER": "Dieses Konto ist gesperrt.",
       "tooManyAttempts": "Zu viele Versuche, versuche es gleich noch einmal.",
-      "failed": "Der Vorgang ist fehlgeschlagen, versuche es erneut."
+      "failed": "Der Vorgang ist fehlgeschlagen, versuche es erneut.",
+      "AUTHENTICATION_FAILED": "Dieser Passkey wurde nicht erkannt.",
+      "PASSKEY_NOT_FOUND": "Dieser Passkey wurde nicht erkannt.",
+      "ERROR_AUTHENTICATOR_PREVIOUSLY_REGISTERED": "Dieses Gerät hat bereits einen Passkey für dein Konto."
     }
   },
   "prints": {
@@ -771,6 +776,29 @@
     },
     "export": {
       "title": "Export"
+    },
+    "passkeys": {
+      "title": "Passkeys",
+      "hint": "Melde dich mit Fingerabdruck, Gesicht oder dem Code deines Geräts an, ohne dein Passwort einzugeben. Dein Passwort bleibt gültig.",
+      "empty": "Noch kein Passkey.",
+      "name": "Name",
+      "unnamed": "Passkey ohne Namen",
+      "addedOn": "Hinzugefügt am {date}",
+      "added": "Passkey hinzugefügt",
+      "rename": "{name} umbenennen",
+      "renameTitle": "Passkey umbenennen",
+      "delete": "{name} löschen",
+      "deleteTitle": "{name} löschen?",
+      "deleteHint": "Er meldet dich nicht mehr an. Entferne ihn auch von deinem Gerät oder aus deinem Passwortmanager.",
+      "loadFailed": "Deine Passkeys konnten nicht geladen werden.",
+      "unavailable": "Passkeys hier nicht verfügbar",
+      "unavailableHint": "Nötig sind ein Browser, der sie unterstützt, und Oizo über https unter der Adresse von OIZO_AUTH_URL.",
+      "offer": {
+        "title": "Beim nächsten Mal schneller anmelden",
+        "description": "Erstelle einen Passkey: Dein Fingerabdruck, dein Gesicht oder der Code dieses Geräts meldet dich hier an, ohne dein Passwort.",
+        "create": "Passkey erstellen",
+        "later": "Nicht jetzt"
+      }
     }
   },
   "model": {

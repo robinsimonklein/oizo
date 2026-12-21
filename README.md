@@ -143,6 +143,11 @@ writable by the `node` user (uid 1000). Changing a location on an existing insta
 Lost the administrator's password? `docker compose exec oizo node scripts/reset-password.mjs [username]` sets a random
 one (oldest administrator by default), prints it once and signs the account out everywhere.
 
+An account can add **passkeys** to sign in with a fingerprint, a face or a device code instead of its password, which
+keeps working: Oizo offers one after a sign-in with the password, and Settings, Passkeys lists them. Browsers only allow passkeys over https on a host name, and a passkey belongs to
+that host: Oizo offers them when it is opened over https at the address of `OIZO_AUTH_URL`, and nowhere else (not on
+a local IP address, not over plain http). Changing that address leaves the existing passkeys unusable.
+
 Everything can then be changed in Settings.
 
 ### Updating
@@ -218,6 +223,9 @@ too (see [`CONTRIBUTING.md`](CONTRIBUTING.md)). Migrations (`pnpm db:generate`) 
 `pnpm dev` runs without the service worker, which the installed application uses for notifications and to move to a new
 version: to try those, set `OIZO_DEV_SERVICE_WORKER=true` in `.env` and start the server again. Once it is off again, the
 next page removes it from the browser.
+
+`pnpm dev --https` serves the app over https with a self-signed certificate. With `OIZO_AUTH_URL` on `localhost`, dev
+accepts both `http://` and `https://` for that address, so signing in and passkeys work either way.
 
 To work without a feeder, `node scripts/seed-demo.mjs` fills the dev database with a week of fake visits (several
 species at once, birds to review, generated images) once the application has been started and the account created; with

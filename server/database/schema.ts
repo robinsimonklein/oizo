@@ -3,7 +3,7 @@ import type { DeviceKind, DeviceReport } from '../../shared/utils/device';
 import type { ReserveView, ReserveZone } from '../../shared/utils/reserve';
 
 // better-auth tables (https://better-auth.com/docs/concepts/database), with the fields of the
-// `username` and `admin` plugins, and the `locale` additional field.
+// `username` and `admin` plugins, the `locale` additional field, and the table of the `passkey` plugin.
 
 export const userTable = snakeCase.table('user', {
   id: text().primaryKey(),
@@ -78,6 +78,31 @@ export const verificationTable = snakeCase.table(
     updatedAt: integer({ mode: 'timestamp_ms' }).notNull(),
   },
   t => [index('verification_identifier_idx').on(t.identifier)],
+);
+
+// A passkey of an account, as the `passkey` plugin stores it. It only works on the host it was created on
+// (`passkeyHost()`).
+export const passkeyTable = snakeCase.table(
+  'passkey',
+  {
+    id: text().primaryKey(),
+    // Given by the account, to tell its passkeys apart.
+    name: text(),
+    publicKey: text().notNull(),
+    userId: text()
+      .notNull()
+      .references(() => userTable.id, { onDelete: 'cascade' }),
+    credentialID: text('credential_id').notNull(),
+    counter: integer().notNull(),
+    // `singleDevice` or `multiDevice` (synced by a password manager).
+    deviceType: text().notNull(),
+    backedUp: integer({ mode: 'boolean' }).notNull(),
+    transports: text(),
+    createdAt: integer({ mode: 'timestamp_ms' }),
+    // Model of the authenticator, when it tells.
+    aaguid: text(),
+  },
+  t => [index('passkey_user_id_idx').on(t.userId), index('passkey_credential_id_idx').on(t.credentialID)],
 );
 
 // The species the models can recognize, of every region, filled at startup from `species.json`.

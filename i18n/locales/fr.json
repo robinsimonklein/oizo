@@ -472,13 +472,18 @@
     "confirmPassword": "Confirmer le mot de passe",
     "usernameRequired": "Identifiant requis",
     "passwordRequired": "Mot de passe requis",
+    "or": "ou",
+    "signInWithPasskey": "Se connecter avec une clé d’accès",
     "errors": {
       "INVALID_USERNAME_OR_PASSWORD": "Identifiant ou mot de passe incorrect.",
       "INVALID_PASSWORD": "Mot de passe actuel incorrect.",
       "USERNAME_IS_ALREADY_TAKEN": "Cet identifiant est déjà pris.",
       "BANNED_USER": "Ce compte est suspendu.",
       "tooManyAttempts": "Trop de tentatives, réessayez dans un instant.",
-      "failed": "L’opération a échoué, réessayez."
+      "failed": "L’opération a échoué, réessayez.",
+      "AUTHENTICATION_FAILED": "Cette clé d’accès n’a pas été reconnue.",
+      "PASSKEY_NOT_FOUND": "Cette clé d’accès n’a pas été reconnue.",
+      "ERROR_AUTHENTICATOR_PREVIOUSLY_REGISTERED": "Cet appareil a déjà une clé d’accès pour votre compte."
     }
   },
   "prints": {
@@ -771,6 +776,29 @@
     },
     "export": {
       "title": "Export"
+    },
+    "passkeys": {
+      "title": "Clés d’accès",
+      "hint": "Connectez-vous avec votre empreinte, votre visage ou le code de votre appareil, sans saisir votre mot de passe. Votre mot de passe reste valable.",
+      "empty": "Aucune clé d’accès pour l’instant.",
+      "name": "Nom",
+      "unnamed": "Clé d’accès sans nom",
+      "addedOn": "Ajoutée le {date}",
+      "added": "Clé d’accès ajoutée",
+      "rename": "Renommer {name}",
+      "renameTitle": "Renommer la clé d’accès",
+      "delete": "Supprimer {name}",
+      "deleteTitle": "Supprimer {name} ?",
+      "deleteHint": "Elle ne vous connectera plus. Retirez-la aussi de votre appareil ou de votre gestionnaire de mots de passe.",
+      "loadFailed": "Impossible de charger vos clés d’accès.",
+      "unavailable": "Clés d’accès indisponibles ici",
+      "unavailableHint": "Il faut un navigateur qui les prend en charge, et Oizo ouvert en https à l’adresse de OIZO_AUTH_URL.",
+      "offer": {
+        "title": "Connectez-vous plus vite la prochaine fois",
+        "description": "Créez une clé d’accès : votre empreinte, votre visage ou le code de cet appareil vous connectera ici, sans votre mot de passe.",
+        "create": "Créer une clé d’accès",
+        "later": "Plus tard"
+      }
     }
   },
   "model": {
