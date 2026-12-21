@@ -1,5 +1,19 @@
 <template>
-  <UDropdownMenu :items="items" :content="{ align: 'end' }">
+  <!-- In the settings, a row like its neighbors: the language's name in a select, as the appearance. -->
+  <USelect
+    v-if="inRow"
+    v-bind="$attrs"
+    :model-value="locale"
+    :items="choices"
+    value-key="value"
+    color="neutral"
+    variant="ghost"
+    :size="size"
+    :aria-label="t('language.label')"
+    class="w-auto"
+    @update:model-value="switchTo($event as Locale)"
+  />
+  <UDropdownMenu v-else :items="items" :content="{ align: 'end' }">
     <button
       v-bind="$attrs"
       type="button"
@@ -7,7 +21,7 @@
       class="inline-flex h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-full border bg-transparent px-3 text-[0.8125rem] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2"
       :class="
         onPrint
-          ? 'border-[#1e2b24]/25 text-[#1e2b24] hover:bg-[#1e2b24]/5 focus-visible:outline-[#1e2b24]'
+          ? 'border-[#fcfdfb]/50 text-[#fcfdfb] hover:bg-[#fcfdfb]/10 focus-visible:outline-[#fcfdfb]'
           : 'border-accented text-toned hover:bg-elevated/50 hover:text-highlighted focus-visible:outline-primary'
       "
     >
@@ -24,8 +38,11 @@ import type { DropdownMenuItem } from '@nuxt/ui';
 defineOptions({ inheritAttrs: false });
 
 defineProps<{
-  /** Over one of the sign-in page's prints, which are always light: dark whatever the theme. */
+  /** Over one of the sign-in page's prints, on their dark shade: light whatever the theme. */
   onPrint?: boolean;
+  /** In a row of the settings: a select with the language's name instead of the button. */
+  inRow?: boolean;
+  size?: 'sm' | 'md';
 }>();
 
 const t = useTranslate();

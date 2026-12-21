@@ -23,10 +23,13 @@
         class="absolute inset-0 bg-[linear-gradient(to_top,rgba(11,16,13,0.88)_0%,rgba(11,16,13,0.55)_32%,transparent_62%)]"
       />
 
-      <!-- The prints are light: the logo and the language stay dark in the dark theme too. -->
+      <!-- The white logo and language, on a shade at the top that keeps them legible on the light prints. -->
+      <div
+        class="absolute inset-x-0 top-0 h-28 bg-[linear-gradient(to_bottom,rgba(11,16,13,0.55)_0%,transparent_100%)] md:h-[22%] md:bg-[linear-gradient(to_bottom,rgba(11,16,13,0.45)_0%,transparent_100%)]"
+      />
       <div class="absolute top-4 left-4 flex items-center gap-2 md:top-8 md:left-8">
-        <img src="/favicon.svg" alt="" class="size-7 md:size-8" />
-        <span class="text-lg font-semibold tracking-tight text-[#1e2b24]">Oizo</span>
+        <img src="/logo-white.svg" alt="" class="size-7 md:size-8" />
+        <span class="text-lg font-semibold tracking-tight text-[#fcfdfb]">Oizo</span>
       </div>
       <LocaleSwitcher on-print class="absolute top-3.5 right-4 md:hidden" />
 

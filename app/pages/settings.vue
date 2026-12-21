@@ -19,7 +19,7 @@
             <li v-for="row in choices" :key="row.key" class="flex h-12 items-center gap-3 ps-3.5 pe-2">
               <UIcon :name="row.icon" class="text-muted size-5.5 shrink-0" />
               <span class="text-highlighted grow text-[0.9375rem] font-medium">{{ row.label }}</span>
-              <LocaleSwitcher v-if="row.key === 'language'" />
+              <LocaleSwitcher v-if="row.key === 'language'" in-row />
               <UColorModeSelect v-else variant="ghost" />
             </li>
             <template #column>
@@ -30,7 +30,7 @@
               >
                 <UIcon :name="row.icon" class="text-dimmed size-5 shrink-0" />
                 <span class="grow">{{ row.label }}</span>
-                <LocaleSwitcher v-if="row.key === 'language'" />
+                <LocaleSwitcher v-if="row.key === 'language'" in-row size="sm" />
                 <UColorModeSelect v-else variant="ghost" size="sm" />
               </div>
             </template>
