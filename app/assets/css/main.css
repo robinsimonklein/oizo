@@ -102,3 +102,15 @@
 body {
   padding-top: env(safe-area-inset-top);
 }
+
+/* Toasts stay above the home indicator of an app added to the home screen and, below 768 px, above the tab bar
+   (`AppTabBar`: 3.5 rem and its border). */
+:root {
+  --toaster-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+@media (width < 48rem) {
+  :root:has([data-tab-bar]) {
+    --toaster-bottom: calc(3.5rem + 1px + env(safe-area-inset-bottom, 0px));
+  }
+}

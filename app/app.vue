@@ -1,5 +1,6 @@
 <template>
-  <UApp :locale="uiLocale">
+  <!-- Toasts keep clear of the tab bar and of the home indicator (`--toaster-bottom`, see `main.css`). -->
+  <UApp :locale="uiLocale" :toaster="{ class: 'bottom-[calc(1rem+var(--toaster-bottom))]' }">
     <NuxtRouteAnnouncer />
     <NuxtLayout>
       <NuxtPage />
