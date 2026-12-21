@@ -147,7 +147,13 @@
       "windSpeed": "wind"
     },
     "via": "via {source}",
-    "sourceDetail": "{fields} from {source}, the rest from Open-Meteo"
+    "sourceDetail": "{fields} from {source}, the rest from Open-Meteo",
+    "normal": {
+      "below": "{gap} below normal",
+      "above": "{gap} above normal",
+      "near": "Close to the seasonal normal",
+      "detail": "Today’s mean, forecast included: {mean}. Normal for the date ({from}–{to}): {normal}."
+    }
   },
   "visit": {
     "identifying": "Identification in progress…",
@@ -832,7 +838,22 @@
     "visitsPerHourByRain": "Visits per hour by rain or snow",
     "visitsPerHourByTemperature": "Visits per hour by temperature",
     "presence": "Presence",
-    "maxCount": "Max count"
+    "maxCount": "Max count",
+    "comparedWithNormal": "Against the seasonal normal",
+    "visitsPerHourByNormal": "Visits per hour by gap to the seasonal normal",
+    "normalBands": {
+      "muchColder": "Much colder",
+      "colder": "Colder",
+      "near": "Normal",
+      "warmer": "Milder",
+      "muchWarmer": "Much milder"
+    },
+    "normalHint": "Each day’s mean temperature against the {from}–{to} normal for its date: within {near}, it is normal; beyond {far}, much colder or milder.",
+    "normalGap": {
+      "below": "On average, the days were {gap} colder than normal.",
+      "above": "On average, the days were {gap} milder than normal.",
+      "near": "On average, the days were close to normal."
+    }
   },
   "system": {
     "loadFailed": "Could not load the devices.",

@@ -16,6 +16,11 @@
               <span class="text-dimmed"> · {{ t('weather.via', { source: stationSource.label }) }}</span>
             </UTooltip>
           </p>
+          <UTooltip v-if="seasonal" :text="seasonal.detail">
+            <p class="text-muted mt-0.5 flex items-center gap-1 text-sm">
+              <UIcon :name="seasonal.icon" class="size-4 shrink-0" />{{ seasonal.label }}
+            </p>
+          </UTooltip>
         </div>
       </div>
 
@@ -47,6 +52,8 @@ const props = defineProps<{
   weather: Weather | null;
   /** Rain since midnight, in mm. */
   rainfall: number | null;
+  /** Today compared with the site's seasonal normal. */
+  normal?: DayNormal | null;
   now: Date;
 }>();
 
@@ -64,6 +71,24 @@ const facts = computed(() => {
     { label: t('today.conditions.humidity'), value: humidity == null ? '–' : formatPercent(humidity / 100) },
     { label: t('today.conditions.rain'), value: props.rainfall === null ? '–' : formatRainfall(props.rainfall) },
   ];
+});
+
+// Today against the seasonal normal: the day's mean (Open-Meteo, the forecast included) and that of the date.
+const seasonal = computed(() => {
+  if (!props.normal) return null;
+  const { temperature, normal } = props.normal;
+  const gap = temperature - normal;
+  const kind = anomalyKind(gap);
+  return {
+    label: t(`weather.normal.${kind}`, { gap: formatTemperature(Math.abs(gap)) }),
+    detail: t('weather.normal.detail', {
+      mean: formatTemperature(temperature),
+      normal: formatTemperature(normal),
+      from: NORMAL_PERIOD.from,
+      to: NORMAL_PERIOD.to,
+    }),
+    icon: { below: 'i-ph-thermometer-cold', above: 'i-ph-thermometer-hot', near: 'i-ph-thermometer-simple' }[kind],
+  };
 });
 
 // The site's station replaced some of Open-Meteo's values: a discreet mention, the fields in the tooltip.

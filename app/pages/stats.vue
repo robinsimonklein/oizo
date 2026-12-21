@@ -43,9 +43,15 @@
                 <h3 class="text-highlighted text-sm font-medium">{{ t('stats.byWeather') }}</h3>
                 <p class="text-muted text-sm">{{ t('stats.byWeatherHint', { hours: FEW_HOURS }) }}</p>
                 <div class="grid gap-6 sm:grid-cols-[2fr_3fr]">
-                  <div v-for="chart in weather" :key="chart.title" class="space-y-2">
+                  <div
+                    v-for="chart in weather"
+                    :key="chart.title"
+                    class="space-y-2"
+                    :class="{ 'sm:col-span-2': chart.wide }"
+                  >
                     <h4 class="text-muted text-xs">{{ chart.title }}</h4>
                     <StackedBars :bars="chart.bars" :caption="chart.caption" centered height="h-20" />
+                    <p v-if="chart.note" class="text-muted text-sm">{{ chart.note }}</p>
                   </div>
                 </div>
               </section>
@@ -116,6 +122,7 @@ const {
   formatShortDay,
   lowercase,
   sunriseGapLabel,
+  formatTemperature,
   temperatureBandLabel,
 } = useFormat();
 useHead({ title: () => `${t('nav.stats')} · Oizo` });
@@ -274,11 +281,18 @@ const species = computed(() => {
   }));
 });
 
+// How far the period's days were from the seasonal normal, on average.
+const normalSummary = computed(() => {
+  const gap = data.value ? normalGaps(data.value, now.value).mean : null;
+  if (gap === null) return undefined;
+  return t(`stats.normalGap.${anomalyKind(gap)}`, { gap: formatTemperature(Math.abs(gap)) });
+});
+
 // Visits per daylight hour by weather; a kind of weather with too few hours behind it is gray.
 const WEATHER_COLOR = 'color-mix(in oklab, var(--ui-primary) 60%, transparent)';
 const weather = computed(() => {
   if (!data.value?.weather.length) return null;
-  const { precipitation, temperature } = weatherAffluence(data.value);
+  const { precipitation, temperature, anomaly } = weatherAffluence(data.value);
   if (!precipitation.length) return null;
   const bars = <Key,>(items: Affluence<Key>[], label: (_key: Key) => string): StackedBar[] =>
     items.map(({ key, perHour, hours }) => ({
@@ -298,12 +312,38 @@ const weather = computed(() => {
       title: t('stats.rainOrSnow'),
       caption: t('stats.visitsPerHourByRain'),
       bars: bars(precipitation, kind => t(`weather.precipitation.${kind}`)),
+      note: undefined as string | undefined,
+      wide: false,
     },
     {
       title: t('stats.temperature'),
       caption: t('stats.visitsPerHourByTemperature'),
       bars: bars(temperature, band => temperatureBandLabel(band)),
+      note: undefined,
+      wide: false,
     },
+    // Days compared with the seasonal normal, once the site's normals are known.
+    ...(anomaly.length
+      ? [
+          {
+            title: t('stats.comparedWithNormal'),
+            caption: t('stats.visitsPerHourByNormal'),
+            bars: bars(anomaly, band => t(`stats.normalBands.${band}`)),
+            note: [
+              t('stats.normalHint', {
+                near: formatTemperature(NEAR_NORMAL),
+                far: formatTemperature(FAR_FROM_NORMAL),
+                from: NORMAL_PERIOD.from,
+                to: NORMAL_PERIOD.to,
+              }),
+              normalSummary.value,
+            ]
+              .filter(Boolean)
+              .join(' '),
+            wide: true,
+          },
+        ]
+      : []),
   ];
 });
 </script>

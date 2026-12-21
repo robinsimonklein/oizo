@@ -147,7 +147,13 @@
       "windSpeed": "vent"
     },
     "via": "via {source}",
-    "sourceDetail": "{fields} par {source}, le reste par Open-Meteo"
+    "sourceDetail": "{fields} par {source}, le reste par Open-Meteo",
+    "normal": {
+      "below": "{gap} sous la normale",
+      "above": "{gap} au-dessus de la normale",
+      "near": "Proche de la normale de saison",
+      "detail": "Moyenne du jour, prévision comprise : {mean}. Normale à cette date ({from}–{to}) : {normal}."
+    }
   },
   "visit": {
     "identifying": "Identification en cours…",
@@ -832,7 +838,22 @@
     "visitsPerHourByRain": "Visites par heure selon la pluie ou la neige",
     "visitsPerHourByTemperature": "Visites par heure selon la température",
     "presence": "Présence",
-    "maxCount": "Effectif max"
+    "maxCount": "Effectif max",
+    "comparedWithNormal": "Par rapport à la normale",
+    "visitsPerHourByNormal": "Visites par heure selon l’écart à la normale de saison",
+    "normalBands": {
+      "muchColder": "Bien plus froid",
+      "colder": "Plus froid",
+      "near": "Normal",
+      "warmer": "Plus doux",
+      "muchWarmer": "Bien plus doux"
+    },
+    "normalHint": "Température moyenne de chaque jour comparée à la normale {from}–{to} de sa date : à moins de {near}, c’est normal ; au-delà de {far}, bien plus froid ou plus doux.",
+    "normalGap": {
+      "below": "En moyenne, les jours ont été {gap} plus froids que la normale.",
+      "above": "En moyenne, les jours ont été {gap} plus doux que la normale.",
+      "near": "En moyenne, les jours ont été proches de la normale."
+    }
   },
   "system": {
     "loadFailed": "Impossible de charger les appareils.",

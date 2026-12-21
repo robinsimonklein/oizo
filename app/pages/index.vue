@@ -36,7 +36,14 @@
                   <span class="truncate">{{ activity.text }}</span>
                 </p>
               </CameraSnapshot>
-              <SiteConditions v-if="placed" :site="placed" :weather="weather ?? null" :rainfall="rainfall" :now="now" />
+              <SiteConditions
+                v-if="placed"
+                :site="placed"
+                :weather="weather ?? null"
+                :rainfall="rainfall"
+                :normal="normal"
+                :now="now"
+              />
             </section>
 
             <!-- The day: what stands out, its figures, its hours and its species. -->
@@ -178,6 +185,22 @@ const { data: weather, refresh: refreshWeather } = useAsyncData(
   { server: false, watch: [() => placed.value?.id] },
 );
 
+// Today on the site against its seasonal normal: the day of the browser, from midnight to midnight.
+const { data: normal, refresh: refreshNormal } = useAsyncData(
+  'today-normal',
+  async () => {
+    if (!placed.value) return null;
+    const from = new Date(now.value);
+    from.setHours(0, 0, 0, 0);
+    const to = new Date(from);
+    to.setDate(to.getDate() + 1);
+    return await $fetch<DayNormal | null>(`/api/sites/${placed.value.id}/normal`, {
+      query: { from: from.toISOString(), to: to.toISOString(), day: calendarDay(from) },
+    });
+  },
+  { server: false, watch: [() => placed.value?.id, () => now.value.toDateString()] },
+);
+
 const summary = computed(() => (stats.value ? summarizeDay(stats.value, days.value, now.value) : null));
 const hours = computed(() => dayHours(stats.value?.visits ?? [], days.value.window, now.value));
 const species = computed(() => (stats.value ? daySpecies(stats.value, days.value.window, now.value) : []));
@@ -240,4 +263,5 @@ useVisitEvents(() => {
   refreshLatest();
 });
 useRefresh(refreshWeather, 5 * 60_000);
+useRefresh(refreshNormal, 60 * 60_000);
 </script>

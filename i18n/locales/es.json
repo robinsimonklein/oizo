@@ -147,7 +147,13 @@
       "windSpeed": "viento"
     },
     "via": "vía {source}",
-    "sourceDetail": "{fields} de {source}, el resto de Open-Meteo"
+    "sourceDetail": "{fields} de {source}, el resto de Open-Meteo",
+    "normal": {
+      "below": "{gap} por debajo de lo normal",
+      "above": "{gap} por encima de lo normal",
+      "near": "Cerca de lo normal para la época",
+      "detail": "Media del día, previsión incluida: {mean}. Normal para la fecha ({from}–{to}): {normal}."
+    }
   },
   "visit": {
     "identifying": "Identificación en curso…",
@@ -832,7 +838,22 @@
     "visitsPerHourByRain": "Visitas por hora según lluvia o nieve",
     "visitsPerHourByTemperature": "Visitas por hora según la temperatura",
     "presence": "Presencia",
-    "maxCount": "Máximo"
+    "maxCount": "Máximo",
+    "comparedWithNormal": "Frente a lo normal",
+    "visitsPerHourByNormal": "Visitas por hora según la diferencia con lo normal para la época",
+    "normalBands": {
+      "muchColder": "Mucho más frío",
+      "colder": "Más frío",
+      "near": "Normal",
+      "warmer": "Más templado",
+      "muchWarmer": "Mucho más templado"
+    },
+    "normalHint": "Temperatura media de cada día comparada con la normal {from}–{to} de su fecha: a menos de {near}, es normal; más allá de {far}, mucho más frío o templado.",
+    "normalGap": {
+      "below": "De media, los días fueron {gap} más fríos de lo normal.",
+      "above": "De media, los días fueron {gap} más templados de lo normal.",
+      "near": "De media, los días estuvieron cerca de lo normal."
+    }
   },
   "system": {
     "loadFailed": "No se pudieron cargar los dispositivos.",

@@ -2,7 +2,8 @@ import { and, eq, gte, inArray, isNotNull, lt, min } from 'drizzle-orm';
 import { z } from 'zod';
 import { areaCoordinate } from '../../shared/utils/site';
 import type { StationField, WeatherSourceName } from '../../shared/utils/weather';
-import { siteTable, visitTable, weatherTable } from '../database/schema';
+import { climateNormalTable, siteTable, visitTable, weatherTable } from '../database/schema';
+import { refreshSiteNormals } from './climate-normal';
 import { useDrizzle } from './drizzle';
 import { stationReadings } from './weather-stations';
 
@@ -131,11 +132,13 @@ export const refreshWeather = async () => {
   return hours;
 };
 
-/** The site has moved: its past weather is no longer valid, it is fetched again in the background. */
+/** The site has moved: its past weather and its normals are no longer valid, they are fetched again in the background. */
 export const updateWeatherIfMoved = (before: Position | undefined, site: Position & { id: number; name: string }) => {
   if (before?.latitude === site.latitude && before?.longitude === site.longitude) return;
   useDrizzle().delete(weatherTable).where(eq(weatherTable.siteId, site.id)).run();
+  useDrizzle().delete(climateNormalTable).where(eq(climateNormalTable.siteId, site.id)).run();
   refreshSiteWeather(site).catch(error => console.warn(`[weather] ${site.name}: ${(error as Error).message}`));
+  refreshSiteNormals(site).catch(error => console.warn(`[climate normal] ${site.name}: ${(error as Error).message}`));
 };
 
 type WeatherRow = typeof weatherTable.$inferSelect;
@@ -144,6 +147,8 @@ type StationValues = Partial<Record<StationField, number | null>>;
 export type MergedWeather = Omit<WeatherRow, 'siteId'> & {
   siteId: number;
   sources: Partial<Record<StationField, WeatherSourceName>>;
+  /** Open-Meteo's temperature, even where a station replaces it: the one to compare with the seasonal normal. */
+  areaTemperature: number | null;
 };
 
 // eslint-disable-next-line no-unused-vars
@@ -178,6 +183,7 @@ export const mergeWeather = (
     ...base,
     siteId,
     sources,
+    areaTemperature: base?.temperature ?? null,
   };
   let replaced = false;
   for (const field of station?.fields ?? []) {
