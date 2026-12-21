@@ -10,15 +10,20 @@ import { sectorCounts } from '../utils/seasonal-rarity';
 import { speciesName } from '../utils/species';
 import { weatherBetween } from '../utils/weather';
 
-const querySchema = siteQuerySchema.extend({ since: z.coerce.date().optional() });
+const querySchema = siteQuerySchema.extend({
+  since: z.coerce.date().optional(),
+  until: z.coerce.date().optional(),
+});
 
-/** Visits since `since` (ISO date), for one site or all, reduced to what the charts ask for. */
+/**
+ * Visits since `since` and before `until` (ISO dates), for one site or all, reduced to what the charts ask for.
+ */
 export default defineHandler(async (event): Promise<StatsData> => {
   await requireSession(event);
 
-  const { since, site: siteId } = await getValidatedQuery(event, querySchema);
+  const { since, until, site: siteId } = await getValidatedQuery(event, querySchema);
   const where = {
-    ...(since && { startedAt: { gte: since } }),
+    ...((since || until) && { startedAt: { ...(since && { gte: since }), ...(until && { lt: until }) } }),
     ...(siteId && { siteId }),
   };
   const db = useDrizzle();
@@ -90,7 +95,7 @@ export default defineHandler(async (event): Promise<StatsData> => {
     .flatMap(({ id, latitude, longitude }) =>
       latitude !== null && longitude !== null && (!siteId || id === siteId) ? [{ id, latitude, longitude }] : [],
     );
-  const weather = weatherBetween(since ?? new Date(0), new Date(), siteId).map(
+  const weather = weatherBetween(since ?? new Date(0), until ?? new Date(), siteId).map(
     ({ siteId: hourSiteId, time, temperature, areaTemperature, precipitation, snowfall }) => ({
       siteId: hourSiteId,
       time: time.toISOString(),

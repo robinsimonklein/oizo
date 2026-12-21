@@ -268,7 +268,7 @@ visit is no longer grouped automatically (`visit.locked_at`). Removed detections
 
 ## Statistics
 
-Over 7 days, 30 days or the season. As on the today page, the period opens on what stands out (species seen for the
+Over 7 days, 30 days, the season or the year (since 1 January). As on the today page, the period opens on what stands out (species seen for the
 first time, otherwise the largest group of one species, otherwise the most seen one) and its figures: visits, species,
 time of presence and peak headcount. The overall peak adds up the visits of a site that overlap in time: 3 blue tits and
 2 great tits at the feeder together make 5.
@@ -284,6 +284,19 @@ and on how far the day was from the seasonal normal (much colder, colder, normal
 5 °C), with the period's mean gap under it; a kind of weather with fewer than 5 hours behind it in gray. The species of the period are portraits, the most present
 first, with their color in the charts, their visits, time of presence and largest group, and the marks of the today
 page (new, uncommon or rare in the sector); the hours of the eight most present follow.
+
+**Comparisons** (`comparisonWindow`, `compareSpecies` in `shared/utils/stats.ts`). The period is compared with the
+previous one (the 7 or 30 days before, the previous season or year) or with the same one a year earlier, always over the
+same length as the period so far: on 21 December, the winter's first 21 days are compared with 1–21 September, or with
+1–21 December of the year before. The comparison is fetched from the same endpoint (`/api/stats?since=…&until=…`), its
+end moved on the hour only. When it has visits, the figures carry their change (visits and presence in percent, species
+as a difference), and a section lists the species that arrived, those that did not come back, and those seen notably
+more or less often: a change of at least 25 % in visits, on at least 5 visits in one period or the other. Without
+visits in the window compared with (a young installation), only a line says so.
+
+**Life list.** The species tab sorts the species by visits, last seen, name, or by arrival: then they are listed year by
+year, the latest first, numbered in the order they first came, with the day of their first visit on the site (or on all
+sites). Once the notebook spans several years, its heading says how many species are new this year.
 
 ## Today
 

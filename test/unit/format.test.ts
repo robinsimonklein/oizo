@@ -14,6 +14,8 @@ import {
   formatMass,
   formatNumber,
   formatPercent,
+  formatChange,
+  formatDifference,
   formatPresence,
   formatRainfall,
   formatDayRange,
@@ -42,6 +44,19 @@ describe('nombres et unités', () => {
     expect([plain(formatTemperature('fr', 12.4)), formatTemperature('en', 12.4)]).toEqual(['12 °C', '12°C']);
     expect([plain(formatWind('fr', 35)), plain(formatWind('en', 35))]).toEqual(['35 km/h', '35 km/h']);
     expect([plain(formatRainfall('fr', 0.8)), plain(formatRainfall('en', 0.8))]).toEqual(['0,8 mm', '0.8 mm']);
+  });
+
+  it('signe les écarts, sauf le zéro', () => {
+    expect([plain(formatChange('fr', 0.31)), formatChange('en', -0.25), formatChange('en', 0)]).toEqual([
+      '+31 %',
+      '-25%',
+      '0%',
+    ]);
+    expect([formatDifference('en', 3), formatDifference('en', -2), formatDifference('en', 0)]).toEqual([
+      '+3',
+      '-2',
+      '0',
+    ]);
   });
 
   it('écrit les tailles et les poids', () => {
@@ -109,10 +124,12 @@ describe('jours', () => {
   it('abrège un jour et nomme les mois, janvier d’abord', () => {
     expect(formatShortDay('fr', '2026-12-08T09:00:00')).toBe('8 déc.');
     expect(formatShortDay('en', '2026-12-08T09:00:00')).toBe('8 Dec');
-    expect(plain(formatDayRange('fr', '2026-12-08T00:00:00', '2026-12-14T12:00:00'))).toBe('8–14 décembre');
-    expect(plain(formatDayRange('de', '2026-11-15T00:00:00', '2026-12-14T12:00:00'))).toBe(
+    expect(plain(formatDayRange('fr', '2026-12-08T00:00:00', '2026-12-14T12:00:00', NOW))).toBe('8–14 décembre');
+    expect(plain(formatDayRange('de', '2026-11-15T00:00:00', '2026-12-14T12:00:00', NOW))).toBe(
       '15. November – 14. Dezember',
     );
+    // Another year than the current one is said.
+    expect(plain(formatDayRange('fr', '2025-12-15T00:00:00', '2025-12-21T12:00:00', NOW))).toBe('15–21 décembre 2025');
     expect(monthNames('fr')).toEqual([
       'Janv.',
       'Févr.',

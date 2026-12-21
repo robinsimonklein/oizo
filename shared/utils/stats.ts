@@ -155,21 +155,82 @@ export type StatsData = {
  */
 export type StatsSector = { siteId: number; totals: number[]; species: Record<number, number[]> };
 
-export type Period = 'week' | 'month' | 'season';
+export type Period = 'week' | 'month' | 'season' | 'year';
 
-/** Start of the period: midnight 6 or 29 days ago, or the start of the weather season (1 March, June, Sept., Dec.). */
+/**
+ * Start of the period: midnight 6 or 29 days ago, the start of the weather season (1 March, June, Sept., Dec.), or
+ * 1 January.
+ */
 export const periodStart = (period: Period, now = new Date()) => {
   const start = new Date(now);
   start.setHours(0, 0, 0, 0);
 
   if (period === 'week') start.setDate(start.getDate() - 6);
   else if (period === 'month') start.setDate(start.getDate() - 29);
+  else if (period === 'year') start.setMonth(0, 1);
   else {
     // In January and February, the season started in December of the previous year: month -1 leads there.
     const month = start.getMonth() === 11 ? 11 : Math.floor((start.getMonth() + 1) / 3) * 3 - 1;
     start.setMonth(month, 1);
   }
   return start;
+};
+
+/** What a period is compared with: the one just before it, or the same one a year earlier. */
+export type ComparisonBasis = 'previous' | 'lastYear';
+
+/**
+ * The window a period is compared with, as long as the period so far: the same number of days and hours from the start
+ * of the previous period (7 or 30 days before, the season or the year before), or of the same period a year earlier.
+ * For a year, both are the same.
+ */
+export const comparisonWindow = (period: Period, basis: ComparisonBasis, now = new Date()) => {
+  const start = periodStart(period, now);
+  const from = new Date(start);
+  if (basis === 'lastYear' || period === 'year') from.setFullYear(from.getFullYear() - 1);
+  else if (period === 'week') from.setDate(from.getDate() - 7);
+  else if (period === 'month') from.setDate(from.getDate() - 30);
+  else from.setMonth(from.getMonth() - 3, 1);
+  // Shifted by calendar days, so that a change of daylight saving time in between moves nothing.
+  const to = new Date(from);
+  const today = new Date(now);
+  today.setHours(0, 0, 0, 0);
+  const days = Math.round((today.getTime() - start.getTime()) / 86_400_000);
+  to.setDate(to.getDate() + days);
+  to.setHours(now.getHours(), now.getMinutes(), now.getSeconds(), now.getMilliseconds());
+  return { from, to };
+};
+
+/** Relative change from `before` to `after`; null when there was nothing before. */
+export const relativeChange = (after: number, before: number) => (before ? (after - before) / before : null);
+
+/** Least visits, in one period or the other, for a species' change to be worth telling. */
+export const FEW_VISITS = 5;
+
+/** Least relative change for a species to count as more or less present. */
+export const NOTABLE_CHANGE = 0.25;
+
+type RankedSpecies = { id: number; name: string; visits: number };
+
+/**
+ * From one period to the other: the species that came and had not then, those that had come and did not, and among
+ * the others those that came notably more or less often (by visits; with enough visits behind them).
+ */
+export const compareSpecies = (current: RankedSpecies[], previous: RankedSpecies[]) => {
+  const before = new Map(previous.map(item => [item.id, item]));
+  const now = new Set(current.map(item => item.id));
+  const changes = current.flatMap(item => {
+    const earlier = before.get(item.id);
+    if (!earlier || Math.max(item.visits, earlier.visits) < FEW_VISITS) return [];
+    const change = relativeChange(item.visits, earlier.visits)!;
+    return Math.abs(change) >= NOTABLE_CHANGE ? [{ ...item, change }] : [];
+  });
+  return {
+    arrived: current.filter(item => !before.has(item.id)),
+    gone: previous.filter(item => !now.has(item.id)),
+    more: changes.filter(item => item.change > 0).sort((a, b) => b.change - a.change),
+    fewer: changes.filter(item => item.change < 0).sort((a, b) => a.change - b.change),
+  };
 };
 
 /** Time of presence in milliseconds; a visit in progress counts for zero. */

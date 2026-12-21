@@ -8,6 +8,9 @@ import {
   periodDays,
   periodHours,
   periodStart,
+  comparisonWindow,
+  compareSpecies,
+  relativeChange,
   periodSun,
   presence,
   speciesColors,
@@ -47,6 +50,50 @@ describe('périodes', () => {
     ['2027-11-30', '2027-09-01'],
   ])('le %s, la saison a commencé le %s', (today, start) => {
     expect(periodStart('season', new Date(`${today}T12:00:00`))).toEqual(new Date(`${start}T00:00:00`));
+  });
+});
+
+describe('comparaisons', () => {
+  const now = new Date('2026-12-21T15:30:00');
+  const window = (from: string, to: string) => ({ from: new Date(from), to: new Date(to) });
+
+  it('commence l’année le 1er janvier', () => {
+    expect(periodStart('year', now)).toEqual(new Date('2026-01-01T00:00:00'));
+  });
+
+  it.each([
+    ['week', 'previous', '2026-12-08T00:00:00', '2026-12-14T15:30:00'],
+    ['month', 'previous', '2026-10-23T00:00:00', '2026-11-21T15:30:00'],
+    ['season', 'previous', '2026-09-01T00:00:00', '2026-09-21T15:30:00'],
+    ['season', 'lastYear', '2025-12-01T00:00:00', '2025-12-21T15:30:00'],
+    ['year', 'previous', '2025-01-01T00:00:00', '2025-12-21T15:30:00'],
+    ['week', 'lastYear', '2025-12-15T00:00:00', '2025-12-21T15:30:00'],
+  ] as const)('%s comparée à la période %s : du %s au %s', (period, basis, from, to) => {
+    expect(comparisonWindow(period, basis, now)).toEqual(window(from, to));
+  });
+
+  it('garde la même durée de part et d’autre d’un changement d’heure', () => {
+    // Winter time began on 25 October 2026.
+    const after = new Date('2026-11-05T10:00:00');
+    expect(comparisonWindow('month', 'previous', after)).toEqual(window('2026-09-07T00:00:00', '2026-10-06T10:00:00'));
+  });
+
+  it('dit ce qui a changé d’une période à l’autre', () => {
+    const species = (id: number, visits: number) => ({ id, name: `#${id}`, visits });
+    const result = compareSpecies(
+      [species(1, 20), species(2, 3), species(3, 10), species(4, 2), species(5, 11)],
+      [species(1, 10), species(2, 1), species(3, 20), species(6, 4), species(5, 10)],
+    );
+    expect(result.arrived.map(item => item.id)).toEqual([4]);
+    expect(result.gone.map(item => item.id)).toEqual([6]);
+    // Species 2 grew threefold, but on too few visits; species 5 hardly changed.
+    expect(result.more).toEqual([{ ...species(1, 20), change: 1 }]);
+    expect(result.fewer).toEqual([{ ...species(3, 10), change: -0.5 }]);
+  });
+
+  it('ne donne pas d’écart sans rien avant', () => {
+    expect(relativeChange(4, 0)).toBeNull();
+    expect(relativeChange(3, 4)).toBe(-0.25);
   });
 });
 

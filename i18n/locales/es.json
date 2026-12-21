@@ -398,10 +398,13 @@
     "empty": "Las especies vistas formarán aquí tu cuaderno.",
     "seen": "{count} especie vista | {count} especies vistas",
     "since": "Desde el {day}",
+    "newThisYear": "{count} nueva este año | {count} nuevas este año",
+    "firstTime": "Primera vez el {day} · {visits}",
     "sorts": {
       "visits": "Más vistas",
       "recent": "Recientes",
-      "name": "A–Z"
+      "name": "A–Z",
+      "arrivals": "Llegadas"
     },
     "title": "Especie",
     "detailLoadFailed": "No se ha podido cargar esta especie.",
@@ -852,7 +855,22 @@
     "periods": {
       "week": "7 días",
       "month": "30 días",
-      "season": "Temporada"
+      "season": "Temporada",
+      "year": "Año"
+    },
+    "compareWith": "Comparar con",
+    "bases": {
+      "previous": "Periodo anterior",
+      "lastYear": "Año pasado"
+    },
+    "comparedWith": "Comparado con {range}.",
+    "nothingToCompare": "Sin visitas en {range} para comparar.",
+    "changes": {
+      "title": "De un periodo a otro",
+      "arrived": "Llegadas",
+      "gone": "No han vuelto",
+      "more": "Más presentes",
+      "fewer": "Menos presentes"
     },
     "firstBird": "La primera ave del día suele llegar {when}.",
     "visitsPerHourByRain": "Visitas por hora según lluvia o nieve",

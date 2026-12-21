@@ -398,10 +398,13 @@
     "empty": "Die gesehenen Arten bilden hier dein Notizbuch.",
     "seen": "{count} Art gesehen | {count} Arten gesehen",
     "since": "Seit dem {day}",
+    "newThisYear": "{count} neue Art in diesem Jahr | {count} neue Arten in diesem Jahr",
+    "firstTime": "Zum ersten Mal am {day} · {visits}",
     "sorts": {
       "visits": "Am häufigsten",
       "recent": "Zuletzt",
-      "name": "A–Z"
+      "name": "A–Z",
+      "arrivals": "Ankünfte"
     },
     "title": "Art",
     "detailLoadFailed": "Diese Art konnte nicht geladen werden.",
@@ -852,7 +855,22 @@
     "periods": {
       "week": "7 Tage",
       "month": "30 Tage",
-      "season": "Saison"
+      "season": "Saison",
+      "year": "Jahr"
+    },
+    "compareWith": "Vergleichen mit",
+    "bases": {
+      "previous": "Vorheriger Zeitraum",
+      "lastYear": "Vorjahr"
+    },
+    "comparedWith": "Verglichen mit {range}.",
+    "nothingToCompare": "Keine Besuche im Zeitraum {range} zum Vergleich.",
+    "changes": {
+      "title": "Von einem Zeitraum zum anderen",
+      "arrived": "Neu dabei",
+      "gone": "Nicht wieder gesehen",
+      "more": "Häufiger",
+      "fewer": "Seltener"
     },
     "firstBird": "Der erste Vogel des Tages kommt meist {when}.",
     "visitsPerHourByRain": "Besuche pro Stunde nach Regen oder Schnee",
