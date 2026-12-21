@@ -46,8 +46,9 @@ actually enjoy. Self-hosted, private, one Docker container.
   ([how to add a device](examples/device-agent/README.md)).
 - 🔗 **Share without an account.** A read-only link to a visit or a whole site, for friends or a local nature group:
   no exact position, times of day optional, an expiry if you want one, revoked in one tap.
-- 🔬 **Contribute to science, by hand.** Send a bird you have checked to [iNaturalist](https://www.inaturalist.org) as an
-  observation: one species of one visit at a time, with its photo, never by itself, and a blurred position by default.
+- 🔬 **Contribute to science.** Hand your checked birds to [iNaturalist](https://www.inaturalist.org): send one species
+  of a visit at a time, with its photo and a blurred position by default, or export a whole period as one observation
+  per species, day and site, whose photos carry their date, place and species for iNaturalist's uploader.
 - 🌍 **Four languages.** English, French, German and Spanish, down to species names, dates and notifications.
 - 🏠 **Your data stays at home.** A SQLite database and a folder of media. Images and videos are copied out of Frigate,
   which purges its own.

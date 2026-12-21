@@ -87,7 +87,8 @@
     "shareNotFound": "Ce lien n’existe pas ou n’est plus valide.",
     "placesUnavailable": "La recherche de lieux est indisponible.",
     "deviceNotFound": "Appareil introuvable.",
-    "deviceBuiltIn": "Cet appareil fait partie de l’installation et ne peut pas être oublié."
+    "deviceBuiltIn": "Cet appareil fait partie de l’installation et ne peut pas être oublié.",
+    "exportQuery": "Cet export est impossible : vérifiez ses jours (un an au plus)."
   },
   "validation": {
     "required": "Requis",
@@ -767,6 +768,9 @@
       "title": "Liens partagés",
       "hint": "Des liens en lecture seule vers une visite ou un site, qu’on ouvre sans compte. Révoquer un lien le coupe aussitôt.",
       "empty": "Aucun lien partagé pour l’instant. Partagez une visite depuis sa page, ou un site depuis Sites et caméras."
+    },
+    "export": {
+      "title": "Export"
     }
   },
   "model": {
@@ -1225,6 +1229,55 @@
       "weather-stations": "Stations météo locales",
       "visit-gap": "Écart automatique entre les visites",
       "purge": "Suppression des anciennes données"
+    }
+  },
+  "export": {
+    "description": {
+      "camera": "Photographié par une caméra fixe sur une mangeoire de jardin et enregistré avec Oizo.",
+      "birds": "Vu une fois ce jour-là. | Vu {count} fois ce jour-là.",
+      "together": "Jusqu’à {count} oiseaux en même temps.",
+      "reviewed": "Espèce vérifiée par l’observateur.",
+      "model": "Espèce proposée par un classifieur d’images ({score} % de confiance), non vérifiée à la main."
+    },
+    "intro": "Téléchargez vos observations pour les garder ou les partager avec des naturalistes.",
+    "formats": {
+      "inaturalist": {
+        "label": "iNaturalist",
+        "description": "Une observation par espèce, par jour et par site, avec sa meilleure photo. Les photos portent leur date, leur lieu et leur espèce : iNaturalist remplit les observations tout seul."
+      }
+    },
+    "period": "Période",
+    "from": "Du",
+    "to": "Au",
+    "site": "Site",
+    "allSites": "Tous les sites",
+    "reliability": "Oiseaux à inclure",
+    "reliabilities": {
+      "sure": "Vérifiés à la main, ou reconnus à {score} ou plus",
+      "reviewed": "Vérifiés à la main seulement"
+    },
+    "summary": "Aucune observation | {count} observation | {count} observations",
+    "species": "{count} espèce | {count} espèces",
+    "leftOut": "{count} oiseau laissé de côté : son espèce n’est pas assez sûre. | {count} oiseaux laissés de côté : leur espèce n’est pas assez sûre.",
+    "withoutPhoto": "{count} observation n’a plus de photo : elle n’est que dans le fichier CSV. | {count} observations n’ont plus de photo : elles ne sont que dans le fichier CSV.",
+    "unplaced": "Pas de position pour {sites} : leurs observations n’en auront pas. Un site se place dans Sites.",
+    "empty": "Aucun oiseau assez sûr ces jours-là.",
+    "loadFailed": "Impossible de préparer l’export.",
+    "download": "Télécharger l’archive",
+    "steps": {
+      "title": "Ensuite, sur iNaturalist",
+      "unzip": "Décompressez l’archive.",
+      "upload": "Ouvrez l’outil d’import et déposez-y les photos du dossier photos. Chacune devient une observation, avec sa date, son lieu et son espèce déjà remplis.",
+      "geoprivacy": "Pour un jardin, sélectionnez-les toutes et réglez la Géoconfidentialité sur Masquée, puis vérifiez-les et envoyez.",
+      "csv": "Sans les photos, le fichier observations.csv peut aussi être importé tel quel.",
+      "openUploader": "Ouvrir l’outil d’import",
+      "openImport": "Import CSV"
+    },
+    "geoprivacy": "Position dans le fichier CSV",
+    "geoprivacies": {
+      "obscured": "Masquée",
+      "open": "Visible",
+      "private": "Privée"
     }
   }
 }

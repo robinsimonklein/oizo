@@ -87,7 +87,8 @@
     "shareNotFound": "This link does not exist or is no longer valid.",
     "placesUnavailable": "Place search is unavailable.",
     "deviceNotFound": "Device not found.",
-    "deviceBuiltIn": "This device is part of the installation and cannot be forgotten."
+    "deviceBuiltIn": "This device is part of the installation and cannot be forgotten.",
+    "exportQuery": "This export cannot be made: check its days (a year at most)."
   },
   "validation": {
     "required": "Required",
@@ -767,6 +768,9 @@
       "title": "Shared links",
       "hint": "Read-only links to a visit or a site, opened without an account. Revoking a link stops it at once.",
       "empty": "No shared link yet. Share a visit from its page, or a site from Sites and cameras."
+    },
+    "export": {
+      "title": "Export"
     }
   },
   "model": {
@@ -1225,6 +1229,55 @@
       "weather-stations": "Local weather stations",
       "visit-gap": "Automatic gap between visits",
       "purge": "Removing old data"
+    }
+  },
+  "export": {
+    "description": {
+      "camera": "Photographed by a fixed camera at a garden feeder and recorded with Oizo.",
+      "birds": "Seen once that day. | Seen {count} times that day.",
+      "together": "Up to {count} birds at once.",
+      "reviewed": "Species checked by the observer.",
+      "model": "Species suggested by an image classifier ({score}% confident), not checked by hand."
+    },
+    "intro": "Download your observations to keep them or to share them with naturalists.",
+    "formats": {
+      "inaturalist": {
+        "label": "iNaturalist",
+        "description": "One observation per species, per day and per site, with its best photo. The photos carry their date, place and species, so iNaturalist fills in the observations by itself."
+      }
+    },
+    "period": "Period",
+    "from": "From",
+    "to": "To",
+    "site": "Site",
+    "allSites": "All sites",
+    "reliability": "Birds to include",
+    "reliabilities": {
+      "sure": "Checked by hand, or recognized at {score} or more",
+      "reviewed": "Checked by hand only"
+    },
+    "summary": "No observation | {count} observation | {count} observations",
+    "species": "{count} species | {count} species",
+    "leftOut": "{count} bird left out: its species is not sure enough. | {count} birds left out: their species is not sure enough.",
+    "withoutPhoto": "{count} observation has no photo left: it is only in the CSV file. | {count} observations have no photo left: they are only in the CSV file.",
+    "unplaced": "No position for {sites}: their observations will have none. A site is placed in Sites.",
+    "empty": "No bird sure enough on these days.",
+    "loadFailed": "Could not prepare the export.",
+    "download": "Download the archive",
+    "steps": {
+      "title": "Then, on iNaturalist",
+      "unzip": "Unzip the archive.",
+      "upload": "Open the uploader and drop in the photos of the photos folder. Each one becomes an observation, with its date, place and species already filled in.",
+      "geoprivacy": "For a garden, select them all and set Geoprivacy to Obscured, then check them and submit.",
+      "csv": "Without photos, the observations.csv file can also be imported as is.",
+      "openUploader": "Open the uploader",
+      "openImport": "CSV import"
+    },
+    "geoprivacy": "Location in the CSV file",
+    "geoprivacies": {
+      "obscured": "Obscured",
+      "open": "Open",
+      "private": "Private"
     }
   }
 }
