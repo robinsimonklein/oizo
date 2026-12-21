@@ -12,7 +12,7 @@ test('shows the machines of the installation, and a device as soon as it reports
     .getByRole('link', { name: text('nav.system') })
     .first()
     .click();
-  await expect(page).toHaveURL(/\/system$/);
+  await expect(page).toHaveURL(/\/settings\/system$/);
 
   // Read at start-up: the application's own server, and Frigate's.
   const card = (name: string) => page.locator('section').filter({ has: page.getByRole('heading', { name, level: 2 }) });

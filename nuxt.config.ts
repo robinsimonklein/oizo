@@ -126,6 +126,8 @@ export default defineNuxtConfig({
       },
     },
     '/s/**': { ssr: true },
+    // System moved into the settings (0.12): old links and bookmarks still lead there.
+    '/system': { redirect: '/settings/system' },
   },
 
   nitro: {

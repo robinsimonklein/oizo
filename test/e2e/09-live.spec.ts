@@ -36,7 +36,7 @@ test('says when a camera goes silent, and when it comes back', async ({ page, go
 
 test('lists what the application does by itself', async ({ page, goto }) => {
   test.setTimeout(2 * 60_000);
-  await goto('/system', { waitUntil: 'hydration' });
+  await goto('/settings/system', { waitUntil: 'hydration' });
   const jobs = page.locator('section').filter({ has: page.getByRole('heading', { name: text('jobs.title') }) });
   const monitor = jobs.locator('li').filter({ hasText: text('jobs.name.monitor') });
   await expect(monitor).toContainText(/\d{1,2}:\d{2}.* s$/, { timeout: 80_000 });
