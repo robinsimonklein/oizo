@@ -31,6 +31,9 @@ export default defineConfig<ConfigOptions>({
   workers: 1,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
+  // The files follow one story: once a test fails, the next ones fail too, each after its whole timeout. On CI the
+  // run stops at the first failure instead of spending minutes on that cascade.
+  maxFailures: process.env.CI ? 1 : 0,
   timeout: 60_000,
   reporter: process.env.CI ? [['github'], ['html', { open: 'never' }]] : 'list',
   use: {
