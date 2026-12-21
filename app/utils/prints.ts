@@ -1,12 +1,12 @@
 /**
  * Woodblock prints by Ohara Koson (1877–1945) from the Rijksmuseum, Amsterdam (Public Domain Mark 1.0), shown by the
- * sign-in page. The originals are kept in `server/assets/prints/`, whole, paper margins included, 2400 px tall, and
- * served resized by `/api/prints/<file>`. `iiif` lets an original be fetched again at another size:
- * `https://iiif.micr.io/<iiif>/full/,<height>/0/default.jpg`. Credits: `server/assets/prints/CREDITS.md`; the title
- * in the interface's language is `prints.titles.<file>`.
+ * sign-in page. The originals are kept in `app/assets/prints/`; the build makes their WebP sizes (`printImage`), and
+ * only those are served. `iiif` lets an original be fetched again at another size:
+ * `https://iiif.micr.io/<iiif>/full/,<height>/0/default.jpg`. Credits: `app/assets/prints/CREDITS.md`; the title in
+ * the interface's language is `prints.titles.<file>`.
  */
 export interface Print {
-  /** File name in `public/prints/`, without the extension. */
+  /** File name in `app/assets/prints/`, without the extension. */
   file: string;
   /** Image id on the Rijksmuseum's IIIF server (`iiif.micr.io`). */
   iiif: string;
@@ -15,8 +15,6 @@ export interface Print {
   title: string;
   /** English name of the bird shown. */
   species: string;
-  width: number;
-  height: number;
   /** `object-position` on a phone, where the print is cropped to a band: its bird above the tagline. `50% 40%` when absent. */
   focus?: string;
   /** `object-position` on a computer, in a panel of the same width for all prints. Centered when absent. */
@@ -30,8 +28,6 @@ export const PRINTS: Print[] = [
     objectNumber: 'RP-P-1999-375',
     title: 'Koolmees op paulownia tak',
     species: 'Great tit',
-    width: 1710,
-    height: 2400,
     focus: '50% 80%',
     desktopFocus: '50% 50%',
   },
@@ -41,8 +37,6 @@ export const PRINTS: Print[] = [
     objectNumber: 'RP-P-1999-525',
     title: 'Twee koolmezen op tak met witte kersenbloesem',
     species: 'Great tit',
-    width: 1348,
-    height: 2400,
     focus: '50% 17%',
     desktopFocus: '50% 0%',
   },
@@ -52,8 +46,6 @@ export const PRINTS: Print[] = [
     objectNumber: 'RP-P-1999-416',
     title: 'Koolmees op tak met roze bloemen',
     species: 'Great tit',
-    width: 1238,
-    height: 2400,
     focus: '50% 30%',
     desktopFocus: '50% 28%',
   },
@@ -63,8 +55,6 @@ export const PRINTS: Print[] = [
     objectNumber: 'RP-P-1999-573',
     title: 'Staartmees in storm',
     species: 'Long-tailed tit',
-    width: 1343,
-    height: 2400,
     focus: '50% 41%',
     desktopFocus: '50% 57%',
   },
@@ -74,8 +64,6 @@ export const PRINTS: Print[] = [
     objectNumber: 'RP-P-2005-463',
     title: 'Mussen op besneeuwde bessenstruik',
     species: 'Eurasian tree sparrow',
-    width: 882,
-    height: 2400,
     focus: '50% 27%',
     desktopFocus: '50% 25%',
   },
@@ -85,8 +73,6 @@ export const PRINTS: Print[] = [
     objectNumber: 'RP-P-1999-433',
     title: 'Mussen en besneeuwde pruimenboom',
     species: 'Eurasian tree sparrow',
-    width: 1509,
-    height: 2400,
     focus: '50% 24%',
     desktopFocus: '50% 0%',
   },
@@ -96,8 +82,6 @@ export const PRINTS: Print[] = [
     objectNumber: 'RP-P-1999-436',
     title: 'Ringmussen bij wisteria',
     species: 'Eurasian tree sparrow',
-    width: 1521,
-    height: 2400,
     focus: '50% 59%',
     desktopFocus: '50% 100%',
   },
@@ -107,8 +91,6 @@ export const PRINTS: Print[] = [
     objectNumber: 'RP-P-2000-348',
     title: 'Kingfisher in snow',
     species: 'Common kingfisher',
-    width: 2139,
-    height: 2400,
     focus: '50% 68%',
     desktopFocus: '50% 50%',
   },
@@ -118,8 +100,6 @@ export const PRINTS: Print[] = [
     objectNumber: 'RP-P-1999-450',
     title: 'Waxwing on snow-covered branch',
     species: 'Bohemian waxwing',
-    width: 1340,
-    height: 2400,
     focus: '50% 49%',
     desktopFocus: '50% 79%',
   },
@@ -129,8 +109,6 @@ export const PRINTS: Print[] = [
     objectNumber: 'RP-P-1961-155',
     title: 'Kraai bij volle maan',
     species: 'Crow',
-    width: 1411,
-    height: 2400,
     focus: '50% 41%',
     desktopFocus: '50% 64%',
   },
@@ -140,28 +118,33 @@ export const PRINTS: Print[] = [
     objectNumber: 'RP-P-1999-486',
     title: 'Twee duiven op herfsttak',
     species: 'Pigeon',
-    width: 2115,
-    height: 2400,
     focus: '50% 55%',
     desktopFocus: '55% 50%',
   },
 ];
 
-/** Widths `/api/prints/<file>` serves: up to 1920 px, for the desktop panel at 2× (at most 720 px wide, but cropped). */
-export const PRINT_WIDTHS = [480, 960, 1440, 1920] as const;
+/** A print's image, made at build time by `vite-imagetools`: WebP at four widths (none beyond the original's). */
+export interface PrintImage {
+  /** The widest. */
+  src: string;
+  srcset: string;
+  /** Of the widest, for the aspect ratio before it loads. */
+  w: number;
+  h: number;
+}
 
-/** The print named `file`, if there is one. */
-export const findPrint = (file: string) => PRINTS.find(print => print.file === file);
+const IMAGES = import.meta.glob<PrintImage>('~/assets/prints/*.jpg', {
+  eager: true,
+  import: 'default',
+  query: { w: '480;960;1440;1920', format: 'webp', as: 'img' },
+});
 
-/** The URL of a print `width` px wide (one of `PRINT_WIDTHS`, or the original's), in `format`. */
-export const printSrc = (print: Print, width: number, format: 'webp' | 'jpeg' = 'webp') =>
-  `/api/prints/${print.file}?w=${width}&f=${format}`;
-
-/** A `srcset` of the print in `format`, none of its widths beyond the original's. */
-export const printSrcset = (print: Print, format: 'webp' | 'jpeg' = 'webp') =>
-  [...new Set(PRINT_WIDTHS.map(width => Math.min(width, print.width)))]
-    .map(width => `${printSrc(print, width, format)} ${width}w`)
-    .join(', ');
+/** The generated image of a print. */
+export const printImage = (print: Print): PrintImage => {
+  const image = Object.entries(IMAGES).find(([path]) => path.endsWith(`/${print.file}.jpg`))?.[1];
+  if (!image) throw new Error(`No image for the print ${print.file}`);
+  return image;
+};
 
 /** The print's page in the Rijksmuseum's collection. */
 export const printUrl = (print: Print) => `https://www.rijksmuseum.nl/en/collection/${print.objectNumber}`;

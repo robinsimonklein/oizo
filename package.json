@@ -71,6 +71,7 @@
     "prettier": "^3.10.2",
     "prettier-plugin-tailwindcss": "^0.8.1",
     "typescript": "~6.0.3",
+    "vite-imagetools": "^12.0.2",
     "vitest": "^5.1.2",
     "vue-tsc": "^3.4.1"
   }

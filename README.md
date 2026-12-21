@@ -261,7 +261,7 @@ stream (`docker compose up -d --build`).
 - Font: [Geist](https://github.com/vercel/geist-font) (SIL Open Font License 1.1), bundled for the text burnt into
   saved videos (`server/assets/fonts/`).
 - Sign-in prints: woodblock prints by Ohara Koson (1877–1945), [Rijksmuseum](https://www.rijksmuseum.nl), Amsterdam
-  (Public Domain Mark 1.0), see [credits](server/assets/prints/CREDITS.md).
+  (Public Domain Mark 1.0), see [credits](app/assets/prints/CREDITS.md).
 - Screenshot photos: [Wikimedia Commons](https://commons.wikimedia.org) contributors, see
   [credits](docs/screenshots/CREDITS.md).
 

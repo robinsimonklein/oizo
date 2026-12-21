@@ -6,11 +6,11 @@
       class="@container relative h-[40dvh] shrink-0 overflow-hidden bg-[#0b100d] md:sticky md:top-0 md:h-dvh md:w-[clamp(26.25rem,45vw,45rem)]"
     >
       <img
-        :src="printSrc(print, 960)"
-        :srcset="printSrcset(print)"
-        :sizes="`(min-width: 768px) max(clamp(420px, 45vw, 720px), ${(100 * print.width) / print.height}vh), 100vw`"
-        :width="print.width"
-        :height="print.height"
+        :src="image.src"
+        :srcset="image.srcset"
+        :sizes="`(min-width: 768px) max(clamp(420px, 45vw, 720px), ${(100 * image.w) / image.h}vh), 100vw`"
+        :width="image.w"
+        :height="image.h"
         :alt="title"
         :style="{ '--focus': print.focus ?? '50% 40%', '--desktop-focus': print.desktopFocus ?? '50% 50%' }"
         loading="eager"
@@ -73,6 +73,7 @@ defineProps<{ heading: string; description: string }>();
 const t = useTranslate();
 // One print per visit, kept while the visitor stays (from the sign-in to the first launch and back).
 const print = useState('auth-print', () => PRINTS[Math.floor(Math.random() * PRINTS.length)]!);
+const image = computed(() => printImage(print.value));
 const title = computed(() => t(`prints.titles.${print.value.file}`));
 const loaded = ref(false);
 </script>
