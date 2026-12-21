@@ -3,6 +3,8 @@ import pkg from './package.json' with { type: 'json' };
 // https://nuxt.com/docs/api/configuration/nuxt-config
 export default defineNuxtConfig({
   compatibilityDate: '2025-07-15',
+  // The demo instance (`pnpm dev:demo`) builds apart, so that it runs next to `pnpm dev`.
+  $env: { demo: { buildDir: '.nuxt-demo' } },
   devtools: { enabled: true },
   // Nuxt 5 behaviors enabled early, with Nitro 3 (enabled by the `nitro` dependency).
   future: { compatibilityVersion: 5 },

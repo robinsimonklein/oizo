@@ -8,6 +8,8 @@
   "scripts": {
     "build": "nuxt build",
     "dev": "nuxt dev",
+    "dev:demo": "nuxt dev --envName demo --dotenv dev/demo/demo.env --port 3001",
+    "seed:demo": "node --env-file=dev/demo/demo.env scripts/seed-demo.mjs",
     "generate": "nuxt generate",
     "preview": "nuxt preview",
     "postinstall": "nuxt prepare",

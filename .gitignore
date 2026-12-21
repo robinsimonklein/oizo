@@ -1,7 +1,9 @@
 # Nuxt dev/build outputs
 .output
 .data
+.data-demo
 .nuxt
+.nuxt-demo
 .nitro
 .cache
 dist

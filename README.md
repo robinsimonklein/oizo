@@ -214,6 +214,16 @@ To work without a feeder, `node scripts/seed-demo.mjs` fills the dev database wi
 species at once, birds to review, generated images) once the application has been started and the account created; with
 `ffmpeg` installed, the latest visits also get a generated video. Running it again replaces what it seeded.
 
+To keep the dev database for a real Frigate (with `OIZO_FRIGATE_READ_ONLY=true` in `.env`, so nothing is written back to
+it) and still have demo data at hand, a second instance runs next to it on port 3001, with its own database
+(`.data-demo/`, see [`dev/demo/demo.env`](dev/demo/demo.env)) and build folder, no Frigate and no broker:
+
+```bash
+OIZO_DB_FILE_NAME=./.data-demo/db.sqlite pnpm db:push
+pnpm dev:demo    # http://localhost:3001, create the account at /setup
+pnpm seed:demo   # in another terminal
+```
+
 End-to-end tests ([Playwright](https://playwright.dev) with `@nuxt/test-utils`, in `test/e2e/`) build the application
 and run it in Chromium and WebKit against a fake Frigate and an in-memory MQTT broker, with a stub identification model:
 setup and the wizard, sign-in, languages, a bird's visit from Frigate to its correction, read-only Frigate, models,
