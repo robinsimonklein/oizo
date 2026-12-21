@@ -7,7 +7,7 @@ import { z } from 'zod';
 import { ADMIN_ROLE, PASSWORD_MIN_LENGTH } from '../../shared/utils/account';
 import { LOCALES } from '../../shared/utils/locale';
 import * as schema from '../database/schema';
-import { passkeyHost } from './passkeys';
+import { devTrustedOrigins, passkeyHost } from './passkeys';
 import { authSecret } from './secrets';
 
 let auth: ReturnType<typeof createAuth> | undefined;
@@ -23,6 +23,8 @@ const createAuth = () => {
     baseURL: authUrl ? String(authUrl) : undefined,
     // Derived from `OIZO_APP_SECRET` (see `secrets.ts`).
     secret: authSecret(),
+    // In dev only, `https://localhost` next to `http://localhost` (`pnpm dev --https`): see `devTrustedOrigins()`.
+    trustedOrigins: import.meta.dev ? devTrustedOrigins(String(authUrl ?? '')) : undefined,
     database: drizzleAdapter(useDrizzle(), {
       provider: 'sqlite',
       // The adapter looks tables up by better-auth model name, not by export name.
