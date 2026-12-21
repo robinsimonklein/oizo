@@ -563,8 +563,9 @@ Faune-France.
 
 ### iNaturalist
 
-iNaturalist gives no access to its API to a self-hosted application, so the export is a ZIP archive for its own
-tools, written as it goes (`server/utils/zip.ts`, files stored without compression):
+Unlike "Sending to iNaturalist", it needs no iNaturalist application (which iNaturalist does not grant to everyone)
+and takes a whole period at once. It is a ZIP archive for iNaturalist's own tools, written as it goes
+(`server/utils/zip.ts`, files stored without compression):
 
 - `photos/<day>_<scientific-name>.jpg` (plus the site when there are several): EXIF date and time with their offset,
   EXIF GPS position of the site, and the scientific name as XMP keyword (`dc:subject`), with the observation's
