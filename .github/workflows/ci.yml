@@ -43,7 +43,10 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm exec playwright install --with-deps ${{ matrix.browser }}
+      # The every-minute tasks run every 5 seconds in this build: the tests that wait for them do not wait minutes.
       - run: pnpm build
+        env:
+          E2E_FAST_TASKS: 1
       - run: pnpm exec playwright test --project=${{ matrix.browser }}
       - if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v7

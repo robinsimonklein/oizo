@@ -122,9 +122,10 @@ export default defineNuxtConfig({
     experimental: { tasks: true },
     // Camera live view (`server/api/cameras/[id]/live.ts`).
     features: { websocket: true },
-    // Identification queue, emptied every minute.
+    // Identification queue, emptied every minute. A build for the end-to-end tests (`E2E_FAST_TASKS=1`) runs these
+    // every 5 seconds instead (croner's seconds field), so that the tests do not wait for the next minute.
     scheduledTasks: {
-      '* * * * *': ['identify', 'notify', 'media', 'monitor'],
+      [process.env.E2E_FAST_TASKS ? '*/5 * * * * *' : '* * * * *']: ['identify', 'notify', 'media', 'monitor'],
       // What is left in the feeders' seed reserves.
       '2-59/5 * * * *': ['reserve'],
       // Whether something hides a camera's view.

@@ -236,8 +236,9 @@ pnpm exec playwright install chromium webkit   # once
 pnpm test:e2e                                  # or: pnpm exec playwright test --project=chromium
 ```
 
-`playwright test` alone reuses the last `pnpm build`. The two visit tests wait for the identification task, which runs
-every minute. `E2E_SERVER_LOGS=1` shows the application's logs.
+`playwright test` alone reuses the last build. Several tests wait for the tasks that run every minute (identification,
+cameras, jobs): `pnpm test:e2e` builds with `E2E_FAST_TASKS=1`, which runs them every 5 seconds instead; after a plain
+`pnpm build` the tests still pass, a few minutes slower. `E2E_SERVER_LOGS=1` shows the application's logs.
 
 [`dev/staging/`](dev/staging/README.md) runs the whole chain without a feeder: the application built from the
 code, a real Frigate, an MQTT broker and a fake camera that plays a feeder video aligned on the clock, or relays a live

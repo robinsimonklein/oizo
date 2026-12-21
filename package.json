@@ -20,7 +20,7 @@
     "studio": "drizzle-kit studio",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:e2e": "nuxt build && playwright test"
+    "test:e2e": "E2E_FAST_TASKS=1 nuxt build && playwright test"
   },
   "dependencies": {
     "@iconify-json/meteocons": "^1.2.5",

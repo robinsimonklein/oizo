@@ -41,7 +41,9 @@ test('lists what the application does by itself', async ({ page, goto }) => {
   const monitor = jobs.locator('li').filter({ hasText: text('jobs.name.monitor') });
   await expect(monitor).toContainText(/\d{1,2}:\d{2}.* s$/, { timeout: 80_000 });
 
-  // The next run shows by itself.
-  const shown = (await monitor.innerText()).trim();
-  await expect(monitor).not.toHaveText(shown, { timeout: 80_000 });
+  // The next run shows by itself. By its exact time: the time shown has no seconds, and a build for the tests
+  // (`E2E_FAST_TASKS=1`) runs the task several times a minute.
+  const time = monitor.locator('time');
+  const shown = await time.getAttribute('datetime');
+  await expect(time).not.toHaveAttribute('datetime', shown!, { timeout: 80_000 });
 });
