@@ -56,24 +56,18 @@
 
         <section class="space-y-3">
           <KeyFigures :figures="figures" />
-          <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-sm">
-            <p class="text-muted">
-              <i18n-t keypath="species.firstSeen" scope="global" tag="span">
-                <template #day><DayLabel :at="species.firstSeen" /></template>
-              </i18n-t>
-              ·
-              <i18n-t keypath="species.lastSeen" scope="global" tag="span">
-                <template #day><DayLabel :at="species.lastSeen" /></template>
-              </i18n-t>
-            </p>
-            <ULink
-              :to="{ path: '/visits', query: { species: species.id } }"
-              class="text-highlighted inline-flex items-center font-medium hover:underline"
-            >
-              {{ t('species.seeVisits', { count: species.visits }) }}<UIcon name="i-ph-caret-right" class="size-4" />
-            </ULink>
-          </div>
+          <p class="text-muted text-sm">
+            <i18n-t keypath="species.firstSeen" scope="global" tag="span">
+              <template #day><DayLabel :at="species.firstSeen" /></template>
+            </i18n-t>
+            ·
+            <i18n-t keypath="species.lastSeen" scope="global" tag="span">
+              <template #day><DayLabel :at="species.lastSeen" /></template>
+            </i18n-t>
+          </p>
         </section>
+
+        <SpeciesRecentVisits :species-id="species.id" :total="species.visits" />
 
         <section v-if="habits.length" class="space-y-2">
           <h3 class="text-highlighted text-sm font-medium">{{ t('species.athome') }}</h3>
