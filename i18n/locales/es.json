@@ -1032,6 +1032,8 @@
     "unavailable": "Cámara no disponible",
     "live": "En directo",
     "watchLive": "Ver en directo",
+    "unmute": "Activar el sonido",
+    "mute": "Silenciar",
     "exitFullscreen": "Salir de pantalla completa",
     "fullscreen": "Pantalla completa",
     "liveFailed": "Vista en directo no disponible",

@@ -4,11 +4,13 @@
 
 <script setup lang="ts">
 // Live view over MSE: go2rtc sends the camera's H.264 stream cut into fMP4, appended as it arrives to a
-// MediaSource (ManagedMediaSource on iPhone, iOS 17.1 or later).
-const props = defineProps<{ cameraId: number; label: string }>();
-const emit = defineEmits<{ error: []; nativeFullscreen: [active: boolean] }>();
+// MediaSource (ManagedMediaSource on iPhone, iOS 17.1 or later). With the camera's sound when it has some: the video
+// starts muted (browsers, iPhone first, refuse to start a video with sound by itself), `muted` turns it on.
+const props = withDefaults(defineProps<{ cameraId: number; label: string; muted?: boolean }>(), { muted: true });
+const emit = defineEmits<{ error: []; nativeFullscreen: [active: boolean]; audio: [available: boolean] }>();
 
 const CODECS = ['avc1.640029', 'avc1.64002A', 'avc1.640033', 'avc1.4D4029', 'avc1.42E01E', 'hvc1.1.6.L153.B0'];
+const AUDIO_CODECS = ['mp4a.40.2', 'mp4a.40.5', 'opus', 'flac'];
 /** Seconds kept behind the playback position. */
 const KEEP = 10;
 /** Beyond this lag behind the live edge, playback jumps forward. */
@@ -23,6 +25,7 @@ let socket: WebSocket | undefined;
 let objectUrl: string | undefined;
 
 const stop = () => {
+  emit('audio', false);
   socket?.close();
   socket = undefined;
   if (objectUrl) URL.revokeObjectURL(objectUrl);
@@ -70,7 +73,10 @@ const start = () => {
       };
 
       ws.onopen = () => {
-        const supported = CODECS.filter(codec => Source.isTypeSupported(`video/mp4; codecs="${codec}"`));
+        const supported = [
+          ...CODECS.filter(codec => Source.isTypeSupported(`video/mp4; codecs="${codec}"`)),
+          ...AUDIO_CODECS.filter(codec => Source.isTypeSupported(`audio/mp4; codecs="${codec}"`)),
+        ];
         ws.send(JSON.stringify({ type: 'mse', value: supported.join(',') }));
       };
       ws.onmessage = event => {
@@ -78,6 +84,11 @@ const start = () => {
           const message = JSON.parse(event.data) as { type: string; value: string };
           if (message.type !== 'mse') return;
           buffer = source.addSourceBuffer(message.value);
+          // The codecs go2rtc chose, for example `video/mp4; codecs="avc1.4D4029,mp4a.40.2"`.
+          emit(
+            'audio',
+            AUDIO_CODECS.some(codec => message.value.includes(codec)),
+          );
           // A live stream has no end: without this, the duration follows the buffer and the native player (iPhone
           // fullscreen) shows a progress bar that fills up every second, instead of its "Live" indicator.
           source.duration = Infinity;
@@ -106,6 +117,12 @@ const { active: native, enter: enterNativeFullscreen } = useNativeFullscreen(vid
 });
 watch(native, value => emit('nativeFullscreen', value));
 defineExpose({ enterNativeFullscreen });
+
+// Set on the element: the `muted` attribute only gives the starting value.
+watch(
+  () => props.muted,
+  value => video.value && (video.value.muted = value),
+);
 
 onMounted(start);
 watch(() => props.cameraId, start);

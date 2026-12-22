@@ -1032,6 +1032,8 @@
     "unavailable": "Camera unavailable",
     "live": "Live",
     "watchLive": "Watch live",
+    "unmute": "Turn the sound on",
+    "mute": "Turn the sound off",
     "exitFullscreen": "Exit fullscreen",
     "fullscreen": "Fullscreen",
     "liveFailed": "Live view unavailable",
