@@ -29,8 +29,11 @@ describe('spectrogramPixels', () => {
   });
 
   it('keeps a long visit within what a WebP image can hold', () => {
-    const grid = spectrogramPixels(new Float32Array(SAMPLE_RATE * 60 * 30))!;
+    // Just past the ~350 s that fill 16,383 columns, so that frames are gathered two by two: a longer sound only
+    // gathers more of them, and takes seconds to compute.
+    const grid = spectrogramPixels(new Float32Array(SAMPLE_RATE * 360))!;
     expect(grid.columns).toBeLessThanOrEqual(16_383);
+    expect(grid.columns).toBeGreaterThan(16_383 / 2);
   });
 
   it('draws nothing from a sound shorter than one column', () => {
