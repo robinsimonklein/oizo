@@ -30,7 +30,7 @@ describe('spectrogramPixels', () => {
 
   it('keeps a long visit within what a WebP image can hold', () => {
     const grid = spectrogramPixels(new Float32Array(SAMPLE_RATE * 60 * 30))!;
-    expect(grid.columns).toBeLessThanOrEqual(8192);
+    expect(grid.columns).toBeLessThanOrEqual(16_383);
   });
 
   it('draws nothing from a sound shorter than one column', () => {

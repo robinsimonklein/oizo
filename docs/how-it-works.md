@@ -716,8 +716,8 @@ unfolded by a press, and the choice is kept (cookie `oizo-sound-open`). Nothing 
 (an old visit, a camera without a microphone). The page asks `GET /api/visits/:id/sound` (or its shared link's
 `/api/public/:token/visits/:id/sound`), and the server draws it the first time (`server/utils/spectrogram.ts`): `ffmpeg`
 takes the sound out of the copied video (or out of Frigate's cut while it is not copied), brought to 24 kHz mono; a
-column every 512 samples (~47 a second, at most 4,096: a long visit's columns each keep the loudest of those they
-gather), a row every 47 Hz up to 12 kHz. Each frequency's median level, the feeder's own noise, is taken away, what
+column every 512 samples (~47 a second, at most 16,383, a WebP image's limit, almost 6 minutes: a longer visit's
+columns each keep the loudest of those they gather), a row every 47 Hz up to 12 kHz. Each frequency's median level, the feeder's own noise, is taken away, what
 rises less than 9 dB above it is left out, and 42 dB fill the scale. The grid is kept as a grayscale WebP image (a
 hundred KB or so for a minute) with what places it in the video (where the sound starts, its length), in the cache
 (`spectrograms/<visit>/`), and goes with the video. The page draws it in the interface's color, from 500 Hz to 11 kHz,

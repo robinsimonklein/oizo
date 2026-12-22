@@ -26,9 +26,10 @@ export const SAMPLE_RATE = 24_000;
 // to tell a trill's notes apart, 47 Hz per row.
 const WINDOW = 512;
 const HOP = 512;
-// A long visit is drawn with fewer columns, each the loudest of those it gathers: a WebP image is 16,383 pixels at most,
-// and a page shows a visit a thousand pixels wide or so.
-const MAX_COLUMNS = 4096;
+// Every column is kept up to what a WebP image can hold (16,383 pixels, almost 6 minutes): a page shows a visit much
+// narrower, but it can be zoomed into later without computing anything again. A longer visit is drawn with fewer
+// columns, each the loudest of those it gathers.
+const MAX_COLUMNS = 16_383;
 // Each frequency's background noise, its median level, is taken away: the feeder's hum disappears, what stands out of
 // it remains. What rises less than `GATE_DB` above it is noise too (and left out, the image is then much smaller); then
 // `RANGE_DB` decibels fill the scale.
