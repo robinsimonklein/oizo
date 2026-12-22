@@ -99,14 +99,27 @@ export const startModelDownload = (id: ModelId = selectedModel()) => {
   );
 };
 
-const downloadModel = async (id: ModelId) => {
-  const spec = modelSpec(id)!;
-  const target = uploadedModelPath(id);
+/**
+ * Downloads a published file next to `target`, checks its SHA-256 then runs `check` on it, and only then puts it in
+ * place: a failed or interrupted download leaves nothing behind. `received` is told each chunk's size; it says the
+ * progress to the browsers at most every `PROGRESS_EVENT_MS`.
+ */
+export const downloadVerified = async (
+  { url, sha256 }: { url: string; sha256: string },
+  target: string,
+  received: (_bytes: number) => void,
+  check: (_path: string) => Promise<void>,
+) => {
   const temporary = `${target}.download`;
   mkdirSync(dirname(target), { recursive: true });
 
   try {
-    const response = await fetch(spec.url, { redirect: 'follow', signal: AbortSignal.timeout(30 * 60_000) });
+    // Zenodo refuses Node's own User-Agent ("node"): the application says who it is.
+    const response = await fetch(url, {
+      redirect: 'follow',
+      headers: { 'user-agent': 'oizo/1.0 (self-hosted bird feeder application)' },
+      signal: AbortSignal.timeout(30 * 60_000),
+    });
     if (!response.ok || !response.body) throw new TranslatedError('errors.modelServer', { status: response.status });
 
     const hash = createHash('sha256');
@@ -114,7 +127,7 @@ const downloadModel = async (id: ModelId) => {
     const progress = new Transform({
       transform(chunk: Buffer, _encoding, callback) {
         hash.update(chunk);
-        if (download.status === 'downloading') download.received += chunk.length;
+        received(chunk.length);
         if (Date.now() - said >= PROGRESS_EVENT_MS) {
           said = Date.now();
           modelChanged();
@@ -124,14 +137,26 @@ const downloadModel = async (id: ModelId) => {
     });
     await pipeline(Readable.fromWeb(response.body as ReadableStream), progress, createWriteStream(temporary));
 
-    if (hash.digest('hex') !== spec.sha256) throw new TranslatedError('errors.modelChecksum');
-    await checkModel(temporary, modelClasses(spec.region).length, spec.input);
+    if (hash.digest('hex') !== sha256) throw new TranslatedError('errors.modelChecksum');
+    await check(temporary);
   } catch (error) {
     rmSync(temporary, { force: true });
     throw error;
   }
 
   renameSync(temporary, target);
+};
+
+const downloadModel = async (id: ModelId) => {
+  const spec = modelSpec(id)!;
+  await downloadVerified(
+    spec,
+    uploadedModelPath(id),
+    bytes => {
+      if (download.status === 'downloading') download.received += bytes;
+    },
+    path => checkModel(path, modelClasses(spec.region).length, spec.input),
+  );
   recordModelVersion(id, spec.version);
   resetModel();
 };

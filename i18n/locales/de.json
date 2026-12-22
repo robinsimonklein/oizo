@@ -514,11 +514,12 @@
   "welcome": {
     "pageTitle": "Willkommen",
     "title": "Willkommen bei Oizo",
-    "description": "Drei Schritte, um die ersten Besuche zu empfangen. Alles findest du später in den Einstellungen wieder.",
+    "description": "Ein paar Schritte, um die ersten Besuche zu empfangen. Alles findest du später in den Einstellungen wieder.",
     "steps": {
       "frigate": "Frigate und MQTT",
       "sites": "Stellen",
-      "identification": "Bestimmung"
+      "identification": "Bestimmung",
+      "sound": "Ton"
     },
     "frigateIntro": "Oizo empfängt die Erkennungen von Frigate über MQTT und liest dann dessen Bilder und Videos. Frigate dient nur dazu, Vögel zu erkennen: Die Art wird von Oizo bestimmt.",
     "continue": "Weiter",
@@ -529,7 +530,8 @@
     "sitesFailed": "Die Stellen konnten nicht gespeichert werden.",
     "noModel": "Ohne Modell werden Besuche ohne Art gespeichert; sie werden bestimmt, sobald das Modell installiert ist.",
     "skip": "Überspringen",
-    "finish": "Fertig"
+    "finish": "Fertig",
+    "soundIntro": "Optional: Es lässt sich auch später unter Einstellungen, Bestimmung und Besuche installieren."
   },
   "onboarding": {
     "pageTitle": "Benachrichtigungen",
@@ -660,7 +662,8 @@
       "nothingToRegroup": "Nichts würde sich ändern: Der Verlauf folgt diesen Regeln bereits.",
       "apply": "Verlauf neu gruppieren",
       "regrouped": "Verlauf neu gruppiert",
-      "regroupFailed": "Der Verlauf konnte nicht neu gruppiert werden"
+      "regroupFailed": "Der Verlauf konnte nicht neu gruppiert werden",
+      "sound": "Gehörte Vögel"
     },
     "storage": {
       "title": "Aufbewahrung und Speicher",
@@ -680,7 +683,7 @@
       "positive": "Positiv!",
       "pageTitle": "Info",
       "loadFailed": "Der Zustand der Anwendung konnte nicht gelesen werden.",
-      "credits": "Oizo bestimmt die von Frigate erkannten Vögel mit dem Modell Birder (Apache 2.0). Artnamen: {ioc} 15.2 (CC BY 3.0). Wetter: {openMeteo} (CC BY 4.0).",
+      "credits": "Oizo bestimmt die von Frigate erkannten Vögel mit dem Modell Birder (Apache 2.0) und erkennt gehörte Vögel mit BirdNET+ (Apache 2.0). Artnamen: {ioc} 15.2 (CC BY 3.0). Wetter: {openMeteo} (CC BY 4.0).",
       "notConfigured": "Nicht eingerichtet.",
       "unknownVersion": "unbekannt",
       "frigateOk": "Version {version}, Kameras: {cameras}.",
@@ -1233,7 +1236,10 @@
     "title": "Ton",
     "show": "Anzeigen",
     "hide": "Einklappen",
-    "spectrogram": "Spektrogramm des Tons des Besuchs"
+    "spectrogram": "Spektrogramm des Tons des Besuchs",
+    "heard": "Gehörte Vögel",
+    "heardList": "Gehört: {species}",
+    "goTo": "{species}, gehört bei {time}"
   },
   "rarity": {
     "uncommon": "Mäßig häufig",
@@ -1266,7 +1272,8 @@
       "weather": "Wetter",
       "weather-stations": "Lokale Wetterstationen",
       "visit-gap": "Automatischer Abstand zwischen Besuchen",
-      "purge": "Löschen alter Daten"
+      "purge": "Löschen alter Daten",
+      "sound": "Anhören des Tons der Besuche"
     }
   },
   "export": {
@@ -1310,5 +1317,18 @@
     "options": "Optionen",
     "reviewedOnly": "Nur von Hand geprüfte Vögel",
     "reviewedOnlyHint": "Sonst auch die mit {score} oder mehr erkannten."
+  },
+  "soundModel": {
+    "description": "Wenn eine Kamera Ton aufnimmt, kann Oizo mit dem Modell BirdNET+ die während eines Besuchs gehörten Vögel erkennen. Sie erscheinen unter dem Video; die Arten werden weiterhin anhand des Bildes bestimmt.",
+    "noCamera": "Keine Kamera nimmt Ton auf",
+    "noCameraHint": "Frigate behält den Ton einer Kamera, wenn ihre Aufnahmen mit einer Audio-Voreinstellung geschrieben werden, etwa preset-record-generic-audio-copy. Das Modell kann trotzdem schon jetzt installiert werden.",
+    "cameras": "Mit Ton: {cameras}.",
+    "name": "Tonmodell BirdNET+",
+    "download": "Modell herunterladen",
+    "credits": "BirdNET+ V3.0 vom K. Lisa Yang Center for Conservation Bioacoustics (Cornell Lab of Ornithology) und der Technischen Universität Chemnitz, Apache 2.0. Von Zenodo heruntergeladen.",
+    "installed": "Tonmodell installiert: Der Ton der Besuche wird angehört, auch der vergangenen.",
+    "uninstalled": "Tonmodell deinstalliert.",
+    "uninstallTitle": "Tonmodell deinstallieren?",
+    "uninstallBody": "Der Ton der nächsten Besuche wird nicht mehr angehört. Was bereits gehört wurde, bleibt erhalten."
   }
 }

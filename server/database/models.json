@@ -65,5 +65,15 @@
       "mean": [0.5191, 0.5306, 0.4877],
       "std": [0.2316, 0.2304, 0.2588]
     }
-  ]
+  ],
+  "sound": {
+    "id": "birdnet",
+    "version": "3.0.1",
+    "name": "BirdNET+ V3.0 Global 12K FP16",
+    "url": "https://zenodo.org/records/24362980/files/BirdNET%2B_V3.0_Global_12K_FP16.onnx?download=1",
+    "sha256": "ae9c42ae50e39f4d70fb1e5a90549456f8357a183450b60afb88d3f1061f8928",
+    "size": 173871766,
+    "sampleRate": 32000,
+    "classes": 11725
+  }
 }

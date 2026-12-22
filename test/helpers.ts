@@ -21,6 +21,7 @@ import {
   shareTable,
   reserveTable,
   reserveViewTable,
+  visitSoundTable,
   visitSpeciesTable,
 } from '../server/database/schema';
 import { eq } from 'drizzle-orm';
@@ -74,6 +75,7 @@ export const emptyDatabase = () => {
     speciesInfoTable,
     siteSpeciesTable,
     detectionTable,
+    visitSoundTable,
     visitSpeciesTable,
     visitTable,
     reserveViewTable,

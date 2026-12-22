@@ -15,5 +15,25 @@ export type Spectrogram = {
   maxFrequency: number;
 };
 
-/** What is known of a visit's sound: its spectrogram, or nothing (an old visit, a camera without a microphone). */
-export type VisitSound = { spectrogram: Spectrogram | null };
+/** A species the sound model heard during a visit, and when: in seconds of the video, as the spectrogram. */
+export type HeardSpecies = {
+  speciesId: number;
+  /** Its name in the language of the request, and its scientific one. */
+  name: string;
+  scientificName: string;
+  /** The model's best score for it during the visit (0 to 1; not a probability). */
+  score: number;
+  /** The moments it was heard, merged when they follow each other. */
+  moments: { start: number; end: number }[];
+};
+
+/**
+ * What is known of a visit's sound: its spectrogram, or nothing (an old visit, a camera without a microphone), and the
+ * species heard, best first, empty until the sound model has listened to it (or without the model).
+ */
+export type VisitSound = {
+  spectrogram: Spectrogram | null;
+  /** Whether the sound model listened to the visit: without it, nothing heard says nothing. */
+  listened: boolean;
+  heard: HeardSpecies[];
+};

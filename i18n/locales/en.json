@@ -514,11 +514,12 @@
   "welcome": {
     "pageTitle": "Welcome",
     "title": "Welcome to Oizo",
-    "description": "Three steps to receive the first visits. Everything can be found again in Settings.",
+    "description": "A few steps to receive the first visits. Everything can be found again in Settings.",
     "steps": {
       "frigate": "Frigate and MQTT",
       "sites": "Sites",
-      "identification": "Identification"
+      "identification": "Identification",
+      "sound": "Sound"
     },
     "frigateIntro": "Oizo receives Frigate’s detections over MQTT, then reads its images and videos. Frigate only detects birds: the species is identified by Oizo.",
     "continue": "Continue",
@@ -529,7 +530,8 @@
     "sitesFailed": "The sites could not be saved.",
     "noModel": "Without a model, visits are recorded without a species; they will be identified once the model is installed.",
     "skip": "Skip",
-    "finish": "Finish"
+    "finish": "Finish",
+    "soundIntro": "Optional: it can also be installed later in Settings, Identification and visits."
   },
   "onboarding": {
     "pageTitle": "Notifications",
@@ -660,7 +662,8 @@
       "nothingToRegroup": "Nothing would change: the history already follows these rules.",
       "apply": "Regroup the history",
       "regrouped": "History regrouped",
-      "regroupFailed": "The history could not be regrouped"
+      "regroupFailed": "The history could not be regrouped",
+      "sound": "Birds heard"
     },
     "storage": {
       "title": "Retention and storage",
@@ -680,7 +683,7 @@
       "positive": "Positive!",
       "pageTitle": "About",
       "loadFailed": "Could not read the application’s state.",
-      "credits": "Oizo identifies the birds detected by Frigate with the Birder model (Apache 2.0). Species names: {ioc} 15.2 (CC BY 3.0). Weather: {openMeteo} (CC BY 4.0).",
+      "credits": "Oizo identifies the birds detected by Frigate with the Birder model (Apache 2.0) and recognizes the birds heard with BirdNET+ (Apache 2.0). Species names: {ioc} 15.2 (CC BY 3.0). Weather: {openMeteo} (CC BY 4.0).",
       "notConfigured": "Not configured.",
       "unknownVersion": "unknown",
       "frigateOk": "Version {version}, cameras: {cameras}.",
@@ -1233,7 +1236,10 @@
     "title": "Sound",
     "show": "Show",
     "hide": "Hide",
-    "spectrogram": "Spectrogram of the visit's sound"
+    "spectrogram": "Spectrogram of the visit's sound",
+    "heard": "Birds heard",
+    "heardList": "Heard: {species}",
+    "goTo": "{species}, heard at {time}"
   },
   "rarity": {
     "uncommon": "Uncommon",
@@ -1266,7 +1272,8 @@
       "weather": "Weather",
       "weather-stations": "Local weather stations",
       "visit-gap": "Automatic gap between visits",
-      "purge": "Removing old data"
+      "purge": "Removing old data",
+      "sound": "Listening to the visits' sound"
     }
   },
   "export": {
@@ -1310,5 +1317,18 @@
     "options": "Options",
     "reviewedOnly": "Only birds checked by hand",
     "reviewedOnlyHint": "Otherwise, also those recognized at {score} or more."
+  },
+  "soundModel": {
+    "description": "When a camera records sound, Oizo can recognize the birds heard during each visit, with the BirdNET+ model. They are shown under the video; the species are still identified from the image.",
+    "noCamera": "No camera records sound",
+    "noCameraHint": "Frigate keeps the sound of a camera when its recordings are written with an audio preset, such as preset-record-generic-audio-copy. The model can be installed now all the same.",
+    "cameras": "Recording sound: {cameras}.",
+    "name": "BirdNET+ sound model",
+    "download": "Download the model",
+    "credits": "BirdNET+ V3.0 by the K. Lisa Yang Center for Conservation Bioacoustics (Cornell Lab of Ornithology) and Chemnitz University of Technology, Apache 2.0. Downloaded from Zenodo.",
+    "installed": "Sound model installed: the visits' sound will be listened to, the past ones too.",
+    "uninstalled": "Sound model uninstalled.",
+    "uninstallTitle": "Uninstall the sound model?",
+    "uninstallBody": "The next visits' sound will no longer be listened to. What was already heard is kept."
   }
 }

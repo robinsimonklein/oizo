@@ -2,6 +2,7 @@
 export const JOBS = [
   'identify',
   'media',
+  'sound',
   'backfill',
   'notify',
   'monitor',

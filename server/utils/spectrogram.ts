@@ -119,8 +119,11 @@ const probeSchema = z.object({
   format: z.object({ duration: z.coerce.number() }),
 });
 
-/** The spectrogram of a video file, or null when it has no sound. */
-const draw = async (source: string, image: string) => {
+/**
+ * The sound of a video file, mono at `rate`, with where it starts in the video and the video's length, in seconds;
+ * null when it has none.
+ */
+export const readSound = async (source: string, rate: number) => {
   const { stdout } = await run(
     'ffprobe',
     ['-v', 'error', '-show_entries', 'stream=codec_type,start_time:format=duration', '-of', 'json', source],
@@ -135,24 +138,31 @@ const draw = async (source: string, image: string) => {
     'ffmpeg',
     [
       ...['-hide_banner', '-loglevel', 'error', '-i', source],
-      ...['-map', '0:a:0', '-ac', '1', '-ar', String(SAMPLE_RATE), '-f', 'f32le', 'pipe:1'],
+      ...['-map', '0:a:0', '-ac', '1', '-ar', String(rate), '-f', 'f32le', 'pipe:1'],
     ],
     { encoding: 'buffer', maxBuffer: 1024 ** 3, timeout: 5 * 60_000 },
   );
   // A copy: the buffer's bytes are not always aligned on four.
   const samples = new Float32Array(new Uint8Array(pcm).buffer, 0, Math.floor(pcm.length / 4));
-  const grid = spectrogramPixels(samples);
+  // The sound may start a little after the image: the player's time is the video's.
+  const offset = Math.max(0, (audio.start_time ?? 0) - (video?.start_time ?? audio.start_time ?? 0));
+  return { samples, offset, duration: format.duration };
+};
+
+/** The spectrogram of a video file, or null when it has no sound. */
+const draw = async (source: string, image: string) => {
+  const sound = await readSound(source, SAMPLE_RATE);
+  if (!sound) return null;
+  const grid = spectrogramPixels(sound.samples);
   if (!grid) return null;
 
   await sharp(grid.pixels, { raw: { width: grid.columns, height: grid.rows, channels: 1 } })
     .webp({ lossless: true, effort: 4 })
     .toFile(image);
-  // The sound may start a little after the image: the player's time is the video's.
-  const offset = Math.max(0, (audio.start_time ?? 0) - (video?.start_time ?? audio.start_time ?? 0));
   return {
-    duration: format.duration,
-    offset,
-    length: samples.length / SAMPLE_RATE,
+    duration: sound.duration,
+    offset: sound.offset,
+    length: sound.samples.length / SAMPLE_RATE,
     maxFrequency: SAMPLE_RATE / 2,
   } satisfies Omit<Spectrogram, 'src'>;
 };
@@ -207,23 +217,14 @@ export const visitSpectrogram = async (visit: ExportVisit): Promise<Drawn> => {
   if (fileExists(meta)) return JSON.parse(readFileSync(meta, 'utf8')) as Drawn;
 
   return once(`${visit.id}:${key}`, async () => {
-    let fetched: string | undefined;
     try {
-      let path = copied;
-      if (!copy) {
-        const { frigateUrl } = getSettings();
-        const clip = frigateClip(visit);
-        if (!frigateUrl || !clip) return null;
-        const response = await fetch(frigateEndpoint(frigateUrl, clip), { signal: AbortSignal.timeout(2 * 60_000) });
-        if (!response.ok) return null;
-        fetched = join(mkdtempSync(join(tmpdir(), 'oizo-sound-')), 'clip.mp4');
-        await saveResponse(response, fetched);
-        path = fetched;
-      }
-      // Older versions and videos go: one spectrogram per visit.
-      rmSync(dir, { recursive: true, force: true });
-      mkdirSync(dir, { recursive: true });
-      const drawn = await draw(path, join(dir, `${key}.webp`));
+      const drawn = await withVisitVideo(visit, async path => {
+        // Older versions and videos go: one spectrogram per visit.
+        rmSync(dir, { recursive: true, force: true });
+        mkdirSync(dir, { recursive: true });
+        return draw(path, join(dir, `${key}.webp`));
+      });
+      if (drawn === undefined) return null;
       const result: Drawn = drawn && { ...drawn, key };
       writeFileSync(meta, JSON.stringify(result));
       return result;
@@ -232,16 +233,45 @@ export const visitSpectrogram = async (visit: ExportVisit): Promise<Drawn> => {
       if (missing) logger.warn('ffmpeg is not installed: visits are shown without their spectrogram');
       else logger.warn(`Could not draw the spectrogram (visit ${visit.id}): ${(error as Error).message ?? error}`);
       return null;
-    } finally {
-      if (fetched) rmSync(join(fetched, '..'), { recursive: true, force: true });
     }
   });
 };
 
-/** What a visit's page is told of its sound; `base` is where its image is asked for. */
-export const visitSound = async (visit: ExportVisit, base: string) => {
+/**
+ * Runs `task` on a finished visit's video: its copy when there is one, otherwise Frigate's cut, fetched into a
+ * temporary file removed afterwards. Undefined when the video cannot be had (no Frigate, no camera, Frigate refusing
+ * or unreachable); `gone` is told whether Frigate answered that it has no recording any more (404).
+ */
+export const withVisitVideo = async <T>(
+  visit: ExportVisit,
+  task: (_path: string) => Promise<T>,
+  gone?: () => void,
+): Promise<T | undefined> => {
+  const copied = clipPath(visit.id);
+  if (fileExists(copied)) return task(copied);
+
+  const { frigateUrl } = getSettings();
+  const clip = frigateClip(visit);
+  if (!frigateUrl || !clip) return undefined;
+  const response = await fetch(frigateEndpoint(frigateUrl, clip), { signal: AbortSignal.timeout(2 * 60_000) });
+  if (!response.ok) {
+    if (response.status === 404) gone?.();
+    return undefined;
+  }
+  const folder = mkdtempSync(join(tmpdir(), 'oizo-sound-'));
+  try {
+    const fetched = join(folder, 'clip.mp4');
+    await saveResponse(response, fetched);
+    return await task(fetched);
+  } finally {
+    rmSync(folder, { recursive: true, force: true });
+  }
+};
+
+/** A visit's spectrogram as its page is told of it; `base` is where its image is asked for. */
+export const visitSpectrogramRef = async (visit: ExportVisit, base: string): Promise<Spectrogram | null> => {
   const drawn = await visitSpectrogram(visit);
-  if (!drawn) return { spectrogram: null };
+  if (!drawn) return null;
   const { key, ...spectrogram } = drawn;
-  return { spectrogram: { ...spectrogram, src: `${base}/spectrogram.webp?v=${key}` } };
+  return { ...spectrogram, src: `${base}/spectrogram.webp?v=${key}` };
 };
