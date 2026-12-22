@@ -686,8 +686,10 @@ used. Images follow the retention of visits. Order of magnitude: 100 detections 
 
 **Keeping a video**: a finished visit's "…" menu saves its video (`app/composables/useVideoExport.ts`), named after
 the visit's moment (`oizo-2026-12-15-1432.mp4`). On a phone or a tablet it is handed to the system's share sheet, the
-only way a web page has to put a video in the gallery ("Save Video" on iOS); with a mouse it is downloaded. When
-getting it took longer than the browser remembers the press, a message offers to save it with one more press.
+only way a web page has to put a video in the gallery ("Save Video" on iOS); with a mouse it is downloaded. A modal
+(`VideoExportModal`) shows the wait with a spinning loader, and closing it cancels the download. When getting the video
+took longer than the browser remembers the press, the same modal offers to save it with one more press on a large
+button.
 
 The file (`/api/visits/:id/video/export.mp4`, signed-in accounts only: a shared link does not give it) is the copy, or
 the same cut asked from Frigate while it is not copied, with an overlay burnt in (`server/utils/video-export.ts`): the

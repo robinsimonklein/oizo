@@ -115,6 +115,7 @@
 
       <ShareModal v-if="visit" v-model:open="shareOpen" :target="{ visitId: visit.id }" />
       <InaturalistModal v-if="visit && isAdmin" v-model:open="inaturalistOpen" :visit-id="visit.id" />
+      <VideoExportModal v-model:open="videoOpen" :phase="videoPhase" @share="shareVideo" />
 
       <SpeciesPicker
         v-if="visit"
@@ -265,7 +266,13 @@ const shareOpen = ref(false);
 // Sending to iNaturalist is the administrator's: observations go out in the name of the account they connected.
 const { isAdmin } = useUserSession();
 const inaturalistOpen = ref(false);
-const { save: saveVideo, saving: savingVideo } = useVideoExport();
+const {
+  save: saveVideo,
+  saving: savingVideo,
+  open: videoOpen,
+  phase: videoPhase,
+  shareReady: shareVideo,
+} = useVideoExport();
 
 // "Not a bird" for the birds of one species to review (unnamed for `null`): the rest of the visit stays.
 const dismissGroup = async (from: number | null) => {
