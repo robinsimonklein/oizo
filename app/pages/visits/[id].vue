@@ -82,6 +82,14 @@
           />
         </VideoDock>
 
+        <VisitSound
+          v-if="visit.endedAt"
+          :base="`/api/visits/${visit.id}`"
+          :version="`${visit.endedAt}:${visit.clip}`"
+          :playback="playback"
+          @scrub="seconds => player?.scrub(seconds)"
+        />
+
         <!-- Its species, each with its birds along the video: there they are reviewed and corrected. -->
         <VisitTimeline
           v-model:selected="selected"

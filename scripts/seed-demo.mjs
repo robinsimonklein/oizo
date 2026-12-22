@@ -386,7 +386,33 @@ const PADDING = 2;
 const VIDEO_WIDTH = 960;
 const FPS = 12;
 
-/** The moment's video: the tray, and each bird hopping on its spot while its detection lasts. */
+// The sound's rate, as the feeder's microphone gives it.
+const AUDIO_RATE = 24000;
+
+/**
+ * The moment's sound, as ffmpeg inputs: a soft background noise, and each bird calling now and then while its
+ * detection lasts, short rising whistles in a pitch of its own.
+ */
+const soundOf = (detections, start, duration) => {
+  const calls = detections.map((detection, index) => {
+    const from = ((detection.start - start) / 1000 + PADDING).toFixed(2);
+    const to = ((detection.left - start) / 1000 + PADDING).toFixed(2);
+    // Calls a second, how high, and how much of each period is sung.
+    const rate = (1.5 + (index % 3) * 0.8).toFixed(2);
+    const pitch = 2400 + (index % 5) * 900;
+    const within = `(mod(t*${rate},1)/${rate})`;
+    // Each whistle swells and fades: cut short, it would click across every frequency.
+    const envelope = `lt(mod(t*${rate},1),0.18)*sin(PI*mod(t*${rate},1)/0.18)`;
+    return `between(t,${from},${to})*${envelope}*sin(2*PI*(${pitch}*${within}+9000*${within}*${within}))`;
+  });
+  const song = calls.length ? `0.12*(${calls.join('+')})` : '0';
+  return [
+    ...['-f', 'lavfi', '-i', `aevalsrc='${song}':s=${AUDIO_RATE}:d=${duration}`],
+    ...['-f', 'lavfi', '-i', `anoisesrc=c=pink:a=0.01:r=${AUDIO_RATE}:d=${duration}`],
+  ];
+};
+
+/** The moment's video: the tray, each bird hopping on its spot while its detection lasts, and calling. */
 const writeClip = async ({ visitId, start, end, background, detections }, work) => {
   const duration = ((end - start) / 1000 + 2 * PADDING).toFixed(2);
   const png = (name, content) =>
@@ -409,14 +435,20 @@ const writeClip = async ({ visitId, start, end, background, detections }, work) 
     );
   }
 
+  // The sound's two inputs come after the images.
+  const song = inputs.length;
+  inputs.push(soundOf(detections, start, duration));
+  filters.push(`[${song}:a][${song + 1}:a]amix=inputs=2:normalize=0[a]`);
+
   mkdirSync(dirname(clipPath(visitId)), { recursive: true });
   const { status, stderr } = spawnSync(
     'ffmpeg',
     [
       ...['-y', '-loglevel', 'error'],
       ...inputs.flat(),
-      ...['-filter_complex', filters.join(';'), '-map', `[v${detections.length}]`],
+      ...['-filter_complex', filters.join(';'), '-map', `[v${detections.length}]`, '-map', '[a]'],
       ...['-c:v', 'libx264', '-preset', 'veryfast', '-crf', '30', '-pix_fmt', 'yuv420p', '-g', String(FPS)],
+      ...['-c:a', 'aac', '-b:a', '64k', '-shortest'],
       ...['-movflags', '+faststart', clipPath(visitId)],
     ],
     { encoding: 'utf8' },

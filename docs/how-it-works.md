@@ -708,6 +708,24 @@ video at a time. The file made is kept a day in the cache (`exports/`), in case 
 `ffprobe` come with the Docker image; on a machine without them, or when the encoding fails, the video is given as it
 is, without overlay.
 
+**Sound**: a camera whose stream carries sound (a microphone next to it, recorded by Frigate) gives videos with
+their sound. The player starts muted, as browsers want, and its speaker button turns it on; a visit shown by a link
+starts with its sound when it is pressed to play. The video saved from a visit keeps its sound as it is.
+
+**Spectrogram**: under the video of a finished visit whose video has sound, its spectrogram (`VisitSound`), laid out
+along the same time as the player's bar: a press or a drag moves the video there, a line follows it. It is folded or
+unfolded by a press, and the choice is kept (cookie `oizo-sound-open`). Nothing is shown for a video without sound
+(an old visit, a camera without a microphone). The page asks `GET /api/visits/:id/sound` (or its shared link's
+`/api/public/:token/visits/:id/sound`), and the server draws it the first time (`server/utils/spectrogram.ts`): `ffmpeg`
+takes the sound out of the copied video (or out of Frigate's cut while it is not copied), brought to 24 kHz mono; a
+column every 512 samples (~47 a second, at most 16,383, a WebP image's limit, almost 6 minutes: a longer visit's
+columns each keep the loudest of those they gather), a row every 47 Hz up to 12 kHz. Each frequency's median level, the feeder's own noise, is taken away, what
+rises less than 9 dB above it is left out, and 42 dB fill the scale. The grid is kept as a grayscale WebP image (a
+hundred KB or so for a minute) with what places it in the video (where the sound starts, its length), in the cache
+(`spectrograms/<visit>/`), and goes with the video. The page draws it in the interface's color, from 500 Hz to 11 kHz,
+more opaque where louder: colors and contrast change without computing anything again. `SPECTROGRAM_VERSION` is bumped
+when the grid is computed differently; it is then drawn again from each kept video. Without `ffmpeg`, no spectrogram.
+
 **Optimized images**: Nuxt Image (`oizo` provider, `app/providers/oizo.ts`) requests
 `/api/detections/:id/snapshot.jpg?w=640&f=webp`, and the endpoint resizes with IPX/sharp (`server/utils/image.ts`) from
 the copied original, which stays intact. Served widths: 160, 320, 640, 960, 1280; immutable browser cache. No public

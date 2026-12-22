@@ -2,6 +2,7 @@ import { and, eq, inArray, isNotNull, isNull, lt, notExists } from 'drizzle-orm'
 import { detectionTable, visitTable } from '../database/schema';
 import { MAX_MEDIA_ATTEMPTS } from './media-copy';
 import { clipPath, DETECTION_IMAGES, detectionImagePath, removeFile } from './media-store';
+import { removeSpectrograms } from './spectrogram';
 import { useDrizzle } from './drizzle';
 import { allVisitsChanged } from './events';
 import { getSettings } from './settings';
@@ -55,7 +56,10 @@ export const purgeOldVisits = (now = Date.now()) => {
 
   // Files go once the database is up to date: an orphan file is harmless, a row without a file is not.
   for (const id of removedDetections) for (const image of DETECTION_IMAGES) removeFile(detectionImagePath(id, image));
-  for (const id of removedVisits) removeFile(clipPath(id));
+  for (const id of removedVisits) {
+    removeFile(clipPath(id));
+    removeSpectrograms(id);
+  }
   if (count) allVisitsChanged();
   return count;
 };
@@ -93,6 +97,9 @@ export const purgeOldClips = (now = Date.now()) => {
     .set({ clipSavedAt: null, clipRecordings: null, clipAttempts: MAX_MEDIA_ATTEMPTS })
     .where(inArray(visitTable.id, old))
     .run();
-  for (const id of old) removeFile(clipPath(id));
+  for (const id of old) {
+    removeFile(clipPath(id));
+    removeSpectrograms(id);
+  }
   return old.length;
 };

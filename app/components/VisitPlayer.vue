@@ -246,6 +246,8 @@ const props = defineProps<{
   visit?: TimelineVisit;
   /** Where the birds' images are asked for through a shared link (`/api/public/<token>`). */
   base?: string;
+  /** Starts with its sound when pressed to play, rather than muted: a visit shown by a link. */
+  sound?: boolean;
   /** The species being asked about (its id as text, `unknown` for the unnamed birds): the other lines step back. */
   highlight?: string;
 }>();
@@ -395,6 +397,8 @@ onDeactivated(() => video.value?.pause());
 
 const toggle = () => {
   if (!video.value || unavailable.value) return;
+  // Pressed: the browser lets the sound start with it.
+  if (props.sound && !started.value) video.value.muted = false;
   if (video.value.paused) video.value.play().catch(() => {});
   else video.value.pause();
 };
