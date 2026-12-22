@@ -1,6 +1,7 @@
 <template>
   <UAlert
     v-if="unplaced.length"
+    v-bind="$attrs"
     color="neutral"
     variant="subtle"
     icon="i-ph-map-pin-line"
@@ -33,6 +34,9 @@
 </template>
 
 <script setup lang="ts">
+// Two roots (the banner and its dialog): a class given by the page goes to the banner.
+defineOptions({ inheritAttrs: false });
+
 // Invites to place the sites in view: weather, sun times and the species of the region need their position (never
 // guessed). An administrator places them right here, one after the other, without going through the settings.
 const t = useTranslate();

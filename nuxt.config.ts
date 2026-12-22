@@ -91,7 +91,8 @@ export default defineNuxtConfig({
       // `viewport-fit=cover`: the tab bar accounts for the iPhone's bottom area.
       meta: [
         { name: 'viewport', content: 'width=device-width, initial-scale=1, viewport-fit=cover' },
-        // Added to the home screen, the application opens without the browser bar.
+        // Added to the home screen, the application opens without the browser bar (the standard name, and Apple's).
+        { name: 'mobile-web-app-capable', content: 'yes' },
         { name: 'apple-mobile-web-app-capable', content: 'yes' },
         // `black-translucent`: the page runs under the status bar, so that the sign-in's print reaches the top of the
         // screen; the other pages keep clear of it with `safe-area-inset-top` (`main.css`, the default layout). iOS
