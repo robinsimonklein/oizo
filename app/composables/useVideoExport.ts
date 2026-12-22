@@ -9,12 +9,17 @@ export const videoFileName = (startedAt: string) => {
 
 /**
  * Keeps a visit's video: on a phone or a tablet through the system's share sheet, the only way a web page has to put
- * a video in the gallery ("Save Video" on iOS); elsewhere as a downloaded file.
+ * a video in the gallery ("Save Video" on iOS); elsewhere as a downloaded file. A modal (`VideoExportModal`) shows the
+ * wait, and offers one more press when the browser no longer lets the page open the share sheet by itself.
  */
 export const useVideoExport = () => {
   const t = useTranslate();
   const toast = useToast();
-  const saving = ref(false);
+  /** `preparing` while the server makes the file, `ready` when a press is needed to share it. */
+  const phase = ref<'idle' | 'preparing' | 'ready'>('idle');
+  const saving = computed(() => phase.value === 'preparing');
+  let ready: File | undefined;
+  let aborter: AbortController | undefined;
 
   const download = (file: File) => {
     const url = URL.createObjectURL(file);
@@ -36,41 +41,61 @@ export const useVideoExport = () => {
       if (name === 'AbortError') return;
       // Fetching the video took longer than the browser remembers the press that asked for it: one more is needed.
       if (name === 'NotAllowedError') {
-        toast.add({
-          title: t('visit.videoReady'),
-          icon: 'i-ph-film-strip',
-          duration: 0,
-          actions: [{ label: t('visit.saveVideoConfirm'), onClick: () => void share(file) }],
-        });
+        ready = file;
+        phase.value = 'ready';
         return;
       }
       download(file);
     }
   };
 
+  /** The press on the modal's button, which the browser accepts to open the share sheet. */
+  const shareReady = () => {
+    const file = ready;
+    close();
+    if (file) void share(file);
+  };
+
+  const close = () => {
+    aborter?.abort();
+    aborter = undefined;
+    ready = undefined;
+    phase.value = 'idle';
+  };
+
+  const open = computed({
+    get: () => phase.value !== 'idle',
+    set: value => !value && close(),
+  });
+
   const save = async (visit: { id: number; startedAt: string }) => {
-    if (saving.value) return;
-    saving.value = true;
-    const progress = toast.add({ title: t('visit.savingVideo'), icon: 'i-ph-circle-notch', duration: 0, close: false });
+    if (phase.value === 'preparing') return;
+    ready = undefined;
+    phase.value = 'preparing';
+    const current = (aborter = new AbortController());
     try {
       // The server burns who is on screen and the time into the video: the clock is in this browser's time zone.
       const blob = await $fetch<Blob>(`/api/visits/${visit.id}/video/export.mp4`, {
         query: { tz: Intl.DateTimeFormat().resolvedOptions().timeZone },
         responseType: 'blob',
+        signal: current.signal,
       });
+      if (current.signal.aborted) return;
       const file = new File([blob], videoFileName(visit.startedAt), { type: 'video/mp4' });
-      toast.remove(progress.id);
+      aborter = undefined;
+      phase.value = 'idle';
       // With a mouse, a file in the downloads folder is what is expected, even where files can be shared.
       const touch = window.matchMedia('(pointer: coarse)').matches;
       if (touch && navigator.canShare?.({ files: [file] })) await share(file);
       else download(file);
     } catch {
-      toast.remove(progress.id);
+      // Cancelled from the modal: nothing to say.
+      if (current.signal.aborted) return;
+      aborter = undefined;
+      phase.value = 'idle';
       toast.add({ title: t('visit.saveVideoFailed'), color: 'error' });
-    } finally {
-      saving.value = false;
     }
   };
 
-  return { save, saving };
+  return { save, saving, phase, open, shareReady };
 };
