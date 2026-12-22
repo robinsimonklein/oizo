@@ -193,6 +193,15 @@ describe('the “to review” queue', () => {
     const toReview = await findVisits({ toReview: true }, 'fr');
     expect(toReview.map(visit => visit.species.map(item => item.name))).toEqual([['Pie bavarde']]);
     expect(await findVisits(undefined, 'fr')).toHaveLength(3);
+
+    // A limit counts the visits to review, not those the query read before sorting them out.
+    const latest = await findVisits({ limit: 2 }, 'fr');
+    expect(latest.map(visit => visit.id)).toEqual(
+      (await findVisits(undefined, 'fr')).slice(0, 2).map(visit => visit.id),
+    );
+    expect((await findVisits({ toReview: true, limit: 1 }, 'fr')).map(visit => visit.species[0]!.name)).toEqual([
+      'Pie bavarde',
+    ]);
   });
 
   it('adds the birds left without species once identification is over', async () => {

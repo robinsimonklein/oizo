@@ -183,11 +183,13 @@ export type VisitFilter = {
   siteId?: number;
   toReview?: boolean;
   favorite?: boolean;
+  /** At most this many, below the default limit. */
+  limit?: number;
 };
 
 /** The visits, from most recent to oldest. Without a period, the last 100. */
 export const findVisits = async (
-  { since, speciesId, siteId, toReview, favorite }: VisitFilter = {},
+  { since, speciesId, siteId, toReview, favorite, limit }: VisitFilter = {},
   locale: Locale = DEFAULT_LOCALE,
 ) => {
   const where = {
@@ -202,13 +204,14 @@ export const findVisits = async (
     // Drizzle rejects a `where` with `undefined` or a meaningless one: the key is only added when it is useful.
     ...(Object.keys(where).length && { where }),
     orderBy: { startedAt: 'desc' },
-    limit: since || toReview || favorite ? 1000 : 100,
+    // Those to review are sorted out after the query: the limit is applied to what remains.
+    limit: Math.min(toReview ? Infinity : (limit ?? Infinity), since || toReview || favorite ? 1000 : 100),
     with: visitWith,
   });
 
   const result = visits.map(visit => toVisit(visit, locale));
   // A visit still being identified is not to be reviewed right away.
-  return toReview ? result.filter(visit => visit.toReview && !visit.identifying) : result;
+  return toReview ? result.filter(visit => visit.toReview && !visit.identifying).slice(0, limit) : result;
 };
 
 /** The visits of the same site just before and just after, for a merge. */

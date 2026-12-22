@@ -56,33 +56,18 @@
 
         <section class="space-y-3">
           <KeyFigures :figures="figures" />
-          <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-sm">
-            <p class="text-muted">
-              <i18n-t keypath="species.firstSeen" scope="global" tag="span">
-                <template #day><DayLabel :at="species.firstSeen" /></template>
-              </i18n-t>
-              ·
-              <i18n-t keypath="species.lastSeen" scope="global" tag="span">
-                <template #day><DayLabel :at="species.lastSeen" /></template>
-              </i18n-t>
-            </p>
-            <ULink
-              v-if="!variant || variant === 'card'"
-              :to="{ path: '/visits', query: { species: species.id } }"
-              class="text-highlighted inline-flex items-center font-medium hover:underline"
-            >
-              {{ t('species.seeVisits', { count: species.visits }) }}<UIcon name="i-ph-caret-right" class="size-4" />
-            </ULink>
-          </div>
+          <p class="text-muted text-sm">
+            <i18n-t keypath="species.firstSeen" scope="global" tag="span">
+              <template #day><DayLabel :at="species.firstSeen" /></template>
+            </i18n-t>
+            ·
+            <i18n-t keypath="species.lastSeen" scope="global" tag="span">
+              <template #day><DayLabel :at="species.lastSeen" /></template>
+            </i18n-t>
+          </p>
         </section>
 
-        <SpeciesRecentVisits
-          v-if="variant"
-          :species-id="species.id"
-          :total="species.visits"
-          :history="species.history"
-          :variant="variant"
-        />
+        <SpeciesRecentVisits :species-id="species.id" :total="species.visits" />
 
         <section v-if="habits.length" class="space-y-2">
           <h3 class="text-highlighted text-sm font-medium">{{ t('species.athome') }}</h3>
@@ -215,11 +200,6 @@ const route = useRoute();
 const id = computed(() => ('id' in route.params ? route.params.id : ''));
 
 const site = useSiteQuery();
-// PROTOTYPE: `?v=strip|list|card` shows one way to put the recent visits forward.
-const variant = computed(() => {
-  const value = route.query.v;
-  return value === 'strip' || value === 'list' || value === 'card' ? value : null;
-});
 const {
   data: species,
   error,
