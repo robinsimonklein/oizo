@@ -96,6 +96,11 @@ The same address serves images, live view (go2rtc's H.264 stream over MSE, relay
 duration so that native players show it as live, cut after 5 min; iOS 17.1 or later on iPhone) and videos (HLS),
 relayed by the application to signed-in accounts: the browser does not need to reach Frigate. They disappear with Frigate's retention.
 
+When the camera's go2rtc stream has sound (AAC, Opus or FLAC), the live view carries it too: the browser asks for
+the audio codecs it can play along with the video ones, and go2rtc adds the track it has. The video always starts
+muted, since browsers (Safari on iPhone first) refuse to start one with sound by itself; a speaker button, shown only
+when the stream has sound, turns it on, and each new live view starts muted again.
+
 ### Live updates
 
 The home page, the visits list, a visit's page, the species and the statistics follow the visits as they happen. Each

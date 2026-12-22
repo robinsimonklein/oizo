@@ -1032,6 +1032,8 @@
     "unavailable": "Kamera nicht verfügbar",
     "live": "Live",
     "watchLive": "Live ansehen",
+    "unmute": "Ton einschalten",
+    "mute": "Ton ausschalten",
     "exitFullscreen": "Vollbild beenden",
     "fullscreen": "Vollbild",
     "liveFailed": "Live-Ansicht nicht verfügbar",

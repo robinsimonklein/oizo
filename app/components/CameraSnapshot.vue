@@ -14,7 +14,9 @@
       ref="player"
       :camera-id="camera.id"
       :label="t('camera.liveLabel', { site: camera.site })"
+      :muted="muted"
       @error="liveFailed"
+      @audio="hasAudio = $event"
       @native-fullscreen="nativeFullscreen = $event"
     />
     <img
@@ -42,6 +44,18 @@
       class="absolute top-2 left-2"
       :aria-pressed="live"
       @click="live = !live"
+    />
+    <!-- The live view starts muted: browsers refuse to start a video with sound without a tap. -->
+    <UButton
+      v-if="camera && live && hasAudio"
+      :icon="muted ? 'i-ph-speaker-slash' : 'i-ph-speaker-high'"
+      :aria-label="t(muted ? 'camera.unmute' : 'camera.mute')"
+      :aria-pressed="!muted"
+      color="neutral"
+      variant="solid"
+      size="xs"
+      class="absolute top-2 right-10"
+      @click="muted = !muted"
     />
     <UButton
       v-if="camera && (canFullscreen || live)"
@@ -107,9 +121,14 @@ const liveFailed = () => {
   });
 };
 
+// The camera's sound, when its live view has some: muted again at each start.
+const hasAudio = ref(false);
+const muted = ref(true);
+
 watch(live, value => {
   disarmLimit();
   failed.value = false;
+  muted.value = true;
   if (value) armLimit();
 });
 
