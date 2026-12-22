@@ -67,6 +67,7 @@
               </i18n-t>
             </p>
             <ULink
+              v-if="!variant || variant === 'card'"
               :to="{ path: '/visits', query: { species: species.id } }"
               class="text-highlighted inline-flex items-center font-medium hover:underline"
             >
@@ -74,6 +75,14 @@
             </ULink>
           </div>
         </section>
+
+        <SpeciesRecentVisits
+          v-if="variant"
+          :species-id="species.id"
+          :total="species.visits"
+          :history="species.history"
+          :variant="variant"
+        />
 
         <section v-if="habits.length" class="space-y-2">
           <h3 class="text-highlighted text-sm font-medium">{{ t('species.athome') }}</h3>
@@ -206,6 +215,11 @@ const route = useRoute();
 const id = computed(() => ('id' in route.params ? route.params.id : ''));
 
 const site = useSiteQuery();
+// PROTOTYPE: `?v=strip|list|card` shows one way to put the recent visits forward.
+const variant = computed(() => {
+  const value = route.query.v;
+  return value === 'strip' || value === 'list' || value === 'card' ? value : null;
+});
 const {
   data: species,
   error,
