@@ -1,13 +1,22 @@
 <template>
-  <video ref="video" class="size-full object-cover" autoplay muted playsinline :aria-label="label" />
+  <video ref="video" class="size-full object-cover" playsinline :aria-label="label" />
 </template>
 
 <script setup lang="ts">
 // Live view over MSE: go2rtc sends the camera's H.264 stream cut into fMP4, appended as it arrives to a
-// MediaSource (ManagedMediaSource on iPhone, iOS 17.1 or later). With the camera's sound when it has some: the video
-// starts muted (browsers, iPhone first, refuse to start a video with sound by itself), `muted` turns it on.
-const props = withDefaults(defineProps<{ cameraId: number; label: string; muted?: boolean }>(), { muted: true });
-const emit = defineEmits<{ error: []; nativeFullscreen: [active: boolean]; audio: [available: boolean] }>();
+// MediaSource (ManagedMediaSource on iPhone, iOS 17.1 or later), with the camera's sound when it has some.
+//
+// Browsers, Safari on iPhone first, only play a video with sound once it has been played during a tap. The stream
+// arrives well after the tap that asks for it, so the element stays in the page between two live views, and the tap
+// calls `unlock()`, which plays it right away (still empty): WebKit then lets it play with sound for good. If the
+// browser still refuses, the live view starts muted and `soundBlocked` says so, for `unmute()` on the next tap.
+const props = defineProps<{ cameraId: number; label: string; active: boolean }>();
+const emit = defineEmits<{
+  error: [];
+  nativeFullscreen: [active: boolean];
+  audio: [available: boolean];
+  soundBlocked: [blocked: boolean];
+}>();
 
 const CODECS = ['avc1.640029', 'avc1.64002A', 'avc1.640033', 'avc1.4D4029', 'avc1.42E01E', 'hvc1.1.6.L153.B0'];
 const AUDIO_CODECS = ['mp4a.40.2', 'mp4a.40.5', 'opus', 'flac'];
@@ -26,14 +35,48 @@ let objectUrl: string | undefined;
 
 const stop = () => {
   emit('audio', false);
+  emit('soundBlocked', false);
   socket?.close();
   socket = undefined;
   if (objectUrl) URL.revokeObjectURL(objectUrl);
   objectUrl = undefined;
+  // The element stays in the page: empty it, so that nothing keeps playing or loading.
+  const element = video.value;
+  if (element?.getAttribute('src')) {
+    element.removeAttribute('src');
+    element.load();
+  }
+};
+
+/** Plays, with sound if the browser allows it, muted otherwise. */
+const play = (element: HTMLVideoElement) =>
+  element.play().catch((error: unknown) => {
+    if (!(error instanceof DOMException) || error.name !== 'NotAllowedError' || element.muted) return;
+    element.muted = true;
+    emit('soundBlocked', true);
+    element.play().catch(() => {});
+  });
+
+/** To call from the tap that starts the live view, before the stream is there. */
+const unlock = () => {
+  const element = video.value;
+  if (!element) return;
+  element.muted = false;
+  element.play().catch(() => {});
+};
+
+/** To call from a tap, when the browser refused the sound. */
+const unmute = () => {
+  const element = video.value;
+  if (!element) return;
+  element.muted = false;
+  emit('soundBlocked', false);
+  play(element);
 };
 
 const start = () => {
   stop();
+  if (!props.active) return;
   const element = video.value;
   const Source = mediaSourceClass();
   if (!element || !Source) return emit('error');
@@ -98,7 +141,7 @@ const start = () => {
         }
         queue.push(event.data as ArrayBuffer);
         flush();
-        element.play().catch(() => {});
+        if (element.paused) play(element);
       };
       ws.onerror = () => emit('error');
       ws.onclose = event => event.code !== 1000 && socket === ws && emit('error');
@@ -113,18 +156,12 @@ const start = () => {
  */
 const { active: native, enter: enterNativeFullscreen } = useNativeFullscreen(video, () => {
   // When leaving the native player, iOS pauses the video: live view resumes.
-  video.value?.play().catch(() => {});
+  if (video.value && props.active) play(video.value);
 });
 watch(native, value => emit('nativeFullscreen', value));
-defineExpose({ enterNativeFullscreen });
-
-// Set on the element: the `muted` attribute only gives the starting value.
-watch(
-  () => props.muted,
-  value => video.value && (video.value.muted = value),
-);
+defineExpose({ enterNativeFullscreen, unlock, unmute });
 
 onMounted(start);
-watch(() => props.cameraId, start);
+watch(() => [props.cameraId, props.active], start);
 onUnmounted(stop);
 </script>

@@ -97,9 +97,12 @@ duration so that native players show it as live, cut after 5 min; iOS 17.1 or la
 relayed by the application to signed-in accounts: the browser does not need to reach Frigate. They disappear with Frigate's retention.
 
 When the camera's go2rtc stream has sound (AAC, Opus or FLAC), the live view carries it too: the browser asks for
-the audio codecs it can play along with the video ones, and go2rtc adds the track it has. The video always starts
-muted, since browsers (Safari on iPhone first) refuse to start one with sound by itself; a speaker button, shown only
-when the stream has sound, turns it on, and each new live view starts muted again.
+the audio codecs it can play along with the video ones, and go2rtc adds the track it has. The live view always starts
+from a tap, so it starts with sound, without a button for it. Browsers, Safari on iPhone first, only play a video
+with sound when it is played during a tap, and the stream arrives well after the tap: the video element therefore
+stays in the page between two live views, and the tap that starts one plays it right away, still empty, which unlocks
+its sound for good. If the browser refuses the sound all the same, the live view starts muted rather than black, with
+a "Tap for sound" label: a tap on the image turns the sound on.
 
 ### Live updates
 

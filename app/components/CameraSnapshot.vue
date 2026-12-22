@@ -9,18 +9,29 @@
         : 'border-default bg-muted aspect-video rounded-lg border',
     ]"
   >
+    <!-- Kept in the page while the image shows: the tap that starts the live view unlocks its sound. -->
     <LiveVideo
-      v-if="camera && live"
+      v-if="camera"
+      v-show="live"
       ref="player"
       :camera-id="camera.id"
+      :active="live"
       :label="t('camera.liveLabel', { site: camera.site })"
-      :muted="muted"
       @error="liveFailed"
       @audio="hasAudio = $event"
+      @sound-blocked="soundBlocked = $event"
       @native-fullscreen="nativeFullscreen = $event"
     />
+    <!-- Only when the browser refused the sound: a tap on the image turns it on. -->
+    <button
+      v-if="camera && live && hasAudio && soundBlocked"
+      type="button"
+      class="absolute inset-0 cursor-pointer"
+      :aria-label="t('camera.tapForSound')"
+      @click="player?.unmute()"
+    />
     <img
-      v-else-if="camera"
+      v-if="camera && !live"
       :key="camera.id"
       :src="`/api/cameras/${camera.id}/latest.jpg?t=${tick}`"
       :alt="t('camera.imageAlt', { site: camera.site })"
@@ -43,19 +54,7 @@
       size="xs"
       class="absolute top-2 left-2"
       :aria-pressed="live"
-      @click="live = !live"
-    />
-    <!-- The live view starts muted: browsers refuse to start a video with sound without a tap. -->
-    <UButton
-      v-if="camera && live && hasAudio"
-      :icon="muted ? 'i-ph-speaker-slash' : 'i-ph-speaker-high'"
-      :aria-label="t(muted ? 'camera.unmute' : 'camera.mute')"
-      :aria-pressed="!muted"
-      color="neutral"
-      variant="solid"
-      size="xs"
-      class="absolute top-2 right-10"
-      @click="muted = !muted"
+      @click="toggleLive"
     />
     <UButton
       v-if="camera && (canFullscreen || live)"
@@ -66,6 +65,14 @@
       size="xs"
       class="absolute top-2 right-2"
       @click="toggleFullscreen"
+    />
+    <UBadge
+      v-if="camera && live && hasAudio && soundBlocked"
+      :label="t('camera.tapForSound')"
+      icon="i-ph-speaker-slash"
+      color="neutral"
+      variant="solid"
+      class="pointer-events-none absolute top-11 right-2"
     />
     <!-- Frigate's image stays the last one it got: without this, a silent camera looks like a quiet one. -->
     <UBadge
@@ -121,14 +128,13 @@ const liveFailed = () => {
   });
 };
 
-// The camera's sound, when its live view has some: muted again at each start.
+// The camera's sound, when its live view has some, and whether the browser refused to play it.
 const hasAudio = ref(false);
-const muted = ref(true);
+const soundBlocked = ref(false);
 
 watch(live, value => {
   disarmLimit();
   failed.value = false;
-  muted.value = true;
   if (value) armLimit();
 });
 
@@ -146,6 +152,11 @@ onDeactivated(() => (live.value = false));
 // video can go fullscreen: the button only appears in live view and opens the native player.
 const frame = useTemplateRef('frame');
 const player = useTemplateRef('player');
+// The live view starts with sound: the tap itself must play the video, the stream only comes later.
+const toggleLive = () => {
+  if (!live.value) player.value?.unlock();
+  live.value = !live.value;
+};
 const { isSupported: canFullscreen, isFullscreen: fullscreen, toggle } = useFullscreen(frame);
 const toggleFullscreen = () => (canFullscreen.value ? toggle().catch(() => {}) : player.value?.enterNativeFullscreen());
 </script>
