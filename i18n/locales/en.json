@@ -1227,6 +1227,12 @@
     "position": "Position in the video",
     "bringBack": "Bring the video back"
   },
+  "sound": {
+    "title": "Sound",
+    "show": "Show",
+    "hide": "Hide",
+    "spectrogram": "Spectrogram of the visit's sound"
+  },
   "rarity": {
     "uncommon": "Uncommon",
     "rare": "Rare",

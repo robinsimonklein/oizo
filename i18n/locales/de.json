@@ -1227,6 +1227,12 @@
     "position": "Position im Video",
     "bringBack": "Video zurückholen"
   },
+  "sound": {
+    "title": "Ton",
+    "show": "Anzeigen",
+    "hide": "Einklappen",
+    "spectrogram": "Spektrogramm des Tons des Besuchs"
+  },
   "rarity": {
     "uncommon": "Mäßig häufig",
     "rare": "Selten",

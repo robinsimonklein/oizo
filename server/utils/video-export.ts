@@ -35,7 +35,7 @@ const OVERLAY_VERSION = 2;
 const KEPT = 24 * 3600_000;
 const ENCODING_TIMEOUT = 10 * 60_000;
 
-type ExportVisit = {
+export type ExportVisit = {
   id: number;
   startedAt: Date;
   endedAt: Date | null;
@@ -47,7 +47,7 @@ type ExportOptions = { locale: Locale; timeZone?: string; weather?: { icon: stri
 
 const exportsDir = () => join(cacheDir(), 'exports');
 
-const frigateClip = (visit: ExportVisit) => {
+export const frigateClip = (visit: ExportVisit) => {
   const camera = visit.detections[0]?.camera.frigateName;
   if (!camera || !visit.endedAt) return null;
   const start = visit.startedAt.getTime() / 1000 - VIDEO_PADDING;
