@@ -74,7 +74,32 @@
           to="/"
           replace
         />
-        <UButton :label="t('welcome.finish')" :disabled="!finished" :class="finished && 'ms-auto'" to="/" replace />
+        <UButton
+          v-if="withSound"
+          :label="t('welcome.continue')"
+          :disabled="!finished"
+          :class="finished && 'ms-auto'"
+          trailing-icon="i-ph-arrow-right"
+          @click="step = 3"
+        />
+        <UButton
+          v-else
+          :label="t('welcome.finish')"
+          :disabled="!finished"
+          :class="finished && 'ms-auto'"
+          to="/"
+          replace
+        />
+      </div>
+    </UPageCard>
+
+    <!-- Only when a camera records sound: optional, the visits are identified without it. -->
+    <UPageCard v-else-if="step === 3">
+      <SoundModelSetup />
+      <p class="text-muted text-sm">{{ t('welcome.soundIntro') }}</p>
+      <div class="flex items-center gap-2">
+        <UButton :label="t('common.back')" icon="i-ph-arrow-left" color="neutral" variant="ghost" @click="step = 2" />
+        <UButton :label="t('welcome.finish')" class="ms-auto" to="/" replace />
       </div>
     </UPageCard>
   </UContainer>
@@ -92,10 +117,19 @@ const { settings } = useAppSettings();
 const { data: sites, refresh: refreshSites } = useSites();
 
 const step = ref(0);
+// The step of the sound model is offered when Frigate records the sound of a camera, asked once Frigate is set.
+const { data: sound, refresh: refreshSound } = useFetch<SoundModelState>('/api/sound-model', {
+  key: 'welcome-sound',
+  server: false,
+  immediate: false,
+});
+const withSound = computed(() => !!sound.value?.cameras?.length);
+watch(step, value => value === 2 && refreshSound());
 const steps = computed<StepperItem[]>(() => [
   { title: t('welcome.steps.frigate'), icon: 'i-ph-plug' },
   { title: t('welcome.steps.sites'), icon: 'i-ph-map-pin' },
   { title: t('welcome.steps.identification'), icon: 'i-ph-bird' },
+  ...(withSound.value ? [{ title: t('welcome.steps.sound'), icon: 'i-ph-waveform' }] : []),
 ]);
 const typeItems = computed(() => SITE_TYPES.map(value => ({ label: t(`sites.types.${value}`), value })));
 

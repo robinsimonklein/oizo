@@ -514,11 +514,12 @@
   "welcome": {
     "pageTitle": "Bienvenida",
     "title": "Te damos la bienvenida a Oizo",
-    "description": "Tres pasos para recibir las primeras visitas. Todo se puede volver a encontrar en Ajustes.",
+    "description": "Unos pocos pasos para recibir las primeras visitas. Todo se puede volver a encontrar en Ajustes.",
     "steps": {
       "frigate": "Frigate y MQTT",
       "sites": "Lugares",
-      "identification": "Identificación"
+      "identification": "Identificación",
+      "sound": "Sonido"
     },
     "frigateIntro": "Oizo recibe las detecciones de Frigate por MQTT y luego lee sus imágenes y vídeos. Frigate solo sirve para detectar aves: la especie la identifica Oizo.",
     "continue": "Continuar",
@@ -529,7 +530,8 @@
     "sitesFailed": "No se han podido guardar los lugares.",
     "noModel": "Sin modelo, las visitas se guardan sin especie; se identificarán cuando se instale el modelo.",
     "skip": "Omitir",
-    "finish": "Terminar"
+    "finish": "Terminar",
+    "soundIntro": "Opcional: también puede instalarse más tarde en Ajustes, Identificación y visitas."
   },
   "onboarding": {
     "pageTitle": "Notificaciones",
@@ -660,7 +662,8 @@
       "nothingToRegroup": "No cambiaría nada: el historial ya sigue estas reglas.",
       "apply": "Reagrupar el historial",
       "regrouped": "Historial reagrupado",
-      "regroupFailed": "No se pudo reagrupar el historial"
+      "regroupFailed": "No se pudo reagrupar el historial",
+      "sound": "Aves oídas"
     },
     "storage": {
       "title": "Retención y almacenamiento",
@@ -680,7 +683,7 @@
       "positive": "¡Positivo!",
       "pageTitle": "Acerca de",
       "loadFailed": "No se ha podido leer el estado de la aplicación.",
-      "credits": "Oizo identifica las aves detectadas por Frigate con el modelo Birder (Apache 2.0). Nombres de especies: {ioc} 15.2 (CC BY 3.0). Tiempo: {openMeteo} (CC BY 4.0).",
+      "credits": "Oizo identifica las aves detectadas por Frigate con el modelo Birder (Apache 2.0) y reconoce las aves oídas con BirdNET+ (Apache 2.0). Nombres de especies: {ioc} 15.2 (CC BY 3.0). Tiempo: {openMeteo} (CC BY 4.0).",
       "notConfigured": "Sin configurar.",
       "unknownVersion": "desconocida",
       "frigateOk": "Versión {version}, cámaras: {cameras}.",
@@ -1233,7 +1236,10 @@
     "title": "Sonido",
     "show": "Mostrar",
     "hide": "Ocultar",
-    "spectrogram": "Espectrograma del sonido de la visita"
+    "spectrogram": "Espectrograma del sonido de la visita",
+    "heard": "Aves oídas",
+    "heardList": "Oído: {species}",
+    "goTo": "{species}, oído en {time}"
   },
   "rarity": {
     "uncommon": "Poco común",
@@ -1266,7 +1272,8 @@
       "weather": "Tiempo",
       "weather-stations": "Estaciones meteorológicas locales",
       "visit-gap": "Intervalo automático entre visitas",
-      "purge": "Eliminación de datos antiguos"
+      "purge": "Eliminación de datos antiguos",
+      "sound": "Escucha del sonido de las visitas"
     }
   },
   "export": {
@@ -1310,5 +1317,18 @@
     "options": "Opciones",
     "reviewedOnly": "Solo aves comprobadas a mano",
     "reviewedOnlyHint": "Si no, también las reconocidas con {score} o más."
+  },
+  "soundModel": {
+    "description": "Cuando una cámara graba el sonido, Oizo puede reconocer las aves oídas durante cada visita con el modelo BirdNET+. Se muestran bajo el vídeo; las especies se siguen identificando por la imagen.",
+    "noCamera": "Ninguna cámara graba el sonido",
+    "noCameraHint": "Frigate conserva el sonido de una cámara cuando sus grabaciones se escriben con un preajuste de audio, como preset-record-generic-audio-copy. El modelo puede instalarse ya de todos modos.",
+    "cameras": "Con sonido: {cameras}.",
+    "name": "Modelo de sonido BirdNET+",
+    "download": "Descargar el modelo",
+    "credits": "BirdNET+ V3.0, del K. Lisa Yang Center for Conservation Bioacoustics (Cornell Lab of Ornithology) y la Universidad Técnica de Chemnitz, Apache 2.0. Descargado de Zenodo.",
+    "installed": "Modelo de sonido instalado: se escuchará el sonido de las visitas, también el de las pasadas.",
+    "uninstalled": "Modelo de sonido desinstalado.",
+    "uninstallTitle": "¿Desinstalar el modelo de sonido?",
+    "uninstallBody": "El sonido de las próximas visitas ya no se escuchará. Lo que ya se oyó se conserva."
   }
 }

@@ -25,6 +25,8 @@ actually enjoy. Self-hosted, private, one Docker container.
 - 🐦 **Species identification, locally.** A [Birder](https://github.com/birder-project/birder) model, trained on 707
   European species or on 1,486 species from every continent, runs on your server, names each bird on its own crop, and
   only considers the species actually seen around your feeder.
+- 🎙️ **Birds heard, too.** With a microphone on the camera, an optional [BirdNET+](https://github.com/birdnet-team/birdnet-V3.0-dev)
+  model listens to each visit and shows which birds sang, and when, under its spectrogram.
 - 🎬 **Visits, not raw detections.** A visit is a moment of activity at the feeder: every bird of every species that
   came until it went quiet again, with their photos, one video, the headcount of each species, the weather and the
   time relative to sunrise or sunset.
@@ -175,6 +177,10 @@ models know the 1,486 bird species of [iNaturalist 2021](https://github.com/visi
 most observed ones of every continent: almost every bird seen in North America, most of those of Australia, Asia,
 Africa and South America, less complete in the tropics.
 
+When Frigate records a camera's sound, **Settings → Identification** also offers the
+[BirdNET+ V3.0](https://zenodo.org/records/24362980) sound model (174 MB, Apache 2.0), which recognizes the birds heard
+during each visit. It is optional, and does not change the species identified from the image.
+
 Frigate only detects that there is a bird; the species is always decided by Oizo, for each bird on a crop of its own:
 two species side by side at the feeder get two names. When a site has a position, only the species observed nearby
 (according to [GBIF](https://www.gbif.org)) are considered, which avoids exotic guesses.
@@ -266,6 +272,9 @@ stream (`docker compose up -d --build`).
 - Identification: [Birder](https://github.com/birder-project/birder) models (Apache 2.0), converted to ONNX by this
   repository (the "Model" workflow, `models-birds-*` and `models-world-*` releases); the world ones are trained on
   [iNaturalist 2021](https://github.com/visipedia/inat_comp/tree/master/2021).
+- Birds heard: [BirdNET+ V3.0](https://github.com/birdnet-team/birdnet-V3.0-dev) (Apache 2.0) by the K. Lisa Yang
+  Center for Conservation Bioacoustics (Cornell Lab of Ornithology) and Chemnitz University of Technology, downloaded
+  from [Zenodo](https://zenodo.org/records/24362980).
 - Species names: [IOC World Bird List](https://worldbirdnames.org) 15.2 (CC BY 3.0).
 - Species traits: [AVONET](https://doi.org/10.6084/m9.figshare.16586228) (CC BY 4.0).
 - Species observed near you: [GBIF](https://www.gbif.org).

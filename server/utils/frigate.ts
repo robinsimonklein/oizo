@@ -196,6 +196,41 @@ export const fetchCameraFps = async (frigateUrl: string): Promise<Map<string, nu
   return new Map(Object.entries(stats.cameras).map(([name, camera]) => [name, camera.camera_fps]));
 };
 
+// `GET /api/config`, reduced to what each camera's recordings are written with.
+const recordArgsSchema = z.object({
+  cameras: z.record(
+    z.string(),
+    z
+      .object({
+        ffmpeg: z
+          .object({ output_args: z.object({ record: z.union([z.string(), z.array(z.string())]).nullish() }).loose() })
+          .loose(),
+      })
+      .loose(),
+  ),
+});
+
+/**
+ * Whether Frigate records a camera's sound, from the arguments of its recordings: one of its presets that keep the
+ * sound (`preset-record-generic-audio-copy`, `-audio-aac`, …) or arguments of its own that encode it (`-c:a` without
+ * `-an`). Frigate's default arguments leave the sound out.
+ */
+export const recordsSound = (args: string | string[] | null | undefined) => {
+  const words = (Array.isArray(args) ? args.join(' ') : (args ?? '')).split(/\s+/);
+  if (words.some(word => /^preset-record-.*audio/.test(word))) return true;
+  return words.includes('-c:a') && !words.includes('-an');
+};
+
+/** The cameras whose sound Frigate records. Throws if Frigate does not answer. */
+export const fetchCamerasWithSound = async (frigateUrl: string) => {
+  const response = await fetch(frigateEndpoint(frigateUrl, 'api/config'), { signal: AbortSignal.timeout(10_000) });
+  if (!response.ok) throw new Error(`Frigate answered ${response.status}`);
+  const config = recordArgsSchema.parse(await response.json());
+  return Object.entries(config.cameras).flatMap(([name, camera]) =>
+    recordsSound(camera.ffmpeg.output_args.record) ? [name] : [],
+  );
+};
+
 const frigateConfigSchema = z.object({
   cameras: z.record(z.string(), z.object({ enabled: z.boolean().nullish() }).loose()),
 });

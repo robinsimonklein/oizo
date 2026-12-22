@@ -12,6 +12,11 @@
           <ModelSetup manual />
         </section>
 
+        <section class="space-y-2">
+          <h2 class="text-highlighted text-sm font-medium">{{ t('settings.identification.sound') }}</h2>
+          <SoundModelSetup />
+        </section>
+
         <UForm :state="state" class="space-y-6" @submit="submit">
           <UFormField
             :label="t('settings.identification.minScore', { value: formatPercent(state.minSpeciesScore) })"

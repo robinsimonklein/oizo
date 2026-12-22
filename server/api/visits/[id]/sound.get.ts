@@ -1,8 +1,12 @@
 import { defineHandler, HTTPError } from 'nitro/h3';
 import type { VisitSound } from '../../../../shared/utils/sound';
-import { visitSound } from '../../../utils/spectrogram';
+import { heardSpecies } from '../../../utils/sound-analysis';
+import { visitSpectrogramRef } from '../../../utils/spectrogram';
 
-/** What is known of a visit's sound: its spectrogram, drawn the first time it is asked (see `visitSpectrogram`). */
+/**
+ * What is known of a visit's sound: its spectrogram, drawn the first time it is asked (see `visitSpectrogram`), and
+ * the species the sound model heard.
+ */
 export default defineHandler(async (event): Promise<VisitSound> => {
   await requireSession(event);
 
@@ -13,5 +17,9 @@ export default defineHandler(async (event): Promise<VisitSound> => {
   if (!visit) throw new HTTPError({ status: 404 });
 
   event.res.headers.set('cache-control', 'no-store');
-  return visitSound(visit, `/api/visits/${visit.id}`);
+  return {
+    spectrogram: await visitSpectrogramRef(visit, `/api/visits/${visit.id}`),
+    listened: visit.soundModel !== null,
+    heard: heardSpecies(visit, requestLocale(event)),
+  };
 });

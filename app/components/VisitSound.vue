@@ -7,6 +7,9 @@
     <header class="flex items-center gap-2 text-sm">
       <UIcon name="i-ph-waveform" class="text-muted size-4" />
       <h3 class="text-highlighted font-medium">{{ t('sound.title') }}</h3>
+      <span v-if="!open && heard.length" class="text-muted truncate text-xs">
+        {{ t('sound.heardList', { species: heard.map(item => item.name).join(', ') }) }}
+      </span>
       <UButton
         class="ms-auto"
         :label="t(open ? 'sound.hide' : 'sound.show')"
@@ -42,6 +45,26 @@
         :style="{ left: `${Math.min(100, (current / duration) * 100)}%` }"
       />
     </div>
+    <!-- The species heard, each on its line, under the same time as the spectrogram: a press goes to the moment. -->
+    <ul v-if="open && heard.length" class="mt-2 space-y-1.5" :aria-label="t('sound.heard')">
+      <li v-for="item in heard" :key="item.speciesId" class="text-xs">
+        <span class="text-highlighted" :title="item.scientificName">{{ item.name }}</span>
+        <span class="bg-default relative mt-0.5 block h-1.5 rounded-full">
+          <button
+            v-for="moment in item.moments"
+            :key="moment.start"
+            type="button"
+            class="bg-primary/70 hover:bg-primary absolute inset-y-0 min-w-1.5 rounded-full"
+            :style="{
+              left: `${(moment.start / duration) * 100}%`,
+              width: `${((Math.min(moment.end, duration) - moment.start) / duration) * 100}%`,
+            }"
+            :aria-label="t('sound.goTo', { species: item.name, time: clock(moment.start) })"
+            @click="emit('scrub', moment.start - (props.playback?.lead ?? 0))"
+          />
+        </span>
+      </li>
+    </ul>
   </section>
 </template>
 
@@ -67,8 +90,21 @@ const { data } = useFetch<VisitSound>(() => `${props.base}/sound`, {
   watch: [() => props.version],
 });
 const spectrogram = computed(() => data.value?.spectrogram ?? null);
-// Folded or not, the choice is kept.
-const open = useCookie<boolean>('oizo-sound-open', { default: () => true, maxAge: 365 * 24 * 3600 });
+const heard = computed(() => data.value?.heard ?? []);
+// Open when a bird was heard, folded otherwise; open as long as the sound model has not listened (or is not
+// installed), since nothing then says there was nothing to hear. Unfolded or folded by hand, until the next visit.
+const toggled = ref<boolean>();
+watch(
+  () => props.base,
+  () => (toggled.value = undefined),
+);
+const open = computed({
+  get: () => toggled.value ?? (data.value?.listened ? heard.value.length > 0 : true),
+  set: value => (toggled.value = value),
+});
+// A moment of the video, as the player writes it (0:07).
+const clock = (seconds: number) =>
+  `${Math.floor(seconds / 60)}:${String(Math.floor(Math.max(0, seconds) % 60)).padStart(2, '0')}`;
 
 // Along the video as the player knows it once loaded, along the length found when drawing it before.
 const duration = computed(() => props.playback?.duration || spectrogram.value?.duration || 1);

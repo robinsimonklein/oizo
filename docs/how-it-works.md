@@ -713,8 +713,10 @@ their sound. The player starts muted, as browsers want, and its speaker button t
 starts with its sound when it is pressed to play. The video saved from a visit keeps its sound as it is.
 
 **Spectrogram**: under the video of a finished visit whose video has sound, its spectrogram (`VisitSound`), laid out
-along the same time as the player's bar: a press or a drag moves the video there, a line follows it. It is folded or
-unfolded by a press, and the choice is kept (cookie `oizo-sound-open`). Nothing is shown for a video without sound
+along the same time as the player's bar: a press or a drag moves the video there, a line follows it. It is open when a
+bird was heard (see "Birds heard" below) and folded otherwise, folded then showing the names heard; while the sound
+model has not listened to the visit (or is not installed), it is open. A press folds or unfolds it, until the next
+visit. Nothing is shown for a video without sound
 (an old visit, a camera without a microphone). The page asks `GET /api/visits/:id/sound` (or its shared link's
 `/api/public/:token/visits/:id/sound`), and the server draws it the first time (`server/utils/spectrogram.ts`): `ffmpeg`
 takes the sound out of the copied video (or out of Frigate's cut while it is not copied), brought to 24 kHz mono; a
@@ -725,6 +727,38 @@ hundred KB or so for a minute) with what places it in the video (where the sound
 (`spectrograms/<visit>/`), and goes with the video. The page draws it in the interface's color, from 500 Hz to 11 kHz,
 more opaque where louder: colors and contrast change without computing anything again. `SPECTROGRAM_VERSION` is bumped
 when the grid is computed differently; it is then drawn again from each kept video. Without `ffmpeg`, no spectrogram.
+
+**Birds heard**: with the sound model installed (Settings > Identification and visits, or the last step of the
+welcome wizard, offered when Frigate records the sound of a camera), the application listens to each finished visit's
+sound and keeps which species were heard, and when (`server/utils/sound-analysis.ts`, task `sound` every minute). The
+model is [BirdNET+ V3.0](https://github.com/birdnet-team/birdnet-V3.0-dev) (K. Lisa Yang Center for Conservation
+Bioacoustics, Cornell Lab of Ornithology, and Chemnitz University of Technology), whose weights are under the Apache 2.0
+license: its FP16 ONNX export (174 MB) is downloaded from [Zenodo](https://zenodo.org/records/24362980) as the
+identification models are (`models.json`, `sound` entry: address, SHA-256, version; checked by scoring a moment of
+silence), into the cache folder as `sound-birdnet.onnx`. It runs with the same engine as the identification (ONNX
+Runtime), loaded for each visit then let go, since it takes some 700 MB, on half the machine's cores.
+
+- **What is listened to**: the visit's video, its copy or Frigate's cut as for the spectrogram, once the visit has
+  ended for 2 minutes; when videos are copied, a visit waits for its copy (unless the copy gave up), so as not to ask
+  Frigate twice. A visit is listened to again when its interval changes (merged, split) or the model is updated
+  (`visit.sound_started_at`, `sound_ended_at`, `sound_model`). The latest visits come first, then the older ones,
+  those of before the model was installed included. A run stops starting new visits after 50 seconds. A video without
+  sound, or that Frigate no longer has, counts as listened to, with nothing heard.
+- **How**: `ffmpeg` brings the sound to 32 kHz mono, the model's rate; it is cut into windows of 3 seconds, one every
+  1.5 seconds (the length BirdNET's own scripts use, and the overlap its authors suggest), scored 16 at a time. Each of
+  the model's outputs is a species of the reference or nothing (`server/database/classes/sound.json`, made by
+  `node scripts/sound/match.mjs <labels.csv>` from the model's label file: by scientific name, then by English name
+  for the few the two lists file under other genera; 1,769 of the 1,788 species). The scores are independent per
+  species, several birds can be heard at once, and are not probabilities.
+- **What is kept** (`visit_sound`): per window, the species scoring 0.1 or more, with the window's times in seconds of
+  the video. The full model scores at most 0.04 on silence: faint songs are kept, for the identification to weigh
+  later, and noise is not.
+- **What is shown**: under the spectrogram, one line per species heard among those the site's identification may
+  suggest (the sound says nothing of a species the image cannot name), best first, with the moments it was heard along
+  the same time; a press goes there. A species counts as heard from 0.25, the threshold BirdNET's authors suggest to
+  start with, until one measured on each installation replaces it.
+- **What it does not do yet**: the species heard do not change the identification. They are kept to measure, on the
+  birds reviewed by hand, whether and how much they would help tell apart the species the image hesitates between.
 
 **Optimized images**: Nuxt Image (`oizo` provider, `app/providers/oizo.ts`) requests
 `/api/detections/:id/snapshot.jpg?w=640&f=webp`, and the endpoint resizes with IPX/sharp (`server/utils/image.ts`) from

@@ -370,8 +370,31 @@ export const visitTable = snakeCase.table(
     // The Frigate recordings the copied video joins end to end (in milliseconds), asked once as it is copied: its
     // page then knows where the gaps are without waiting for Frigate, even after Frigate has purged them.
     clipRecordings: text({ mode: 'json' }).$type<{ start: number; end: number }[]>(),
+    // The interval whose sound the sound model listened to (see `visit_sound`), and the model's version: listened to
+    // again when the visit changes interval (merged, split) or the model is updated.
+    soundStartedAt: integer({ mode: 'timestamp_ms' }),
+    soundEndedAt: integer({ mode: 'timestamp_ms' }),
+    soundModel: text(),
   },
   t => [index('visit_site_id_started_at_idx').on(t.siteId, t.startedAt)],
+);
+
+// What the sound model heard during a visit: one row per species and window of its video where it scored high enough
+// to be kept (see `sound-analysis.ts`). The times are seconds of the video, as the player and the spectrogram's.
+export const visitSoundTable = snakeCase.table(
+  'visit_sound',
+  {
+    visitId: integer()
+      .notNull()
+      .references(() => visitTable.id, { onDelete: 'cascade' }),
+    speciesId: integer()
+      .notNull()
+      .references(() => speciesTable.id),
+    start: real().notNull(),
+    end: real().notNull(),
+    score: real().notNull(),
+  },
+  t => [index('visit_sound_visit_id_idx').on(t.visitId)],
 );
 
 // The species seen during a visit, computed from its detections (see `presencesOf`): one row per species.
