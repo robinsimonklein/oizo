@@ -287,6 +287,8 @@ const dayBars = computed((): StackedBar[] => {
     ].join(' · '),
     parts: partsOf(day),
     note: count <= 14 && day.visits ? formatNumber(day.visits) : undefined,
+    // To the visits list, at that day.
+    to: day.visits ? { path: '/visits', query: { day: dayKey(day.date) } } : undefined,
   }));
 });
 // The busiest day, and how many species a day (the days with visits only: without any, the camera may have been off).

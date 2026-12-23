@@ -18,10 +18,12 @@
           :title="bar.title"
         >
           <span class="sr-only">{{ bar.title }}</span>
+          <!-- Over the whole bar, up to the top of the chart: a short bar is as easy to press as a tall one. -->
+          <NuxtLink v-if="bar.to" :to="bar.to" class="peer absolute inset-0 z-10 rounded-sm" :aria-label="bar.title" />
           <div
             v-for="(part, index) in bar.parts"
             :key="part.key"
-            class="w-full shrink-0"
+            class="w-full shrink-0 peer-hover:brightness-95"
             :class="{ 'rounded-t-sm': index === bar.parts.length - 1, 'mx-auto max-w-12': centered }"
             :style="{ height: `${(100 * part.value) / max}%`, background: part.color }"
           />
@@ -56,6 +58,8 @@
 </template>
 
 <script lang="ts">
+import type { RouteLocationRaw } from 'vue-router';
+
 // Bars stacked by color, side by side: the hours of a day, the days of a period, a few kinds of weather. A bar's label
 // shows under it when it has one; leave it empty to skip some where they would not fit.
 export type StackedBar = {
@@ -70,6 +74,8 @@ export type StackedBar = {
   parts: { key: string | number; value: number; color: string }[];
   /** A short value written above the bar. */
   note?: string;
+  /** Where pressing the bar leads: the visits of its day. */
+  to?: RouteLocationRaw;
 };
 </script>
 
