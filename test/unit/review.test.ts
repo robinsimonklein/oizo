@@ -202,6 +202,12 @@ describe('the “to review” queue', () => {
     expect((await findVisits({ toReview: true, limit: 1 }, 'fr')).map(visit => visit.species[0]!.name)).toEqual([
       'Pie bavarde',
     ]);
+
+    // The older ones of a list: those that began before a moment, the most recent first.
+    const all = await findVisits(undefined, 'fr');
+    const older = await findVisits({ before: new Date(all[0]!.startedAt) }, 'fr');
+    expect(older.map(visit => visit.id)).toEqual(all.slice(1).map(visit => visit.id));
+    expect(await findVisits({ before: new Date(all.at(-1)!.startedAt) }, 'fr')).toEqual([]);
   });
 
   it('adds the birds left without species once identification is over', async () => {
