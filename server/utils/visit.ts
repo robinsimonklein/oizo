@@ -2,6 +2,7 @@ import { DEFAULT_LOCALE, type Locale } from '../../shared/utils/locale';
 import {
   awaitsIdentification,
   maxSimultaneous,
+  MOST_VISITS,
   type Recording,
   VIDEO_PADDING,
   type Visit,
@@ -179,23 +180,25 @@ export const visitRecordings = async (visit: {
 
 export type VisitFilter = {
   since?: Date;
+  /** Those that began before that moment: the page after the visits already listed, or a day to go back to. */
+  before?: Date;
   speciesId?: number;
   siteId?: number;
   toReview?: boolean;
   favorite?: boolean;
-  /** At most this many, below the default limit. */
+  /** At most this many, up to `MOST_VISITS`. */
   limit?: number;
 };
 
-/** The visits, from most recent to oldest. Without a period, the last 100. */
+/** The visits, from most recent to oldest. Without a period or a limit, the last 100. */
 export const findVisits = async (
-  { since, speciesId, siteId, toReview, favorite, limit }: VisitFilter = {},
+  { since, before, speciesId, siteId, toReview, favorite, limit }: VisitFilter = {},
   locale: Locale = DEFAULT_LOCALE,
 ) => {
   const where = {
     ...(toReview && { endedAt: { isNotNull: true as const } }),
     ...(favorite && { favoriteAt: { isNotNull: true as const } }),
-    ...(since && { startedAt: { gte: since } }),
+    ...((since || before) && { startedAt: { ...(since && { gte: since }), ...(before && { lt: before }) } }),
     ...(speciesId && { species: { speciesId } }),
     ...(siteId && { siteId }),
   };
@@ -205,7 +208,7 @@ export const findVisits = async (
     ...(Object.keys(where).length && { where }),
     orderBy: { startedAt: 'desc' },
     // Those to review are sorted out after the query: the limit is applied to what remains.
-    limit: Math.min(toReview ? Infinity : (limit ?? Infinity), since || toReview || favorite ? 1000 : 100),
+    limit: toReview ? MOST_VISITS : Math.min(limit ?? (since || favorite ? MOST_VISITS : 100), MOST_VISITS),
     with: visitWith,
   });
 

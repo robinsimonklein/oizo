@@ -117,6 +117,13 @@ export const visitSpeciesLabel = (
   return list(species.map(({ name, birds }) => `${name ?? t('visit.unknownSpecies')}${birds > 1 ? ` ×${birds}` : ''}`));
 };
 
+/** The most visits one answer holds; a list asks for the older ones with `before`, or goes back to a day. */
+export const MOST_VISITS = 1000;
+
+/** A day of the calendar where the date is read (the browser's), as `2026-12-08`: the `day` of the visits list. */
+export const dayKey = (date: Date) =>
+  [date.getFullYear(), date.getMonth() + 1, date.getDate()].map(part => String(part).padStart(2, '0')).join('-');
+
 export type Recording = { start: number; end: number };
 
 /** Margin of the video before and after the visit, in seconds. */

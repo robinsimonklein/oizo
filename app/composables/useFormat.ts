@@ -11,6 +11,7 @@ export const useFormat = () => {
   return {
     /** The language's `Intl` tag, for `NuxtTime`. */
     intlLocale: computed(() => INTL_LOCALES[locale.value]),
+    formatDate: (date: string | Date, options?: { weekday?: boolean }) => formatDate(locale.value, date, options),
     formatShortDay: (date: string | Date) => formatShortDay(locale.value, date),
     formatDayRange: (from: string | Date, to: string | Date) => formatDayRange(locale.value, from, to),
     formatMonth: (date: string | Date) => formatMonth(locale.value, date),

@@ -7,17 +7,45 @@
       </template>
 
       <template #body>
-        <UTabs v-model="filter" :items="filters" :content="false" size="sm" class="shrink-0" />
-        <UButton
-          v-if="speciesId"
-          :label="t('visits.speciesFilter', { species: speciesName ?? '…' })"
-          trailing-icon="i-ph-x"
-          to="/visits"
-          color="neutral"
-          variant="subtle"
-          size="sm"
-          class="self-start"
-        />
+        <div class="flex shrink-0 items-center gap-2">
+          <UTabs v-model="filter" :items="filters" :content="false" size="sm" class="min-w-0 grow" />
+          <!-- Back to a day of the notebook: the list then starts at its last visit. -->
+          <UPopover v-model:open="dayOpen" :content="{ align: 'end' }">
+            <UButton
+              icon="i-ph-calendar-blank"
+              color="neutral"
+              :variant="until ? 'subtle' : 'ghost'"
+              :aria-label="t('visits.goToDay')"
+            />
+            <template #content>
+              <label class="flex flex-col gap-1.5 p-3 text-sm font-medium">
+                {{ t('visits.goToDay') }}
+                <UInput type="date" :model-value="until ?? ''" :max="today" data-day @update:model-value="goToDay" />
+              </label>
+            </template>
+          </UPopover>
+        </div>
+        <div v-if="speciesId || until" class="flex flex-wrap gap-2">
+          <UButton
+            v-if="speciesId"
+            :label="t('visits.speciesFilter', { species: speciesName ?? '…' })"
+            trailing-icon="i-ph-x"
+            :to="{ path: '/visits', query: without('species') }"
+            color="neutral"
+            variant="subtle"
+            size="sm"
+          />
+          <UButton
+            v-if="until"
+            :label="t('visits.until', { day: formatDate(dayDate!, { weekday: false }) })"
+            trailing-icon="i-ph-x"
+            :to="{ path: '/visits', query: without('day') }"
+            color="neutral"
+            variant="subtle"
+            size="sm"
+            data-until
+          />
+        </div>
         <UButton
           v-if="filter === 'review' && visits.length"
           :label="t('visits.reviewOneByOne')"
@@ -30,7 +58,11 @@
 
         <LoadingSkeleton v-else-if="!loaded" kind="rows" :count="8" />
 
-        <UEmpty v-else-if="!days.length" icon="i-ph-list-bullets" :description="t('visits.none')" />
+        <UEmpty
+          v-else-if="!days.length"
+          icon="i-ph-list-bullets"
+          :description="t(until ? 'visits.noneUntil' : 'visits.none')"
+        />
 
         <div v-else class="space-y-6">
           <section v-for="day in days" :key="day.key" class="space-y-1">
@@ -56,6 +88,18 @@
               </template>
             </ul>
           </section>
+          <!-- The notebook goes on: the older visits come when the end of the list is reached, or asked for. -->
+          <UButton
+            v-if="more"
+            ref="older"
+            :label="t('visits.older')"
+            :loading="status === 'pending'"
+            color="neutral"
+            variant="subtle"
+            block
+            data-older
+            @click="showOlder"
+          />
         </div>
       </template>
     </UDashboardPanel>
@@ -65,10 +109,12 @@
 </template>
 
 <script setup lang="ts">
+import type { ComponentPublicInstance } from 'vue';
+
 // A main tab: kept aside when another is shown, and found again as it was left (see `useRefresh`).
 definePageMeta({ keepalive: true });
 const t = useTranslate();
-const { formatGap } = useFormat();
+const { formatDate, formatGap } = useFormat();
 const route = useRoute();
 const inDetail = computed(() => route.path.replace(/\/$/, '') !== '/visits');
 
@@ -77,6 +123,39 @@ const filter = ref(
 );
 // Loaded in the browser: hours follow its time zone, not the server's.
 const speciesId = computed(() => Number(route.query.species) || undefined);
+
+// A day to go back to (`?day=2026-12-08`, which a day of the statistics leads to): the list starts at its last visit.
+// The day is the browser's, as everywhere in the list.
+const until = computed(() => {
+  const value = route.query.day;
+  return typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value) ? value : undefined;
+});
+const dayDate = computed(() => {
+  if (!until.value) return undefined;
+  const [year, month, date] = until.value.split('-').map(Number) as [number, number, number];
+  return new Date(year, month - 1, date);
+});
+const before = computed(() => {
+  if (!dayDate.value) return undefined;
+  const next = new Date(dayDate.value);
+  next.setDate(next.getDate() + 1);
+  return next.toISOString();
+});
+const today = computed(() => dayKey(new Date()));
+const dayOpen = ref(false);
+/** The route's parameters without one of them: what closing a filter leads to. */
+const without = (key: string) => Object.fromEntries(Object.entries(route.query).filter(([name]) => name !== key));
+const goToDay = (value: string | number | null | undefined) => {
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return;
+  dayOpen.value = false;
+  // Today is where the list starts anyway.
+  navigateTo({ path: '/visits', query: value >= today.value ? without('day') : { ...without('day'), day: value } });
+};
+
+// The list grows by pages as it is scrolled; anything that changes what it lists starts it again.
+const PAGE = 100;
+const size = ref(PAGE);
+const site = useSiteQuery();
 const {
   data: visits,
   error,
@@ -86,7 +165,9 @@ const {
   key: 'visits',
   query: {
     species: speciesId,
-    site: useSiteQuery(),
+    site,
+    before,
+    limit: size,
     review: computed(() => (filter.value === 'review' ? '1' : undefined)),
     favorite: computed(() => (filter.value === 'starred' ? '1' : undefined)),
   },
@@ -96,6 +177,18 @@ const {
 
 useVisitEvents(() => refresh());
 const loaded = useLoaded(status);
+
+watch([filter, speciesId, until, site], () => (size.value = PAGE));
+// A full answer may have older visits behind it.
+const more = computed(() => visits.value.length >= size.value && size.value < MOST_VISITS);
+const showOlder = () => {
+  if (status.value !== 'pending' && more.value) size.value = Math.min(size.value + PAGE, MOST_VISITS);
+};
+const older = useTemplateRef<ComponentPublicInstance>('older');
+useIntersectionObserver(
+  () => older.value?.$el as HTMLElement | undefined,
+  ([entry]) => entry?.isIntersecting && showOlder(),
+);
 
 // The filtered species' name, read from a visit of the list: each one has it among its species.
 const speciesName = computed(
