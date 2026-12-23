@@ -72,6 +72,7 @@
               <template v-if="summary?.visits && stats">
                 <div>
                   <DayHours :hours="hours" :window="days.window" :colors="colors" :now="now" />
+                  <ChartLegend :species="species" :colors="colors" class="mt-2" />
                   <p v-if="summary.peak" class="text-muted mt-2 text-sm">
                     {{
                       t('today.peak', {
@@ -161,13 +162,6 @@ const { data: stats, refresh: refreshStats } = useFetch<StatsData>('/api/stats',
   query: { since, site },
   server: false,
 });
-const from = computed(() => days.value.window.from.toISOString());
-const { data: dayVisits, refresh: refreshDay } = useFetch<Visit[]>('/api/visits', {
-  key: 'today-visits',
-  query: { since: from, site },
-  server: false,
-  default: () => [],
-});
 const {
   data: visits,
   error,
@@ -216,9 +210,6 @@ const colors = computed(() =>
 const figures = computed(() => {
   if (!summary.value) return [];
   const { visits: count, previousVisits } = summary.value;
-  const toReview = dayVisits.value.filter(
-    visit => visit.toReview && Date.parse(visit.startedAt) < days.value.window.to.getTime(),
-  ).length;
   const note =
     previousVisits === null
       ? undefined
@@ -230,7 +221,6 @@ const figures = computed(() => {
   return [
     { label: t('nav.visits'), value: count, note },
     { label: t('nav.species'), value: summary.value.species },
-    ...(toReview ? [{ label: t('visits.toReview'), value: toReview, to: '/visits/review' }] : []),
   ];
 });
 
@@ -265,7 +255,6 @@ useRefresh(() => (now.value = new Date()), 30_000);
 useVisitEvents(() => {
   now.value = new Date();
   refreshStats();
-  refreshDay();
   refreshLatest();
 });
 useRefresh(refreshWeather, 5 * 60_000);

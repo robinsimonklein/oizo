@@ -55,6 +55,7 @@
               <section class="space-y-3" :class="{ 'detail:col-span-2': !weather }">
                 <h3 class="text-highlighted text-sm font-medium">{{ t('stats.visitsPerDay') }}</h3>
                 <StackedBars :bars="dayBars" :caption="t('stats.visitsPerDayAria')" centered />
+                <ChartLegend :species="ranking" :colors="colors" />
                 <p v-if="daysSummary" class="text-muted text-sm">{{ daysSummary }}</p>
               </section>
 
@@ -123,6 +124,7 @@
               <section class="space-y-3">
                 <h3 class="text-highlighted text-sm font-medium">{{ t('stats.arrivalHours') }}</h3>
                 <StackedBars :bars="hourBars" :caption="t('stats.arrivalHoursAria')" :bands="night" />
+                <ChartLegend :species="ranking" :colors="colors" />
                 <div class="text-muted space-y-0.5 text-sm">
                   <p v-if="peak">{{ peak }}</p>
                   <p v-if="firstBird">{{ firstBird }}</p>
