@@ -4,6 +4,11 @@ Details of how Oizo works. For installation, see the [README](../README.md).
 
 ## Settings
 
+Settings lists its sections in three groups for an administrator: what is set up once (sites and cameras, Frigate and
+MQTT, identification, integrations), what is done with the data and who sees it (export, shared links, users), and the
+machine (retention and storage, system, about); then the account's own (notifications, password, passkeys, language,
+appearance).
+
 Frigate, the MQTT broker, identification thresholds, the gap between two visits and retention are set in Settings
 (administrators) and saved in the database (`setting` table). Default values are in the code; as long as a setting has
 not been saved, it takes the matching environment variable if there is one (`OIZO_FRIGATE_URL`, `OIZO_MQTT_URL`,
@@ -73,8 +78,9 @@ visit frames its bird.
 
 A visit's page shows its video in the application's own player (play, speed down to a quarter, sound, full screen; with
 the keyboard: space, the arrows for 5 s, `,` and `.` for one frame). Its controls lie over the bottom of the image and
-fade while the video plays untouched; under the progress bar, a thin line per species shows its birds in its color, from
-arrival to departure (hatched while the species is to review). Pointing at the bar names the birds there at that moment,
+fade while the video plays untouched; under the progress bar, a thin line per species shows its birds in its color (a
+usual species its own, see "Colors of the species"), from arrival to departure (hatched while the species is to
+review). Pointing at the bar names the birds there at that moment,
 each with its image, and the species on screen at the moment played are named in a corner. Under the video, always in
 view, the visit's species are listed one row each (`VisitTimeline`): its portrait, its name and scientific name, its
 headcount and score, then its birds along the video, each a bar, birds of the same species there together one under the
@@ -87,7 +93,9 @@ instead stays at the top of the page, as wide as it, and what passes under it fa
 play and full screen. The page heads the video with when and where the visit took place, and ends with the weather and the sun's
 course when it began, drawn as on the today page; arrows in its bar go to the visit above or below in the list, as it
 is filtered. The visits list goes day by day, each with its visits per hour, and says the hour or more without any bird
-between two visits.
+between two visits. It lists the latest 100 and goes on as its end is reached ("Older visits"), 100 at a time
+(`/api/visits?limit=…`, up to 1,000); the calendar button goes back to a day (`?day=2026-12-08`, the browser's day),
+from which the list starts (`before`), and which a day of the statistics leads to.
 On an iPhone, full screen is the system's own video player. Closing it, or coming back to the home screen app after a
 while, makes the page refresh its touch handling (`useNativeFullscreen`), since WebKit can otherwise leave a home screen
 app that no longer takes taps; the live view uses the same code.
@@ -265,6 +273,11 @@ for the others of its species: the species stays to review until each of its bir
 sure of one. "Correct this bird's species", on a bird selected in the timeline, corrects that bird alone; the pencil
 of a settled species changes all its birds, those set by hand too, or one of them when it has several.
 
+What waits is counted next to "Visits" in the navigation, in the side column as on the phone's tab bar
+(`/api/visits/review-count`, for the selected site, asked again as visits change), and a visit or a species to review
+is marked by a question mark, never by a dot: dots are the species' colors. The bar over a visit's page says when it
+began (the time alone on a phone, where the day is on the line below), the one over a species' page its name.
+
 The "To review" queue (`/visits/review`) runs through the species to review, each with its visit's video played from
 its first bird and the same question in one line under it, with the keyboard: Enter confirms, `1` to `3` pick another suggested
 species, `/` opens the palette, → skips, `x` removes ("Not a bird").
@@ -283,8 +296,8 @@ time of presence and peak headcount. The overall peak adds up the visits of a si
 
 The charts are drawn in plain HTML like the today one (`StackedBars`), without axes and with their values on hover, so
 that a finger scrolling the page on a phone goes through them. Visits per day and arrival hours are stacked by the main
-species of each visit (the one with the most birds): one color for each of the six most present species, the others in
-gray. Under the days, the busiest one and how many species a day (over the days with visits); under the hours, the
+species of each visit (the one with the most birds): six species have a color, the others are gray, and a legend
+under each chart names them. A bar of the days leads to the visits list at that day. Under the days, the busiest one and how many species a day (over the days with visits); under the hours, the
 busiest one and the usual time of the first bird relative to sunrise. The hours shown go from an hour before the first
 arrival (or sunrise) to an hour after the last one (or sunset), with the night tinted after the period's mean sunrise
 and sunset at the first placed site. By weather: visits per daylight hour depending on rain or snow, on temperature,
@@ -292,6 +305,14 @@ and on how far the day was from the seasonal normal (much colder, colder, normal
 5 °C), with the period's mean gap under it; a kind of weather with fewer than 5 hours behind it in gray. The species of the period are portraits, the most present
 first, with their color in the charts, their visits, time of presence and largest group, and the marks of the today
 page (new, uncommon or rare in the sector); the hours of the eight most present follow.
+
+**Colors of the species** (`speciesColors`, `assignColorSlots` in `shared/utils/stats.ts`). A usual species holds one
+of the six colors for good (`species.color`), so that it is the same in the day's chart, in the statistics and along a
+visit's video. Every 10 minutes (`species-colors` task), the free colors go to the most seen species that have none,
+once they have come 3 times (a bird named once by mistake takes none). A holder keeps its color whatever its rank, so
+colors do not move as the ranking does: with the six held, only a species seen twice as often as the least seen holder
+takes its place, and a species left without a visit gives its color back. On a screen, the holders present keep their
+color and the others take those left, the most present first; the species beyond six are gray.
 
 **Comparisons** (`comparisonWindow`, `compareSpecies` in `shared/utils/stats.ts`). The period is compared with the
 previous one (the 7 or 30 days before, the previous season or year) or with the same one a year earlier, always over the
@@ -319,11 +340,14 @@ visit page draws its sun the same way, at the moment the visit began. Without a 
 
 "The day" goes from dawn to dusk (civil twilight: it is light enough for birds a while before sunrise and after
 sunset), from midnight to midnight without a position; until dawn it is still the day before. All sites count together
-when none is selected, with the sun of the site whose camera is shown. Its title is what stands out: species seen for
-the first time, otherwise the largest group of one species, otherwise the most seen species. Under it, the visits
-compared with the day before over the same duration, the species and what is left to review. The chart has one bar
+when none is selected, with the sun of the site whose camera is shown. Its title is what stands out, and says
+which of the three it is: a first visit (or how many new species), otherwise the largest group of one species,
+otherwise the most seen species. Under it, the visits
+compared with the day before over the same duration, and the species (what is left to review is not a figure of the
+day: it is counted next to "Visits" in the navigation). The chart has one bar
 per clock hour, stacked by the main species of each visit (the one with the most birds), with the twilight tinted and a
-line at the present time; the day's species are shown as portraits whose dot is their color in the chart.
+line at the present time, and its legend under it; the day's species are shown as portraits whose dot is their color
+in the chart.
 
 ## Seed reserve
 
