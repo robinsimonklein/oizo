@@ -102,7 +102,7 @@ describe('summary', () => {
     visit(site, '2026-12-20T13:00:00Z', 'Eurasian blue tit');
     visit(site, '2026-12-20T14:00:00Z');
     expect(told()).toEqual({
-      title: 'Rougegorge familier en tête',
+      title: 'Espèce la plus vue : Rougegorge familier',
       body: 'Aujourd’hui : 4 visites, 2 espèces. Le plus de passage entre 9:00 et 10:00.',
     });
     expect(eveningSummaryDraft(EVENING, PARIS)).toMatchObject({ key: 'evening_summary:2026-12-20', url: '/' });
@@ -112,7 +112,7 @@ describe('summary', () => {
     const site = place(48.85, 2.35);
     visit(site, '2026-12-20T08:10:00Z', 'European robin');
     expect(told()).toEqual({
-      title: 'Rougegorge familier, pour la première fois',
+      title: 'Première visite : Rougegorge familier',
       body: 'Aujourd’hui : 1 visite, 1 espèce.',
     });
   });

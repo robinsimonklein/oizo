@@ -77,8 +77,8 @@ describe('résumé', () => {
     expect(summary.previousVisits).toBe(2);
     expect(summary.peak).toEqual({ hour: 9, visits: 3 });
     expect(summary.highlight).toEqual({ kind: 'new', species: [{ id: 2, name: 'Pinson des arbres' }] });
-    expect(headline(summary)).toBe('Pinson des arbres, pour la première fois');
-    expect(headline(summary, 'en')).toBe('Pinson des arbres, for the first time');
+    expect(headline(summary)).toBe('Première visite : Pinson des arbres');
+    expect(headline(summary, 'en')).toBe('First visit: Pinson des arbres');
   });
 
   it('retient un groupe, sinon l’espèce la plus vue', () => {
@@ -150,11 +150,11 @@ describe('titre, heures et espèces', () => {
   it('titre sur un groupe, sinon sur l’espèce la plus vue', () => {
     const group = [visit('2026-12-09T09:00:00', 1, 3)];
     expect(headline(summarizeDay({ species: [mesange], visits: group, weather: [] }, days, now))).toBe(
-      'Mésange bleue, jusqu’à 3 à la fois',
+      'Plus grand groupe : Mésange bleue, 3 à la fois',
     );
     const alone = [visit('2026-12-09T09:00:00', 1)];
     expect(headline(summarizeDay({ species: [mesange], visits: alone, weather: [] }, days, now))).toBe(
-      'Mésange bleue en tête',
+      'Espèce la plus vue : Mésange bleue',
     );
   });
 
@@ -167,8 +167,8 @@ describe('titre, heures et espèces', () => {
           translator('fr'),
         ),
       );
-    expect(title('2026-12-03T00:00:00')).toBe('Pinson des arbres, pour la première fois');
-    expect(title('2026-12-09T09:30:00')).toBe('Mésange bleue, jusqu’à 2 à la fois');
+    expect(title('2026-12-03T00:00:00')).toBe('Première visite : Pinson des arbres');
+    expect(title('2026-12-09T09:30:00')).toBe('Plus grand groupe : Mésange bleue, 2 à la fois');
   });
 
   it('range les visites dans les heures de la journée, par espèce principale', () => {

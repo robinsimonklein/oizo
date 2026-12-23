@@ -127,10 +127,10 @@
     "visits": "{count} visit | {count} visits",
     "species": "{count} species | {count} species",
     "headline": {
-      "new": "{name}, for the first time",
+      "new": "First visit: {name}",
       "newSeveral": "{count} new species",
-      "group": "{name}, up to {birds} at once",
-      "top": "{name} in the lead"
+      "group": "Largest group: {name}, {birds} at once",
+      "top": "Most seen: {name}"
     }
   },
   "weather": {
@@ -1024,7 +1024,11 @@
       "review": "To review",
       "starred": "Favorites"
     },
-    "quiet": "{gap} without birds"
+    "quiet": "{gap} without birds",
+    "goToDay": "Go to a day",
+    "until": "Up to {day}",
+    "noneUntil": "No visits up to that day.",
+    "older": "Older visits"
   },
   "broker": {
     "lastDetection": "Last detection received at {time}.",
