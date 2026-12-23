@@ -212,8 +212,14 @@ useVisitEvents(() => {
 
 const visits = computed(() => data.value?.visits ?? []);
 const ranking = computed(() => (data.value ? topSpecies(data.value) : []));
-// The 6 most present species get their color, in the charts as on the portraits; the others are gray.
-const colors = computed(() => speciesColors(ranking.value.map(item => item.id)));
+// Six species get a color, in the charts as on the portraits: the usual ones their own, then the most present; the
+// others are gray.
+const colors = computed(() =>
+  speciesColors(
+    ranking.value.map(item => item.id),
+    colorSlots(data.value?.species ?? []),
+  ),
+);
 const partsOf = ({ parts }: StackedVisits) =>
   parts.map(part => ({
     key: part.id ?? 'other',

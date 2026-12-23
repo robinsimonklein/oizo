@@ -53,12 +53,16 @@ export const useVisitTracks = (visit: () => TimelineVisit, playback: () => Playb
       };
     };
 
-    const named = value.species.filter(group => group.id !== null);
+    // A usual species keeps its color from one visit to the next; the others take those left, in order.
+    const colors = speciesColors(
+      value.species.flatMap(group => group.id ?? []),
+      colorSlots(value.species),
+    );
     const result = value.species.map(group =>
       build(
         String(group.id ?? 'unknown'),
         group,
-        group.id === null ? OTHER_COLOR : (SPECIES_COLORS[named.indexOf(group)] ?? OTHER_COLOR),
+        (group.id !== null && colors.get(group.id)) || OTHER_COLOR,
         value.detections.filter(
           detection => detection.speciesId === group.id && (group.id !== null || !detection.identifying),
         ),

@@ -204,8 +204,14 @@ const { data: normal, refresh: refreshNormal } = useAsyncData(
 const summary = computed(() => (stats.value ? summarizeDay(stats.value, days.value, now.value) : null));
 const hours = computed(() => dayHours(stats.value?.visits ?? [], days.value.window, now.value));
 const species = computed(() => (stats.value ? daySpecies(stats.value, days.value.window, now.value) : []));
-// The day's most seen species take the colors of the charts, in the bars as in the portraits.
-const colors = computed(() => speciesColors(species.value.map(item => item.id)));
+// Six of the day's species are colored, in the bars as in the portraits: the usual ones their own color, then the
+// most seen.
+const colors = computed(() =>
+  speciesColors(
+    species.value.map(item => item.id),
+    colorSlots(stats.value?.species ?? []),
+  ),
+);
 
 const figures = computed(() => {
   if (!summary.value) return [];

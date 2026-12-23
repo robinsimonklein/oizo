@@ -23,6 +23,8 @@ export type VisitSpecies = {
   /** Its best image. */
   coverId: string | null;
   coverBox: Box | null;
+  /** The color it holds on every screen (a slot from 1, see `SPECIES_COLORS`), when it is a usual one. */
+  color?: number | null;
   /** How common the species is in the site's sector at the time of the visit (visit page only). */
   rarity?: VisitRarity | null;
 };

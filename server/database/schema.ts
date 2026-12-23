@@ -117,6 +117,8 @@ export const speciesTable = snakeCase.table('species', {
   // IOC names in the other languages (empty until the next startup seeds them).
   germanName: text().notNull().default(''),
   spanishName: text().notNull().default(''),
+  // The color a usual species holds in the charts and timelines, a slot from 1 (`assignColorSlots`); empty otherwise.
+  color: integer(),
 });
 
 // What Wikidata and Wikipedia say about a species, kept for a month. The article (link, extract, image) depends on the

@@ -67,6 +67,7 @@ export const toVisit = (visit: VisitRow, locale: Locale = DEFAULT_LOCALE): Visit
       toReview: over && !sure,
       coverId: cover?.id ?? null,
       coverBox: cover?.box ?? null,
+      color: row.species.color,
     };
   });
 

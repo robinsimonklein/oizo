@@ -50,6 +50,7 @@ export default defineHandler(async (event): Promise<StatsData> => {
   const species = new Map(
     rows.flatMap(visit => visit.species.map(({ species }) => [species.id, speciesName(species, locale)] as const)),
   );
+  const slots = colorSlots(rows.flatMap(visit => visit.species.map(({ species }) => species)));
   // The very first visit of each species, to spot those arriving for the first time.
   const firstSeen = new Map(
     db
@@ -120,6 +121,7 @@ export default defineHandler(async (event): Promise<StatsData> => {
       name,
       firstSeenAt: (firstSeen.get(id) ?? new Date()).toISOString(),
       coverId: pinned.get(id) ?? covers.get(id)?.id ?? null,
+      color: slots.get(id) ?? null,
     })),
     visits: rows.map(visit => ({
       siteId: visit.siteId,

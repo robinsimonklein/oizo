@@ -147,7 +147,8 @@ export default defineNuxtConfig({
       '*/5 * * * *': ['camera-view'],
       '*/15 * * * *': ['weather'],
       // Local weather stations (Netatmo updates its data every 10 minutes).
-      '*/10 * * * *': ['weather-stations'],
+      // And the color each usual species keeps on every screen.
+      '*/10 * * * *': ['weather-stations', 'species-colors'],
       // Automatic gap between two visits of each site.
       '7 * * * *': ['visit-gap'],
       '15 4 * * *': ['purge'],

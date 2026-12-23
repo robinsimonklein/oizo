@@ -14,6 +14,8 @@ import {
   periodSun,
   presence,
   speciesColors,
+  SPECIES_COLORS,
+  assignColorSlots,
   speciesPerHour,
   topSpecies,
   visitsPerDay,
@@ -251,6 +253,63 @@ describe('espèces', () => {
     const colors = speciesColors([5, 4, 3, 2, 1, 0, 9]);
     expect(new Set(colors.values()).size).toBe(6);
     expect(colors.has(9)).toBe(false);
+  });
+
+  it('laisse sa couleur à une espèce habituelle, où qu’elle soit classée', () => {
+    const slots = new Map([
+      [7, 2],
+      [3, 1],
+    ]);
+    const colors = speciesColors([5, 3, 7], slots);
+    expect(colors.get(3)).toBe(SPECIES_COLORS[0]);
+    expect(colors.get(7)).toBe(SPECIES_COLORS[1]);
+    // The others take the colors left, and the ranking's order is kept.
+    expect(colors.get(5)).toBe(SPECIES_COLORS[2]);
+    expect([...colors.keys()]).toEqual([5, 3, 7]);
+    // A holder keeps its color even after six others.
+    expect(speciesColors([10, 11, 12, 13, 14, 15, 7], slots).get(7)).toBe(SPECIES_COLORS[1]);
+    expect(speciesColors([10, 11, 12, 13, 14, 15, 7], slots).has(15)).toBe(false);
+  });
+
+  it('attribue les couleurs libres aux espèces les plus vues, et ne les déplace pas avec le classement', () => {
+    const first = assignColorSlots(
+      new Map([
+        [1, 40],
+        [2, 12],
+        [3, 2],
+      ]),
+      new Map(),
+    );
+    // Seen twice only: not a usual one yet.
+    expect([...first]).toEqual([
+      [1, 1],
+      [2, 2],
+    ]);
+    // The ranking changed: each keeps its color.
+    const later = assignColorSlots(
+      new Map([
+        [1, 40],
+        [2, 90],
+        [3, 30],
+      ]),
+      first,
+    );
+    expect(later.get(1)).toBe(1);
+    expect(later.get(2)).toBe(2);
+    expect(later.get(3)).toBe(3);
+  });
+
+  it('ne reprend une couleur qu’à une espèce sans visite, ou bien moins vue', () => {
+    const held = new Map([1, 2, 3, 4, 5, 6].map(id => [id, id]));
+    const visits = new Map([1, 2, 3, 4, 5, 6].map(id => [id, 10 * id]));
+    expect(assignColorSlots(new Map([...visits, [7, 15]]), held).has(7)).toBe(false);
+    const taken = assignColorSlots(new Map([...visits, [7, 20]]), held);
+    expect(taken.get(7)).toBe(1);
+    expect(taken.has(1)).toBe(false);
+    // Corrected away: its color is free again.
+    const freed = assignColorSlots(new Map([...visits, [4, 0], [7, 5]]), held);
+    expect(freed.has(4)).toBe(false);
+    expect(freed.get(7)).toBe(4);
   });
 
   it('retient l’effectif maximal, en tout et par espèce', () => {
