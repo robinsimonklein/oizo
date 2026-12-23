@@ -1,7 +1,7 @@
 <template>
   <UDashboardPanel id="species-detail" class="detail:w-[30rem] detail:flex-none">
     <template #header>
-      <AppNavbar :title="t('species.title')" back="/species" back-until="detail">
+      <AppNavbar :title="species?.name ?? t('species.title')" back="/species" back-until="detail">
         <UButton
           to="/species"
           icon="i-ph-x"

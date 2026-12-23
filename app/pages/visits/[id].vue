@@ -1,7 +1,14 @@
 <template>
   <UDashboardPanel id="visit-detail">
     <template #header>
-      <AppNavbar :title="t('visit.title')" back="/visits" back-until="detail">
+      <AppNavbar :title="when.time" back="/visits" back-until="detail">
+        <!-- When, as the page's title under it says who. On a phone the buttons leave room for the time only: the day
+             is on the line below. -->
+        <template #title>
+          <span class="truncate tabular-nums">
+            <span v-if="when.day" class="max-sm:hidden">{{ when.day }} · </span>{{ when.time }}
+          </span>
+        </template>
         <template v-if="visit">
           <!-- To the visit above or below in the list, as it is filtered. -->
           <UButton
@@ -155,14 +162,22 @@ import type { DropdownMenuItem } from '@nuxt/ui';
 const img = useImage();
 
 const t = useTranslate();
-const { formatDuration, lowercase } = useFormat();
+const { formatDuration, formatList, lowercase } = useFormat();
 const route = useRoute();
-
-useHead({ title: () => `${t('visit.title')} · Oizo` });
 
 const { data: visit, error, refresh } = useFetch<VisitDetail>(`/api/visits/${route.params.id}`, { server: false });
 // The detail view updates itself when the visit changes: a new bird, a bird that left, a species found.
 useVisitEvents(event => (!event || concernsVisit(event, Number(route.params.id))) && refresh());
+
+// The bar says when: "Visit" alone would say nothing the page does not.
+const { locale } = useI18n();
+const when = computed(() => {
+  if (!visit.value) return { day: null, time: t('visit.title') };
+  const at = visit.value.startedAt;
+  const day = describeDay(locale.value, at).relative ? formatDay(locale.value, at) : formatShortDay(locale.value, at);
+  return { day, time: formatTime(locale.value, at) };
+});
+useHead({ title: () => `${visit.value ? visitSpeciesLabel(t, formatList, visit.value) : t('visit.title')} · Oizo` });
 
 // The visits above and below this one in the list alongside, as it is filtered.
 const { data: listed } = useNuxtData<Visit[]>('visits');
