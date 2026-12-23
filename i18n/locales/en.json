@@ -6,7 +6,8 @@
     "stats": "Statistics",
     "system": "System",
     "settings": "Settings",
-    "main": "Main navigation"
+    "main": "Main navigation",
+    "toReview": "{count} visit to review | {count} visits to review"
   },
   "common": {
     "save": "Save",
@@ -629,7 +630,6 @@
   "settings": {
     "saved": "Settings saved",
     "rejected": "Settings rejected",
-    "application": "Application",
     "myAccount": "My account · {name}",
     "appearance": "Appearance",
     "chooseSection": "Choose a section.",
@@ -806,6 +806,11 @@
         "create": "Create a passkey",
         "later": "Not now"
       }
+    },
+    "groups": {
+      "setup": "Setup",
+      "data": "Data and access",
+      "server": "Server"
     }
   },
   "model": {
@@ -938,7 +943,9 @@
       "below": "On average, the days were {gap} colder than normal.",
       "above": "On average, the days were {gap} milder than normal.",
       "near": "On average, the days were close to normal."
-    }
+    },
+    "otherSpecies": "Other species",
+    "legend": "Colors of the species"
   },
   "system": {
     "loadFailed": "Could not load the devices.",

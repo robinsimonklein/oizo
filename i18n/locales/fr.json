@@ -6,7 +6,8 @@
     "stats": "Statistiques",
     "system": "Système",
     "settings": "Réglages",
-    "main": "Navigation principale"
+    "main": "Navigation principale",
+    "toReview": "{count} visite à vérifier | {count} visites à vérifier"
   },
   "common": {
     "save": "Enregistrer",
@@ -629,7 +630,6 @@
   "settings": {
     "saved": "Réglages enregistrés",
     "rejected": "Réglages refusés",
-    "application": "Application",
     "myAccount": "Mon compte · {name}",
     "appearance": "Apparence",
     "chooseSection": "Choisissez une section.",
@@ -806,6 +806,11 @@
         "create": "Créer une clé d’accès",
         "later": "Plus tard"
       }
+    },
+    "groups": {
+      "setup": "Configuration",
+      "data": "Données et accès",
+      "server": "Serveur"
     }
   },
   "model": {
@@ -938,7 +943,9 @@
       "below": "En moyenne, les jours ont été {gap} plus froids que la normale.",
       "above": "En moyenne, les jours ont été {gap} plus doux que la normale.",
       "near": "En moyenne, les jours ont été proches de la normale."
-    }
+    },
+    "otherSpecies": "Autres espèces",
+    "legend": "Couleurs des espèces"
   },
   "system": {
     "loadFailed": "Impossible de charger les appareils.",

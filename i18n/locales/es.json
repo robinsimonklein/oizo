@@ -6,7 +6,8 @@
     "stats": "Estadísticas",
     "system": "Sistema",
     "settings": "Ajustes",
-    "main": "Navegación principal"
+    "main": "Navegación principal",
+    "toReview": "{count} visita por revisar | {count} visitas por revisar"
   },
   "common": {
     "save": "Guardar",
@@ -629,7 +630,6 @@
   "settings": {
     "saved": "Ajustes guardados",
     "rejected": "Ajustes rechazados",
-    "application": "Aplicación",
     "myAccount": "Mi cuenta · {name}",
     "appearance": "Apariencia",
     "chooseSection": "Elige una sección.",
@@ -806,6 +806,11 @@
         "create": "Crear una llave de acceso",
         "later": "Ahora no"
       }
+    },
+    "groups": {
+      "setup": "Configuración",
+      "data": "Datos y acceso",
+      "server": "Servidor"
     }
   },
   "model": {
@@ -938,7 +943,9 @@
       "below": "De media, los días fueron {gap} más fríos de lo normal.",
       "above": "De media, los días fueron {gap} más templados de lo normal.",
       "near": "De media, los días estuvieron cerca de lo normal."
-    }
+    },
+    "otherSpecies": "Otras especies",
+    "legend": "Colores de las especies"
   },
   "system": {
     "loadFailed": "No se pudieron cargar los dispositivos.",

@@ -7,10 +7,13 @@
       </template>
 
       <template #body>
-        <section v-if="isAdmin" class="space-y-2">
-          <h2 class="text-muted px-2.5 text-xs font-medium">{{ t('settings.application') }}</h2>
-          <SettingsRows :items="sections" />
-        </section>
+        <!-- What is set up once, what is done with the data, and the machine: three short lists rather than a long one. -->
+        <template v-if="isAdmin">
+          <section v-for="group in groups" :key="group.key" class="space-y-2">
+            <h2 class="text-muted px-2.5 text-xs font-medium">{{ group.label }}</h2>
+            <SettingsRows :items="group.items" />
+          </section>
+        </template>
 
         <section class="space-y-2">
           <h2 class="text-muted px-2.5 text-xs font-medium">{{ t('settings.myAccount', { name: user?.name }) }}</h2>
@@ -64,17 +67,35 @@ const passkeys = usePasskeys();
 
 const inSection = computed(() => route.path.replace(/\/$/, '') !== '/settings');
 
-const sections = computed<SettingsRow[]>(() => [
-  { label: t('settings.sites.title'), icon: 'i-ph-map-pin', to: '/settings/sites' },
-  { label: t('settings.frigate.title'), icon: 'i-ph-plug', to: '/settings/frigate' },
-  { label: t('settings.identification.title'), icon: 'i-ph-binoculars', to: '/settings/identification' },
-  { label: t('settings.integrations.title'), icon: 'i-ph-puzzle-piece', to: '/settings/integrations' },
-  { label: t('settings.export.title'), icon: 'i-ph-export', to: '/settings/export' },
-  { label: t('settings.shares.title'), icon: 'i-ph-share-network', to: '/settings/shares' },
-  { label: t('settings.users.title'), icon: 'i-ph-users', to: '/settings/users' },
-  { label: t('settings.storage.title'), icon: 'i-ph-hard-drives', to: '/settings/storage' },
-  { label: t('nav.system'), icon: 'i-ph-pulse', to: '/settings/system' },
-  { label: t('settings.about.title'), icon: 'i-ph-info', to: '/settings/about' },
+const groups = computed<{ key: string; label: string; items: SettingsRow[] }[]>(() => [
+  {
+    key: 'setup',
+    label: t('settings.groups.setup'),
+    items: [
+      { label: t('settings.sites.title'), icon: 'i-ph-map-pin', to: '/settings/sites' },
+      { label: t('settings.frigate.title'), icon: 'i-ph-plug', to: '/settings/frigate' },
+      { label: t('settings.identification.title'), icon: 'i-ph-binoculars', to: '/settings/identification' },
+      { label: t('settings.integrations.title'), icon: 'i-ph-puzzle-piece', to: '/settings/integrations' },
+    ],
+  },
+  {
+    key: 'data',
+    label: t('settings.groups.data'),
+    items: [
+      { label: t('settings.export.title'), icon: 'i-ph-export', to: '/settings/export' },
+      { label: t('settings.shares.title'), icon: 'i-ph-share-network', to: '/settings/shares' },
+      { label: t('settings.users.title'), icon: 'i-ph-users', to: '/settings/users' },
+    ],
+  },
+  {
+    key: 'server',
+    label: t('settings.groups.server'),
+    items: [
+      { label: t('settings.storage.title'), icon: 'i-ph-hard-drives', to: '/settings/storage' },
+      { label: t('nav.system'), icon: 'i-ph-pulse', to: '/settings/system' },
+      { label: t('settings.about.title'), icon: 'i-ph-info', to: '/settings/about' },
+    ],
+  },
 ]);
 
 const account = computed<SettingsRow[]>(() => [

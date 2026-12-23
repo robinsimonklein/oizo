@@ -6,7 +6,8 @@
     "stats": "Statistik",
     "system": "System",
     "settings": "Einstellungen",
-    "main": "Hauptnavigation"
+    "main": "Hauptnavigation",
+    "toReview": "{count} Besuch zu prüfen | {count} Besuche zu prüfen"
   },
   "common": {
     "save": "Speichern",
@@ -629,7 +630,6 @@
   "settings": {
     "saved": "Einstellungen gespeichert",
     "rejected": "Einstellungen abgelehnt",
-    "application": "Anwendung",
     "myAccount": "Mein Konto · {name}",
     "appearance": "Darstellung",
     "chooseSection": "Wähle einen Bereich.",
@@ -806,6 +806,11 @@
         "create": "Passkey erstellen",
         "later": "Nicht jetzt"
       }
+    },
+    "groups": {
+      "setup": "Einrichtung",
+      "data": "Daten und Zugriff",
+      "server": "Server"
     }
   },
   "model": {
@@ -938,7 +943,9 @@
       "below": "Im Schnitt waren die Tage {gap} kälter als normal.",
       "above": "Im Schnitt waren die Tage {gap} milder als normal.",
       "near": "Im Schnitt lagen die Tage nahe am Normalwert."
-    }
+    },
+    "otherSpecies": "Andere Arten",
+    "legend": "Farben der Arten"
   },
   "system": {
     "loadFailed": "Die Geräte konnten nicht geladen werden.",
