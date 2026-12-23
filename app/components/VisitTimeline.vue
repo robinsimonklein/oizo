@@ -80,7 +80,7 @@
           v-else-if="row.group?.toReview"
           class="text-warning flex shrink-0 items-center gap-1.5 text-xs font-medium"
         >
-          <span class="bg-warning size-2 rounded-full" />
+          <UIcon name="i-ph-seal-question-fill" class="size-4 shrink-0" />
           {{ t('visits.toReview') }}
         </span>
         <template v-else-if="row.group?.id">

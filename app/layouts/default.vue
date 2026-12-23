@@ -36,11 +36,23 @@ const passwordOpen = usePasswordModal();
 onMounted(syncPushSubscription);
 
 const route = useRoute();
+const toReview = useReviewCount();
+const { formatNumber } = useFormat();
 const navItems = computed(() =>
-  navItemsFor(isAdmin.value).map(({ key, icon, activeIcon, to }) => ({
+  navItemsFor(isAdmin.value).map(({ key, icon, activeIcon, to, review }) => ({
     to,
     icon: isNavActive(to, route.path) ? activeIcon : icon,
     label: t(`nav.${key}`),
+    // What is left to review waits behind "Visits".
+    ...(review &&
+      toReview.value && {
+        badge: {
+          label: formatNumber(toReview.value),
+          color: 'warning' as const,
+          variant: 'subtle' as const,
+          'aria-label': t('nav.toReview', { count: toReview.value }),
+        },
+      }),
   })),
 );
 </script>
