@@ -27,7 +27,6 @@
         :poster="poster"
         :frame="visit.coverBox"
         :length="length"
-        sound
       />
     </VideoDock>
     <div v-else-if="poster" class="bg-muted border-default relative aspect-video overflow-hidden rounded-lg border">

@@ -184,6 +184,36 @@ describe('visit player', () => {
     expect(element.pause).toHaveBeenCalledTimes(1);
   });
 
+  it('starts with its sound, then keeps the sound as it was left', async () => {
+    const { player, video, play, element } = await mount();
+    const media = video.element as HTMLVideoElement;
+    expect(media.muted).toBe(true);
+
+    await player.find('button[aria-label]').trigger('click');
+    expect(element.play).toHaveBeenCalledTimes(1);
+    expect(media.muted).toBe(false);
+    await play();
+
+    // Muted while it plays, it stays so when started again.
+    media.muted = true;
+    await video.trigger('click');
+    await video.trigger('click');
+    expect(element.play).toHaveBeenCalledTimes(2);
+    expect(media.muted).toBe(true);
+  });
+
+  it('plays muted when the browser refuses the sound', async () => {
+    const { video, element } = await mount();
+    const media = video.element as HTMLVideoElement;
+    element.play.mockImplementationOnce(async () => {
+      throw new DOMException('Sound needs a press', 'NotAllowedError');
+    });
+
+    await video.trigger('click');
+    await vi.waitFor(() => expect(element.play).toHaveBeenCalledTimes(2));
+    expect(media.muted).toBe(true);
+  });
+
   it('shows the review line under the image, framed with it', async () => {
     const { player } = await mount({}, { review: () => 'the question' });
     expect(player.text()).toContain('the question');

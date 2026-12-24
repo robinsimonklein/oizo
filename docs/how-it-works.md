@@ -738,8 +738,10 @@ video at a time. The file made is kept a day in the cache (`exports/`), in case 
 is, without overlay.
 
 **Sound**: a camera whose stream carries sound (a microphone next to it, recorded by Frigate) gives videos with
-their sound. The player starts muted, as browsers want, and its speaker button turns it on; a visit shown by a link
-starts with its sound when it is pressed to play. The video saved from a visit keeps its sound as it is.
+their sound. The player starts with its sound when it is pressed to play (or a bird of the timeline is), on a visit's
+page, in the "To review" queue and on a shared link alike: the press lets the browser play the sound. If the browser
+refuses it all the same, the video plays muted rather than not at all, and the speaker button turns the sound on. Once
+started, the video keeps the sound as it was left. The video saved from a visit keeps its sound as it is.
 
 **Spectrogram**: under the video of a finished visit whose video has sound, its spectrogram (`VisitSound`), laid out
 along the same time as the player's bar: a press or a drag moves the video there, a line follows it. It is open when a

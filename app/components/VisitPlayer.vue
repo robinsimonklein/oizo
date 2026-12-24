@@ -246,8 +246,6 @@ const props = defineProps<{
   visit?: TimelineVisit;
   /** Where the birds' images are asked for through a shared link (`/api/public/<token>`). */
   base?: string;
-  /** Starts with its sound when pressed to play, rather than muted: a visit shown by a link. */
-  sound?: boolean;
   /** The species being asked about (its id as text, `unknown` for the unnamed birds): the other lines step back. */
   highlight?: string;
 }>();
@@ -395,11 +393,25 @@ onBeforeUnmount(() => {
 // Its page kept aside while another is shown (`keepalive`): the video stops, and is found where it was left.
 onDeactivated(() => video.value?.pause());
 
+/**
+ * Plays, with its sound the first time: started by a press, the browser lets the sound start with it. If the browser
+ * refuses all the same (a video that plays by itself, from `start`), it plays muted, and the speaker button turns the
+ * sound on. Once started, the video keeps the sound as it was left.
+ */
+const play = () => {
+  const element = video.value;
+  if (!element) return;
+  if (!started.value) element.muted = false;
+  element.play().catch((error: unknown) => {
+    if (!(error instanceof DOMException) || error.name !== 'NotAllowedError' || element.muted) return;
+    element.muted = true;
+    element.play().catch(() => {});
+  });
+};
+
 const toggle = () => {
   if (!video.value || unavailable.value) return;
-  // Pressed: the browser lets the sound start with it.
-  if (props.sound && !started.value) video.value.muted = false;
-  if (video.value.paused) video.value.play().catch(() => {});
+  if (video.value.paused) play();
   else video.value.pause();
 };
 
@@ -416,7 +428,7 @@ const scrub = (seconds: number) => moveTo(seconds + lead.value);
 /** Plays the video from this moment, in seconds from the asked start. */
 const seek = (seconds: number) => {
   scrub(seconds);
-  video.value?.play().catch(() => {});
+  play();
 };
 
 const ratioOf = (event: PointerEvent) => {
