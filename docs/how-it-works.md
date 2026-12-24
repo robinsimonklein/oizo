@@ -687,6 +687,16 @@ the bird is) and the video of each visit finished for 2 min (a few MB; copied ag
 They are served from this storage, and from Frigate while they are not copied yet. Detections that still exist in
 Frigate at first startup are caught up the same way.
 
+**Where a video starts**: a visit's video is Frigate's cut from a little before its first bird to 2 s after its end
+(`VIDEO_TAIL`), so that the bird's arrival, and what was heard of it, is in it. Frigate records all the time and keeps,
+whatever else it drops, the seconds before each detection (`pre_capture`, 5 s by default, up to 60): the video starts
+that long before, the shorter of alerts' and detections' setting for the camera, read in Frigate's configuration
+(`GET /api/config`, `server/utils/pre-roll.ts`, read again every 5 minutes, every minute while Frigate does not answer,
+Frigate's default before it ever answered). A copied video keeps the pre-roll it was cut with (`visit.clip_pre_roll`;
+empty for videos copied before it was kept, all cut 2 s before), so that changing Frigate's setting moves no mark on
+the videos already copied. The visit's page is told it (`preRoll`) and places each bird from there; the spectrogram
+and the sounds heard are in seconds of the video itself, so they follow it.
+
 **Recordings of a video**: Frigate's video of a visit joins its recordings end to end, skipping what was not
 recorded, so the player, the timeline and the saved video's overlay need the list of those recordings
 (`GET /api/{camera}/recordings`) to put each moment at the right place. It is asked once, when the video is copied, and

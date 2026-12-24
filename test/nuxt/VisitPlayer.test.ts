@@ -43,6 +43,7 @@ const visit = {
     detection('d', null, 26, 36),
   ],
   recordings: [],
+  preRoll: 2,
 };
 
 const LENGTH = 40;

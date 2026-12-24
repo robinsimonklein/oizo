@@ -4,21 +4,35 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { detectionTable, settingTable, visitTable } from '../../server/database/schema';
 import { serveVisitVideo } from '../../server/utils/detection-media';
 import { serveRawExport } from '../../server/utils/video-export';
+import { LEGACY_PRE_ROLL, VIDEO_TAIL } from '../../shared/utils/visit';
 import { useDrizzle } from '../../server/utils/drizzle';
 import { ingestDetection } from '../../server/utils/ingest';
 import { copyDetectionImages, copyVisitClips, fillClipRecordings } from '../../server/utils/media-copy';
 import { clipPath, detectionImagePath } from '../../server/utils/media-store';
 import { purgeOldClips, purgeOldVisits } from '../../server/utils/retention';
 import { resetSettingsCache, saveSettings } from '../../server/utils/settings';
-import { visitRecordings } from '../../server/utils/visit';
+import { FRIGATE_PRE_CAPTURE, resetPreRolls } from '../../server/utils/pre-roll';
+import { visitVideo } from '../../server/utils/visit';
 import { at, detection, emptyDatabase } from '../helpers';
 
 const DAY = 24 * 3600;
 let status = 200;
 let recordingsStatus = 200;
+// What Frigate keeps before a detection; its configuration cannot be read when empty.
+let preCapture: { alerts: number; detections: number } | null = { alerts: 5, detections: 3 };
 const requested: string[] = [];
 
 const fakeFrigate = vi.fn(async (input: URL) => {
+  if (input.pathname === '/api/config') {
+    if (!preCapture) return new Response('', { status: 500 });
+    return Response.json({
+      cameras: {
+        mangeoire: {
+          record: { alerts: { pre_capture: preCapture.alerts }, detections: { pre_capture: preCapture.detections } },
+        },
+      },
+    });
+  }
   requested.push(input.pathname + input.search);
   if (input.pathname.endsWith('/recordings')) {
     const after = Number(input.searchParams.get('after'));
@@ -36,6 +50,8 @@ beforeEach(() => {
   emptyDatabase();
   status = 200;
   recordingsStatus = 200;
+  preCapture = { alerts: 5, detections: 3 };
+  resetPreRolls();
   requested.length = 0;
   vi.stubGlobal('fetch', fakeFrigate);
 });
@@ -125,20 +141,54 @@ describe('copie des vidéos', () => {
     expect(visit.clipRecordings).toHaveLength(1);
 
     requested.length = 0;
-    const recordings = await visitRecordings({ ...visit, detections: [{ camera: { frigateName: 'mangeoire' } }] });
-    expect(recordings).toEqual(visit.clipRecordings);
+    const video = await visitVideo({ ...visit, detections: [{ camera: { frigateName: 'mangeoire' } }] });
+    expect(video.recordings).toEqual(visit.clipRecordings);
     expect(requested).toHaveLength(0);
+  });
+
+  it('starts the video as long before the visit as Frigate keeps, and keeps that with the copy', async () => {
+    ingestDetection(detection('a', 0, 10));
+    await copyVisitClips('http://frigate.test:5000', NOW);
+
+    // The shorter of alerts' and detections' `pre_capture`; the tail after the end.
+    const start = at(0).getTime() / 1000;
+    expect(requested[0]).toBe(`/api/mangeoire/start/${start - 3}/end/${start + 10 + VIDEO_TAIL}/clip.mp4`);
+    expect(requested[1]).toContain(`after=${start - 3}`);
+    const visit = visits()[0]!;
+    expect(visit.clipPreRoll).toBe(3);
+
+    // Frigate's setting may change: the copy keeps the one it was cut with.
+    preCapture = { alerts: 10, detections: 10 };
+    resetPreRolls();
+    expect((await visitVideo({ ...visit, detections: [{ camera: { frigateName: 'mangeoire' } }] })).preRoll).toBe(3);
+  });
+
+  it('gives videos copied before the pre-roll was kept the margin they were cut with', async () => {
+    ingestDetection(detection('a', 0, 10));
+    await copyVisitClips('http://frigate.test:5000', NOW);
+    useDrizzle().update(visitTable).set({ clipPreRoll: null }).run();
+
+    const video = await visitVideo({ ...visits()[0]!, detections: [{ camera: { frigateName: 'mangeoire' } }] });
+    expect(video.preRoll).toBe(LEGACY_PRE_ROLL);
+  });
+
+  it('takes Frigate’s default pre-roll when its configuration cannot be read', async () => {
+    preCapture = null;
+    ingestDetection(detection('a', 0, 10));
+    await copyVisitClips('http://frigate.test:5000', NOW);
+    expect(visits()[0]!.clipPreRoll).toBe(FRIGATE_PRE_CAPTURE);
   });
 
   it('demande à Frigate les enregistrements d’une vidéo pas encore copiée', async () => {
     saveSettings({ frigateUrl: 'http://frigate.test:5000' });
     ingestDetection(detection('a', 0, 10));
 
-    const recordings = await visitRecordings({
+    const video = await visitVideo({
       ...visits()[0]!,
       detections: [{ camera: { frigateName: 'mangeoire' } }],
     });
-    expect(recordings).toHaveLength(1);
+    expect(video.recordings).toHaveLength(1);
+    expect(video.preRoll).toBe(3);
     expect(requested[0]).toMatch(/\/api\/mangeoire\/recordings\?/);
   });
 
@@ -190,9 +240,9 @@ describe('export de la vidéo sans overlay', () => {
     expect(requested[0]).toMatch(/\/api\/mangeoire\/start\/.+\/end\/.+\/clip\.mp4$/);
   });
 
-  it('n’est pas donnée par la route de lecture, que les liens partagés ont aussi', () => {
+  it('n’est pas donnée par la route de lecture, que les liens partagés ont aussi', async () => {
     ingestDetection(detection('a', 0, 10));
-    expect(() => serveVisitVideo(event, visit(), 'export.mp4')).toThrow(expect.objectContaining({ status: 404 }));
+    await expect(serveVisitVideo(event, visit(), 'export.mp4')).rejects.toMatchObject({ status: 404 });
   });
 
   it('refuse une visite en cours', async () => {

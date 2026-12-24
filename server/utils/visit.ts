@@ -4,7 +4,8 @@ import {
   maxSimultaneous,
   MOST_VISITS,
   type Recording,
-  VIDEO_PADDING,
+  LEGACY_PRE_ROLL,
+  VIDEO_TAIL,
   type Visit,
   type VisitDetail,
   type VisitSpecies,
@@ -14,6 +15,7 @@ import { useDrizzle } from './drizzle';
 import { fetchRecordings } from './frigate';
 import { isSure, presenceEnd } from './grouping';
 import { MAX_ATTEMPTS } from './identification';
+import { currentPreRoll, FRIGATE_PRE_CAPTURE } from './pre-roll';
 import { getSettings } from './settings';
 import { speciesName } from './species';
 
@@ -138,45 +140,71 @@ export const toVisitDetections = (
       hasSnapshot: detection.hasSnapshot,
     }));
 
-/**
- * Frigate's recordings that make up a visit's video. Without them (Frigate unreachable, or gone) the page stays
- * readable, only a bird's place in the video is less precise.
- */
 /** How long a visit's page waits for Frigate's recordings: without them, its video is taken as having no gap. */
 const RECORDINGS_TIMEOUT = 3000;
 
-/** The Frigate recordings a visit's video joins end to end, between its padded start and end. */
+/**
+ * The Frigate recordings a visit's video joins end to end, from `preRoll` seconds before its start to `VIDEO_TAIL`
+ * after its end.
+ */
 export const recordingsBetween = (
   frigateUrl: string,
   camera: string,
   startedAt: Date,
   endedAt: Date | null,
+  preRoll: number,
   timeout?: number,
-) => {
-  const padding = VIDEO_PADDING * 1000;
-  return fetchRecordings(
+) =>
+  fetchRecordings(
     frigateUrl,
     camera,
-    new Date(startedAt.getTime() - padding),
-    new Date((endedAt?.getTime() ?? Date.now()) + padding),
+    new Date(startedAt.getTime() - preRoll * 1000),
+    new Date((endedAt?.getTime() ?? Date.now()) + VIDEO_TAIL * 1000),
     timeout,
   );
+
+/**
+ * How many seconds before a visit's start its video starts: the copy's own, or the camera's current pre-roll for a
+ * video Frigate still cuts.
+ */
+export const visitPreRoll = async (visit: {
+  clipSavedAt: Date | null;
+  clipPreRoll: number | null;
+  detections: { camera: { frigateName: string } }[];
+}) => {
+  if (visit.clipSavedAt) return visit.clipPreRoll ?? LEGACY_PRE_ROLL;
+  const camera = visit.detections[0]?.camera.frigateName;
+  return camera ? currentPreRoll(camera) : FRIGATE_PRE_CAPTURE;
 };
 
-export const visitRecordings = async (visit: {
+/**
+ * Where a visit's video starts and the Frigate recordings it is made of. A copied video came with both; a video Frigate
+ * still cuts starts at the camera's current pre-roll, and its recordings are asked from Frigate: without them (Frigate
+ * unreachable, or gone) the page stays readable, only a bird's place in the video is less precise.
+ */
+export const visitVideo = async (visit: {
   startedAt: Date;
   endedAt: Date | null;
   clipSavedAt: Date | null;
   clipRecordings: Recording[] | null;
+  clipPreRoll: number | null;
   detections: { camera: { frigateName: string } }[];
-}) => {
-  // A copied video came with its recordings: Frigate is only asked about a video it still cuts itself.
-  if (visit.clipSavedAt && visit.clipRecordings) return visit.clipRecordings;
+}): Promise<{ recordings: Recording[]; preRoll: number }> => {
+  const preRoll = await visitPreRoll(visit);
+  if (visit.clipSavedAt && visit.clipRecordings) return { recordings: visit.clipRecordings, preRoll };
 
   const { frigateUrl } = getSettings();
   const camera = visit.detections[0]?.camera.frigateName;
-  if (!frigateUrl || !camera) return [];
-  return recordingsBetween(frigateUrl, camera, visit.startedAt, visit.endedAt, RECORDINGS_TIMEOUT).catch(() => []);
+  if (!frigateUrl || !camera) return { recordings: [], preRoll };
+  const recordings = await recordingsBetween(
+    frigateUrl,
+    camera,
+    visit.startedAt,
+    visit.endedAt,
+    preRoll,
+    RECORDINGS_TIMEOUT,
+  ).catch(() => []);
+  return { recordings, preRoll };
 };
 
 export type VisitFilter = {

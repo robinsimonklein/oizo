@@ -3,7 +3,7 @@ import { relative } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { HTTPError, type H3Event } from 'nitro/h3';
 import { useStorage } from 'nitro/storage';
-import { VIDEO_PADDING } from '../../shared/utils/visit';
+import { VIDEO_TAIL } from '../../shared/utils/visit';
 import type { detectionTable } from '../database/schema';
 import { fetchBirdImage, fetchPreviewImage, previewImage } from './crop';
 import { frigateEndpoint } from './frigate';
@@ -19,6 +19,7 @@ import {
   serveFile,
 } from './media-store';
 import { getSettings } from './settings';
+import { visitPreRoll } from './visit';
 
 type DetectionRow = typeof detectionTable.$inferSelect;
 
@@ -154,9 +155,9 @@ const VIDEO_TYPES: Record<string, string> = {
 };
 
 /** A visit's video: `clip.mp4` copied into the application, or the HLS cut by Frigate from its recordings. */
-export const serveVisitVideo = (
+export const serveVisitVideo = async (
   event: H3Event,
-  visit: { id: number; startedAt: Date; endedAt: Date | null; detections: { camera: { frigateName: string } }[] },
+  visit: Parameters<typeof visitPreRoll>[0] & { id: number; startedAt: Date; endedAt: Date | null },
   file: string,
 ) => {
   if (file === 'clip.mp4') {
@@ -169,8 +170,9 @@ export const serveVisitVideo = (
   // `export.mp4` is the video to keep, with its overlay: it has its own route, for signed-in accounts only.
   if (!camera || !VIDEO_FILE.test(file) || file === 'export.mp4') throw new HTTPError({ status: 404 });
 
-  const start = visit.startedAt.getTime() / 1000 - VIDEO_PADDING;
-  const end = (visit.endedAt?.getTime() ?? Date.now()) / 1000 + VIDEO_PADDING;
+  // As the visit's page is told (`visitVideo`), so that its marks fall where Frigate's cut shows them.
+  const start = visit.startedAt.getTime() / 1000 - (await visitPreRoll(visit));
+  const end = (visit.endedAt?.getTime() ?? Date.now()) / 1000 + VIDEO_TAIL;
 
   return relayFrigate(
     event,

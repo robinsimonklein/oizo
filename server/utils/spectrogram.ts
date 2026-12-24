@@ -12,6 +12,7 @@ import { cacheDir } from './dirs';
 import { frigateEndpoint } from './frigate';
 import { clipPath, fileExists, saveResponse } from './media-store';
 import { getSettings } from './settings';
+import { currentPreRoll, FRIGATE_PRE_CAPTURE } from './pre-roll';
 import { type ExportVisit, frigateClip } from './video-export';
 
 const logger = consola.withTag('sound');
@@ -203,9 +204,15 @@ export const visitSpectrogram = async (visit: ExportVisit): Promise<Drawn> => {
   if (!visit.endedAt) return null;
   const copied = clipPath(visit.id);
   const copy = fileExists(copied) ? statSync(copied) : null;
+  const camera = visit.detections[0]?.camera.frigateName;
   const source = copy
     ? ['copy', copy.size, copy.mtimeMs]
-    : ['frigate', visit.startedAt.getTime(), visit.endedAt.getTime()];
+    : [
+        'frigate',
+        visit.startedAt.getTime(),
+        visit.endedAt.getTime(),
+        camera ? await currentPreRoll(camera) : FRIGATE_PRE_CAPTURE,
+      ];
   const key = createHash('sha256')
     .update(JSON.stringify([SPECTROGRAM_VERSION, ...source]))
     .digest('hex')
@@ -251,7 +258,7 @@ export const withVisitVideo = async <T>(
   if (fileExists(copied)) return task(copied);
 
   const { frigateUrl } = getSettings();
-  const clip = frigateClip(visit);
+  const clip = await frigateClip(visit);
   if (!frigateUrl || !clip) return undefined;
   const response = await fetch(frigateEndpoint(frigateUrl, clip), { signal: AbortSignal.timeout(2 * 60_000) });
   if (!response.ok) {

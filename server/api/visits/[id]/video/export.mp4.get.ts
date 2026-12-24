@@ -1,7 +1,7 @@
 import { defineHandler, getValidatedQuery } from 'nitro/h3';
 import { z } from 'zod';
 import { sunMoment } from '../../../../../shared/utils/sun';
-import { toVisit, toVisitDetections, visitRecordings, visitWith } from '../../../../utils/visit';
+import { toVisit, toVisitDetections, visitVideo, visitWith } from '../../../../utils/visit';
 import { serveVisitExport } from '../../../../utils/video-export';
 import { overlayWeather } from '../../../../utils/video-overlay';
 import { weatherAt } from '../../../../utils/weather';
@@ -53,7 +53,7 @@ export default defineHandler(async event => {
       identifying,
       species,
       detections: toVisitDetections(visit.detections, locale),
-      recordings: await visitRecordings(visit),
+      ...(await visitVideo(visit)),
     },
     { locale, timeZone: tz, weather },
   );

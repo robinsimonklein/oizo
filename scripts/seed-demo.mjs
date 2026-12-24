@@ -381,7 +381,8 @@ const seedMoment = async (start, now, plan = randomPlan()) => {
   return { visitId, start: visitStart, end: visitEnd, background, detections };
 };
 
-// As the application's `VIDEO_PADDING`: the video starts and ends this many seconds around its visit.
+// The video starts this many seconds before its visit (kept as its `clip_pre_roll`) and ends this many after it, as the
+// application's `VIDEO_TAIL`.
 const PADDING = 2;
 const VIDEO_WIDTH = 960;
 const FPS = 12;
@@ -455,8 +456,8 @@ const writeClip = async ({ visitId, start, end, background, detections }, work) 
   );
   if (status !== 0) throw new Error(`ffmpeg failed: ${stderr}`);
   db.prepare(
-    'UPDATE visit SET clip_saved_at = ?, clip_started_at = ?, clip_ended_at = ?, clip_attempts = 0 WHERE id = ?',
-  ).run(Date.now(), start, end, visitId);
+    'UPDATE visit SET clip_saved_at = ?, clip_started_at = ?, clip_ended_at = ?, clip_pre_roll = ?, clip_attempts = 0 WHERE id = ?',
+  ).run(Date.now(), start, end, PADDING, visitId);
 };
 
 const removed = reset();

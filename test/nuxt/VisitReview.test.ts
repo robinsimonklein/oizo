@@ -36,6 +36,7 @@ const visit = {
   siteId: 1,
   startedAt: '2026-12-08T10:00:00.000Z',
   recordings: [],
+  preRoll: 2,
   detections: [detection('a', 2, 0), detection('b', 2, 12), detection('c', null, 26)],
 };
 

@@ -6,10 +6,11 @@ import {
   needsReview,
   packLanes,
   speciesLabel,
-  VIDEO_PADDING,
+  VIDEO_TAIL,
   videoInstant,
   videoLength,
   videoPosition,
+  videoStart,
   visitSpeciesLabel,
 } from '../../shared/utils/visit';
 import { translator } from '../../server/utils/i18n';
@@ -54,45 +55,48 @@ describe('species of a visit', () => {
 
 describe('position dans la vidéo', () => {
   const start = 100_000;
+  // The video starts 5 s before the visit.
+  const from = start - 5_000;
+
+  it('starts the pre-roll before the visit', () => {
+    expect(videoStart({ startedAt: new Date(start).toISOString(), preRoll: 5 })).toBe(from);
+  });
 
   it('saute ce qui n’a pas été enregistré', () => {
-    const from = start - VIDEO_PADDING * 1000;
     const recordings = [
       { start: from, end: from + 10_000 },
       { start: from + 60_000, end: from + 70_000 },
     ];
 
-    expect(videoPosition(recordings, start, from + 65_000)).toBe(15);
+    expect(videoPosition(recordings, from, from + 65_000)).toBe(15);
   });
 
-  it('expects the recordings up to the padded end', () => {
-    const from = start - VIDEO_PADDING * 1000;
+  it('expects the recordings up to the end and its tail', () => {
     const recordings = [
       { start: from - 4_000, end: from + 10_000 },
       { start: from + 60_000, end: from + 80_000 },
     ];
 
-    // A visit from `start` to 70 s later: 10 s, then 70 + padding - 60 s of the second recording.
-    expect(videoLength(recordings, start, start + 70_000)).toBe(10 + 10 + 2 * VIDEO_PADDING);
+    // A visit from `start` to 70 s later: 10 s, then the second recording up to 5 + 70 s + the tail.
+    expect(videoLength(recordings, from, start + 70_000)).toBe(10 + (5 + 70 - 60) + VIDEO_TAIL);
   });
 
   it('suit l’horloge sans liste d’enregistrements', () => {
-    expect(videoPosition([], start, start + 5_000)).toBe(5 + VIDEO_PADDING);
+    expect(videoPosition([], from, start + 5_000)).toBe(5 + 5);
   });
 
   it('retrouve l’instant d’une position, par-dessus ce qui n’a pas été enregistré', () => {
-    const from = start - VIDEO_PADDING * 1000;
     const recordings = [
       { start: from - 4_000, end: from + 10_000 },
       { start: from + 60_000, end: from + 70_000 },
     ];
 
-    expect(videoInstant(recordings, start, 4)).toBe(from + 4_000);
-    expect(videoInstant(recordings, start, 15)).toBe(from + 65_000);
-    expect(videoPosition(recordings, start, videoInstant(recordings, start, 15))).toBe(15);
+    expect(videoInstant(recordings, from, 4)).toBe(from + 4_000);
+    expect(videoInstant(recordings, from, 15)).toBe(from + 65_000);
+    expect(videoPosition(recordings, from, videoInstant(recordings, from, 15))).toBe(15);
     // Past the last recording, and without any, the clock goes on.
-    expect(videoInstant(recordings, start, 25)).toBe(from + 75_000);
-    expect(videoInstant([], start, 5)).toBe(from + 5_000);
+    expect(videoInstant(recordings, from, 25)).toBe(from + 75_000);
+    expect(videoInstant([], from, 5)).toBe(from + 5_000);
   });
 });
 

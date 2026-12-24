@@ -49,6 +49,7 @@ const visit = {
   sun: null,
   clip: true,
   recordings: [],
+  preRoll: 2,
   previousId: null,
   nextId: null,
   detections: [
