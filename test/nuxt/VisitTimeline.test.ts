@@ -2,6 +2,9 @@ import { mountSuspended } from '@nuxt/test-utils/runtime';
 import { describe, expect, it } from 'vitest';
 import VisitTimeline from '~/components/VisitTimeline.vue';
 
+// Tooltips need the application's provider: their content is enough here.
+const STUBS = { stubs: { UTooltip: { template: '<span><slot /></span>' } } };
+
 const species = (id: number | null, name: string | null, extra = {}) => ({
   id,
   name,
@@ -28,6 +31,8 @@ const detection = (id: string, speciesId: number | null, from: number, to: numbe
   identifying: false,
   hasSnapshot: false,
   reviewed: false,
+  reviewedAt: null as string | null,
+  reviewedBy: null as string | null,
   ...extra,
 });
 
@@ -62,7 +67,10 @@ const visit = {
 
 describe('visit timeline', () => {
   it('draws one row per species, with a bar for each of its birds', async () => {
-    const timeline = await mountSuspended(VisitTimeline, { props: { visit, editable: true } });
+    const timeline = await mountSuspended(VisitTimeline, {
+      global: STUBS,
+      props: { visit, editable: true },
+    });
 
     expect(timeline.text()).toContain('Great tit');
     expect(timeline.text()).toContain('×2');
@@ -75,7 +83,10 @@ describe('visit timeline', () => {
   });
 
   it('selects a bird and moves the video to its arrival, without playing it', async () => {
-    const timeline = await mountSuspended(VisitTimeline, { props: { visit, editable: true } });
+    const timeline = await mountSuspended(VisitTimeline, {
+      global: STUBS,
+      props: { visit, editable: true },
+    });
 
     // The blue tit arrived 8 s into the visit, and the video starts 2 s before the visit.
     await timeline.findAll('button[aria-pressed]:not([data-review])')[2]!.trigger('click');
@@ -85,7 +96,10 @@ describe('visit timeline', () => {
   });
 
   it('asks about a species to review in its own row', async () => {
-    const closed = await mountSuspended(VisitTimeline, { props: { visit, editable: true } });
+    const closed = await mountSuspended(VisitTimeline, {
+      global: STUBS,
+      props: { visit, editable: true },
+    });
     await closed.find('button[data-review]').trigger('click');
     expect(closed.emitted('update:reviewing')).toEqual([['unknown']]);
     // The video shows the bird: it arrived 26 s into the visit.
@@ -93,6 +107,7 @@ describe('visit timeline', () => {
 
     // The species asked about holds the question in place of its button.
     const asking = await mountSuspended(VisitTimeline, {
+      global: STUBS,
       props: { visit, editable: true, asking: 'unknown' },
       slots: { review: () => 'the question' },
     });
@@ -101,13 +116,17 @@ describe('visit timeline', () => {
   });
 
   it('heads the list with its counts of birds and species', async () => {
-    const titled = await mountSuspended(VisitTimeline, { props: { visit, title: true } });
+    const titled = await mountSuspended(VisitTimeline, {
+      global: STUBS,
+      props: { visit, title: true },
+    });
     expect(titled.text()).toContain('In this visit');
     expect(titled.find('header').text()).toMatch(/4 birds\s+· 2 species/);
   });
 
   it('through a shared link, asks the link for its images, leads nowhere and can leave times out', async () => {
     const shared = await mountSuspended(VisitTimeline, {
+      global: STUBS,
       props: { visit, base: '/api/public/token', hideTimes: true, selected: 'a' },
     });
     expect(shared.find('a').exists()).toBe(false);
@@ -119,14 +138,57 @@ describe('visit timeline', () => {
   });
 
   it('offers to correct the chosen bird, and to split the visit before it unless it is the first', async () => {
-    const first = await mountSuspended(VisitTimeline, { props: { visit, editable: true, selected: 'a' } });
+    const first = await mountSuspended(VisitTimeline, {
+      global: STUBS,
+      props: { visit, editable: true, selected: 'a' },
+    });
     expect(first.text()).toContain('Correct this bird’s species');
     expect(first.text()).not.toContain('Split the visit here');
 
-    const later = await mountSuspended(VisitTimeline, { props: { visit, editable: true, selected: 'c' } });
+    const later = await mountSuspended(VisitTimeline, {
+      global: STUBS,
+      props: { visit, editable: true, selected: 'c' },
+    });
     expect(later.text()).toContain('Split the visit here');
 
-    const shared = await mountSuspended(VisitTimeline, { props: { visit, selected: 'c' } });
+    const shared = await mountSuspended(VisitTimeline, {
+      global: STUBS,
+      props: { visit, selected: 'c' },
+    });
     expect(shared.text()).not.toContain('Split the visit here');
+  });
+
+  it('offers to confirm a sure species quietly, then says who confirmed it and offers to undo it', async () => {
+    const timeline = await mountSuspended(VisitTimeline, {
+      global: STUBS,
+      props: { visit, editable: true },
+    });
+    // The two sure species, not the one to review.
+    expect(timeline.findAll('button[data-confirm]')).toHaveLength(2);
+    await timeline.find('button[data-confirm]').trigger('click');
+    expect(timeline.emitted('confirm')?.[0]?.[0]).toMatchObject({ id: 1 });
+
+    const confirmed = {
+      ...visit,
+      species: [species(1, 'Great tit', { birds: 2, detections: 2, reviewed: true }), ...visit.species.slice(1)],
+      detections: visit.detections.map(item =>
+        item.speciesId === 1
+          ? { ...item, reviewed: true, reviewedAt: '2026-12-08T11:00:00.000Z', reviewedBy: 'robin' }
+          : item,
+      ),
+    };
+    const after = await mountSuspended(VisitTimeline, {
+      global: STUBS,
+      props: { visit: confirmed, editable: true },
+    });
+    expect(after.findAll('button[data-confirm]')).toHaveLength(1);
+    expect(after.findAll('button[data-confirmed]')).toHaveLength(1);
+
+    // Through a shared link, nothing to confirm.
+    const shared = await mountSuspended(VisitTimeline, {
+      global: STUBS,
+      props: { visit },
+    });
+    expect(shared.find('button[data-confirm]').exists()).toBe(false);
   });
 });

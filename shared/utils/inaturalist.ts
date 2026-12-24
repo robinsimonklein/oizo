@@ -12,7 +12,7 @@ export const DEFAULT_GEOPRIVACY: Geoprivacy = 'obscured';
 export const inaturalistUrl = (observationId: number) => `https://www.inaturalist.org/observations/${observationId}`;
 
 /** Why a species of a visit cannot be sent (yet). */
-export type InaturalistBlocker = 'inProgress' | 'toReview' | 'noImage';
+export type InaturalistBlocker = 'inProgress' | 'toReview' | 'unconfirmed' | 'noImage';
 
 /** A species of a visit, as the sending window shows it. */
 export type InaturalistSpecies = {
@@ -38,13 +38,17 @@ export type InaturalistVisit = {
   species: InaturalistSpecies[];
 };
 
-/** Why a species cannot be sent: the visit goes on, the species waits for a person's answer, or it has no image. */
+/**
+ * Why a species cannot be sent: the visit goes on, the species waits for a person's answer (to review, or sure for the
+ * model but not confirmed by a person yet: an observation vouches for a person's word), or it has no image.
+ */
 export const inaturalistBlocker = (
   visit: { endedAt: string | Date | null },
-  species: { toReview: boolean; coverId: string | null },
+  species: { toReview: boolean; reviewed: boolean; coverId: string | null },
 ): InaturalistBlocker | null => {
   if (!visit.endedAt) return 'inProgress';
   if (species.toReview) return 'toReview';
+  if (!species.reviewed) return 'unconfirmed';
   if (!species.coverId) return 'noImage';
   return null;
 };

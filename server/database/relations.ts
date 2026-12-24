@@ -17,6 +17,7 @@ export const relations = defineRelations(schema, r => ({
   detectionTable: {
     visit: r.one.visitTable({ from: r.detectionTable.visitId, to: r.visitTable.id }),
     species: r.one.speciesTable({ from: r.detectionTable.speciesId, to: r.speciesTable.id }),
+    reviewer: r.one.userTable({ from: r.detectionTable.reviewedBy, to: r.userTable.id }),
     camera: r.one.cameraTable({ from: r.detectionTable.cameraId, to: r.cameraTable.id, optional: false }),
   },
   shareTable: {

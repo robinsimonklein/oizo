@@ -1,11 +1,11 @@
 import { and, eq, isNull } from 'drizzle-orm';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { detectionTable, speciesTable } from '../../server/database/schema';
+import { detectionTable, speciesTable, userTable } from '../../server/database/schema';
 import { useDrizzle } from '../../server/utils/drizzle';
 import { ingestDetection } from '../../server/utils/ingest';
-import { referenceOf, reviewDetection, reviewVisit, suggestSpecies } from '../../server/utils/review';
+import { referenceOf, reviewDetection, reviewVisit, suggestSpecies, unconfirmSpecies } from '../../server/utils/review';
 import { listSeenSpecies } from '../../server/utils/seen-species';
-import { findVisits } from '../../server/utils/visit';
+import { findVisits, toVisit, toVisitDetections } from '../../server/utils/visit';
 import { seedSpecies } from '../../server/utils/species';
 import { at, detection, emptyDatabase, visits } from '../helpers';
 
@@ -115,7 +115,7 @@ describe('reviewing the birds of a species in a visit', () => {
     // Set by hand, they keep their species from a review…
     expect(await reviewVisit(visit!.id, magpie(), idOf('Geai des chênes'))).toBe(false);
     // … but not from a change of the whole species.
-    expect(await reviewVisit(visit!.id, magpie(), idOf('Geai des chênes'), true)).toBe(true);
+    expect(await reviewVisit(visit!.id, magpie(), idOf('Geai des chênes'), { all: true })).toBe(true);
     expect(stored('a')).toMatchObject({ speciesId: idOf('Geai des chênes'), speciesScore: null });
   });
 
@@ -124,6 +124,75 @@ describe('reviewing the birds of a species in a visit', () => {
     expect(await reviewVisit(999, magpie(), magpie())).toBe(false);
     expect(await reviewVisit(visit!.id, magpie(), 999_999)).toBe(false);
     expect(await reviewVisit(visit!.id, idOf('Geai des chênes'), magpie())).toBe(false);
+  });
+});
+
+describe('confirming a species the model is sure of', () => {
+  const addUser = (id: string) =>
+    useDrizzle()
+      .insert(userTable)
+      .values({ id, name: id, email: `${id}@oizo.test`, emailVerified: false, createdAt: at(0), updatedAt: at(0) })
+      .run();
+  const summary = async (visitId: number) => {
+    const visit = await useDrizzle().query.visitTable.findFirst({
+      where: { id: visitId },
+      with: {
+        site: true,
+        species: { with: { species: true } },
+        detections: { with: { species: true, reviewer: true } },
+      },
+    });
+    return { ...toVisit(visit!), detections: toVisitDetections(visit!.detections) };
+  };
+
+  beforeEach(() => {
+    identify('a', 'Pie bavarde', 0.95);
+    ingestDetection(detection('a', 0, 10));
+    addUser('robin');
+  });
+
+  it('keeps who confirmed it and when, without asking anything before', async () => {
+    const [visit] = await visits();
+    expect((await summary(visit!.id)).species).toMatchObject([{ sure: true, reviewed: false, toReview: false }]);
+
+    expect(await reviewVisit(visit!.id, magpie(), magpie(), { userId: 'robin' })).toBe(true);
+
+    expect(stored('a')).toMatchObject({ speciesScore: 0.95, reviewedBy: 'robin', reviewedAt: at(15) });
+    const after = await summary(visit!.id);
+    expect(after.species).toMatchObject([{ sure: true, reviewed: true }]);
+    expect(after.detections).toMatchObject([{ reviewedBy: 'robin', reviewedAt: at(15).toISOString() }]);
+  });
+
+  it('takes a confirmation back to the model’s word', async () => {
+    const [visit] = await visits();
+    await reviewVisit(visit!.id, magpie(), magpie(), { userId: 'robin' });
+    subLabels.length = 0;
+
+    expect(await unconfirmSpecies(visit!.id, magpie())).toBe(true);
+
+    expect(stored('a')).toMatchObject({ speciesId: magpie(), speciesScore: 0.95, reviewedAt: null, reviewedBy: null });
+    expect((await summary(visit!.id)).species).toMatchObject([{ reviewed: false, sure: true }]);
+    // Frigate shows the model's confidence again.
+    expect(subLabels).toEqual([{ subLabel: 'Eurasian magpie', subLabelScore: 0.95 }]);
+    // Nothing left to take back.
+    expect(await unconfirmSpecies(visit!.id, magpie())).toBe(false);
+  });
+
+  it('does not undo a correction', async () => {
+    const [visit] = await visits();
+    await reviewVisit(visit!.id, magpie(), idOf('Geai des chênes'), { userId: 'robin' });
+
+    expect(await unconfirmSpecies(visit!.id, idOf('Geai des chênes'))).toBe(false);
+    expect(stored('a')).toMatchObject({ speciesId: idOf('Geai des chênes'), reviewedBy: 'robin' });
+  });
+
+  it('forgets who confirmed once the account is deleted, not the confirmation', async () => {
+    const [visit] = await visits();
+    await reviewVisit(visit!.id, magpie(), magpie(), { userId: 'robin' });
+
+    useDrizzle().delete(userTable).where(eq(userTable.id, 'robin')).run();
+
+    expect(stored('a')).toMatchObject({ reviewedBy: null, reviewedAt: at(15) });
   });
 });
 

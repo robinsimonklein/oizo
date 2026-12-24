@@ -60,6 +60,18 @@
                 @click="remove(species.id)"
               />
             </div>
+            <!-- Sure for the model, but an observation vouches for a person's word: confirmed here in one gesture. -->
+            <UButton
+              v-else-if="species.blocker === 'unconfirmed'"
+              :label="t('visit.confirmSpecies')"
+              icon="i-ph-check"
+              color="neutral"
+              variant="outline"
+              size="sm"
+              class="shrink-0"
+              loading-auto
+              @click="confirm(species.id)"
+            />
             <UButton
               v-else
               :label="t('inaturalist.send')"
@@ -82,6 +94,10 @@
 <script setup lang="ts">
 const props = defineProps<{ visitId: number }>();
 const open = defineModel<boolean>('open', { default: false });
+const emit = defineEmits<{
+  /** A species was confirmed from the window: the visit changed. */
+  confirmed: [];
+}>();
 
 const t = useTranslate();
 const toast = useToast();
@@ -110,6 +126,16 @@ const send = async (speciesId: number) => {
       method: 'POST',
     });
     toast.add({ title: t('inaturalist.sentDone'), color: 'success' });
+  } catch (failure) {
+    fail(failure);
+  }
+};
+
+const confirm = async (speciesId: number) => {
+  try {
+    await $fetch(`/api/visits/${props.visitId}/species`, { method: 'PUT', body: { speciesId, from: speciesId } });
+    await refresh();
+    emit('confirmed');
   } catch (failure) {
     fail(failure);
   }

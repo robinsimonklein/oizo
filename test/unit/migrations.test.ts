@@ -21,7 +21,10 @@ const describeSchema = (db: DatabaseSync) => {
       name,
       {
         columns: db.prepare(`pragma table_info("${name}")`).all(),
-        foreignKeys: db.prepare(`pragma foreign_key_list("${name}")`).all(),
+        // Their order (and so their `id`) follows how the table was built, which a column added later changes.
+        foreignKeys: (db.prepare(`pragma foreign_key_list("${name}")`).all() as { id: number }[])
+          .map(({ id: _id, ...key }) => key)
+          .sort((a, b) => JSON.stringify(a).localeCompare(JSON.stringify(b))),
         indexes: (db.prepare(`pragma index_list("${name}")`).all() as { name: string; unique: number }[])
           .map(index => ({
             unique: index.unique,

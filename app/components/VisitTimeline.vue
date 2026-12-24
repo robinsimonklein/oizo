@@ -84,12 +84,52 @@
           {{ t('visits.toReview') }}
         </span>
         <template v-else-if="row.group?.id">
+          <!--
+            Confirmed by a person: who and when, and the way back for a confirmation made by mistake. A species only
+            sure for the model offers to be confirmed, quietly: it waits for nothing.
+          -->
+          <UPopover v-if="row.group.reviewed && editable" :content="{ align: 'end' }">
+            <UButton
+              icon="i-ph-check"
+              color="primary"
+              variant="ghost"
+              size="xs"
+              :aria-label="t('visit.confirmed')"
+              data-confirmed
+            />
+            <template #content="{ close }">
+              <div class="w-64 max-w-[calc(100vw-2rem)] p-1">
+                <p class="text-muted px-1.5 py-1 text-xs">{{ confirmation(row.group.id) }}</p>
+                <button
+                  v-if="undoable(row.group.id)"
+                  type="button"
+                  :class="CHOICE"
+                  data-unconfirm
+                  @click="(close(), emit('unconfirm', row.group))"
+                >
+                  <UIcon name="i-ph-arrow-counter-clockwise" class="text-dimmed mx-2 size-4" />
+                  {{ t('visit.unconfirm') }}
+                </button>
+              </div>
+            </template>
+          </UPopover>
           <UIcon
-            v-if="row.group.reviewed"
+            v-else-if="row.group.reviewed"
             name="i-ph-check"
             class="text-primary size-4 shrink-0"
             :aria-label="t('visit.confirmed')"
           />
+          <UTooltip v-else-if="editable && !visit.identifying" :text="t('visit.confirmSpeciesHint')">
+            <UButton
+              icon="i-ph-check-circle"
+              color="neutral"
+              variant="ghost"
+              size="xs"
+              :aria-label="t('visit.confirmSpecies')"
+              data-confirm
+              @click="emit('confirm', row.group)"
+            />
+          </UTooltip>
           <template v-if="editable">
             <UButton
               v-if="row.passages.length < 2"
@@ -306,6 +346,9 @@ const emit = defineEmits<{
   /** Move the video to this moment, in the same seconds, without starting it. */
   scrub: [seconds: number];
   change: [group: VisitSpecies];
+  /** The model's species, confirmed by a person; or that confirmation taken back. */
+  confirm: [group: VisitSpecies];
+  unconfirm: [group: VisitSpecies];
   correct: [detectionId: string];
   split: [detectionId: string];
 }>();
@@ -315,7 +358,7 @@ const selected = defineModel<string>('selected');
 const reviewing = defineModel<string>('reviewing');
 
 const t = useTranslate();
-const { formatDuration, formatMonth, formatPercent, lowercase } = useFormat();
+const { formatDuration, formatMonth, formatPercent, formatShortDay, lowercase } = useFormat();
 
 const rarityLabel = (rarity: VisitRarity) => t(rarity.outOfSeason ? 'rarity.outOfSeason' : `rarity.${rarity.level}`);
 const rarityHint = (rarity: VisitRarity) => {
@@ -325,6 +368,21 @@ const rarityHint = (rarity: VisitRarity) => {
 // Height of a lane and the gap under it, in rem.
 const LANE = 1;
 const GAP = 0.25;
+
+// A species' birds set by hand, the last first.
+const reviewedOf = (speciesId: number) =>
+  props.visit.detections
+    .filter(detection => detection.speciesId === speciesId && detection.reviewedAt)
+    .sort((a, b) => b.reviewedAt!.localeCompare(a.reviewedAt!));
+/** Who confirmed a species, and when: the last of its birds set by hand. */
+const confirmation = (speciesId: number) => {
+  const last = reviewedOf(speciesId)[0];
+  if (!last?.reviewedAt) return t('visit.confirmedByHand');
+  const date = formatShortDay(last.reviewedAt);
+  return last.reviewedBy ? t('visit.confirmedBy', { name: last.reviewedBy, date }) : t('visit.confirmedOn', { date });
+};
+/** A bird confirmed as the model's species (its score kept), not corrected: the confirmation can be taken back. */
+const undoable = (speciesId: number) => reviewedOf(speciesId).some(detection => detection.speciesScore !== null);
 
 const CHOICE = 'hover:bg-elevated flex w-full cursor-pointer items-center gap-2 rounded-md p-1.5 text-start text-sm';
 

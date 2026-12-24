@@ -29,6 +29,8 @@ const detection = (id: string, speciesId: number | null, from: number) => ({
   identifying: false,
   hasSnapshot: false,
   reviewed: false,
+  reviewedAt: null as string | null,
+  reviewedBy: null as string | null,
 });
 
 const visit = {

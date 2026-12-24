@@ -14,7 +14,10 @@ export default defineHandler(async (event): Promise<VisitDetail> => {
     where: { id: await routeId(event) },
     with: {
       ...visitWith,
-      detections: { orderBy: { startedAt: 'asc' }, with: { camera: true, species: true } },
+      detections: {
+        orderBy: { startedAt: 'asc' },
+        with: { camera: true, species: true, reviewer: { columns: { name: true } } },
+      },
     },
   });
   if (!visit) throw httpError(event, 404, 'errors.visitNotFound');

@@ -65,10 +65,14 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllGlobals());
 
 describe('iNaturalist observation', () => {
-  it('only lets a settled species of a finished visit, with an image, be sent', () => {
-    const species = { toReview: false, coverId: 'a' };
+  it('only lets a species confirmed by a person, in a finished visit, with an image, be sent', () => {
+    const species = { toReview: false, reviewed: true, coverId: 'a' };
     expect(inaturalistBlocker({ endedAt: null }, species)).toBe('inProgress');
     expect(inaturalistBlocker({ endedAt: '2026-12-01T10:00:00Z' }, { ...species, toReview: true })).toBe('toReview');
+    // Sure for the model is not enough: a person vouches for the observation.
+    expect(inaturalistBlocker({ endedAt: '2026-12-01T10:00:00Z' }, { ...species, reviewed: false })).toBe(
+      'unconfirmed',
+    );
     expect(inaturalistBlocker({ endedAt: '2026-12-01T10:00:00Z' }, { ...species, coverId: null })).toBe('noImage');
     expect(inaturalistBlocker({ endedAt: '2026-12-01T10:00:00Z' }, species)).toBeNull();
   });

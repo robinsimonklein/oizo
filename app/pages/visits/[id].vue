@@ -109,6 +109,8 @@
           @seek="seconds => player?.seek(seconds)"
           @scrub="seconds => player?.scrub(seconds)"
           @change="group => (changing = group)"
+          @confirm="confirmSpecies"
+          @unconfirm="unconfirmSpecies"
           @correct="id => (correcting = id)"
           @split="split"
         >
@@ -129,7 +131,12 @@
       <LoadingSkeleton v-else kind="visit" :count="2" />
 
       <ShareModal v-if="visit" v-model:open="shareOpen" :target="{ visitId: visit.id }" />
-      <InaturalistModal v-if="visit && isAdmin" v-model:open="inaturalistOpen" :visit-id="visit.id" />
+      <InaturalistModal
+        v-if="visit && isAdmin"
+        v-model:open="inaturalistOpen"
+        :visit-id="visit.id"
+        @confirmed="onReviewed"
+      />
       <VideoExportModal v-model:open="videoOpen" :phase="videoPhase" @share="shareVideo" />
 
       <SpeciesPicker
@@ -323,6 +330,27 @@ const changeSpecies = async (speciesId: number) => {
       body: { speciesId, from: changing.value!.id, all: true },
     });
     changing.value = undefined;
+    await onReviewed();
+  } catch {
+    toast.add({ title: t('review.saveFailed'), color: 'error' });
+  }
+};
+
+// The model's species confirmed in one gesture, as a species to review is (see `VisitReview`), or taken back.
+const confirmSpecies = async (group: VisitSpecies) => {
+  try {
+    await $fetch(`/api/visits/${visit.value!.id}/species`, {
+      method: 'PUT',
+      body: { speciesId: group.id, from: group.id },
+    });
+    await onReviewed();
+  } catch {
+    toast.add({ title: t('review.saveFailed'), color: 'error' });
+  }
+};
+const unconfirmSpecies = async (group: VisitSpecies) => {
+  try {
+    await $fetch(`/api/visits/${visit.value!.id}/species/${group.id}/confirmation`, { method: 'DELETE' });
     await onReviewed();
   } catch {
     toast.add({ title: t('review.saveFailed'), color: 'error' });

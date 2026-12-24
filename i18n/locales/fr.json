@@ -175,6 +175,12 @@
     "moreActions": "Autres actions",
     "loadFailed": "Impossible de charger cette visite.",
     "confirmed": "Confirmée",
+    "confirmedByHand": "Confirmée à la main.",
+    "confirmedBy": "Confirmée par {name} le {date}",
+    "confirmedOn": "Confirmée le {date}",
+    "confirmSpecies": "Confirmer",
+    "confirmSpeciesHint": "Confirmer vous-même cette espèce",
+    "unconfirm": "Annuler la confirmation",
     "wind": "vent {speed}",
     "splitHere": "Couper la visite ici",
     "notABirdTitle": "Pas un oiseau ?",
@@ -1165,6 +1171,7 @@
     "blocker": {
       "inProgress": "La visite est encore en cours.",
       "toReview": "Confirmez ou corrigez d’abord cette espèce.",
+      "unconfirmed": "Confirmez cette espèce avant de l’envoyer.",
       "noImage": "Il n’y a pas d’image de cet oiseau."
     },
     "send": "Envoyer",

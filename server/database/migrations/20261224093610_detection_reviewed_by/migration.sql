@@ -1,0 +1,1 @@
+ALTER TABLE `detection` ADD `reviewed_by` text REFERENCES user(id) ON DELETE SET NULL;

@@ -11,11 +11,15 @@ import { refreshVisit } from './visits';
 
 type Detection = typeof detectionTable.$inferSelect;
 
-/** What a species set by hand changes on a detection: the model's score only applies to the species it suggested. */
-const handSet = (detection: Detection, speciesId: number, now: Date) => ({
+/**
+ * What a species set by hand changes on a detection: the model's score only applies to the species it suggested. Who
+ * set it is kept: a species confirmed by a person is what an export to an outside platform vouches for.
+ */
+const handSet = (detection: Detection, speciesId: number, now: Date, userId: string | null) => ({
   speciesId,
   speciesScore: detection.speciesId === speciesId ? detection.speciesScore : null,
   reviewedAt: now,
+  reviewedBy: userId,
   // Not identified yet: the model will not come back over it.
   identifiedAt: detection.identifiedAt ?? now,
 });
@@ -31,7 +35,12 @@ const inGroup = (detection: Detection, from: number | null) =>
  * species to confirm, another to correct. Birds already set by hand keep theirs, unless `all` of the species' birds
  * are asked for: a species that is settled, changed as a whole.
  */
-export const reviewVisit = async (visitId: number, from: number | null, speciesId: number, all = false) => {
+export const reviewVisit = async (
+  visitId: number,
+  from: number | null,
+  speciesId: number,
+  { all = false, userId = null }: { all?: boolean; userId?: string | null } = {},
+) => {
   const db = useDrizzle();
   const species = db.select().from(speciesTable).where(eq(speciesTable.id, speciesId)).get();
   const visit = await db.query.visitTable.findFirst({ where: { id: visitId }, with: { detections: true } });
@@ -44,7 +53,7 @@ export const reviewVisit = async (visitId: number, from: number | null, speciesI
   db.transaction(tx => {
     for (const detection of concerned)
       tx.update(detectionTable)
-        .set(handSet(detection, speciesId, now))
+        .set(handSet(detection, speciesId, now, userId))
         .where(eq(detectionTable.id, detection.id))
         .run();
     refreshVisit(tx, visitId);
@@ -58,7 +67,7 @@ export const reviewVisit = async (visitId: number, from: number | null, speciesI
 };
 
 /** Sets one detection's species by hand. Returns the visit it is in. */
-export const reviewDetection = async (detectionId: string, speciesId: number) => {
+export const reviewDetection = async (detectionId: string, speciesId: number, userId: string | null = null) => {
   const db = useDrizzle();
   const species = db.select().from(speciesTable).where(eq(speciesTable.id, speciesId)).get();
   const detection = db.select().from(detectionTable).where(eq(detectionTable.id, detectionId)).get();
@@ -66,7 +75,7 @@ export const reviewDetection = async (detectionId: string, speciesId: number) =>
 
   db.transaction(tx => {
     tx.update(detectionTable)
-      .set(handSet(detection, speciesId, new Date()))
+      .set(handSet(detection, speciesId, new Date(), userId))
       .where(eq(detectionTable.id, detectionId))
       .run();
     if (detection.visitId !== null) refreshVisit(tx, detection.visitId);
@@ -75,6 +84,53 @@ export const reviewDetection = async (detectionId: string, speciesId: number) =>
   const { frigateUrl } = getSettings();
   if (frigateUrl) await writeSubLabel(frigateUrl, detectionId, subLabelName(species), 1);
   return { visitId: detection.visitId };
+};
+
+/**
+ * Takes back the confirmation of a visit's species: its birds confirmed by hand as the species the model suggested
+ * for them go back to the model's word (to review again if it was not sure). Birds whose species was corrected keep
+ * it: undoing a correction is choosing another species. Returns false when no bird of the species was confirmed.
+ */
+export const unconfirmSpecies = async (visitId: number, speciesId: number) => {
+  const db = useDrizzle();
+  const concerned = db
+    .select()
+    .from(detectionTable)
+    .where(
+      and(
+        eq(detectionTable.visitId, visitId),
+        eq(detectionTable.speciesId, speciesId),
+        isNotNull(detectionTable.reviewedAt),
+        // The model's score is only kept when its species was confirmed (see `handSet`).
+        isNotNull(detectionTable.speciesScore),
+        isNull(detectionTable.dismissedAt),
+      ),
+    )
+    .all();
+  if (!concerned.length) return false;
+
+  db.transaction(tx => {
+    tx.update(detectionTable)
+      .set({ reviewedAt: null, reviewedBy: null })
+      .where(
+        inArray(
+          detectionTable.id,
+          concerned.map(({ id }) => id),
+        ),
+      )
+      .run();
+    refreshVisit(tx, visitId);
+  });
+
+  // Frigate shows the model's confidence again rather than a person's.
+  const { frigateUrl } = getSettings();
+  const species = db.select().from(speciesTable).where(eq(speciesTable.id, speciesId)).get();
+  if (frigateUrl && species) {
+    await Promise.all(
+      concerned.map(({ id, speciesScore }) => writeSubLabel(frigateUrl, id, subLabelName(species), speciesScore!)),
+    );
+  }
+  return true;
 };
 
 /**
