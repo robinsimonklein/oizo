@@ -2,7 +2,14 @@ import { existsSync } from 'node:fs';
 import { eq } from 'drizzle-orm';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import classes from '../../server/database/classes/sound.json';
-import { siteTable, speciesTable, visitSoundTable, visitTable } from '../../server/database/schema';
+import {
+  cameraTable,
+  detectionTable,
+  siteTable,
+  speciesTable,
+  visitSoundTable,
+  visitTable,
+} from '../../server/database/schema';
 import { useDrizzle } from '../../server/utils/drizzle';
 import { recordsSound } from '../../server/utils/frigate';
 import { getSettings, saveSettings } from '../../server/utils/settings';
@@ -11,10 +18,13 @@ import {
   HEARD_SCORE,
   heardSpecies,
   heardWindows,
+  keptWindows,
   KEPT_SCORE,
+  LISTENED_WITH,
   windowStarts,
 } from '../../server/utils/sound-analysis';
 import { soundModelPath, soundModelState, startSoundModelDownload } from '../../server/utils/sound-model';
+import { soundTrial } from '../../server/utils/sound-trial';
 import { seedSpecies } from '../../server/utils/species';
 import { emptyDatabase } from '../helpers';
 
@@ -41,6 +51,20 @@ describe('windows of the sound', () => {
     scores[outputOf('European robin')] = KEPT_SCORE - 0.01;
     const heard = heardWindows(scores, [0, 15], { rate: 10, classes: count, offset: 0.5 });
     expect(heard).toEqual([{ species: 'Great tit', start: 2, end: 5, score: expect.closeTo(0.8, 5) }]);
+  });
+
+  it('keeps the image candidates whatever their score, and only their best window when they stay faint', () => {
+    const count = classes.classes;
+    const scores = new Float32Array(3 * count).fill(0.001);
+    scores[outputOf('Marsh tit')] = 0.02;
+    scores[count + outputOf('Marsh tit')] = 0.034;
+    scores[2 * count + outputOf('Great tit')] = 0.5;
+    const windows = heardWindows(scores, [0, 15, 30], { rate: 10, classes: count, offset: 0 }, new Set(['Marsh tit']));
+    expect(windows.filter(window => window.species === 'Marsh tit')).toHaveLength(3);
+    expect(keptWindows(windows)).toEqual([
+      { species: 'Marsh tit', start: 1.5, end: 4.5, score: expect.closeTo(0.034, 5) },
+      { species: 'Great tit', start: 3, end: 6, score: expect.closeTo(0.5, 5) },
+    ]);
   });
 
   it('matches the model with most species of the reference', () => {
@@ -109,6 +133,42 @@ describe('birds heard during a visit', () => {
     ]);
   });
 
+  it('says, on trial, what the sound would change to a hesitant bird, without changing it', () => {
+    const cameraId = db()
+      .insert(cameraTable)
+      .values({ siteId, frigateName: 'jardin', createdAt: new Date(0) })
+      .returning()
+      .get().id;
+    const [willow, marsh] = [speciesId('Willow tit'), speciesId('Marsh tit')];
+    db()
+      .insert(detectionTable)
+      .values({
+        id: 'tit',
+        cameraId,
+        visitId,
+        startedAt: new Date(0),
+        speciesId: willow,
+        speciesScore: 0.5,
+        alternatives: [
+          { speciesId: willow, score: 0.5 },
+          { speciesId: marsh, score: 0.4 },
+        ],
+        hasSnapshot: true,
+        hasClip: true,
+      })
+      .run();
+    const listened = { id: visitId, siteId, soundModel: LISTENED_WITH };
+    expect(soundTrial({ ...listened, soundModel: null }, 'en')).toBeNull();
+    // Nothing heard of either: the suggestion stays.
+    expect(soundTrial(listened, 'en')).toMatchObject({ hesitant: 1, changes: [], heard: 0, weight: 0.5 });
+
+    heard('Marsh tit', 4.5, 0.6);
+    expect(soundTrial(listened, 'en')!.changes).toEqual([
+      { from: { speciesId: willow, name: 'Willow tit' }, to: { speciesId: marsh, name: 'Marsh tit' }, birds: 1 },
+    ]);
+    expect(db().select().from(detectionTable).get()!.speciesId).toBe(willow);
+  });
+
   describe('listening', () => {
     const previousUrl = getSettings().frigateUrl;
     afterEach(() => {
@@ -125,14 +185,18 @@ describe('birds heard during a visit', () => {
       heard('Great tit', 0, 0.9);
       const visit = db().select().from(visitTable).where(eq(visitTable.id, visitId)).get()!;
 
-      const done = await analyzeVisitSound({ ...visit, detections: [{ camera: { frigateName: 'jardin' } }] });
+      const done = await analyzeVisitSound({
+        ...visit,
+        detections: [{ camera: { frigateName: 'jardin' } }],
+        candidates: new Set<string>(),
+      });
 
       expect(done).toBe(true);
       expect(db().select().from(visitSoundTable).all()).toEqual([]);
       expect(db().select().from(visitTable).where(eq(visitTable.id, visitId)).get()).toMatchObject({
         soundStartedAt: visit.startedAt,
         soundEndedAt: visit.endedAt,
-        soundModel: '3.0.1',
+        soundModel: LISTENED_WITH,
       });
     });
 
@@ -144,7 +208,13 @@ describe('birds heard during a visit', () => {
       );
       const visit = db().select().from(visitTable).where(eq(visitTable.id, visitId)).get()!;
 
-      expect(await analyzeVisitSound({ ...visit, detections: [{ camera: { frigateName: 'jardin' } }] })).toBe(false);
+      expect(
+        await analyzeVisitSound({
+          ...visit,
+          detections: [{ camera: { frigateName: 'jardin' } }],
+          candidates: new Set<string>(),
+        }),
+      ).toBe(false);
       expect(db().select().from(visitTable).where(eq(visitTable.id, visitId)).get()!.soundModel).toBeNull();
     });
   });
