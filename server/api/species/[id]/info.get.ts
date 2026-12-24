@@ -4,6 +4,7 @@ import type { SpeciesExtras } from '../../../../shared/utils/species';
 import { speciesTable } from '../../../database/schema';
 import { speciesHabits } from '../../../utils/seen-species';
 import { speciesInfo, speciesTraits } from '../../../utils/species-info';
+import { speciesPhoto } from '../../../utils/species-photo';
 
 /** The detail view's extra: open sources (slow the first time) and habits at home. */
 export default defineHandler(async (event): Promise<SpeciesExtras> => {
@@ -17,5 +18,5 @@ export default defineHandler(async (event): Promise<SpeciesExtras> => {
     speciesInfo(id, requestLocale(event)),
     speciesHabits(id, await siteQuery(event)),
   ]);
-  return { info, traits: speciesTraits(species.englishName), habits };
+  return { info, traits: speciesTraits(species.englishName), habits, photo: speciesPhoto(species.scientificName) };
 });

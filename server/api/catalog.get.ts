@@ -3,8 +3,9 @@ import { defineHandler } from 'nitro/h3';
 import { speciesTable } from '../database/schema';
 import { listSiteSpecies } from '../utils/site-species';
 import { nameColumn } from '../utils/species';
+import { speciesPhoto } from '../utils/species-photo';
 
-/** All species for a correction, flagging those expected on the site (`?site=`). */
+/** All species for a correction, flagging those expected on the site (`?site=`) and those with a reference photo. */
 export default defineHandler(async event => {
   await requireSession(event);
 
@@ -17,5 +18,5 @@ export default defineHandler(async event => {
     .from(speciesTable)
     .orderBy(asc(nameColumn(locale)))
     .all()
-    .map(item => ({ ...item, local: local.has(item.id) }));
+    .map(item => ({ ...item, local: local.has(item.id), photo: !!speciesPhoto(item.scientificName) }));
 });

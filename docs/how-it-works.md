@@ -263,8 +263,9 @@ A visit with a species to review asks about it in that species' row under its vi
 species to review is asked about from its own row): the birds concerned as the model saw them (a click plays the video from 2 s before the bird's arrival, which often tells it apart), then the
 model's species, which "That's right" confirms. A menu holds its other guesses and the most frequent species on the
 site, which correct it in one gesture, the palette to pick another, and "Not a bird". Each species comes with a picture
-to compare with: one
-of its birds seen here that is certain (set by hand, or the model was sure), otherwise Wikipedia's. The species set by
+to compare with: one of its birds seen here that is certain (set by hand, or the model was sure), otherwise its
+reference photo. The palette shows the reference photo of each species too, larger when hovered (tapped on a touch
+screen), with its author and license; a tap on the photo does not pick the species. The species set by
 hand goes to the visit's birds the model suggested as that species (or left unnamed) and that were not set by hand yet
 (`detection.reviewed_at`), and to their sub-label in Frigate: the visit's other species are left as they are. A species
 set by hand is no longer changed by the model. Birds taken for the same species may not all be: among several, a click
@@ -272,6 +273,15 @@ on one of them keeps the answer to that bird alone, and the others stay to revie
 for the others of its species: the species stays to review until each of its birds is set by hand, or the model was
 sure of one. "Correct this bird's species", on a bird selected in the timeline, corrects that bird alone; the pencil
 of a settled species changes all its birds, those set by hand too, or one of them when it has several.
+
+Reference photos come from Wikimedia Commons, chosen once for every installation by `scripts/species-photos.mjs` and
+listed in `server/database/photos.json` (file, author, license): the species' Wikidata image, preferred first, when it
+is a JPEG photo under a free license, at least 250 px wide, whose name does not say it shows an egg, a nest, a young
+bird, a specimen or a drawing, otherwise the English Wikipedia article's lead image under the same conditions, and a
+few chosen by hand (`OVERRIDES`). A species without one (about 2 %, mostly renamed genera unknown to Wikidata) shows an
+icon. The server downloads a photo from Commons the first time it is asked for (`/api/species/:id/photo`, three at a
+time, a failure not retried for an hour) and keeps two WebP versions in the cache folder (`species-photos/`): a 120 px
+square for lists and the whole photo, 500 px wide. Without access to Commons, the icon stays.
 
 What waits is counted next to "Visits" in the navigation, in the side column as on the phone's tab bar
 (`/api/visits/review-count`, for the selected site, asked again as visits change), and a visit or a species to review

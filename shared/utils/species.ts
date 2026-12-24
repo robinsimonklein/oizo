@@ -50,6 +50,15 @@ export type SpeciesInfo = {
   imageUrl: string | null;
 };
 
+/** A species' reference photo, from Wikimedia Commons: what its license asks to show. */
+export type SpeciesPhoto = {
+  author: string | null;
+  license: string | null;
+  licenseUrl: string | null;
+  /** The file's page on Commons. */
+  source: string;
+};
+
 /** AVONET traits (Tobias et al. 2022): mass in grams, folded wing length in millimeters. */
 export type SpeciesTraits = {
   mass: number | null;
@@ -131,4 +140,9 @@ export const DIETS: Record<string, string> = {
   Scavenger: 'scavenger',
 };
 
-export type SpeciesExtras = { info: SpeciesInfo | null; traits: SpeciesTraits | null; habits: SpeciesHabits };
+export type SpeciesExtras = {
+  info: SpeciesInfo | null;
+  traits: SpeciesTraits | null;
+  habits: SpeciesHabits;
+  photo: SpeciesPhoto | null;
+};

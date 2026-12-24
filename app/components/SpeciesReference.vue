@@ -9,7 +9,14 @@
       :class="$attrs.class"
     />
     <template #content>
-      <img :src="source" alt="" referrerpolicy="no-referrer" class="size-56 rounded-md object-cover" />
+      <figure>
+        <img :src="source" alt="" referrerpolicy="no-referrer" class="size-56 rounded-md object-cover" />
+        <figcaption v-if="credit" class="text-muted w-56 px-1.5 py-1 text-xs leading-snug">
+          <a :href="credit.source" target="_blank" rel="noopener" class="hover:text-default hover:underline">
+            {{ [credit.author, credit.license].filter(Boolean).join(', ') || t('species.photoSource') }}
+          </a>
+        </figcaption>
+      </figure>
     </template>
   </UPopover>
   <span
@@ -23,7 +30,7 @@
 
 <script setup lang="ts">
 defineOptions({ inheritAttrs: false });
-// What a species looks like, to compare a bird with: a picture of it taken here, otherwise Wikipedia's. Hovering it
+// What a species looks like, to compare a bird with: a picture of it taken here, otherwise its reference photo. Hovering it
 // shows it larger.
 const props = defineProps<{
   speciesId: number;
@@ -42,9 +49,11 @@ const { data: extras } = useFetch<SpeciesExtras>(() => `/api/species/${props.spe
   watch: false,
 });
 
-const source = computed(() =>
-  props.detectionId
-    ? `/api/detections/${props.detectionId}/crop.jpg?w=640&f=webp`
-    : (extras.value?.info?.imageUrl ?? null),
-);
+// Otherwise its reference photo, kept by the server, and as a last resort Wikipedia's image.
+const source = computed(() => {
+  if (props.detectionId) return `/api/detections/${props.detectionId}/crop.jpg?w=640&f=webp`;
+  if (extras.value?.photo) return `/api/species/${props.speciesId}/photo?size=large`;
+  return extras.value?.info?.imageUrl ?? null;
+});
+const credit = computed(() => (props.detectionId ? null : (extras.value?.photo ?? null)));
 </script>

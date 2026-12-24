@@ -424,6 +424,8 @@
     "lastSeen": "Zuletzt gesehen: {day}",
     "redList": "Rote Liste: {status}",
     "referencePhoto": "Referenzfoto: {species}",
+    "enlargePhoto": "Foto vergrößern: {species}",
+    "photoSource": "Wikimedia Commons",
     "readMore": "Mehr auf Wikipedia lesen",
     "athome": "Bei dir",
     "atFeeder": "An der Futterstelle",

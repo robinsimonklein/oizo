@@ -286,8 +286,11 @@ stream (`docker compose up -d --build`).
 - Observations, sent at your request with your own account and application, or exported as an archive:
   [iNaturalist](https://www.inaturalist.org) (the iNaturalist logo in the settings is iNaturalist's trademark, used
   only to identify the service; Oizo is not endorsed by iNaturalist).
-- Species photos and descriptions: [Wikipedia](https://www.wikipedia.org) (in the language of the account) and
+- Species descriptions: [Wikipedia](https://www.wikipedia.org) (in the language of the account) and
   [Wikidata](https://www.wikidata.org).
+- Species reference photos: [Wikimedia Commons](https://commons.wikimedia.org) contributors, each under its own free
+  license, credited where the photo is enlarged; the list, with authors and licenses, is
+  [`server/database/photos.json`](server/database/photos.json).
 - Font: [Geist](https://github.com/vercel/geist-font) (SIL Open Font License 1.1), bundled for the text burnt into
   saved videos (`server/assets/fonts/`).
 - Sign-in prints: woodblock prints by Ohara Koson (1877–1945), [Rijksmuseum](https://www.rijksmuseum.nl), Amsterdam
