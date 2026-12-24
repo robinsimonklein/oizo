@@ -36,4 +36,26 @@ export type VisitSound = {
   /** Whether the sound model listened to the visit: without it, nothing heard says nothing. */
   listened: boolean;
   heard: HeardSpecies[];
+  /** What the sound would change, for the signed-in users of a listened visit with hesitant birds; null otherwise. */
+  trial: SoundTrial | null;
+};
+
+/** A species, as the trial shows it. */
+type NamedSpecies = { speciesId: number; name: string };
+
+/**
+ * What the sound would change to a visit's identification, computed without changing anything: the image's hesitant
+ * birds ranked again with what was heard (`shared/utils/local-prior.ts`). `weight` is the sound's weight, learned on the
+ * birds reviewed by hand whose candidates were heard (`heard`): `before` and `after` count those the identification
+ * had right without and with the sound. Provisional while few birds teach it.
+ */
+export type SoundTrial = {
+  weight: number;
+  heard: number;
+  before: number;
+  after: number;
+  /** The visit's birds the image hesitated on: what the sound changes is said of them. */
+  hesitant: number;
+  /** The suggestions the sound would change, with how many birds each. */
+  changes: { from: NamedSpecies; to: NamedSpecies; birds: number }[];
 };

@@ -1251,7 +1251,13 @@
     "spectrogram": "Spectrogramme du son de la visite",
     "heard": "Oiseaux entendus",
     "heardList": "Entendu : {species}",
-    "goTo": "{species}, entendu à {time}"
+    "goTo": "{species}, entendu à {time}",
+    "trial": {
+      "change": "Avec le son, Oizo proposerait {to} plutôt que {from}. | Avec le son, Oizo proposerait {to} plutôt que {from} pour {count} oiseaux.",
+      "same": "Avec le son, Oizo proposerait les mêmes espèces.",
+      "weight": "Essai à blanc, rien n'est changé. Poids provisoire du son : {weight}. Oiseaux validés dont l'espèce a été entendue : {count}, justes sans le son {before}, avec {after}.",
+      "untaught": "Essai à blanc, rien n'est changé. Poids provisoire du son : {weight}, en attendant des oiseaux validés dont l'espèce a été entendue pour l'apprendre."
+    }
   },
   "rarity": {
     "uncommon": "Peu commun",

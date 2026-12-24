@@ -1251,7 +1251,13 @@
     "spectrogram": "Espectrograma del sonido de la visita",
     "heard": "Aves oídas",
     "heardList": "Oído: {species}",
-    "goTo": "{species}, oído en {time}"
+    "goTo": "{species}, oído en {time}",
+    "trial": {
+      "change": "Con el sonido, Oizo propondría {to} en lugar de {from}. | Con el sonido, Oizo propondría {to} en lugar de {from} para {count} aves.",
+      "same": "Con el sonido, Oizo propondría las mismas especies.",
+      "weight": "Prueba, no se cambia nada. Peso provisional del sonido: {weight}. Aves revisadas cuya especie se oyó: {count}, acertadas sin el sonido {before}, con él {after}.",
+      "untaught": "Prueba, no se cambia nada. Peso provisional del sonido: {weight}, hasta que lo enseñen aves revisadas cuya especie se oyó."
+    }
   },
   "rarity": {
     "uncommon": "Poco común",

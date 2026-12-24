@@ -1,10 +1,11 @@
-import { and, desc, eq, gte, isNotNull, isNull, lt, ne, or } from 'drizzle-orm';
+import { and, desc, eq, gte, inArray, isNotNull, isNull, lt, ne, notExists, or } from 'drizzle-orm';
 import { consola } from 'consola';
 import classes from '../database/classes/sound.json';
 import type { HeardSpecies } from '../../shared/utils/sound';
 import type { Locale } from '../../shared/utils/locale';
 import { cameraTable, detectionTable, speciesTable, visitSoundTable, visitTable } from '../database/schema';
 import { useDrizzle } from './drizzle';
+import { MAX_ATTEMPTS } from './identification';
 import { MAX_MEDIA_ATTEMPTS } from './media-copy';
 import { getSettings } from './settings';
 import { allowedSpecies } from './site-species';
@@ -31,6 +32,13 @@ export const KEPT_SCORE = 0.1;
  * one measured on each installation's reviewed birds once the sound helps the identification.
  */
 export const HEARD_SCORE = 0.25;
+/**
+ * Bumped when what a listening keeps changes: each visit is listened to again. 2: the best window of each species the
+ * image saw in the visit, however low its score, for the sound's weight in the identification to be learned.
+ */
+const LISTENING_VERSION = 2;
+/** What `visit.sound_model` says of a visit listened to by this model and this listening. */
+export const LISTENED_WITH = `${SOUND_MODEL.version}/${LISTENING_VERSION}`;
 
 // Windows scored together: a batch takes some memory per window (3 s at 32 kHz is 384 kB of samples).
 const BATCH = 16;
@@ -59,18 +67,20 @@ export type HeardWindow = { species: string; start: number; end: number; score: 
 
 /**
  * What the model heard in each window, from its scores (`classes` per window, one window after the other): the
- * species of the reference scoring at least `KEPT_SCORE`, the times in seconds of the video.
+ * species of the reference scoring at least `KEPT_SCORE`, and the `candidates` whatever their score, the times in
+ * seconds of the video.
  */
 export const heardWindows = (
   scores: Float32Array,
   starts: number[],
   { rate, classes: count, offset }: { rate: number; classes: number; offset: number },
+  candidates: ReadonlySet<string> = new Set(),
 ) => {
   const heard: HeardWindow[] = [];
   starts.forEach((start, window) => {
     for (const [index, species] of CLASS_SPECIES) {
       const score = scores[window * count + index]!;
-      if (score < KEPT_SCORE) continue;
+      if (score < KEPT_SCORE && !candidates.has(species)) continue;
       heard.push({
         species,
         start: offset + start / rate,
@@ -82,8 +92,23 @@ export const heardWindows = (
   return heard;
 };
 
+/**
+ * What is kept of the windows: those scoring `KEPT_SCORE` or more, and for each candidate never reaching it, its best
+ * window, so that what the sound said of it, however little, can be weighed.
+ */
+export const keptWindows = (windows: HeardWindow[]) => {
+  const best = new Map<string, HeardWindow>();
+  for (const window of windows) {
+    const current = best.get(window.species);
+    if (!current || window.score > current.score) best.set(window.species, window);
+  }
+  return windows.filter(
+    window => window.score >= KEPT_SCORE || (best.get(window.species) === window && window.score < KEPT_SCORE),
+  );
+};
+
 /** Scores every window of mono samples at the model's rate, `BATCH` at a time. */
-const listen = async (samples: Float32Array, offset: number) => {
+const listen = async (samples: Float32Array, offset: number, candidates: ReadonlySet<string>) => {
   const rate = SOUND_MODEL.sampleRate;
   const length = WINDOW_SECONDS * rate;
   const starts = windowStarts(samples.length, rate);
@@ -94,9 +119,9 @@ const listen = async (samples: Float32Array, offset: number) => {
       const windows = new Float32Array(batch.length * length);
       batch.forEach((start, i) => windows.set(samples.subarray(start, start + length), i * length));
       const scores = await scoreWindows(session, windows, length);
-      heard.push(...heardWindows(scores, batch, { rate, classes: SOUND_MODEL.classes, offset }));
+      heard.push(...heardWindows(scores, batch, { rate, classes: SOUND_MODEL.classes, offset }, candidates));
     }
-    return heard;
+    return keptWindows(heard);
   });
 };
 
@@ -105,6 +130,8 @@ type PendingVisit = {
   startedAt: Date;
   endedAt: Date | null;
   detections: { camera: { frigateName: string } }[];
+  /** The species the image saw in the visit's birds, by English name. */
+  candidates: ReadonlySet<string>;
 };
 
 /**
@@ -118,7 +145,7 @@ export const analyzeVisitSound = async (visit: PendingVisit) => {
     visit,
     async path => {
       const sound = await readSound(path, SOUND_MODEL.sampleRate);
-      return sound ? listen(sound.samples, sound.offset) : [];
+      return sound ? listen(sound.samples, sound.offset, visit.candidates) : [];
     },
     () => (gone = true),
   );
@@ -140,7 +167,7 @@ export const analyzeVisitSound = async (visit: PendingVisit) => {
     tx.delete(visitSoundTable).where(eq(visitSoundTable.visitId, visit.id)).run();
     if (rows.length) tx.insert(visitSoundTable).values(rows).run();
     tx.update(visitTable)
-      .set({ soundStartedAt: visit.startedAt, soundEndedAt: visit.endedAt, soundModel: SOUND_MODEL.version })
+      .set({ soundStartedAt: visit.startedAt, soundEndedAt: visit.endedAt, soundModel: LISTENED_WITH })
       .where(eq(visitTable.id, visit.id))
       .run();
   });
@@ -150,7 +177,8 @@ export const analyzeVisitSound = async (visit: PendingVisit) => {
 /**
  * The finished visits whose sound is still to listen to, the latest first (the ones looked at now), then the older
  * ones down to the first: those of before the model was installed are listened to as well. When the videos are copied,
- * a visit waits for its copy, so as not to ask Frigate twice, unless the copy gave up.
+ * a visit waits for its copy, so as not to ask Frigate twice, unless the copy gave up. A visit also waits for its birds
+ * to be identified: their candidates are what the listening keeps, however faint.
  */
 const pendingVisits = (now: number): PendingVisit[] => {
   const { saveClips } = getSettings();
@@ -164,9 +192,23 @@ const pendingVisits = (now: number): PendingVisit[] => {
         lt(visitTable.endedAt, new Date(now - SETTLE)),
         or(
           isNull(visitTable.soundModel),
-          ne(visitTable.soundModel, SOUND_MODEL.version),
+          ne(visitTable.soundModel, LISTENED_WITH),
           ne(visitTable.soundStartedAt, visitTable.startedAt),
           ne(visitTable.soundEndedAt, visitTable.endedAt),
+        ),
+        notExists(
+          db
+            .select({ id: detectionTable.id })
+            .from(detectionTable)
+            .where(
+              and(
+                eq(detectionTable.visitId, visitTable.id),
+                isNull(detectionTable.identifiedAt),
+                isNull(detectionTable.dismissedAt),
+                eq(detectionTable.hasSnapshot, true),
+                lt(detectionTable.identificationAttempts, MAX_ATTEMPTS),
+              ),
+            ),
         ),
         saveClips
           ? or(
@@ -187,8 +229,30 @@ const pendingVisits = (now: number): PendingVisit[] => {
       .where(eq(detectionTable.visitId, visit.id))
       .limit(1)
       .get();
-    return { ...visit, detections: camera ? [{ camera }] : [] };
+    return { ...visit, detections: camera ? [{ camera }] : [], candidates: visitCandidates(visit.id) };
   });
+};
+
+/** The species the image saw in a visit's birds (each bird's candidates), by English name. */
+const visitCandidates = (visitId: number) => {
+  const db = useDrizzle();
+  const ids = new Set(
+    db
+      .select({ alternatives: detectionTable.alternatives })
+      .from(detectionTable)
+      .where(and(eq(detectionTable.visitId, visitId), isNull(detectionTable.dismissedAt)))
+      .all()
+      .flatMap(({ alternatives }) => (alternatives ?? []).map(({ speciesId }) => speciesId)),
+  );
+  if (!ids.size) return new Set<string>();
+  return new Set(
+    db
+      .select({ name: speciesTable.englishName })
+      .from(speciesTable)
+      .where(inArray(speciesTable.id, [...ids]))
+      .all()
+      .map(({ name }) => name),
+  );
 };
 
 /** The `sound` task: listens to the visits waiting for it, for `RUN_BUDGET` at most. Returns how many it did. */

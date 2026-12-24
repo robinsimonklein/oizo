@@ -1251,7 +1251,13 @@
     "spectrogram": "Spektrogramm des Tons des Besuchs",
     "heard": "Gehörte Vögel",
     "heardList": "Gehört: {species}",
-    "goTo": "{species}, gehört bei {time}"
+    "goTo": "{species}, gehört bei {time}",
+    "trial": {
+      "change": "Mit dem Ton würde Oizo {to} statt {from} vorschlagen. | Mit dem Ton würde Oizo bei {count} Vögeln {to} statt {from} vorschlagen.",
+      "same": "Mit dem Ton würde Oizo dieselben Arten vorschlagen.",
+      "weight": "Probelauf, nichts wird geändert. Vorläufiges Gewicht des Tons: {weight}. Geprüfte Vögel, deren Art gehört wurde: {count}, richtig ohne Ton {before}, mit Ton {after}.",
+      "untaught": "Probelauf, nichts wird geändert. Vorläufiges Gewicht des Tons: {weight}, bis geprüfte Vögel, deren Art gehört wurde, es lehren."
+    }
   },
   "rarity": {
     "uncommon": "Mäßig häufig",

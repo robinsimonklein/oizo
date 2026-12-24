@@ -1251,7 +1251,13 @@
     "spectrogram": "Spectrogram of the visit's sound",
     "heard": "Birds heard",
     "heardList": "Heard: {species}",
-    "goTo": "{species}, heard at {time}"
+    "goTo": "{species}, heard at {time}",
+    "trial": {
+      "change": "With the sound, Oizo would suggest {to} rather than {from}. | With the sound, Oizo would suggest {to} rather than {from} for {count} birds.",
+      "same": "With the sound, Oizo would suggest the same species.",
+      "weight": "Trial, nothing is changed. Provisional weight of the sound: {weight}. Reviewed birds whose species was heard: {count}, right without the sound {before}, with it {after}.",
+      "untaught": "Trial, nothing is changed. Provisional weight of the sound: {weight}, until reviewed birds whose species was heard teach it."
+    }
   },
   "rarity": {
     "uncommon": "Uncommon",

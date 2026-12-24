@@ -4,7 +4,7 @@ import { findActiveShare, shareVisit } from '../../../../../utils/share';
 import { heardSpecies } from '../../../../../utils/sound-analysis';
 import { visitSpectrogramRef } from '../../../../../utils/spectrogram';
 
-/** The sound of a visit shown by a link. */
+/** The sound of a visit shown by a link, without the trial of the identification: that is for the site's users. */
 export default defineHandler(async (event): Promise<VisitSound> => {
   const token = getRouterParam(event, 'token') ?? '';
   const share = await findActiveShare(token);
@@ -16,5 +16,6 @@ export default defineHandler(async (event): Promise<VisitSound> => {
     spectrogram: await visitSpectrogramRef(visit, `/api/public/${encodeURIComponent(token)}/visits/${visit.id}`),
     listened: visit.soundModel !== null,
     heard: heardSpecies(visit, requestLocale(event)),
+    trial: null,
   };
 });

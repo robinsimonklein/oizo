@@ -65,6 +65,32 @@
         </span>
       </li>
     </ul>
+    <!-- The trial: what the sound would change to the species suggested, before it is used to identify. -->
+    <div v-if="open && trial" class="text-muted mt-2 flex gap-1.5 text-xs">
+      <UIcon name="i-ph-flask" class="mt-0.5 size-3.5 shrink-0" />
+      <div class="space-y-0.5">
+        <p
+          v-for="change in trial.changes"
+          :key="`${change.from.speciesId}:${change.to.speciesId}`"
+          class="text-default"
+        >
+          {{ t('sound.trial.change', { to: change.to.name, from: change.from.name, count: change.birds }) }}
+        </p>
+        <p v-if="!trial.changes.length">{{ t('sound.trial.same') }}</p>
+        <p>
+          {{
+            trial.heard
+              ? t('sound.trial.weight', {
+                  weight: decimal(trial.weight),
+                  count: trial.heard,
+                  before: trial.before,
+                  after: trial.after,
+                })
+              : t('sound.trial.untaught', { weight: decimal(trial.weight) })
+          }}
+        </p>
+      </div>
+    </div>
   </section>
 </template>
 
@@ -91,7 +117,10 @@ const { data } = useFetch<VisitSound>(() => `${props.base}/sound`, {
 });
 const spectrogram = computed(() => data.value?.spectrogram ?? null);
 const heard = computed(() => data.value?.heard ?? []);
-// Open when a bird was heard, folded otherwise; open as long as the sound model has not listened (or is not
+const trial = computed(() => data.value?.trial ?? null);
+const { locale } = useI18n();
+const decimal = (value: number) => new Intl.NumberFormat(locale.value, { maximumFractionDigits: 2 }).format(value);
+// Open when a bird was heard or the sound would change a suggestion, folded otherwise; open as long as the sound model has not listened (or is not
 // installed), since nothing then says there was nothing to hear. Unfolded or folded by hand, until the next visit.
 const toggled = ref<boolean>();
 watch(
@@ -99,7 +128,8 @@ watch(
   () => (toggled.value = undefined),
 );
 const open = computed({
-  get: () => toggled.value ?? (data.value?.listened ? heard.value.length > 0 : true),
+  get: () =>
+    toggled.value ?? (data.value?.listened ? heard.value.length > 0 || Boolean(trial.value?.changes.length) : true),
   set: value => (toggled.value = value),
 });
 // A moment of the video, as the player writes it (0:07).

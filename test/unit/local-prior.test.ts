@@ -81,3 +81,57 @@ describe('history of a site', () => {
     expect(five.trust).toBeCloseTo(one.trust);
   });
 });
+
+describe('sound heard during the visits, on trial', () => {
+  const MARSH = 4;
+  const WILLOW = 5;
+  // The image hesitates between two tits; the marsh tit's call is heard.
+  const call = (marsh: number, willow: number) => [
+    { speciesId: WILLOW, score: 0.5, sound: willow },
+    { speciesId: MARSH, score: 0.4, sound: marsh },
+  ];
+
+  it('weighs as much as the image allows while no reviewed bird says anything (a provisional weight)', () => {
+    const history = learnFromVisits([]);
+    expect(history.sound).toMatchObject({ heard: 0, before: 0, after: 0, weight: 0.5 });
+    // 0.4 / (1 - 0.6) ^ 0.5 = 0.63 > 0.5.
+    expect(history.sound.rank(call(0.6, 0))[0]!.speciesId).toBe(MARSH);
+    // Without the sound, the image stays first.
+    expect(history.rank(call(0.6, 0))[0]!.speciesId).toBe(WILLOW);
+  });
+
+  it('never counts silence against a species', () => {
+    const history = learnFromVisits([]);
+    expect(history.sound.rank(call(0, 0))[0]!.speciesId).toBe(WILLOW);
+    expect(
+      history.sound.rank([
+        { speciesId: WILLOW, score: 0.5 },
+        { speciesId: MARSH, score: 0.4 },
+      ])[0]!.speciesId,
+    ).toBe(WILLOW);
+  });
+
+  it('learns a high weight from reviewed birds the sound found, and counts them', () => {
+    const right = { seen: [], judged: [{ speciesId: MARSH, candidates: call(0.6, 0) }] };
+    const history = learnFromVisits(times(10, right));
+    expect(history.sound.weight).toBeGreaterThan(0.6);
+    expect(history.sound.heard).toBe(10);
+    expect(history.sound.after).toBe(10);
+    expect(history.sound.before).toBe(0);
+  });
+
+  it('learns a low weight when the songs heard mislead', () => {
+    const wrong = { seen: [], judged: [{ speciesId: WILLOW, candidates: call(0.6, 0) }] };
+    expect(learnFromVisits(times(10, wrong)).sound.weight).toBeLessThan(0.4);
+  });
+
+  it('leaves the trust of the identification as it was without the sound', () => {
+    const start = [...times(10, seen(TIT)), seen(NUTHATCH)];
+    const bird = { speciesId: TIT, candidates: hesitation };
+    const heardBird = { speciesId: TIT, candidates: hesitation.map(item => ({ ...item, sound: 0.3 })) };
+    expect(learnFromVisits([...start, { seen: [], judged: [heardBird] }]).trust).toBeCloseTo(
+      learnFromVisits([...start, { seen: [], judged: [bird] }]).trust,
+      12,
+    );
+  });
+});
