@@ -28,6 +28,8 @@ const detection = (id: string, speciesId: number | null, from: number, to: numbe
   identifying: false,
   hasSnapshot: false,
   reviewed: false,
+  reviewedAt: null as string | null,
+  reviewedBy: null as string | null,
 });
 
 // 36 s of visit in a video of 40 s: 2 s added on each side.

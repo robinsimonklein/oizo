@@ -122,7 +122,10 @@ export const toVisit = (visit: VisitRow, locale: Locale = DEFAULT_LOCALE): Visit
 
 /** A visit's birds for its page, from the first to the last. */
 export const toVisitDetections = (
-  detections: (DetectionRow & { species: typeof speciesTable.$inferSelect | null })[],
+  detections: (DetectionRow & {
+    species: typeof speciesTable.$inferSelect | null;
+    reviewer?: { name: string } | null;
+  })[],
   locale: Locale = DEFAULT_LOCALE,
 ): VisitDetail['detections'] =>
   [...detections]
@@ -136,6 +139,8 @@ export const toVisitDetections = (
       speciesScore: detection.speciesScore,
       speciesId: detection.speciesId,
       reviewed: detection.reviewedAt !== null,
+      reviewedAt: detection.reviewedAt?.toISOString() ?? null,
+      reviewedBy: detection.reviewer?.name ?? null,
       identifying: awaitsIdentification(detection, MAX_ATTEMPTS),
       hasSnapshot: detection.hasSnapshot,
     }));

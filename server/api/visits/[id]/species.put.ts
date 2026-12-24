@@ -9,13 +9,13 @@ const bodySchema = z.object({
 });
 
 export default defineHandler(async event => {
-  await requireSession(event);
+  const { user } = await requireSession(event);
 
   const body = await readValidatedBody(event, bodySchema, refusedAs(event, 'errors.speciesMissing'));
 
   const id = await routeId(event);
   const changed = visitChange(id);
-  const done = await reviewVisit(id, body.from, body.speciesId, body.all);
+  const done = await reviewVisit(id, body.from, body.speciesId, { all: body.all, userId: user.id });
   if (!done) throw httpError(event, 404, 'errors.visitOrSpeciesNotFound');
   changed();
   return { ok: true };

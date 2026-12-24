@@ -175,6 +175,12 @@
     "moreActions": "Weitere Aktionen",
     "loadFailed": "Dieser Besuch konnte nicht geladen werden.",
     "confirmed": "Bestätigt",
+    "confirmedByHand": "Von Hand bestätigt.",
+    "confirmedBy": "Bestätigt von {name} am {date}",
+    "confirmedOn": "Bestätigt am {date}",
+    "confirmSpecies": "Bestätigen",
+    "confirmSpeciesHint": "Diese Art selbst bestätigen",
+    "unconfirm": "Bestätigung zurücknehmen",
     "wind": "Wind {speed}",
     "splitHere": "Besuch hier teilen",
     "notABirdTitle": "Kein Vogel?",
@@ -1165,6 +1171,7 @@
     "blocker": {
       "inProgress": "Der Besuch läuft noch.",
       "toReview": "Bestätigen oder korrigieren Sie zuerst diese Art.",
+      "unconfirmed": "Bestätigen Sie diese Art vor dem Senden.",
       "noImage": "Von diesem Vogel gibt es kein Bild."
     },
     "send": "Senden",

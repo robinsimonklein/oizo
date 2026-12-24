@@ -468,6 +468,9 @@ export const detectionTable = snakeCase.table(
     // How good its crop is as a portrait of its species (`server/utils/photo-score.ts`), higher is better: measured once
     // the crop is copied. Empty while it is not.
     photoScore: real(),
+    // The account that set the species by hand (`reviewedAt`): who vouches for the species, as an export to an outside platform says. Empty for
+    // species set before it was kept, or by an account since deleted.
+    reviewedBy: text().references(() => userTable.id, { onDelete: 'set null' }),
   },
   t => [index('detection_visit_id_idx').on(t.visitId)],
 );

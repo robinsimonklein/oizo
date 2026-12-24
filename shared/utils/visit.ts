@@ -76,6 +76,9 @@ export type VisitDetail = Visit & {
     hasSnapshot: boolean;
     /** Species set by hand on this detection. */
     reviewed: boolean;
+    /** When, and by whom (the account's name, empty when unknown): who vouches for the species. */
+    reviewedAt: string | null;
+    reviewedBy: string | null;
   }[];
   /** The video is copied into the application (otherwise it comes from Frigate, as long as it keeps it). */
   clip: boolean;

@@ -175,6 +175,12 @@
     "moreActions": "More actions",
     "loadFailed": "Could not load this visit.",
     "confirmed": "Confirmed",
+    "confirmedByHand": "Confirmed by hand.",
+    "confirmedBy": "Confirmed by {name} on {date}",
+    "confirmedOn": "Confirmed on {date}",
+    "confirmSpecies": "Confirm",
+    "confirmSpeciesHint": "Confirm this species yourself",
+    "unconfirm": "Undo the confirmation",
     "wind": "wind {speed}",
     "splitHere": "Split the visit here",
     "notABirdTitle": "Not a bird?",
@@ -1165,6 +1171,7 @@
     "blocker": {
       "inProgress": "The visit is still in progress.",
       "toReview": "Confirm or correct this species first.",
+      "unconfirmed": "Confirm this species before sending it.",
       "noImage": "There is no image of this bird."
     },
     "send": "Send",

@@ -277,6 +277,16 @@ for the others of its species: the species stays to review until each of its bir
 sure of one. "Correct this bird's species", on a bird selected in the timeline, corrects that bird alone; the pencil
 of a settled species changes all its birds, those set by hand too, or one of them when it has several.
 
+A species the model is sure of is never asked about, but a person can vouch for it too: the discreet tick in its row
+(not while the visit is still being identified) confirms its birds as above, in one gesture. A species set by hand,
+whether it was to review or sure, then shows a tick that says who confirmed it and when (`detection.reviewed_by`,
+`detection.reviewed_at`; a shared link shows neither), and offers to undo a confirmation made by mistake: the birds
+confirmed as the model's species (they keep its score) go back to the model's word, and to review if it was not sure,
+with the model's confidence again on their sub-label in Frigate. A correction is not undone this way: the pencil picks
+another species. Confirming a sure species adds nothing to what the history and the sound's weight learn from, which
+leave out the birds the model was sure of, nor to the sightings, where a sure species already counts. Like any species
+set by hand, it keeps the visit's video beyond retention and counts for the "checked birds only" export.
+
 Reference photos come from Wikimedia Commons, chosen once for every installation by `scripts/species-photos.mjs` and
 listed in `server/database/photos.json` (file, author, license): the species' Wikidata image, preferred first, when it
 is a JPEG photo under a free license, at least 250 px wide, whose name does not say it shows an egg, a nest, a young
@@ -541,8 +551,10 @@ next sunrise, not midnight), then before sunrise. The home page says the same of
 A species of a visit can be sent to [iNaturalist](https://www.inaturalist.org) as an observation, from the visit's
 menu ("Send to iNaturalist", administrators only). Nothing is ever sent by itself: iNaturalist does not take what a
 machine posts on its own, so each observation is asked for by a person, one species of one visit at a time, and only
-once that species is settled (sure, or set by hand). A visit in progress, a species still to review or one without an
-image cannot be sent, and neither can a visit of a site without a position.
+once a person has confirmed that species (set by hand). A species the model is sure of is confirmed in one gesture,
+from the window ("Confirm") or from its row on the visit's page, and the person who did it is kept with it. A visit in
+progress, a species still to review or not confirmed yet, or one without an image cannot be sent, and neither can a
+visit of a site without a position.
 
 An observation carries the species (iNaturalist's taxon, found by scientific name; a species iNaturalist names
 otherwise is refused rather than guessed), the time of the bird whose image represents the species, the site's

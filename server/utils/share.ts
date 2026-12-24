@@ -192,7 +192,10 @@ export const publicVisitDetail = async (
           endedAt: moved(detection.endedAt),
           lastSeenAt: moved(detection.lastSeenAt),
           speciesScore: null,
+          // Who set a species by hand is not for a shared link.
           reviewed: false,
+          reviewedAt: null,
+          reviewedBy: null,
           identifying: false,
         })),
       recordings: recordings.map(({ start, end }) => ({ start: start + shift, end: end + shift })),
