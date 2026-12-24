@@ -9,8 +9,20 @@
         :fuse="{ resultLimit: 40, fuseOptions: { ignoreDiacritics: true, keys: ['label', 'suffix'] } }"
         :loading="status === 'pending'"
         :placeholder="t('review.search')"
-        class="h-80"
-      />
+        :ui="{ item: 'items-center' }"
+        class="h-96 max-h-[60dvh]"
+      >
+        <!-- A photo of each species, to compare the bird with before picking (larger when hovered or tapped). -->
+        <template #item-leading="{ item }">
+          <!-- Keyed by species: a line reused for another species must not show the previous photo while loading. -->
+          <SpeciesPhoto
+            :key="item.speciesId"
+            :species-id="item.speciesId"
+            :name="item.label ?? ''"
+            :photo="item.photo"
+          />
+        </template>
+      </UCommandPalette>
     </template>
   </UModal>
 </template>
@@ -36,7 +48,10 @@ const {
 });
 watch(open, value => value && status.value === 'idle' && execute(), { immediate: true });
 
-const toItem = ({ id, name, scientificName }: { id: number; name: string; scientificName: string | null }) => ({
+type CatalogItem = { id: number; name: string; scientificName: string | null; photo: boolean };
+const toItem = ({ id, name, scientificName, photo }: CatalogItem) => ({
+  speciesId: id,
+  photo,
   label: name,
   suffix: scientificName ?? undefined,
   onSelect: () => emit('select', id),
