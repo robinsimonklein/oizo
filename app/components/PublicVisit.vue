@@ -83,7 +83,9 @@ const playback = ref<Playback>();
 const selected = ref<string>();
 // Once the visit is over, the length its video should have (see `videoLength`).
 const length = computed(() => {
-  const { startedAt, endedAt, recordings } = props.visit.timeline;
-  return endedAt ? videoLength(recordings, Date.parse(startedAt), Date.parse(endedAt)) : undefined;
+  const { timeline } = props.visit;
+  return timeline.endedAt
+    ? videoLength(timeline.recordings, videoStart(timeline), Date.parse(timeline.endedAt))
+    : undefined;
 });
 </script>

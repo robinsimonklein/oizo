@@ -21,7 +21,7 @@ import { clipPath, fileExists } from './media-store';
 import { listSeenSpecies, speciesImages } from './seen-species';
 import { getSettings } from './settings';
 import { speciesName } from './species';
-import { findVisits, toVisit, toVisitDetections, visitRecordings, visitWith } from './visit';
+import { findVisits, toVisit, toVisitDetections, visitVideo, visitWith } from './visit';
 import { weatherAt } from './weather';
 
 type ShareRow = typeof shareTable.$inferSelect;
@@ -169,6 +169,7 @@ export const publicVisitDetail = async (
         : null;
 
   const full = toVisit(visit, locale);
+  const { recordings, preRoll } = await visitVideo(visit);
   // Without times, every moment is moved by as much as the visit's start is.
   const shift = share.showTimes ? 0 : dayOf(visit.startedAt).getTime() - visit.startedAt.getTime();
   const moved = (at: string | null) => at && new Date(Date.parse(at) + shift).toISOString();
@@ -194,7 +195,8 @@ export const publicVisitDetail = async (
           reviewed: false,
           identifying: false,
         })),
-      recordings: (await visitRecordings(visit)).map(({ start, end }) => ({ start: start + shift, end: end + shift })),
+      recordings: recordings.map(({ start, end }) => ({ start: start + shift, end: end + shift })),
+      preRoll,
     },
     weather: weather && {
       temperature: weather.temperature,

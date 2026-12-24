@@ -1,6 +1,6 @@
 import { and, asc, desc, eq, isNotNull, isNull, lt, ne, or, sql } from 'drizzle-orm';
 import { consola } from 'consola';
-import { VIDEO_PADDING } from '../../shared/utils/visit';
+import { LEGACY_PRE_ROLL, VIDEO_TAIL } from '../../shared/utils/visit';
 import { cameraTable, detectionTable, visitTable } from '../database/schema';
 import { detectionFrame, fetchBirdImage } from './crop';
 import { useDrizzle } from './drizzle';
@@ -8,6 +8,7 @@ import { frigateEndpoint } from './frigate';
 import { clipPath, DETECTION_IMAGES, detectionImagePath, saveResponse } from './media-store';
 import { cropScore } from './photo-score';
 import { getSettings } from './settings';
+import { currentPreRoll } from './pre-roll';
 import { recordingsBetween } from './visit';
 
 const logger = consola.withTag('media');
@@ -145,8 +146,10 @@ export const copyVisitClips = async (frigateUrl: string, now = Date.now()) => {
       continue;
     }
 
-    const start = visit.startedAt.getTime() / 1000 - VIDEO_PADDING;
-    const end = visit.endedAt!.getTime() / 1000 + VIDEO_PADDING;
+    // The bird's arrival is in the video: it starts as early as Frigate is sure to have kept.
+    const preRoll = await currentPreRoll(camera.name, frigateUrl);
+    const start = visit.startedAt.getTime() / 1000 - preRoll;
+    const end = visit.endedAt!.getTime() / 1000 + VIDEO_TAIL;
     const response = await fetchFrigate(
       frigateUrl,
       `api/${encodeURIComponent(camera.name)}/start/${start}/end/${end}/clip.mp4`,
@@ -168,7 +171,7 @@ export const copyVisitClips = async (frigateUrl: string, now = Date.now()) => {
       continue;
     }
     // Where the video joins recordings end to end; asked again later if Frigate does not say now.
-    const recordings = await recordingsBetween(frigateUrl, camera.name, visit.startedAt, visit.endedAt).catch(
+    const recordings = await recordingsBetween(frigateUrl, camera.name, visit.startedAt, visit.endedAt, preRoll).catch(
       () => null,
     );
     db.update(visitTable)
@@ -176,6 +179,7 @@ export const copyVisitClips = async (frigateUrl: string, now = Date.now()) => {
         clipSavedAt: new Date(now),
         clipStartedAt: visit.startedAt,
         clipEndedAt: visit.endedAt,
+        clipPreRoll: preRoll,
         clipRecordings: recordings,
         clipAttempts: 0,
       })
@@ -193,7 +197,12 @@ export const copyVisitClips = async (frigateUrl: string, now = Date.now()) => {
 export const fillClipRecordings = async (frigateUrl: string) => {
   const db = useDrizzle();
   const pending = db
-    .select({ id: visitTable.id, startedAt: visitTable.clipStartedAt, endedAt: visitTable.clipEndedAt })
+    .select({
+      id: visitTable.id,
+      startedAt: visitTable.clipStartedAt,
+      endedAt: visitTable.clipEndedAt,
+      preRoll: visitTable.clipPreRoll,
+    })
     .from(visitTable)
     .where(and(isNotNull(visitTable.clipSavedAt), isNull(visitTable.clipRecordings)))
     .orderBy(desc(visitTable.startedAt))
@@ -211,9 +220,13 @@ export const fillClipRecordings = async (frigateUrl: string) => {
       .get();
     if (!camera || !visit.startedAt) continue;
 
-    const recordings = await recordingsBetween(frigateUrl, camera.name, visit.startedAt, visit.endedAt).catch(
-      () => null,
-    );
+    const recordings = await recordingsBetween(
+      frigateUrl,
+      camera.name,
+      visit.startedAt,
+      visit.endedAt,
+      visit.preRoll ?? LEGACY_PRE_ROLL,
+    ).catch(() => null);
     // Frigate unreachable: the next run will ask again.
     if (!recordings) break;
     db.update(visitTable).set({ clipRecordings: recordings }).where(eq(visitTable.id, visit.id)).run();

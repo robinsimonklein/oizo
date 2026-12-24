@@ -397,6 +397,6 @@ const selected = ref<string>();
 const length = computed(() => {
   const value = visit.value;
   if (!value?.endedAt) return undefined;
-  return videoLength(value.recordings, Date.parse(value.startedAt), Date.parse(value.endedAt));
+  return videoLength(value.recordings, videoStart(value), Date.parse(value.endedAt));
 });
 </script>

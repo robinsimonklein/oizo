@@ -81,6 +81,8 @@ export type VisitDetail = Visit & {
   clip: boolean;
   /** Frigate recordings that make up the video, in milliseconds. */
   recordings: Recording[];
+  /** Seconds of video before the visit's start: what Frigate keeps before a detection when the video was cut. */
+  preRoll: number;
   /** Neighboring visits of the same site, to merge with. */
   previousId: number | null;
   nextId: number | null;
@@ -89,7 +91,7 @@ export type VisitDetail = Visit & {
 /** What the timeline of a visit draws: its species, and each bird's presence along its video. */
 export type TimelineVisit = Pick<
   VisitDetail,
-  'startedAt' | 'endedAt' | 'identifying' | 'species' | 'detections' | 'recordings'
+  'startedAt' | 'endedAt' | 'identifying' | 'species' | 'detections' | 'recordings' | 'preRoll'
 >;
 
 /** What is offered to review a visit's birds suggested as one species, or left unnamed. */
@@ -128,8 +130,19 @@ export const dayKey = (date: Date) =>
 
 export type Recording = { start: number; end: number };
 
-/** Margin of the video before and after the visit, in seconds. */
-export const VIDEO_PADDING = 2;
+/** Margin of the video after the visit's end, in seconds. */
+export const VIDEO_TAIL = 2;
+
+/**
+ * Margin of the video before the visit's start, in seconds, for videos copied before it was kept with them: they were
+ * all cut this long before. Since then it is what Frigate keeps before a detection (`pre_capture`), read in its
+ * configuration (see `server/utils/pre-roll.ts`).
+ */
+export const LEGACY_PRE_ROLL = 2;
+
+/** When a visit's video starts, in milliseconds: its pre-roll before the visit's start. */
+export const videoStart = (visit: { startedAt: string; preRoll: number }) =>
+  Date.parse(visit.startedAt) - visit.preRoll * 1000;
 
 /** A headcount: the largest number of simultaneous detections. */
 export const maxSimultaneous = (detections: { startedAt: Date; endedAt: Date | null }[]) => {
@@ -146,11 +159,10 @@ export const maxSimultaneous = (detections: { startedAt: Date; endedAt: Date | n
 };
 
 /**
- * Position of an instant in the video, in seconds. The video joins the recordings end to end: what was not
- * recorded takes no room in it.
+ * Position of an instant in the video, in seconds, the video starting at `from` (see `videoStart`). The video joins
+ * the recordings end to end: what was not recorded takes no room in it.
  */
-export const videoPosition = (recordings: Recording[], visitStart: number, at: number) => {
-  const from = visitStart - VIDEO_PADDING * 1000;
+export const videoPosition = (recordings: Recording[], from: number, at: number) => {
   if (!recordings.length) return (at - from) / 1000;
 
   return (
@@ -163,8 +175,7 @@ export const videoPosition = (recordings: Recording[], visitStart: number, at: n
  * The instant shown at a position of the video, in seconds: the reverse of `videoPosition`. Past the last recording,
  * the clock goes on from its end.
  */
-export const videoInstant = (recordings: Recording[], visitStart: number, seconds: number) => {
-  const from = visitStart - VIDEO_PADDING * 1000;
+export const videoInstant = (recordings: Recording[], from: number, seconds: number) => {
   let left = seconds * 1000;
   let at = from;
   for (const { start, end } of recordings) {
@@ -182,8 +193,8 @@ export const videoInstant = (recordings: Recording[], visitStart: number, second
  * Frigate cuts the end where asked, but starts on the key frame before the asked start (a key frame every few seconds,
  * depending on the camera): the video's real length minus this one is what Frigate added at the start.
  */
-export const videoLength = (recordings: Recording[], visitStart: number, visitEnd: number) =>
-  videoPosition(recordings, visitStart, visitEnd + VIDEO_PADDING * 1000);
+export const videoLength = (recordings: Recording[], from: number, visitEnd: number) =>
+  videoPosition(recordings, from, visitEnd + VIDEO_TAIL * 1000);
 
 /**
  * A lane for each interval, so that those that overlap are drawn one under the other: the first lane that is free when

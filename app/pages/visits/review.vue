@@ -138,7 +138,7 @@ const playback = ref<Playback>();
 const length = computed(() => {
   const value = detail.value;
   if (!value?.endedAt) return undefined;
-  return videoLength(value.recordings, Date.parse(value.startedAt), Date.parse(value.endedAt));
+  return videoLength(value.recordings, videoStart(value), Date.parse(value.endedAt));
 });
 // Where the first of the birds to name arrives in the video.
 const start = computed(() => {
@@ -150,7 +150,7 @@ const start = computed(() => {
       (detection.speciesId !== null || !detection.identifying),
   );
   if (!value || !first) return undefined;
-  return videoPosition(value.recordings, Date.parse(value.startedAt), Date.parse(first.startedAt));
+  return videoPosition(value.recordings, videoStart(value), Date.parse(first.startedAt));
 });
 
 const position = computed(() => Math.min(index.value + 1, queue.value.length));

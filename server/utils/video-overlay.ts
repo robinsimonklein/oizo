@@ -7,7 +7,7 @@ import { formatTemperature } from '../../shared/utils/format';
 import { skyOf, type Weather } from '../../shared/utils/weather';
 import { cacheDir } from './dirs';
 import { SKY_ICON_BODIES } from './sky-icons';
-import { type TimelineVisit, videoInstant, videoPosition } from '../../shared/utils/visit';
+import { type TimelineVisit, videoInstant, videoPosition, videoStart } from '../../shared/utils/visit';
 
 // The colors of the species in the interface (`--species-*` in `main.css`), which a video cannot read.
 const SPECIES_HEX = ['#7fb294', '#f2a886', '#8fb4d9', '#edcb6e', '#b9a3d6', '#e39aae'];
@@ -22,8 +22,8 @@ export type OverlayPresence = { label: string; color: string; count: number };
  * `lead` what Frigate added before the asked start.
  */
 export const overlayRows = (visit: TimelineVisit, total: number, lead: number, t: Translate): OverlayRow[] => {
-  const visitStart = Date.parse(visit.startedAt);
-  const position = (at: string) => videoPosition(visit.recordings, visitStart, Date.parse(at)) + lead;
+  const from = videoStart(visit);
+  const position = (at: string) => videoPosition(visit.recordings, from, Date.parse(at)) + lead;
   const clamp = (seconds: number, min: number) => Math.min(Math.max(seconds, min), total);
 
   const row = (label: string, color: string, own: TimelineVisit['detections']) => ({
@@ -82,13 +82,17 @@ export const presenceParts = (rows: OverlayRow[], total: number) => {
 const CLOCK_STEP = 0.05;
 
 /** The video cut where its clock changes second: each part with its instant and how long it lasts. */
-export const clockParts = (visit: Pick<TimelineVisit, 'startedAt' | 'recordings'>, total: number, lead: number) => {
-  const visitStart = Date.parse(visit.startedAt);
+export const clockParts = (
+  visit: Pick<TimelineVisit, 'startedAt' | 'recordings' | 'preRoll'>,
+  total: number,
+  lead: number,
+) => {
+  const from = videoStart(visit);
   const parts: { duration: number; at: number }[] = [];
   for (let index = 0; index * CLOCK_STEP < total; index++) {
-    const from = index * CLOCK_STEP;
-    const duration = Math.min(CLOCK_STEP, total - from);
-    const instant = videoInstant(visit.recordings, visitStart, from + duration / 2 - lead);
+    const start = index * CLOCK_STEP;
+    const duration = Math.min(CLOCK_STEP, total - start);
+    const instant = videoInstant(visit.recordings, from, start + duration / 2 - lead);
     const at = Math.floor(instant / 1000) * 1000;
     if (parts.at(-1)?.at === at) parts.at(-1)!.duration += duration;
     else parts.push({ duration, at });

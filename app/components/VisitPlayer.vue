@@ -317,6 +317,7 @@ const EMPTY: TimelineVisit = {
   species: [],
   detections: [],
   recordings: [],
+  preRoll: 0,
 };
 const { rows } = useVisitTracks(
   () => props.visit ?? EMPTY,

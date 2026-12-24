@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { TimelineVisit } from '../../shared/utils/visit';
-import { VIDEO_PADDING } from '../../shared/utils/visit';
+import { VIDEO_TAIL } from '../../shared/utils/visit';
 import { translator } from '../../server/utils/i18n';
 import { SKY_ICON_BODIES } from '../../server/utils/sky-icons';
 import {
@@ -12,6 +12,8 @@ import {
 } from '../../server/utils/video-overlay';
 
 const START = Date.UTC(2026, 11, 13, 8, 15, 0);
+// The video starts this long before the visit (Frigate's `pre_capture` when it was cut).
+const PRE_ROLL = 5;
 const iso = (seconds: number) => new Date(START + seconds * 1000).toISOString();
 
 const species = (id: number | null, name: string | null) => ({
@@ -53,12 +55,13 @@ const visit = {
     detection('d', null, 16, 20),
   ],
   recordings: [],
+  preRoll: PRE_ROLL,
 } as unknown as TimelineVisit;
 
-// The video: the padding before the visit, and 3 s that Frigate added to start on a key frame.
+// The video: the pre-roll before the visit, 3 s that Frigate added to start on a key frame, and the tail after it.
 const LEAD = 3;
-const TOTAL = LEAD + VIDEO_PADDING + 20 + VIDEO_PADDING;
-const at = (seconds: number) => LEAD + VIDEO_PADDING + seconds;
+const TOTAL = LEAD + PRE_ROLL + 20 + VIDEO_TAIL;
+const at = (seconds: number) => LEAD + PRE_ROLL + seconds;
 
 describe('overlay de la vidéo exportée', () => {
   const rows = overlayRows(visit, TOTAL, LEAD, translator('en'));
@@ -101,15 +104,15 @@ describe('overlay de la vidéo exportée', () => {
   it('fait avancer l’horloge d’une seconde à la fois, par-dessus ce qui n’a pas été enregistré', () => {
     const clock = clockParts(visit, TOTAL, LEAD);
     expect(clock).toHaveLength(TOTAL);
-    expect(clock[0]!.at).toBe(START - (LEAD + VIDEO_PADDING) * 1000);
+    expect(clock[0]!.at).toBe(START - (LEAD + PRE_ROLL) * 1000);
     expect(clock.reduce((sum, part) => sum + part.duration, 0)).toBeCloseTo(TOTAL);
 
-    const from = START - VIDEO_PADDING * 1000;
+    const from = START - PRE_ROLL * 1000;
     const recordings = [
       { start: from, end: from + 5_000 },
       { start: from + 60_000, end: from + 70_000 },
     ];
-    const jumping = clockParts({ startedAt: visit.startedAt, recordings }, 15, 0);
+    const jumping = clockParts({ startedAt: visit.startedAt, recordings, preRoll: PRE_ROLL }, 15, 0);
     const seconds = jumping.map(part => (part.at - from) / 1000);
     expect(seconds).toEqual([0, 1, 2, 3, 4, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69]);
   });

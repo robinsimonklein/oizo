@@ -377,6 +377,9 @@ export const visitTable = snakeCase.table(
     soundStartedAt: integer({ mode: 'timestamp_ms' }),
     soundEndedAt: integer({ mode: 'timestamp_ms' }),
     soundModel: text(),
+    // How many seconds before `clip_started_at` the copied video starts: Frigate's `pre_capture` when it was copied.
+    // Empty for videos copied before it was kept, all cut 2 seconds before (`LEGACY_PRE_ROLL`).
+    clipPreRoll: real(),
   },
   t => [index('visit_site_id_started_at_idx').on(t.siteId, t.startedAt)],
 );

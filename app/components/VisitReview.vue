@@ -151,7 +151,7 @@
 // keyboard is enough (Enter, the number of another guess, /, x).
 const props = defineProps<{
   /** The visit: its id and site, and its detections to find the birds in. */
-  visit: Pick<VisitDetail, 'id' | 'siteId' | 'startedAt' | 'detections' | 'recordings'>;
+  visit: Pick<VisitDetail, 'id' | 'siteId' | 'startedAt' | 'detections' | 'recordings' | 'preRoll'>;
   /** The birds to name: those suggested as this species, or left unnamed. */
   group: VisitSpecies;
   shortcuts?: boolean;
@@ -195,7 +195,7 @@ const saving = ref<number>();
 
 const birds = computed(() => {
   const { visit, group } = props;
-  const start = Date.parse(visit.startedAt);
+  const start = videoStart(visit);
   return visit.detections
     .filter(
       detection =>

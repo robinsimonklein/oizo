@@ -231,6 +231,40 @@ export const fetchCamerasWithSound = async (frigateUrl: string) => {
   );
 };
 
+// `GET /api/config`, reduced to how long each camera's recordings are kept before a detection.
+const preCaptureSchema = z.object({
+  cameras: z.record(
+    z.string(),
+    z
+      .object({
+        record: z
+          .object({
+            alerts: z.object({ pre_capture: z.number().nonnegative() }).loose(),
+            detections: z.object({ pre_capture: z.number().nonnegative() }).loose(),
+          })
+          .loose(),
+      })
+      .loose(),
+  ),
+});
+
+/**
+ * How many seconds of recordings Frigate keeps before each detection, by camera: its `pre_capture`, that of alerts
+ * or of detections, whichever is shorter (a bird may be either, depending on Frigate's review settings). Throws if
+ * Frigate does not answer within `timeout`.
+ */
+export const fetchPreCaptures = async (frigateUrl: string, timeout = 10_000) => {
+  const response = await fetch(frigateEndpoint(frigateUrl, 'api/config'), { signal: AbortSignal.timeout(timeout) });
+  if (!response.ok) throw new Error(`Frigate answered ${response.status}`);
+  const config = preCaptureSchema.parse(await response.json());
+  return new Map(
+    Object.entries(config.cameras).map(([name, { record }]) => [
+      name,
+      Math.min(record.alerts.pre_capture, record.detections.pre_capture),
+    ]),
+  );
+};
+
 const frigateConfigSchema = z.object({
   cameras: z.record(z.string(), z.object({ enabled: z.boolean().nullish() }).loose()),
 });

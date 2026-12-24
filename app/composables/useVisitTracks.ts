@@ -6,7 +6,8 @@
 export const useVisitTracks = (visit: () => TimelineVisit, playback: () => Playback | undefined) => {
   const lead = computed(() => playback()?.lead ?? 0);
   const visitStart = computed(() => Date.parse(visit().startedAt));
-  const position = (at: string) => videoPosition(visit().recordings, visitStart.value, Date.parse(at));
+  const from = computed(() => videoStart(visit()));
+  const position = (at: string) => videoPosition(visit().recordings, from.value, Date.parse(at));
 
   // When each bird left: Frigate ends a detection seconds after it last saw the bird.
   const leftAt = (detection: TimelineVisit['detections'][number]) => detection.lastSeenAt ?? detection.endedAt;
@@ -18,7 +19,7 @@ export const useVisitTracks = (visit: () => TimelineVisit, playback: () => Playb
     const value = visit();
     const last = Math.max(...value.detections.map(detection => Date.parse(leftAt(detection) ?? detection.startedAt)));
     const end = value.endedAt ? Date.parse(value.endedAt) : Math.max(last, visitStart.value);
-    return Math.max(videoLength(value.recordings, visitStart.value, end), 1);
+    return Math.max(videoLength(value.recordings, from.value, end), 1);
   });
 
   const rows = computed(() => {

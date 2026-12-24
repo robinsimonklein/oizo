@@ -8,11 +8,12 @@ import { consola } from 'consola';
 import sharp from 'sharp';
 import { HTTPError, type H3Event } from 'nitro/h3';
 import { INTL_LOCALES, type Locale } from '../../shared/utils/locale';
-import { type TimelineVisit, VIDEO_PADDING, videoLength } from '../../shared/utils/visit';
+import { type TimelineVisit, VIDEO_TAIL, videoLength, videoStart } from '../../shared/utils/visit';
 import { cacheDir } from './dirs';
 import { frigateEndpoint } from './frigate';
 import { translator } from './i18n';
 import { relayFrigate } from './media';
+import { currentPreRoll } from './pre-roll';
 import { clipPath, fileExists, saveResponse, serveFile } from './media-store';
 import { getSettings } from './settings';
 import {
@@ -47,11 +48,15 @@ type ExportOptions = { locale: Locale; timeZone?: string; weather?: { icon: stri
 
 const exportsDir = () => join(cacheDir(), 'exports');
 
-export const frigateClip = (visit: ExportVisit) => {
+/**
+ * Frigate's cut of a finished visit's video, as the application copies it: from the camera's current pre-roll before
+ * its start (or `preRoll`, the one its timeline was given) to `VIDEO_TAIL` after its end.
+ */
+export const frigateClip = async (visit: ExportVisit, preRoll?: number) => {
   const camera = visit.detections[0]?.camera.frigateName;
   if (!camera || !visit.endedAt) return null;
-  const start = visit.startedAt.getTime() / 1000 - VIDEO_PADDING;
-  const end = visit.endedAt.getTime() / 1000 + VIDEO_PADDING;
+  const start = visit.startedAt.getTime() / 1000 - (preRoll ?? (await currentPreRoll(camera)));
+  const end = visit.endedAt.getTime() / 1000 + VIDEO_TAIL;
   return `api/${encodeURIComponent(camera)}/start/${start}/end/${end}/clip.mp4`;
 };
 
@@ -69,7 +74,7 @@ export const serveRawExport = async (event: H3Event, visit: ExportVisit) => {
   if (fileExists(path)) {
     return attachment(serveFile(path, 'video/mp4', event.req.headers.get('range'), 'private, max-age=3600'));
   }
-  const clip = frigateClip(visit);
+  const clip = await frigateClip(visit);
   if (!clip) throw new HTTPError({ status: 404 });
   return attachment(await relayFrigate(event, clip, 'video/mp4', 'no-store'));
 };
@@ -137,7 +142,7 @@ const inTurn = <T>(task: () => Promise<T>) => {
 const burnOverlay = async (source: string, key: string, timeline: TimelineVisit, options: ExportOptions) => {
   const { width, height, duration } = await probe(source);
   // Frigate starts on the key frame before the asked start: the video's extra length is all at its start.
-  const expected = videoLength(timeline.recordings, Date.parse(timeline.startedAt), Date.parse(timeline.endedAt!));
+  const expected = videoLength(timeline.recordings, videoStart(timeline), Date.parse(timeline.endedAt!));
   const lead = Math.max(0, duration - expected);
 
   const presence = presenceParts(overlayRows(timeline, duration, lead, translator(options.locale)), duration);
@@ -252,7 +257,7 @@ export const serveVisitExport = async (
       if (!fileExists(copied)) {
         // Not copied yet: Frigate's cut is fetched for the time of the encoding.
         const { frigateUrl } = getSettings();
-        const clip = frigateClip(visit);
+        const clip = await frigateClip(visit, timeline.preRoll);
         if (!frigateUrl || !clip) throw new HTTPError({ status: 404 });
         const response = await fetch(frigateEndpoint(frigateUrl, clip), { signal: AbortSignal.timeout(5 * 60_000) });
         if (!response.ok) throw new HTTPError({ status: response.status === 404 ? 404 : 502 });
@@ -260,7 +265,13 @@ export const serveVisitExport = async (
         await saveResponse(response, fetched);
         source = fetched;
       }
-      const key = `${visit.id}:${visit.startedAt.getTime()}:${visit.endedAt!.getTime()}:${options.timeZone ?? ''}`;
+      const key = [
+        visit.id,
+        visit.startedAt.getTime(),
+        visit.endedAt!.getTime(),
+        timeline.preRoll,
+        options.timeZone ?? '',
+      ].join(':');
       return burnOverlay(source, key, timeline, options);
     });
     return attachment(serveFile(target, 'video/mp4', event.req.headers.get('range'), 'private, no-store'));
