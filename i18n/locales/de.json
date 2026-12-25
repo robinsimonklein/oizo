@@ -718,7 +718,7 @@
     "storage": {
       "title": "Aufbewahrung und Speicher",
       "keepVisits": "Besuche aufbewahren",
-      "keepVisitsHint": "Ältere Besuche werden jede Nacht gelöscht. 0: Alle werden behalten.",
+      "keepVisitsHint": "Ältere Besuche werden jede Nacht gelöscht, außer Favoriten. 0: Alle werden behalten.",
       "imagesNote": "Die Bilder jeder Erkennung werden in die Anwendung kopiert und so lange wie der Besuch aufbewahrt. Sie sind klein (etwa 100 KB pro Erkennung).",
       "saveClips": "Video jedes Besuchs kopieren",
       "saveClipsHint": "Größer: einige MB pro Besuch, je nach Länge.",

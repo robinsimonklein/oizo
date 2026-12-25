@@ -10,7 +10,19 @@ import { getSettings } from './settings';
 
 const DAY = 24 * 60 * 60_000;
 
-/** Deletes finished visits older than the configured retention, with their detections and media. */
+/** Not a favorite, whatever the account. */
+const isNoFavorite = () =>
+  notExists(
+    useDrizzle()
+      .select({ id: favoriteTable.visitId })
+      .from(favoriteTable)
+      .where(eq(favoriteTable.visitId, visitTable.id)),
+  );
+
+/**
+ * Deletes finished visits older than the configured retention, with their detections and media, except the favorites
+ * of any account.
+ */
 export const purgeOldVisits = (now = Date.now()) => {
   const { retentionDays } = getSettings();
   if (!retentionDays) return 0;
@@ -24,7 +36,7 @@ export const purgeOldVisits = (now = Date.now()) => {
     const old = tx
       .select({ id: visitTable.id })
       .from(visitTable)
-      .where(and(isNotNull(visitTable.endedAt), lt(visitTable.endedAt, limit)))
+      .where(and(isNotNull(visitTable.endedAt), lt(visitTable.endedAt, limit), isNoFavorite()))
       .all()
       .map(({ id }) => id);
 
@@ -80,9 +92,7 @@ export const purgeOldClips = (now = Date.now()) => {
         isNotNull(visitTable.clipSavedAt),
         isNotNull(visitTable.endedAt),
         lt(visitTable.endedAt, new Date(now - clipRetentionDays * DAY)),
-        notExists(
-          db.select({ id: favoriteTable.visitId }).from(favoriteTable).where(eq(favoriteTable.visitId, visitTable.id)),
-        ),
+        isNoFavorite(),
         // A visit where someone set a species by hand was looked at closely.
         notExists(
           db
