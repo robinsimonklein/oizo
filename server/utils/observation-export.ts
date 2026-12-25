@@ -15,7 +15,7 @@ import {
 } from '../../shared/utils/export';
 import type { Locale, Translate } from '../../shared/utils/locale';
 import type { Box } from '../../shared/utils/visit';
-import { detectionTable, inaturalistObservationTable, siteTable, speciesTable, visitTable } from '../database/schema';
+import { detectionTable, siteTable, speciesTable, visitTable } from '../database/schema';
 import { cropToBox } from './crop';
 import { useDrizzle } from './drizzle';
 import { detectionImagePath, fileExists } from './media-store';
@@ -79,32 +79,6 @@ const birdsOf = ({ from, to, site }: Pick<ExportQuery, 'from' | 'to' | 'site'>) 
   }));
 };
 
-/**
- * The species, days and sites already on iNaturalist, sent one bird at a time from a visit: `species|day|site`. The
- * export makes one observation per species, day and site, so any bird sent that day at that site covers the whole of
- * it. Both the species it was sent as and the one its bird has now count: a bird corrected after sending is still the
- * same bird.
- */
-export const sentToInaturalist = (tz: string) => {
-  const rows = useDrizzle()
-    .select({
-      sentAs: inaturalistObservationTable.speciesId,
-      speciesId: detectionTable.speciesId,
-      startedAt: detectionTable.startedAt,
-      siteId: visitTable.siteId,
-    })
-    .from(inaturalistObservationTable)
-    .innerJoin(detectionTable, eq(inaturalistObservationTable.detectionId, detectionTable.id))
-    .innerJoin(visitTable, eq(detectionTable.visitId, visitTable.id))
-    .all();
-  return new Set(
-    rows.flatMap(row => {
-      const { day } = localParts(row.startedAt, tz);
-      return [row.sentAs, row.speciesId].filter(id => id !== null).map(id => `${id}|${day}|${row.siteId}`);
-    }),
-  );
-};
-
 /** The observations of a period, with what they need to be written: species, sites, and the birds left out. */
 export const exportObservations = (query: ExportQuery) => {
   const { sureSpeciesScore } = getSettings();
@@ -114,15 +88,9 @@ export const exportObservations = (query: ExportQuery) => {
     return day >= query.from && day <= query.to;
   });
   const settled = inPeriod.filter(({ bird }) => settledBird(bird, query.reliability, sureSpeciesScore));
-  const grouped = groupObservations(
+  const observations = groupObservations(
     settled.map(({ bird }) => bird),
     query,
-  );
-  // What was already sent from a visit is left out: iNaturalist would have it twice. Nothing is marked as sent here,
-  // since the application cannot know whether the archive was imported.
-  const sent = sentToInaturalist(query.tz);
-  const observations = grouped.filter(
-    observation => !sent.has(`${observation.speciesId}|${observation.day}|${observation.siteId}`),
   );
 
   const db = useDrizzle();
@@ -142,20 +110,13 @@ export const exportObservations = (query: ExportQuery) => {
   );
   const boxes = new Map(all.map(({ bird, box }) => [bird.detectionId, box]));
 
-  return {
-    observations,
-    species,
-    sites,
-    boxes,
-    leftOut: inPeriod.length - settled.length,
-    alreadySent: grouped.length - observations.length,
-  };
+  return { observations, species, sites, boxes, leftOut: inPeriod.length - settled.length };
 };
 type Exported = ReturnType<typeof exportObservations>;
 
 /** What an export would hold, before downloading it. */
 export const exportSummary = (query: ExportQuery, locale: Locale): ExportSummary => {
-  const { observations, species, sites, leftOut, alreadySent } = exportObservations(query);
+  const { observations, species, sites, leftOut } = exportObservations(query);
   const counts = Map.groupBy(observations, observation => observation.speciesId);
   const siteIds = new Set(observations.map(observation => observation.siteId));
 
@@ -170,7 +131,6 @@ export const exportSummary = (query: ExportQuery, locale: Locale): ExportSummary
       .filter(site => site.latitude === null || site.longitude === null)
       .map(site => site.name),
     leftOut,
-    alreadySent,
     geoprivacy: inaturalistAccount().geoprivacy,
   };
 };

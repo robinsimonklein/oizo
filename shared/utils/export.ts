@@ -256,8 +256,6 @@ export type ExportSummary = {
   unplacedSites: string[];
   /** Birds of the period left out because their species is not settled enough. */
   leftOut: number;
-  /** Observations left out because a bird of that species, day and site was already sent to iNaturalist. */
-  alreadySent: number;
   /** How positions show on iNaturalist: the setting of the iNaturalist integration, shared with sending. */
   geoprivacy: Geoprivacy;
 };

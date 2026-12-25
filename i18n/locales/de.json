@@ -1361,7 +1361,6 @@
     "summary": "Keine Beobachtung | {count} Beobachtung | {count} Beobachtungen",
     "species": "{count} Art | {count} Arten",
     "leftOut": "{count} Vogel ausgelassen: Seine Art ist nicht sicher genug. | {count} Vögel ausgelassen: Ihre Art ist nicht sicher genug.",
-    "alreadySent": "{count} Beobachtung ist schon auf iNaturalist, von ihrem Besuch aus gesendet: ausgelassen. | {count} Beobachtungen sind schon auf iNaturalist, von ihrem Besuch aus gesendet: ausgelassen.",
     "withoutPhoto": "{count} Beobachtung hat kein Foto mehr: Sie steht nur in der CSV-Datei. | {count} Beobachtungen haben kein Foto mehr: Sie stehen nur in der CSV-Datei.",
     "unplaced": "Keine Position für {sites}: Ihre Beobachtungen haben keine. Ein Standort wird unter Standorte platziert.",
     "empty": "An diesen Tagen kein ausreichend sicherer Vogel.",

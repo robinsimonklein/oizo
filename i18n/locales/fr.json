@@ -1361,7 +1361,6 @@
     "summary": "Aucune observation | {count} observation | {count} observations",
     "species": "{count} espèce | {count} espèces",
     "leftOut": "{count} oiseau laissé de côté : son espèce n’est pas assez sûre. | {count} oiseaux laissés de côté : leur espèce n’est pas assez sûre.",
-    "alreadySent": "{count} observation déjà sur iNaturalist, envoyée depuis sa visite : laissée de côté. | {count} observations déjà sur iNaturalist, envoyées depuis leur visite : laissées de côté.",
     "withoutPhoto": "{count} observation n’a plus de photo : elle n’est que dans le fichier CSV. | {count} observations n’ont plus de photo : elles ne sont que dans le fichier CSV.",
     "unplaced": "Pas de position pour {sites} : leurs observations n’en auront pas. Un site se place dans Sites.",
     "empty": "Aucun oiseau assez sûr ces jours-là.",

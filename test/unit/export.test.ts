@@ -242,22 +242,10 @@ describe('export of the database', () => {
       .values({ observationId: id, detectionId, speciesId: idOf(species), sentAt: new Date() })
       .run();
 
-  it('leaves out a species, day and site already sent from a visit, without marking anything sent', () => {
-    sendFromVisit('tit-2', 'Great tit');
-    expect(exportSummary(query, 'en')).toMatchObject({ observations: 0, alreadySent: 1, species: [] });
-    // Another day is another observation.
-    const tomorrow = exportQuerySchema.parse({ from: '2026-12-09', to: '2026-12-09', tz: PARIS });
-    expect(exportSummary(tomorrow, 'en')).toMatchObject({ alreadySent: 0 });
-    expect(useDrizzle().select().from(inaturalistObservationTable).all()).toHaveLength(1);
-  });
-
-  it('counts a bird corrected after it was sent as sent, under both species', async () => {
-    // Sent as a robin, then corrected: the great tits of that day are the same bird's.
+  it('counts a bird corrected after it was sent as sent, under its new species too', async () => {
+    // Sent as a robin, then corrected: from the visit, it cannot be sent again as a great tit.
     sendFromVisit('robin', 'European robin');
     identifyAs('robin', idOf('Great tit'), 0.5, { reviewedAt: new Date() });
-    expect(exportSummary(query, 'en')).toMatchObject({ observations: 0, alreadySent: 1 });
-
-    // From the visit, neither can be sent again.
     writeIntegration('inaturalist', { config: { accessToken: 'token' }, connectedAt: new Date() });
     const event = new H3Event(new Request('http://oizo.test/'));
     const visitId = useDrizzle().select().from(detectionTable).where(eq(detectionTable.id, 'robin')).get()!.visitId!;
