@@ -212,9 +212,17 @@ const pending = computed(() => {
 });
 const toReview = computed(() => pending.value.find(group => keyOf(group) === reviewing.value) ?? pending.value[0]);
 // One species settled, the next one to review takes its place.
-const onSpeciesReviewed = async () => {
-  await onReviewed();
+const onSpeciesReviewed = async (_remaining: boolean, visitId: number | null) => {
   reviewing.value = undefined;
+  await followBirds(visitId);
+};
+
+// A bird corrected may join a neighboring visit of its species: follow it there.
+const followBirds = async (visitId: number | null) => {
+  if (visitId !== null && visitId !== visit.value!.id) {
+    await refreshNuxtData('visits');
+    await navigateTo(`/visits/${visitId}`, { replace: true });
+  } else await onReviewed();
 };
 
 // The list alongside must follow the correction.
@@ -279,11 +287,7 @@ const correct = async (speciesId: number) => {
       method: 'PUT',
       body: { speciesId },
     });
-    // A visit merged or split by hand may have regrouped: follow the bird.
-    if (visitId !== null && visitId !== visit.value!.id) {
-      await refreshNuxtData('visits');
-      await navigateTo(`/visits/${visitId}`, { replace: true });
-    } else await onReviewed();
+    await followBirds(visitId);
   } catch (failure) {
     fail(failure);
   } finally {
@@ -325,12 +329,12 @@ const changingOpen = computed({
 });
 const changeSpecies = async (speciesId: number) => {
   try {
-    await $fetch(`/api/visits/${visit.value!.id}/species`, {
+    const { visitId } = await $fetch<{ visitId: number | null }>(`/api/visits/${visit.value!.id}/species`, {
       method: 'PUT',
       body: { speciesId, from: changing.value!.id, all: true },
     });
     changing.value = undefined;
-    await onReviewed();
+    await followBirds(visitId);
   } catch {
     toast.add({ title: t('review.saveFailed'), color: 'error' });
   }

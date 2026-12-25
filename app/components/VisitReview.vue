@@ -160,8 +160,11 @@ const props = defineProps<{
   count?: number;
 }>();
 const emit = defineEmits<{
-  /** Answered; `remaining` when it was for one bird and the others are still to name. */
-  reviewed: [remaining: boolean];
+  /**
+   * Answered; `remaining` when it was for one bird and the others are still to name. `visitId`: the visit the answered
+   * birds are in now, which may be a neighbor they joined.
+   */
+  reviewed: [remaining: boolean, visitId: number | null];
   /** Play from this moment, in seconds from the video's asked start (see `videoPosition`). */
   play: [seconds: number];
   /** To the previous (-1) or the next (1) species to review. */
@@ -241,16 +244,19 @@ const save = async (speciesId: number) => {
   saving.value = speciesId;
   try {
     const one = picked.value;
-    if (one) await $fetch(`/api/detections/${one.id}/species`, { method: 'PUT', body: { speciesId } });
-    else
-      await $fetch(`/api/visits/${props.visit.id}/species`, {
-        method: 'PUT',
-        body: { speciesId, from: props.group.id },
-      });
+    const { visitId } = one
+      ? await $fetch<{ visitId: number | null }>(`/api/detections/${one.id}/species`, {
+          method: 'PUT',
+          body: { speciesId },
+        })
+      : await $fetch<{ visitId: number | null }>(`/api/visits/${props.visit.id}/species`, {
+          method: 'PUT',
+          body: { speciesId, from: props.group.id },
+        });
     open.value = false;
     more.value = false;
     pickedId.value = undefined;
-    emit('reviewed', one !== undefined);
+    emit('reviewed', one !== undefined, visitId);
   } catch {
     toast.add({ title: t('review.saveFailed'), color: 'error' });
   } finally {

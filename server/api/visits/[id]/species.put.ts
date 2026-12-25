@@ -8,6 +8,7 @@ const bodySchema = z.object({
   all: z.boolean().optional(),
 });
 
+/** Sets by hand the species of a visit's birds. Returns the visit they are in afterwards: it may have joined a neighbor. */
 export default defineHandler(async event => {
   const { user } = await requireSession(event);
 
@@ -18,5 +19,5 @@ export default defineHandler(async event => {
   const done = await reviewVisit(id, body.from, body.speciesId, { all: body.all, userId: user.id });
   if (!done) throw httpError(event, 404, 'errors.visitOrSpeciesNotFound');
   changed();
-  return { ok: true };
+  return { ok: true, visitId: done.visitId };
 });
