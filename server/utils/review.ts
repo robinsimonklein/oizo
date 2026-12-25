@@ -7,7 +7,7 @@ import { MAX_ATTEMPTS } from './identification';
 import { getSettings } from './settings';
 import { nameColumn, subLabelName } from './species';
 import { writeSubLabel } from './sub-label';
-import { refreshVisit } from './visits';
+import { refreshVisit, regroupVisits, type Transaction } from './visits';
 
 type Detection = typeof detectionTable.$inferSelect;
 
@@ -24,6 +24,24 @@ const handSet = (detection: Detection, speciesId: number, now: Date, userId: str
   identifiedAt: detection.identifiedAt ?? now,
 });
 
+/**
+ * After species set by hand: a bird that changed species may change visit, as when the model names it (a bird of the
+ * species that left last may come back later). Visits merged or split by hand only follow (see `regroupVisits`).
+ */
+const placeReviewed = (tx: Transaction, visitId: number, changed: Detection[], speciesId: number) => {
+  const moving = changed.filter(detection => detection.speciesId !== speciesId);
+  if (!moving.length) return refreshVisit(tx, visitId);
+  for (const { id } of moving) regroupVisits(tx, id);
+};
+
+/** The visit a detection is in now. */
+const visitOf = (detectionId: string) =>
+  useDrizzle()
+    .select({ visitId: detectionTable.visitId })
+    .from(detectionTable)
+    .where(eq(detectionTable.id, detectionId))
+    .get()?.visitId ?? null;
+
 /** Is this detection one of the group `from` of its visit: the birds suggested as that species, or left unnamed? */
 const inGroup = (detection: Detection, from: number | null) =>
   detection.speciesId === from &&
@@ -33,7 +51,8 @@ const inGroup = (detection: Detection, from: number | null) =>
 /**
  * Sets by hand the species of a visit's birds that the model suggested as `from` (unnamed birds for `null`): the same
  * species to confirm, another to correct. Birds already set by hand keep theirs, unless `all` of the species' birds
- * are asked for: a species that is settled, changed as a whole.
+ * are asked for: a species that is settled, changed as a whole. Returns the visit the birds are in afterwards, which
+ * may be a neighbor they joined.
  */
 export const reviewVisit = async (
   visitId: number,
@@ -56,14 +75,15 @@ export const reviewVisit = async (
         .set(handSet(detection, speciesId, now, userId))
         .where(eq(detectionTable.id, detection.id))
         .run();
-    refreshVisit(tx, visitId);
+    placeReviewed(tx, visitId, concerned, speciesId);
   });
 
   const { frigateUrl } = getSettings();
   if (frigateUrl) {
     await Promise.all(concerned.map(({ id }) => writeSubLabel(frigateUrl, id, subLabelName(species), 1)));
   }
-  return true;
+  // The visit may have merged with a neighbor: where its birds are now.
+  return { visitId: visitOf(concerned[0]!.id) };
 };
 
 /** Sets one detection's species by hand. Returns the visit it is in. */
@@ -78,12 +98,12 @@ export const reviewDetection = async (detectionId: string, speciesId: number, us
       .set(handSet(detection, speciesId, new Date(), userId))
       .where(eq(detectionTable.id, detectionId))
       .run();
-    if (detection.visitId !== null) refreshVisit(tx, detection.visitId);
+    if (detection.visitId !== null) placeReviewed(tx, detection.visitId, [detection], speciesId);
   });
 
   const { frigateUrl } = getSettings();
   if (frigateUrl) await writeSubLabel(frigateUrl, detectionId, subLabelName(species), 1);
-  return { visitId: detection.visitId };
+  return { visitId: visitOf(detectionId) };
 };
 
 /**

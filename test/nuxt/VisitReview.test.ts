@@ -53,7 +53,7 @@ registerEndpoint('/api/visits/7/suggestions', () => ({
     { id: 4, name: 'Great tit', score: 0.1, referenceId: 'great' },
   ],
 }));
-registerEndpoint('/api/visits/7/species', { method: 'PUT', handler: () => (saved(), { ok: true }) });
+registerEndpoint('/api/visits/7/species', { method: 'PUT', handler: () => (saved(), { ok: true, visitId: 7 }) });
 const savedOne = vi.fn();
 registerEndpoint('/api/detections/b/species', { method: 'PUT', handler: () => (savedOne(), { visitId: 7 }) });
 
@@ -87,7 +87,7 @@ describe('visit review', () => {
       .findAll('button')
       .find(button => button.text().includes('That’s right'))!
       .trigger('click');
-    await vi.waitFor(() => expect(review.emitted('reviewed')).toEqual([[false]]));
+    await vi.waitFor(() => expect(review.emitted('reviewed')).toEqual([[false, 7]]));
     expect(saved).toHaveBeenCalledTimes(1);
   });
 
@@ -107,7 +107,7 @@ describe('visit review', () => {
       .find(button => button.text().includes('That’s right'))!
       .trigger('click');
     // The other bird is still to name.
-    await vi.waitFor(() => expect(review.emitted('reviewed')).toEqual([[true]]));
+    await vi.waitFor(() => expect(review.emitted('reviewed')).toEqual([[true, 7]]));
     expect(savedOne).toHaveBeenCalledTimes(1);
     expect(saved).not.toHaveBeenCalled();
   });

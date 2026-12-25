@@ -277,6 +277,10 @@ for the others of its species: the species stays to review until each of its bir
 sure of one. "Correct this bird's species", on a bird selected in the timeline, corrects that bird alone; the pencil
 of a settled species changes all its birds, those set by hand too, or one of them when it has several.
 
+A bird whose species changes by hand is grouped again, as when the model names it: become the species of the bird that
+left last, it may join that neighboring visit, as a returning bird of the same species would have (see "Detections and visits"). The
+page then follows the bird to the visit it is in now. A visit merged or split by hand keeps its birds.
+
 A species the model is sure of is never asked about, but a person can vouch for it too: the discreet tick in its row
 (not while the visit is still being identified) confirms its birds as above, in one gesture. A species set by hand,
 whether it was to review or sure, then shows a tick that says who confirmed it and when (`detection.reviewed_by`,
