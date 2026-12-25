@@ -1,9 +1,14 @@
-import { defineHandler } from 'nitro/h3';
+import { defineHandler, readValidatedBody } from 'nitro/h3';
+import { z } from 'zod';
+
+// Whether to add the passage where the sound model heard the species: only when the person left it checked.
+const bodySchema = z.object({ sound: z.boolean().optional() }).optional();
 
 /** Sends one species of a visit to iNaturalist, in the name of the connected account. */
 export default defineHandler(async event => {
   const { user } = await requireAdmin(event);
   const id = await routeId(event);
-  await sendToInaturalist(event, id, await routeId(event, 'speciesId'), user.id);
-  return inaturalistVisit(event, id);
+  const body = await readValidatedBody(event, bodySchema);
+  const sound = await sendToInaturalist(event, id, await routeId(event, 'speciesId'), user.id, !!body?.sound);
+  return { ...(await inaturalistVisit(event, id)), sound };
 });
