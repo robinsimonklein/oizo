@@ -5,8 +5,8 @@
   -->
   <div
     ref="frame"
-    class="flex aspect-video max-h-[max(14rem,calc(100dvh-16rem))] w-full items-end justify-start rounded-lg"
-    :class="{ 'bg-elevated/50 p-3': docked, [PINNED]: phone }"
+    class="flex aspect-video max-h-[max(14rem,calc(100dvh-16rem))] w-full items-end justify-start"
+    :class="{ 'bg-elevated/50 rounded-lg p-3': docked, [PINNED]: phone }"
     :style="phone ? { top: `-${inset}px` } : undefined"
   >
     <!-- Where it went, while it is away: at the bottom, the part of its room still in view. -->
@@ -49,8 +49,8 @@ const frame = useTemplateRef('frame');
 const float = useTemplateRef('float');
 const docked = ref(false);
 const corner = ref<Record<string, string>>({});
-// Pinned on a phone, over the page's own color (behind its rounded corners), with what passes under it fading out over
-// a few pixels below it rather than cut short.
+// Pinned on a phone, over the page's own color: a square box, so that nothing shows around the video's rounded corners,
+// with what passes under it fading out over a few pixels below it rather than cut short.
 const PINNED =
   'sticky z-20 bg-default after:pointer-events-none after:absolute after:inset-x-0 after:top-full after:h-5 after:bg-linear-to-b after:from-(--ui-bg) after:to-transparent';
 // The width under which the dashboard is laid out for a phone (Tailwind's `sm`).
