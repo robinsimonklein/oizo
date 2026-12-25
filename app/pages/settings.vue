@@ -18,12 +18,17 @@
         <section class="space-y-2">
           <h2 class="text-muted px-2.5 text-xs font-medium">{{ t('settings.myAccount', { name: user?.name }) }}</h2>
           <SettingsRows :items="account">
-            <!-- Language and appearance are rows like the others, with their choice on the right. -->
-            <li v-for="row in choices" :key="row.key" class="flex h-12 items-center gap-3 ps-3.5 pe-2">
+            <!-- Language and appearance are rows like the others, with their choice on the right: the whole row is tinted,
+                 not the select alone. -->
+            <li
+              v-for="row in choices"
+              :key="row.key"
+              class="hover:has-[button:hover]:bg-elevated has-[button:active]:bg-elevated has-data-[state=open]:bg-elevated flex h-12 items-center gap-3 ps-3.5 pe-2"
+            >
               <UIcon :name="row.icon" class="text-muted size-5.5 shrink-0" />
               <span class="text-highlighted grow text-[0.9375rem] font-medium">{{ row.label }}</span>
-              <LocaleSwitcher v-if="row.key === 'language'" in-row />
-              <UColorModeSelect v-else variant="ghost" />
+              <LocaleSwitcher v-if="row.key === 'language'" in-row class="hover:bg-transparent focus:bg-transparent" />
+              <UColorModeSelect v-else variant="ghost" class="hover:bg-transparent focus:bg-transparent" />
             </li>
             <template #column>
               <div

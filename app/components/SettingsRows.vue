@@ -1,12 +1,13 @@
 <template>
-  <!-- Phones: one card of tall rows, each a full-width touch target; a row that opens a page shows a chevron. -->
+  <!-- Phones: one card of tall rows, each a full-width touch target; a row that opens a page shows a chevron.
+       A pressed or focused row takes the shape of the card: its inner radius (less the border) at both ends only. -->
   <ul class="border-default divide-default bg-default divide-y overflow-hidden rounded-lg border md:hidden">
     <li v-for="item in items" :key="item.label">
       <component
         :is="item.to ? ULink : 'button'"
         :to="item.to"
         :type="item.to ? undefined : 'button'"
-        class="text-highlighted active:bg-elevated flex h-12 w-full items-center gap-3 px-3.5 text-start text-[0.9375rem] font-medium"
+        class="text-highlighted active:bg-elevated outline-primary/25 flex h-12 w-full items-center gap-3 rounded-none px-3.5 text-start text-[0.9375rem] font-medium -outline-offset-3 focus-visible:outline-3 in-[li:first-child]:rounded-t-[calc(var(--radius-lg)-1px)] in-[li:last-child]:rounded-b-[calc(var(--radius-lg)-1px)]"
         @click="item.onSelect?.()"
       >
         <UIcon :name="item.icon" class="text-muted size-5.5 shrink-0" />
