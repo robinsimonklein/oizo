@@ -548,13 +548,50 @@
     "pageTitle": "Notificaciones",
     "title": "¿Noticias de las aves?",
     "description": "Oizo puede contarte lo que pasa en el jardín, incluso con la aplicación cerrada.",
-    "installTitle": "Añade Oizo a la pantalla de inicio",
-    "installHint": "En iPhone y iPad, las notificaciones solo funcionan en la aplicación instalada: toca Compartir, luego Añadir a pantalla de inicio, y abre Oizo desde su icono. Allí encontrarás de nuevo esta pantalla.",
     "insecureHint": "Los navegadores solo las permiten con https. Abre Oizo en su dirección https para activarlas.",
     "unsupportedHint": "Este navegador no las admite. Podrás activarlas desde otro dispositivo.",
     "deniedHint": "Permítelas para Oizo en los ajustes del dispositivo o del navegador y actívalas después en Ajustes, Notificaciones.",
     "later": "Más tarde",
     "settingsHint": "También sabrás de las especies nuevas y de los visitantes raros. Todo se puede cambiar en Ajustes, Notificaciones."
+  },
+  "install": {
+    "title": "Instalar Oizo",
+    "description": "A pantalla completa, a un toque desde la pantalla de inicio, con notificaciones.",
+    "action": "Instalar",
+    "how": "Cómo instalarlo",
+    "stay": "Continuar en el navegador",
+    "done": "Oizo está instalado",
+    "doneHint": "Ábrelo desde su icono para continuar.",
+    "help": "Añadir Oizo a la pantalla de inicio",
+    "gotIt": "Entendido",
+    "ios": {
+      "share": "Toca Compartir, en la barra del navegador o en el menú junto a la dirección.",
+      "add": "Toca «Ver más» si aparece y luego «Añadir a pantalla de inicio».",
+      "confirm": "Toca Añadir y abre Oizo desde su icono."
+    },
+    "android": {
+      "menu": "Abre el menú del navegador.",
+      "add": "Elige «Instalar aplicación» o «Añadir a pantalla de inicio».",
+      "confirm": "Confirma y abre Oizo desde su icono."
+    },
+    "inApp": {
+      "title": "Abre primero Oizo en tu navegador",
+      "menu": "Abre el menú de esta página.",
+      "open": "Elige abrirla en {browser} e instala Oizo desde allí."
+    }
+  },
+  "permission": {
+    "later": "Más tarde",
+    "notifications": {
+      "title": "Descubre quién visita el jardín",
+      "description": "Un resumen por la tarde, las especies nuevas, los visitantes raros. Tú eliges lo que recibes."
+    },
+    "position": {
+      "title": "Sitúa el lugar donde estás",
+      "description": "Para su tiempo, sus horas de sol y las especies de la zona. Tu posición se lee una sola vez, para rellenar estos campos.",
+      "denied": "Posición no permitida",
+      "deniedHint": "Permítela para Oizo en los ajustes del dispositivo o del navegador, o busca la localidad."
+    }
   },
   "sites": {
     "all": "Todos los lugares",
@@ -758,7 +795,7 @@
       "title": "Notificaciones",
       "thisDevice": "Este dispositivo",
       "unavailable": "Notificaciones no disponibles aquí",
-      "unavailableHint": "En iPhone, añade primero Oizo a la pantalla de inicio (Compartir, Añadir a pantalla de inicio) y ábrelo desde el icono.",
+      "unavailableHint": "En iPhone y iPad, solo funcionan en la aplicación instalada.",
       "denied": "Notificaciones denegadas",
       "deniedHint": "Permítelas para Oizo en los ajustes del dispositivo o del navegador y vuelve aquí.",
       "enable": "Activar las notificaciones",

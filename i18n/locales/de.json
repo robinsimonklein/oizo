@@ -548,13 +548,50 @@
     "pageTitle": "Benachrichtigungen",
     "title": "Neues von den Vögeln?",
     "description": "Oizo kann dir sagen, was im Garten passiert, auch wenn die App geschlossen ist.",
-    "installTitle": "Füge Oizo zum Home-Bildschirm hinzu",
-    "installHint": "Auf iPhone und iPad funktionieren Benachrichtigungen nur in der installierten App: Tippe auf Teilen, dann auf „Zum Home-Bildschirm“, und öffne Oizo über das Symbol. Dort findest du diesen Bildschirm wieder.",
     "insecureHint": "Browser erlauben sie nur über https. Öffne Oizo unter seiner https-Adresse, um sie zu aktivieren.",
     "unsupportedHint": "Dieser Browser unterstützt sie nicht. Du kannst sie auf einem anderen Gerät aktivieren.",
     "deniedHint": "Erlaube sie für Oizo in den Einstellungen des Geräts oder Browsers und aktiviere sie dann unter Einstellungen, Benachrichtigungen.",
     "later": "Später",
     "settingsHint": "Du erfährst auch von neuen Arten und seltenen Gästen. Alles lässt sich unter Einstellungen, Benachrichtigungen ändern."
+  },
+  "install": {
+    "title": "Oizo installieren",
+    "description": "Im Vollbild, mit einem Tipp vom Home-Bildschirm, mit Benachrichtigungen.",
+    "action": "Installieren",
+    "how": "So geht’s",
+    "stay": "Im Browser fortfahren",
+    "done": "Oizo ist installiert",
+    "doneHint": "Öffne es über das Symbol, um fortzufahren.",
+    "help": "Oizo zum Home-Bildschirm hinzufügen",
+    "gotIt": "Verstanden",
+    "ios": {
+      "share": "Tippe auf Teilen, in der Leiste des Browsers oder im Menü neben der Adresse.",
+      "add": "Tippe auf „Mehr anzeigen“, falls vorhanden, dann auf „Zum Home-Bildschirm“.",
+      "confirm": "Tippe auf Hinzufügen und öffne Oizo dann über das Symbol."
+    },
+    "android": {
+      "menu": "Öffne das Menü des Browsers.",
+      "add": "Wähle „App installieren“ oder „Zum Startbildschirm hinzufügen“.",
+      "confirm": "Bestätige und öffne Oizo dann über das Symbol."
+    },
+    "inApp": {
+      "title": "Öffne Oizo zuerst in deinem Browser",
+      "menu": "Öffne das Menü dieser Seite.",
+      "open": "Öffne sie in {browser} und installiere Oizo von dort."
+    }
+  },
+  "permission": {
+    "later": "Später",
+    "notifications": {
+      "title": "Erfahre, wer den Garten besucht",
+      "description": "Eine Zusammenfassung am Abend, neue Arten, seltene Gäste. Du wählst, was du erhältst."
+    },
+    "position": {
+      "title": "Setze den Standort dorthin, wo du bist",
+      "description": "Für das Wetter, die Sonnenzeiten und die Arten der Umgebung. Deine Position wird nur einmal gelesen, um diese Felder auszufüllen.",
+      "denied": "Standort nicht erlaubt",
+      "deniedHint": "Erlaube ihn für Oizo in den Einstellungen des Geräts oder Browsers, oder suche den Ort."
+    }
   },
   "sites": {
     "all": "Alle Stellen",
@@ -758,7 +795,7 @@
       "title": "Benachrichtigungen",
       "thisDevice": "Dieses Gerät",
       "unavailable": "Benachrichtigungen hier nicht verfügbar",
-      "unavailableHint": "Füge Oizo auf dem iPhone zuerst zum Home-Bildschirm hinzu (Teilen, Zum Home-Bildschirm) und öffne es dann über das Symbol.",
+      "unavailableHint": "Auf iPhone und iPad funktionieren sie nur in der installierten App.",
       "denied": "Benachrichtigungen verweigert",
       "deniedHint": "Erlaube sie für Oizo in den Einstellungen des Geräts oder Browsers und komm dann hierher zurück.",
       "enable": "Benachrichtigungen aktivieren",

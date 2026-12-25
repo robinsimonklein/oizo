@@ -5,6 +5,7 @@
     <NuxtLayout>
       <NuxtPage />
     </NuxtLayout>
+    <InstallHelpModal />
   </UApp>
 </template>
 

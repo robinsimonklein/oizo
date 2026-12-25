@@ -56,7 +56,7 @@
         variant="outline"
         size="sm"
         :loading="locating"
-        @click="locate"
+        @click="askPosition"
       />
       <UButton
         v-if="position"
@@ -68,6 +68,15 @@
         @click="setPosition(null)"
       />
     </div>
+
+    <PermissionModal
+      v-model:open="asking"
+      icon="i-ph-map-pin"
+      :title="t('permission.position.title')"
+      :description="t('permission.position.description')"
+      :action="t('sites.useMyPosition')"
+      @confirm="locate"
+    />
   </div>
 </template>
 
@@ -148,17 +157,36 @@ const choose = (place: Place | undefined) => {
 const canLocate = ref(false);
 onMounted(() => (canLocate.value = 'geolocation' in navigator && window.isSecureContext));
 const locating = ref(false);
+const asking = ref(false);
 const locate = () => {
+  asking.value = false;
   locating.value = true;
   navigator.geolocation.getCurrentPosition(
     ({ coords }) => {
       moveTo(coords);
       locating.value = false;
     },
-    () => {
-      toast.add({ title: t('sites.positionUnavailable'), color: 'warning' });
+    ({ code, PERMISSION_DENIED }) => {
+      toast.add(
+        code === PERMISSION_DENIED
+          ? {
+              title: t('permission.position.denied'),
+              description: t('permission.position.deniedHint'),
+              color: 'warning',
+            }
+          : { title: t('sites.positionUnavailable'), color: 'warning' },
+      );
       locating.value = false;
     },
   );
+};
+// What it is for is said before the browser asks; already allowed or refused, it asks nothing.
+const askPosition = async () => {
+  const state = await navigator.permissions
+    ?.query({ name: 'geolocation' })
+    .then(permission => permission.state)
+    .catch(() => 'prompt');
+  if (state === 'granted' || state === 'denied') locate();
+  else asking.value = true;
 };
 </script>

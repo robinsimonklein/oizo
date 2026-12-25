@@ -14,6 +14,11 @@
             variant="subtle"
             :title="t('settings.notifications.unavailable')"
             :description="unavailableHint"
+            :actions="
+              push.needsInstall.value
+                ? [{ label: t('install.how'), color: 'neutral', variant: 'outline', onClick: install.install }]
+                : undefined
+            "
           />
           <UAlert
             v-else-if="push.permission.value === 'denied'"
@@ -28,7 +33,7 @@
               :label="t('settings.notifications.enable')"
               icon="i-ph-bell"
               :loading="push.busy.value"
-              @click="activate"
+              @click="ask"
             />
             <template v-else>
               <UBadge :label="t('settings.notifications.enabled')" color="success" variant="subtle" />
@@ -48,6 +53,15 @@
               />
             </template>
           </div>
+          <PermissionModal
+            v-model:open="asking"
+            icon="i-ph-bell"
+            :title="t('permission.notifications.title')"
+            :description="t('permission.notifications.description')"
+            :action="t('settings.notifications.enable')"
+            :loading="push.busy.value"
+            @confirm="activate"
+          />
         </section>
 
         <UAlert v-if="error" color="error" variant="subtle" :title="t('settings.notifications.loadFailed')" />
@@ -105,6 +119,7 @@ const saveContact = () => saveSettings({ pushContact: contact.value });
 
 const toast = useToast();
 const push = usePush();
+const install = useInstall();
 const { isAdmin } = useUserSession();
 const unavailableHint = computed(() => {
   if (push.insecure.value) return t('onboarding.insecureHint');
@@ -130,13 +145,13 @@ const quietEnd = computed({
   set: value => state.value && (state.value.quietEnd = toMinutes(value)),
 });
 
+// What they bring is said before the system asks; once allowed, it asks nothing.
+const asking = ref(false);
 const activate = async () => {
-  try {
-    if (await push.subscribe()) toast.add({ title: t('settings.notifications.activated'), color: 'success' });
-  } catch {
-    toast.add({ title: t('settings.notifications.activationFailed'), color: 'error' });
-  }
+  await push.enable();
+  asking.value = false;
 };
+const ask = () => (push.permission.value === 'granted' ? activate() : (asking.value = true));
 
 const test = async () => {
   try {

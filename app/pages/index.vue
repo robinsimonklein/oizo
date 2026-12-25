@@ -15,6 +15,7 @@
           :title="t('today.unconfigured')"
           :actions="[{ label: t('today.configure'), to: '/welcome', color: 'warning', variant: 'solid' }]"
         />
+        <PhoneSetupBanner class="mb-4" />
         <SitePositionBanner class="mb-4" />
 
         <!-- The day, its hours and the sun follow the browser's clock and time zone: nothing of it is rendered by the server. -->
