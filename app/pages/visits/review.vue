@@ -91,6 +91,7 @@
 </template>
 
 <script setup lang="ts">
+definePageMeta({ auth: 'editor' });
 const t = useTranslate();
 const img = useImage();
 useHead({ title: () => `${t('review.title')} · Oizo` });

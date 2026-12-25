@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   EVENT_WINDOW_MS,
+  favoriteChanged,
   MAX_EVENT_VISITS,
   modelChanged,
   onAppEvent,
@@ -12,7 +13,7 @@ import { ingestDetection } from '../../server/utils/ingest';
 import { dismissVisit } from '../../server/utils/visit-actions';
 import type { AppEvent, VisitsEvent } from '../../shared/utils/events';
 import { concernsVisit } from '../../shared/utils/events';
-import { detection, emptyDatabase, visits } from '../helpers';
+import { addAccount, detection, emptyDatabase, visits } from '../helpers';
 
 let events: AppEvent[];
 let stop: () => void;
@@ -36,6 +37,21 @@ describe('events', () => {
     visitsChanged(1, 7);
 
     expect(events).toEqual([{ type: 'visits', siteId: 1, visitIds: [7] }]);
+  });
+
+  it('says a favorite only to the account it is of', async () => {
+    addAccount('robin');
+    ingestDetection(detection('a', 0, 10));
+    const [visit] = await visits();
+    const own: AppEvent[] = [];
+    const stopOwn = onAppEvent(event => own.push(event), 'robin');
+    events = [];
+
+    favoriteChanged('robin', visit!.id);
+    stopOwn();
+
+    expect(own).toEqual([{ type: 'visits', siteId: expect.any(Number), visitIds: [visit!.id] }]);
+    expect(events).toEqual([]);
   });
 
   it('gathers the changes of a site within a window into one event', () => {

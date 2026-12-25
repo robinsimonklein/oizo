@@ -1,7 +1,8 @@
-import { and, eq, inArray, isNotNull, isNull, lt, notExists } from 'drizzle-orm';
-import { detectionTable, visitTable } from '../database/schema';
+import { and, eq, inArray, isNotNull, lt, notExists } from 'drizzle-orm';
+import { detectionTable, favoriteTable, visitTable } from '../database/schema';
 import { MAX_MEDIA_ATTEMPTS } from './media-copy';
 import { clipPath, DETECTION_IMAGES, detectionImagePath, removeFile } from './media-store';
+import { removeInaturalistSounds } from './inaturalist-sound';
 import { removeSpectrograms } from './spectrogram';
 import { useDrizzle } from './drizzle';
 import { allVisitsChanged } from './events';
@@ -59,12 +60,13 @@ export const purgeOldVisits = (now = Date.now()) => {
   for (const id of removedVisits) {
     removeFile(clipPath(id));
     removeSpectrograms(id);
+    removeInaturalistSounds(id);
   }
   if (count) allVisitsChanged();
   return count;
 };
 
-/** Deletes copied videos beyond their retention, except those of favorites and of visits reviewed by hand. */
+/** Deletes copied videos beyond their retention, except those of any account's favorites and of visits reviewed by hand. */
 export const purgeOldClips = (now = Date.now()) => {
   const { clipRetentionDays } = getSettings();
   if (!clipRetentionDays) return 0;
@@ -78,7 +80,9 @@ export const purgeOldClips = (now = Date.now()) => {
         isNotNull(visitTable.clipSavedAt),
         isNotNull(visitTable.endedAt),
         lt(visitTable.endedAt, new Date(now - clipRetentionDays * DAY)),
-        isNull(visitTable.favoriteAt),
+        notExists(
+          db.select({ id: favoriteTable.visitId }).from(favoriteTable).where(eq(favoriteTable.visitId, visitTable.id)),
+        ),
         // A visit where someone set a species by hand was looked at closely.
         notExists(
           db
@@ -100,6 +104,7 @@ export const purgeOldClips = (now = Date.now()) => {
   for (const id of old) {
     removeFile(clipPath(id));
     removeSpectrograms(id);
+    removeInaturalistSounds(id);
   }
   return old.length;
 };

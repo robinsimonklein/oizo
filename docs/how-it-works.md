@@ -15,6 +15,19 @@ not been saved, it takes the matching environment variable if there is one (`OIZ
 `OIZO_MQTT_USERNAME`, `OIZO_MQTT_PASSWORD`, `OIZO_MQTT_TOPIC_PREFIX`): these variables only prefill. The broker
 password is never sent back to the browser.
 
+**Roles** (`shared/utils/account.ts`, stored in `user.role`): an administrator (`admin`) does everything; an
+ornithologist (`user`, the default) sees everything and corrects it (species, visits, portraits, "I refilled it"); an
+observer (`observer`) sees the same but only changes what is its own (favorites, notifications, password, passkeys,
+language, the links it shared). The server decides (`server/utils/session.ts`): `requireSession` refuses an observer on
+every route that writes, unless the route says it only touches the account's own data (`{ own: true }`), so that a new
+route is closed to observers until someone opens it; `test/unit/roles.test.ts` goes through all of them. The interface
+then leaves out what the account may not do, "To review" and its counter and reminder included. This has nothing to do with the
+read-only Frigate below, which concerns the whole instance.
+
+Settings › Users changes the role of another account (`PUT /api/users/:id/role`), never that of the last
+administrator. The role is read again on each request, and the account's open tabs are told at once
+(`{ type: 'account' }` in the events stream, to that account alone).
+
 **Read-only Frigate** (Settings > Frigate and MQTT): nothing is written back to Frigate (species sub-labels) and no push
 notification is sent, while detections are still received, identified and shown. It lets a test or staging instance
 share the real Frigate and broker without polluting them. `OIZO_FRIGATE_READ_ONLY=true` forces it on whatever the saved
@@ -67,8 +80,8 @@ Past visits are only regrouped on request: under the settings, "Compare" replays
 whole history and lists what would change (each set of detections the two groupings disagree on: the visits it forms
 now, and how many it would form), without changing anything. "Regroup the history" then applies it in one
 transaction. As with a late detection, a visit keeps its identifier (the largest group of its detections keeps it) and
-its favorite. Visits merged or split by hand (`visit.locked_at`) are never regrouped, neither by the rules as
-detections arrive nor by the replay.
+the accounts it is a favorite of. Visits merged or split by hand (`visit.locked_at`) are never regrouped, neither by
+the rules as detections arrive nor by the replay.
 
 The species of a visit are computed from its
 detections (`visit_species`): for each, its headcount (the most birds of that species seen at the same time), its
@@ -123,9 +136,9 @@ events that name it.
 The server says so when a detection is saved or completed (a new bird, a bird that left) and when one is identified
 (`server/utils/events.ts`). A site speaks at once, then at most once every 2 seconds, since Frigate completes a
 detection with many messages; above 50 visits changed at once (a backfill), the event names none and means the whole
-site. So does a change made by hand (a species corrected, a visit merged, split, removed or made a favorite), since
-its birds may have moved to other visits: the account's other tabs and devices, and the other accounts, follow it.
-Events stay in memory: one process, no broker.
+site. So does a change made by hand (a species corrected, a visit merged, split or removed), since its birds
+may have moved to other visits: the account's other tabs and devices, and the other accounts, follow it. A favorite is
+the account's own: only its tabs are told. Events stay in memory: one process, no broker.
 
 The same stream says when the detection listener's state changes (`{ type: 'status' }`: connecting, connected,
 unreachable), which the Frigate settings show without asking every few seconds, and how far a model's download is
@@ -309,7 +322,8 @@ The "To review" queue (`/visits/review`) runs through the species to review, eac
 its first bird and the same question in one line under it, with the keyboard: Enter confirms, `1` to `3` pick another suggested
 species, `/` opens the palette, → skips, `x` removes ("Not a bird").
 
-From a visit's page: the star makes it a favorite (for the whole household); the "…" menu merges it with the previous or
+From a visit's page: the star makes it a favorite of the account, which no other account sees (`favorite`
+table; visits merged, split or regrouped keep the favorites of each account); the "…" menu merges it with the previous or
 next visit of the same site, or removes it; "Split the visit here" on a selected bird splits the visit right before it. A merged or split
 visit is no longer grouped automatically (`visit.locked_at`). Removed detections stay in the database
 (`detection.dismissed_at`) so that Frigate does not bring them back, and follow retention.
@@ -567,6 +581,19 @@ photo: the bird cut from the best frame Frigate has, at full size, otherwise the
 An observation whose photo cannot be added is taken back at once. The position is blurred by default (iNaturalist's
 "obscured" geoprivacy, about 20 km): a feeder is at home. Settings › Integrations offers the exact position or none.
 
+A sound can go with the photo, only when the sound model heard the species the person confirmed in that visit (a
+window at `HEARD_SCORE` or more, see "Media"): a doubtful sound, another bird or a voice in the garden, is never
+offered. The window offers it checked, with a player to listen to it first, and it can be left out
+(`server/utils/inaturalist-sound.ts`). The passage is the stretch of overlapping windows around the best one, whenever
+it was in the visit (birds often sing as they arrive or leave), with 1.5 seconds on each side, at most 15 seconds
+centered on the best window. It is cut from the visit's video (its copy, otherwise Frigate's cut) with its AAC sound
+copied as is into an M4A file (`observation_sounds`, which takes WAV, MP3 and M4A), kept in the cache folder
+(`inaturalist-sounds/`) until sent and removed with the video. The sound is added once the observation stands on its
+photo: when the video is gone or iNaturalist refuses the sound, the observation stays and the window says the sound is
+missing. Its note then also says the sound comes from the feeder's microphone. A visit without sound, without the sound
+model, or whose video is gone is sent as before, with its photo only. The period export ("Export") stays photos only:
+iNaturalist's CSV import takes no sound.
+
 What was sent is kept in `inaturalist_observation`, tied to the detection whose image was sent, so it follows that
 bird through a merge or a split: the window then shows the link to the observation, and "Remove" deletes it on
 iNaturalist (asked twice). A species already sent cannot be sent again, and neither can a bird corrected after it was
@@ -767,7 +794,8 @@ its figures come its latest visits (eight at most, `limit` on `/api/visits`), a 
 shows the species' own best image of that visit, not the visit's, which may be another species'.
 
 Folder: `media/` next to the database (so in `/data`), or `OIZO_MEDIA_DIR` for another volume (see "Data"). Settings >
-Retention and storage: video copying, retention (30 days by default, except favorites and confirmed visits), and size
+Retention and storage: video copying, retention (30 days by default, except confirmed visits and those that
+are a favorite of at least one account), and size
 used. Images follow the retention of visits. Order of magnitude: 100 detections a day, 10 to 20 MB of images; ~1 MB per
 10 s video visit, so ~30 GB for 30 days at 1,000 visits a day.
 

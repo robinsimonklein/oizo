@@ -310,6 +310,16 @@ export const createInaturalistObservation = async (
   return id;
 };
 
+/**
+ * Adds a sound to an observation already sent. Its failure leaves the observation as it is: it stands on its photo.
+ */
+export const addInaturalistSound = async (observationId: number, sound: Uint8Array<ArrayBuffer>) => {
+  const form = new FormData();
+  form.set('observation_sound[observation_id]', String(observationId));
+  form.set('file', new Blob([sound], { type: 'audio/mp4' }), 'bird.m4a');
+  await inaturalistApi('POST', 'observation_sounds', z.unknown(), form);
+};
+
 /** Removes an observation from iNaturalist. One already gone there counts as removed. */
 export const deleteInaturalistObservation = async (id: number) => {
   try {

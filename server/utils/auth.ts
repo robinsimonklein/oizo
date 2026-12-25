@@ -4,8 +4,9 @@ import { passkey } from '@better-auth/passkey';
 import { admin, username } from 'better-auth/plugins';
 import { useRuntimeConfig } from 'nitro/runtime-config';
 import { z } from 'zod';
-import { ADMIN_ROLE, PASSWORD_MIN_LENGTH } from '../../shared/utils/account';
+import { ADMIN_ROLE, DEFAULT_ROLE, PASSWORD_MIN_LENGTH } from '../../shared/utils/account';
 import { LOCALES } from '../../shared/utils/locale';
+import { roleAccess } from '../../shared/utils/role-access';
 import * as schema from '../database/schema';
 import { devTrustedOrigins, passkeyHost } from './passkeys';
 import { authSecret } from './secrets';
@@ -38,8 +39,14 @@ const createAuth = () => {
     }),
     // No open sign-up: the first account comes from `/api/setup`, the following ones from the administrator.
     emailAndPassword: { enabled: true, disableSignUp: true, minPasswordLength: PASSWORD_MIN_LENGTH },
-    // Sign-in is by username only.
-    disabledPaths: ['/sign-in/email', '/is-username-available'],
+    disabledPaths: [
+      // Sign-in is by username only.
+      '/sign-in/email',
+      '/is-username-available',
+      // Roles change through `/api/users/[id]/role`, which always keeps an administrator.
+      '/admin/set-role',
+      '/admin/update-user',
+    ],
     session: { expiresIn: 60 * 60 * 24 * 90, updateAge: 60 * 60 * 24 },
     user: {
       additionalFields: {
@@ -51,7 +58,7 @@ const createAuth = () => {
     },
     plugins: [
       username(),
-      admin({ defaultRole: 'user', adminRoles: [ADMIN_ROLE] }),
+      admin({ defaultRole: DEFAULT_ROLE, adminRoles: [ADMIN_ROLE], ...roleAccess }),
       // An account adds its passkeys once signed in; the password stays. See `passkeyHost()` for where they work.
       passkey({ rpID: passkeyHost(String(authUrl ?? '')) }),
     ],

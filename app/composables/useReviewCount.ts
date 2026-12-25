@@ -1,15 +1,20 @@
 /**
  * How many visits are left to review on the selected site: shown next to "Visits" in the navigation, and kept up to
- * date as visits change. Shared: the side column and the tab bar ask for it once.
+ * date as visits change. Shared: the side column and the tab bar ask for it once. Nothing for an observer, who reviews
+ * nothing.
  */
 export const useReviewCount = () => {
+  const { mayEdit } = useUserSession();
   const { data, refresh } = useFetch<{ count: number }>('/api/visits/review-count', {
     key: 'review-count',
     query: { site: useSiteQuery() },
     server: false,
     dedupe: 'defer',
+    immediate: mayEdit.value,
   });
+  // An observer who may now edit has something to review.
+  watch(mayEdit, value => value && refresh());
   // A visit in progress changes every few seconds: one question once it is quiet is enough.
-  useVisitEvents(useDebounceFn(() => refresh(), 2000));
-  return computed(() => data.value?.count ?? 0);
+  useVisitEvents(useDebounceFn(() => mayEdit.value && refresh(), 2000));
+  return computed(() => (mayEdit.value ? (data.value?.count ?? 0) : 0));
 };

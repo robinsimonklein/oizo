@@ -5,6 +5,7 @@ import { detectionTable, settingTable, visitTable } from '../../server/database/
 import { serveVisitVideo } from '../../server/utils/detection-media';
 import { serveRawExport } from '../../server/utils/video-export';
 import { LEGACY_PRE_ROLL, VIDEO_TAIL } from '../../shared/utils/visit';
+import { setFavorite } from '../../server/utils/favorites';
 import { useDrizzle } from '../../server/utils/drizzle';
 import { ingestDetection } from '../../server/utils/ingest';
 import { copyDetectionImages, copyVisitClips, fillClipRecordings } from '../../server/utils/media-copy';
@@ -13,7 +14,7 @@ import { purgeOldClips, purgeOldVisits } from '../../server/utils/retention';
 import { resetSettingsCache, saveSettings } from '../../server/utils/settings';
 import { FRIGATE_PRE_CAPTURE, resetPreRolls } from '../../server/utils/pre-roll';
 import { visitVideo } from '../../server/utils/visit';
-import { at, detection, emptyDatabase } from '../helpers';
+import { addAccount, at, detection, emptyDatabase } from '../helpers';
 
 const DAY = 24 * 3600;
 let status = 200;
@@ -269,7 +270,8 @@ describe('rétention des médias', () => {
     ingestDetection(detection('c', 7200, 7210));
     await copyVisitClips('http://frigate.test:5000', at(DAY).getTime());
     const [plain, favorite, reviewed] = visits();
-    useDrizzle().update(visitTable).set({ favoriteAt: new Date() }).where(eq(visitTable.id, favorite!.id)).run();
+    addAccount('robin');
+    setFavorite('robin', favorite!.id, true);
     useDrizzle().update(detectionTable).set({ reviewedAt: new Date() }).where(eq(detectionTable.id, 'c')).run();
 
     saveSettings({ clipRetentionDays: 7 });

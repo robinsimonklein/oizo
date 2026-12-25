@@ -107,7 +107,7 @@
 </template>
 
 <script setup lang="ts">
-import { NOTIFICATION_TYPES } from '~~/shared/utils/notification';
+import { NOTIFICATION_TYPES, receivesType } from '~~/shared/utils/notification';
 
 const t = useTranslate();
 useHead({ title: () => `${t('settings.notifications.title')} · Oizo` });
@@ -120,7 +120,7 @@ const saveContact = () => saveSettings({ pushContact: contact.value });
 const toast = useToast();
 const push = usePush();
 const install = useInstall();
-const { isAdmin } = useUserSession();
+const { user, isAdmin } = useUserSession();
 const unavailableHint = computed(() => {
   if (push.insecure.value) return t('onboarding.insecureHint');
   return t(push.needsInstall.value ? 'settings.notifications.unavailableHint' : 'onboarding.unsupportedHint');
@@ -128,7 +128,7 @@ const unavailableHint = computed(() => {
 
 const { state, error, toggle, save: savePreferences } = useNotificationPreferences();
 
-const types = computed(() => NOTIFICATION_TYPES.filter(type => type !== 'health' || isAdmin.value));
+const types = computed(() => NOTIFICATION_TYPES.filter(type => receivesType(type, user.value?.role)));
 
 const toTime = (minutes: number) =>
   `${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`;

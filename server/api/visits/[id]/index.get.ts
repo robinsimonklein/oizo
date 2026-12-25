@@ -2,18 +2,19 @@ import { clipPath, fileExists } from '../../../utils/media-store';
 import { defineHandler } from 'nitro/h3';
 import { sunMoment } from '../../../../shared/utils/sun';
 import type { VisitDetail } from '../../../../shared/utils/visit';
-import { neighbours, toVisitDetections, visitVideo, visitWith } from '../../../utils/visit';
+import { neighbours, ownFavorites, toVisitDetections, visitVideo, visitWith } from '../../../utils/visit';
 import { visitRarity } from '../../../utils/seasonal-rarity';
 import { weatherAt } from '../../../utils/weather';
 
 export default defineHandler(async (event): Promise<VisitDetail> => {
-  await requireSession(event);
+  const { user } = await requireSession(event);
   const locale = requestLocale(event);
 
   const visit = await useDrizzle().query.visitTable.findFirst({
     where: { id: await routeId(event) },
     with: {
       ...visitWith,
+      ...ownFavorites(user.id),
       detections: {
         orderBy: { startedAt: 'asc' },
         with: { camera: true, species: true, reviewer: { columns: { name: true } } },

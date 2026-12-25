@@ -3,6 +3,9 @@ export const MAX_BODY_SIZE = 64 * 1024;
 
 const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
 
+/** True for a request that changes something, by its method. */
+export const isWrite = (method: string) => !SAFE_METHODS.has(method.toUpperCase());
+
 /** Routes exempt from the body limit: only the administrator's model upload. */
 export const isBodyLimitExempt = (method: string, path: string) => method === 'PUT' && path === '/api/model';
 
@@ -21,7 +24,7 @@ const hostOf = (url: string) => {
  * better-auth checks its own routes. Exported for tests.
  */
 export const isCrossOrigin = (method: string, headers: Headers, authUrl: string) => {
-  if (SAFE_METHODS.has(method)) return false;
+  if (!isWrite(method)) return false;
   const origin = headers.get('origin');
   if (!origin) {
     const site = headers.get('sec-fetch-site');

@@ -7,7 +7,7 @@ import { pushSubscriptionTable } from '../../database/schema';
  * account, session or keys.
  */
 export default defineHandler(async event => {
-  const { user, session } = await requireSession(event);
+  const { user, session } = await requireSession(event, { own: true });
   const parsed = await readValidatedBody(event, subscriptionSchema);
 
   const { endpoint, keys } = parsed;

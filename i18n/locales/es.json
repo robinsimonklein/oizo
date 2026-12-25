@@ -33,6 +33,9 @@
     "visitOrSpeciesNotFound": "Visita o especie no encontrada.",
     "signInRequired": "Se requiere iniciar sesión.",
     "adminOnly": "Reservado a los administradores.",
+    "observerReadOnly": "Tu cuenta permite mirar, pero no modificar.",
+    "accountNotFound": "Cuenta no encontrada.",
+    "lastAdmin": "El último administrador conserva este rol: nombra antes a otro.",
     "fileMissing": "Falta el archivo.",
     "modelRejected": "Modelo rechazado: {message}",
     "modelUnknown": "Modelo desconocido",
@@ -753,7 +756,9 @@
       "resetFor": "Restablecer la contraseña de {name}",
       "deleteAccount": "Eliminar a {name}",
       "new": "Nuevo usuario",
-      "administrator": "Administrador",
+      "role": "Rol",
+      "roleOf": "Rol de {name}",
+      "roleChanged": "{name} tiene ahora el rol {role}",
       "create": "Crear",
       "newPasswordFor": "Nueva contraseña para {name}",
       "reset": "Restablecer",
@@ -1138,6 +1143,20 @@
     "emptyTitle": "No quedan semillas: {site}",
     "emptyHint": "La reserva parece vacía."
   },
+  "roles": {
+    "admin": {
+      "label": "Administrador",
+      "description": "Todo, incluidos los ajustes y las cuentas"
+    },
+    "user": {
+      "label": "Ornitólogo",
+      "description": "Corrige especies y visitas"
+    },
+    "observer": {
+      "label": "Observador",
+      "description": "Mira y comparte, no corrige nada"
+    }
+  },
   "account": {
     "changePassword": "Cambiar mi contraseña",
     "changePasswordHint": "Se cerrarán tus otras sesiones.",
@@ -1217,13 +1236,16 @@
     "remove": "Retirar",
     "confirmRemove": "Retirar de iNaturalist",
     "sentDone": "Observación enviada a iNaturalist.",
+    "sentWithoutSound": "Observación enviada, pero sin el sonido: no se pudo añadir.",
     "removedDone": "Observación retirada de iNaturalist.",
     "position": {
       "obscured": "La posición está difuminada en iNaturalist.",
       "open": "La posición exacta se ve en iNaturalist.",
       "private": "La posición está oculta en iNaturalist."
     },
-    "note": "La observación indica que la foto procede de una cámara de comedero y que has comprobado la especie."
+    "note": "La observación indica que la foto procede de una cámara de comedero y que has comprobado la especie.",
+    "soundAttach": "Adjuntar el canto oído",
+    "soundUnavailable": "El sonido de esta visita ya no está disponible."
   },
   "share": {
     "action": "Compartir",
