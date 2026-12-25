@@ -1,9 +1,9 @@
 {
   "version": "7",
   "dialect": "sqlite",
-  "id": "6bc82749-7a6c-490a-b678-6ca5bccbbb86",
+  "id": "ee8a4f1b-5465-41eb-8968-e2f7fcae5bf4",
   "prevIds": [
-    "6ff25195-9832-4a1f-9b82-bc92865d4df7"
+    "313862e6-0f7d-4adb-bf00-62261e724690"
   ],
   "ddl": [
     {
@@ -40,6 +40,10 @@
     },
     {
       "name": "device_trend",
+      "entityType": "tables"
+    },
+    {
+      "name": "favorite",
       "entityType": "tables"
     },
     {
@@ -847,6 +851,36 @@
     {
       "table": "device_trend",
       "name": "count",
+      "type": "integer",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "favorite",
+      "name": "user_id",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "favorite",
+      "name": "visit_id",
+      "type": "integer",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "favorite",
+      "name": "created_at",
       "type": "integer",
       "notNull": true,
       "autoincrement": false,
@@ -2366,16 +2400,6 @@
     },
     {
       "table": "visit",
-      "name": "favorite_at",
-      "type": "integer",
-      "notNull": false,
-      "autoincrement": false,
-      "default": null,
-      "generated": null,
-      "entityType": "columns"
-    },
-    {
-      "table": "visit",
       "name": "locked_at",
       "type": "integer",
       "notNull": false,
@@ -2795,6 +2819,20 @@
       "entityType": "indexes"
     },
     {
+      "table": "favorite",
+      "name": "favorite_visit_id_idx",
+      "columns": [
+        {
+          "value": "visit_id",
+          "isExpression": false
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "origin": "manual",
+      "entityType": "indexes"
+    },
+    {
       "table": "inaturalist_observation",
       "name": "inaturalist_observation_detection_id_idx",
       "columns": [
@@ -3156,6 +3194,36 @@
         "device_id"
       ],
       "tableTo": "device",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "CASCADE",
+      "nameExplicit": false,
+      "entityType": "fks"
+    },
+    {
+      "table": "favorite",
+      "name": "fk_favorite_user_id_user_id_fk",
+      "columns": [
+        "user_id"
+      ],
+      "tableTo": "user",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "CASCADE",
+      "nameExplicit": false,
+      "entityType": "fks"
+    },
+    {
+      "table": "favorite",
+      "name": "fk_favorite_visit_id_visit_id_fk",
+      "columns": [
+        "visit_id"
+      ],
+      "tableTo": "visit",
       "columnsTo": [
         "id"
       ],
@@ -3579,6 +3647,16 @@
         "name",
         "instance",
         "time"
+      ],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "table": "favorite",
+      "name": "favorite_pk",
+      "columns": [
+        "user_id",
+        "visit_id"
       ],
       "nameExplicit": false,
       "entityType": "pks"

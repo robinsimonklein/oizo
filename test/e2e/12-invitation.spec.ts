@@ -1,4 +1,5 @@
-import type { Browser, Page } from '@playwright/test';
+import type { Browser } from '@playwright/test';
+import { choosePassword, createLink } from './support/account-links';
 import { expect, test, text } from './support/fixtures';
 
 const MEMBER = { username: 'louise', password: 'louise-password' };
@@ -11,24 +12,11 @@ const visitor = async (browser: Browser, target: string) => {
   return context.newPage();
 };
 
-const createLink = async (page: Page) => {
-  await page.getByRole('button', { name: text('settings.users.createLink') }).click();
-  const field = page.getByRole('textbox', { name: text('settings.users.ready') });
-  await expect(page.getByRole('img', { name: text('settings.users.qr') })).toBeVisible();
-  const url = await field.inputValue();
-  await page.getByRole('button', { name: text('settings.users.done') }).click();
-  return url;
-};
-
-const choosePassword = async (page: Page, password: string) => {
-  await page.getByLabel(text('auth.password'), { exact: true }).fill(password);
-  await page.getByLabel(text('auth.confirmPassword')).fill(password);
-};
-
 test('invites someone, who chooses their account, then their new password', async ({ page, goto, browser, target }) => {
   await goto('/settings/users', { waitUntil: 'hydration' });
   await page.getByRole('button', { name: text('settings.users.invite') }).click();
   await page.getByLabel(text('settings.users.label')).fill('Louise');
+  await page.getByRole('radio', { name: text('roles.user.label') }).click();
   const invitation = await createLink(page);
   expect(invitation).toMatch(/\/invite#[0-9a-f]{48}$/);
   await expect(page.getByText(text('settings.users.invitationFor', { name: 'Louise' }))).toBeVisible();

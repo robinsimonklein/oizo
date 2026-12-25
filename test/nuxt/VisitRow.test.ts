@@ -1,5 +1,5 @@
 import { mountSuspended } from '@nuxt/test-utils/runtime';
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 import VisitRow from '~/components/VisitRow.vue';
 
 const magpie = {
@@ -32,6 +32,11 @@ const visit = {
   coverBox: null,
 };
 
+const signInAs = (role: string) => {
+  useState('auth:session').value = { user: { id: 'me', name: 'Me', role }, session: {} };
+};
+beforeEach(() => signInAs('user'));
+
 describe('ligne d’une visite', () => {
   // The interface is in English unless the browser or the account says otherwise.
   it('affiche l’espèce, la durée et mène à la fiche', async () => {
@@ -53,6 +58,13 @@ describe('ligne d’une visite', () => {
 
     expect(row.text()).toContain('×3');
     expect(row.text()).toContain('To review');
+  });
+
+  it('asks an observer to review nothing', async () => {
+    signInAs('observer');
+    const row = await mountSuspended(VisitRow, { props: { visit: { ...visit, toReview: true } } });
+
+    expect(row.text()).not.toContain('To review');
   });
 
   it('names every species of the visit', async () => {

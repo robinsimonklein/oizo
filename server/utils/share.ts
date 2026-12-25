@@ -84,6 +84,7 @@ export const listShares = async (
     kind: row.visitId !== null ? 'visit' : 'site',
     visitId: row.visitId,
     siteId: row.siteId,
+    createdBy: row.createdBy,
     target: row.visit
       ? `${row.visit.species.map(item => speciesName(item.species, locale)).join(', ') || '?'} · ${row.visit.site.name}`
       : (row.site?.name ?? ''),

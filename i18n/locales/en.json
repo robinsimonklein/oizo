@@ -33,6 +33,9 @@
     "visitOrSpeciesNotFound": "Visit or species not found.",
     "signInRequired": "Sign-in required.",
     "adminOnly": "Reserved for administrators.",
+    "observerReadOnly": "Your account can look, but not change this.",
+    "accountNotFound": "Account not found.",
+    "lastAdmin": "The last administrator keeps this role: name another one first.",
     "fileMissing": "File missing.",
     "modelRejected": "Model rejected: {message}",
     "modelUnknown": "Unknown model",
@@ -90,7 +93,6 @@
     "deviceNotFound": "Device not found.",
     "deviceBuiltIn": "This device is part of the installation and cannot be forgotten.",
     "exportQuery": "This export cannot be made: check its days (a year at most).",
-    "accountNotFound": "Account not found.",
     "accountLinkInvalid": "This link no longer works."
   },
   "validation": {
@@ -779,6 +781,9 @@
       "loadFailed": "Could not load the accounts.",
       "resetFor": "Reset the password of {name}",
       "deleteAccount": "Delete {name}",
+      "role": "Role",
+      "roleOf": "Role of {name}",
+      "roleChanged": "{name} now has the role {role}",
       "deleteTitle": "Delete {name}?",
       "deleteHint": "This cannot be undone.",
       "invite": "Invite",
@@ -787,15 +792,6 @@
       "label": "For whom",
       "labelHint": "Optional, only shown here.",
       "labelPlaceholder": "e.g. Louise",
-      "role": "Role",
-      "roles": {
-        "user": "User",
-        "admin": "Administrator"
-      },
-      "roleHints": {
-        "user": "Watches the birds, corrects the species and sorts the visits.",
-        "admin": "Also manages the cameras, the settings and the accounts."
-      },
       "createLink": "Create the link",
       "pending": "Waiting to be used",
       "invitation": "Invitation",
@@ -1189,6 +1185,20 @@
     "lowHint": "At this pace, the reserve will be empty within a day.",
     "emptyTitle": "No seeds left: {site}",
     "emptyHint": "The reserve looks empty."
+  },
+  "roles": {
+    "admin": {
+      "label": "Administrator",
+      "description": "Everything, including the settings and the accounts"
+    },
+    "user": {
+      "label": "Ornithologist",
+      "description": "Corrects species and visits"
+    },
+    "observer": {
+      "label": "Observer",
+      "description": "Looks and shares, corrects nothing"
+    }
   },
   "account": {
     "changePassword": "Change my password",

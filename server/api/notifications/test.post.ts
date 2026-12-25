@@ -2,7 +2,7 @@ import { defineHandler } from 'nitro/h3';
 
 /** Sends a test notification to the account's devices. */
 export default defineHandler(async event => {
-  const { user } = await requireSession(event);
+  const { user } = await requireSession(event, { own: true });
   const t = translatorFor(event);
   if (isFrigateReadOnly()) throw httpError(event, 409, 'errors.readOnly');
   const delivered = await sendPush(user.id, {

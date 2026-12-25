@@ -33,6 +33,9 @@
     "visitOrSpeciesNotFound": "Besuch oder Art nicht gefunden.",
     "signInRequired": "Anmeldung erforderlich.",
     "adminOnly": "Nur für Administratoren.",
+    "observerReadOnly": "Mit deinem Konto kannst du zusehen, aber hier nichts ändern.",
+    "accountNotFound": "Konto nicht gefunden.",
+    "lastAdmin": "Der letzte Administrator behält diese Rolle: Ernenne zuerst einen anderen.",
     "fileMissing": "Datei fehlt.",
     "modelRejected": "Modell abgelehnt: {message}",
     "modelUnknown": "Unbekanntes Modell",
@@ -90,7 +93,6 @@
     "deviceNotFound": "Gerät nicht gefunden.",
     "deviceBuiltIn": "Dieses Gerät gehört zur Installation und kann nicht vergessen werden.",
     "exportQuery": "Dieser Export ist nicht möglich: Prüfen Sie die Tage (höchstens ein Jahr).",
-    "accountNotFound": "Konto nicht gefunden.",
     "accountLinkInvalid": "Dieser Link funktioniert nicht mehr."
   },
   "validation": {
@@ -779,6 +781,9 @@
       "loadFailed": "Die Konten konnten nicht geladen werden.",
       "resetFor": "Passwort von {name} zurücksetzen",
       "deleteAccount": "{name} löschen",
+      "role": "Rolle",
+      "roleOf": "Rolle von {name}",
+      "roleChanged": "{name} hat jetzt die Rolle {role}",
       "deleteTitle": "{name} löschen?",
       "deleteHint": "Das kann nicht rückgängig gemacht werden.",
       "invite": "Einladen",
@@ -787,15 +792,6 @@
       "label": "Für wen",
       "labelHint": "Optional, nur hier sichtbar.",
       "labelPlaceholder": "z. B. Louise",
-      "role": "Rolle",
-      "roles": {
-        "user": "Benutzer",
-        "admin": "Administrator"
-      },
-      "roleHints": {
-        "user": "Beobachtet die Vögel, korrigiert die Arten und sortiert die Besuche.",
-        "admin": "Verwaltet auch die Kameras, die Einstellungen und die Konten."
-      },
       "createLink": "Link erstellen",
       "pending": "Ausstehend",
       "invitation": "Einladung",
@@ -1189,6 +1185,20 @@
     "lowHint": "Bei diesem Tempo ist der Vorrat innerhalb eines Tages leer.",
     "emptyTitle": "Kein Futter mehr: {site}",
     "emptyHint": "Der Vorrat scheint leer zu sein."
+  },
+  "roles": {
+    "admin": {
+      "label": "Administrator",
+      "description": "Alles, auch Einstellungen und Konten"
+    },
+    "user": {
+      "label": "Ornithologe",
+      "description": "Korrigiert Arten und Besuche"
+    },
+    "observer": {
+      "label": "Beobachter",
+      "description": "Schaut zu und teilt, korrigiert nichts"
+    }
   },
   "account": {
     "changePassword": "Mein Passwort ändern",

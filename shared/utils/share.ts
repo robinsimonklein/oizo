@@ -50,6 +50,8 @@ export type Share = {
   expiresAt: string | null;
   createdAt: string;
   lastViewedAt: string | null;
+  /** The account that created it, if it still exists: an observer only revokes its own. */
+  createdBy: string | null;
   views: number;
   expired: boolean;
 };

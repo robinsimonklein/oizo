@@ -1,13 +1,14 @@
 import { createHash, randomBytes } from 'node:crypto';
 import { hashPassword } from 'better-auth/crypto';
 import { and, eq, gt, lte } from 'drizzle-orm';
-import { placeholderEmail } from '../../shared/utils/account';
+import { placeholderEmail, roleOf } from '../../shared/utils/account';
 import {
   type AccountLink,
   accountLinkExpiry,
   type AccountLinkForm,
   accountLinkFormSchema,
   type AccountLinkKind,
+  INVITED_ROLE,
   type OpenedAccountLink,
 } from '../../shared/utils/account-link';
 import { accountLinkTable, accountTable, sessionTable, userTable } from '../database/schema';
@@ -90,12 +91,12 @@ export const openAccountLink = (
   now = new Date(),
 ): OpenedAccountLink | undefined => {
   const row = useDrizzle()
-    .select({ username: userTable.name })
+    .select({ username: userTable.name, role: accountLinkTable.role })
     .from(accountLinkTable)
     .leftJoin(userTable, eq(userTable.id, accountLinkTable.userId))
     .where(working(kind, token, now))
     .get();
-  return row && { kind, username: row.username };
+  return row && { kind, ...row };
 };
 
 /**
@@ -122,7 +123,7 @@ export const acceptInvitation = async (
         email: placeholderEmail(),
         name: username,
         password,
-        role: link.role ?? 'user',
+        role: roleOf(link.role ?? INVITED_ROLE),
         data: { username },
       },
     });

@@ -3,9 +3,26 @@ import type { Translate } from './locale';
 
 export const ADMIN_ROLE = 'admin';
 
-/** The roles an account can have, the least powerful first; their names are `settings.users.roles.<role>`. */
-export const ACCOUNT_ROLES = ['user', ADMIN_ROLE] as const;
-export type AccountRole = (typeof ACCOUNT_ROLES)[number];
+/**
+ * What an account may do, from the most to the least, as stored in `user.role`; each is named `roles.<role>.label` in
+ * the interface.
+ * - `admin` (Administrator): everything.
+ * - `user` (Ornithologist): sees everything of the garden and corrects it: species, visits, portraits…
+ * - `observer` (Observer): sees it and shares visits, and only changes what is its own (notifications, password, passkeys…).
+ */
+export const ROLES = [ADMIN_ROLE, 'user', 'observer'] as const;
+export type Role = (typeof ROLES)[number];
+/** The role of an account created without one. */
+export const DEFAULT_ROLE: Role = 'user';
+
+export const roleSchema = z.enum(ROLES);
+
+/** The role stored on an account; one that is not known gives the fewest rights. */
+export const roleOf = (stored: string | null | undefined): Role =>
+  stored ? (roleSchema.safeParse(stored).data ?? 'observer') : DEFAULT_ROLE;
+
+/** Whether an account may change what every account sees (visits, species, portraits…). */
+export const canEdit = (stored: string | null | undefined) => roleOf(stored) !== 'observer';
 
 export const PASSWORD_MIN_LENGTH = 8;
 

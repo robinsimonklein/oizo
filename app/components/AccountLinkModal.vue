@@ -68,18 +68,18 @@ const t = useTranslate();
 const toast = useToast();
 
 const link = ref<NewAccountLink>();
-const form = reactive({ label: '', role: 'user' as AccountRole });
+const form = reactive({ label: '', role: INVITED_ROLE as Role });
 watch(open, value => {
   if (!value) return;
   link.value = undefined;
-  Object.assign(form, { label: '', role: 'user' });
+  Object.assign(form, { label: '', role: INVITED_ROLE });
 });
 
 const roles = computed(() =>
-  ACCOUNT_ROLES.map(role => ({
+  ROLES.map(role => ({
     value: role,
-    label: t(`settings.users.roles.${role}`),
-    description: t(`settings.users.roleHints.${role}`),
+    label: t(`roles.${role}.label`),
+    description: t(`roles.${role}.description`),
   })),
 );
 

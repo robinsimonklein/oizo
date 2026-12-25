@@ -1,5 +1,5 @@
 import { index, integer, primaryKey, real, snakeCase, text, unique } from 'drizzle-orm/sqlite-core';
-import type { AccountRole } from '../../shared/utils/account';
+import type { Role } from '../../shared/utils/account';
 import type { AccountLinkKind } from '../../shared/utils/account-link';
 import type { DeviceKind, DeviceReport } from '../../shared/utils/device';
 import type { ReserveView, ReserveZone } from '../../shared/utils/reserve';
@@ -361,8 +361,6 @@ export const visitTable = snakeCase.table(
     startedAt: integer({ mode: 'timestamp_ms' }).notNull(),
     // Empty while a bird is being tracked.
     endedAt: integer({ mode: 'timestamp_ms' }),
-    // Marked as favorite, for the whole household.
-    favoriteAt: integer({ mode: 'timestamp_ms' }),
     // Merged or split by hand: its detections are no longer grouped automatically.
     lockedAt: integer({ mode: 'timestamp_ms' }),
     // Video copied into the application's storage, with the interval it covers: a merged or split visit changes
@@ -384,6 +382,22 @@ export const visitTable = snakeCase.table(
     clipPreRoll: real(),
   },
   t => [index('visit_site_id_started_at_idx').on(t.siteId, t.startedAt)],
+);
+
+// A visit an account marked as favorite, for itself: each account has its own. A visit's video is kept as long as at
+// least one account has it here.
+export const favoriteTable = snakeCase.table(
+  'favorite',
+  {
+    userId: text()
+      .notNull()
+      .references(() => userTable.id, { onDelete: 'cascade' }),
+    visitId: integer()
+      .notNull()
+      .references(() => visitTable.id, { onDelete: 'cascade' }),
+    createdAt: integer({ mode: 'timestamp_ms' }).notNull(),
+  },
+  t => [primaryKey({ columns: [t.userId, t.visitId] }), index('favorite_visit_id_idx').on(t.visitId)],
 );
 
 // What the sound model heard during a visit: one row per species and window of its video where it scored high enough
@@ -620,7 +634,7 @@ export const accountLinkTable = snakeCase.table(
     // SHA-256 of the token, which only the link holds: reading the database opens nothing.
     tokenHash: text().notNull().unique(),
     // Invitation: the role of the account it creates.
-    role: text().$type<AccountRole>(),
+    role: text().$type<Role>(),
     // Invitation: who it is for, to tell the pending ones apart.
     label: text(),
     // Password reset: the account it is for.

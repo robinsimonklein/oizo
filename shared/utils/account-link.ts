@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { ACCOUNT_ROLES, type AccountRole } from './account';
+import { type Role, roleSchema } from './account';
 
 /** The links an administrator hands to someone: to create an account, or to choose a new password. */
 export const ACCOUNT_LINK_KINDS = ['invitation', 'password_reset'] as const;
@@ -19,13 +19,16 @@ const PAGES: Record<AccountLinkKind, string> = { invitation: '/invite', password
  */
 export const accountLinkPath = (kind: AccountLinkKind, token: string) => `${PAGES[kind]}#${token}`;
 
+/** The role proposed first: the fewest rights, since more can be given at any time. */
+export const INVITED_ROLE: Role = 'observer';
+
 export const LINK_LABEL_MAX_LENGTH = 40;
 
 /** What an administrator asks for. */
 export const accountLinkFormSchema = z.discriminatedUnion('kind', [
   z.object({
     kind: z.literal('invitation'),
-    role: z.enum(ACCOUNT_ROLES),
+    role: roleSchema,
     label: z.string().trim().max(LINK_LABEL_MAX_LENGTH).optional(),
   }),
   z.object({ kind: z.literal('password_reset'), userId: z.string().min(1) }),
@@ -36,7 +39,7 @@ export type AccountLinkForm = z.input<typeof accountLinkFormSchema>;
 export type AccountLink = {
   id: number;
   kind: AccountLinkKind;
-  role: AccountRole | null;
+  role: Role | null;
   label: string | null;
   userId: string | null;
   /** ISO date. */
@@ -47,7 +50,7 @@ export type AccountLink = {
 export type NewAccountLink = AccountLink & { url: string };
 
 /** What the page of a link says to whoever opens it. */
-export type OpenedAccountLink = { kind: AccountLinkKind; username: string | null };
+export type OpenedAccountLink = { kind: AccountLinkKind; username: string | null; role: Role | null };
 
 /** What `AccountLinkModal` is opened for. */
 export type AccountLinkTarget =

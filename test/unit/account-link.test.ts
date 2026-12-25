@@ -13,14 +13,16 @@ import {
 import { createAttemptLimit } from '../../server/utils/attempts';
 import { useAuth } from '../../server/utils/auth';
 import { useDrizzle } from '../../server/utils/drizzle';
+import { changeRole } from '../../server/utils/roles';
 import { accountLinkPath } from '../../shared/utils/account-link';
+import type { Role } from '../../shared/utils/account';
 import { emptyDatabase } from '../helpers';
 
 const db = () => useDrizzle();
 const HOUR = 3_600_000;
 const later = (hours: number) => new Date(Date.now() + hours * HOUR);
 
-const addUser = async (username: string, role: 'user' | 'admin' = 'user') => {
+const addUser = async (username: string, role: Role = 'observer') => {
   const { user } = await useAuth().api.createUser({
     body: { email: `${username}@oizo.test`, name: username, password: 'old-password', role, data: { username } },
   });
@@ -36,17 +38,17 @@ beforeEach(async () => {
   admin = await addUser('robin', 'admin');
 });
 
-const invite = (role: 'user' | 'admin' = 'user') => createAccountLink({ kind: 'invitation', role }, admin)!;
+const invite = (role: Role = 'observer') => createAccountLink({ kind: 'invitation', role }, admin)!;
 const louise = { username: 'Louise', password: 'chosen-password' };
 
 describe('invitation', () => {
-  it('crée le compte avec le rôle de l’invitation, une seule fois', async () => {
-    const { token } = invite('admin');
-    expect(openAccountLink('invitation', token)).toEqual({ kind: 'invitation', username: null });
+  it.each(['admin', 'user', 'observer'] as const)('crée un compte %s, une seule fois', async role => {
+    const { token } = invite(role);
+    expect(openAccountLink('invitation', token)).toEqual({ kind: 'invitation', username: null, role });
 
     expect(await acceptInvitation(token, louise)).toBe(true);
     const user = userNamed('louise')!;
-    expect(user).toMatchObject({ name: 'Louise', role: 'admin', onboardedAt: null });
+    expect(user).toMatchObject({ name: 'Louise', role, onboardedAt: null });
     expect(await verifyPassword({ hash: passwordOf(user.id), password: louise.password })).toBe(true);
 
     expect(openAccountLink('invitation', token)).toBeUndefined();
@@ -92,6 +94,13 @@ describe('invitation', () => {
     const { token } = invite();
     db().delete(userTable).where(eq(userTable.id, admin)).run();
     expect(openAccountLink('invitation', token)).toBeUndefined();
+  });
+
+  it('ne marche plus quand celui qui l’a créée n’est plus administrateur', async () => {
+    await addUser('other', 'admin');
+    const { token } = invite('admin');
+    expect(changeRole(admin, 'user')).toBe('done');
+    expect(await acceptInvitation(token, louise)).toBe(false);
   });
 
   it('ne garde pas le jeton, ni dans la base ni dans la liste', async () => {

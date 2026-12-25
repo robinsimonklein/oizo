@@ -10,7 +10,14 @@ import {
   type VisitDetail,
   type VisitSpecies,
 } from '../../shared/utils/visit';
-import type { detectionTable, siteTable, speciesTable, visitSpeciesTable, visitTable } from '../database/schema';
+import type {
+  detectionTable,
+  favoriteTable,
+  siteTable,
+  speciesTable,
+  visitSpeciesTable,
+  visitTable,
+} from '../database/schema';
 import { useDrizzle } from './drizzle';
 import { fetchRecordings } from './frigate';
 import { isSure, presenceEnd } from './grouping';
@@ -24,14 +31,19 @@ type VisitRow = typeof visitTable.$inferSelect & {
   site: typeof siteTable.$inferSelect;
   species: (typeof visitSpeciesTable.$inferSelect & { species: typeof speciesTable.$inferSelect })[];
   detections: DetectionRow[];
+  /** Those of the account asking, if one does: see `ownFavorites`. */
+  favorites?: (typeof favoriteTable.$inferSelect)[];
 };
 
-/** The relations `toVisit` needs. */
+/** The relations `toVisit` needs, but for the favorites. */
 export const visitWith = {
   site: true,
   species: { with: { species: true } },
   detections: true,
 } as const;
+
+/** The relation that tells whether a visit is a favorite of the account asking, never of another one. */
+export const ownFavorites = (userId: string) => ({ favorites: { where: { userId } } }) as const;
 
 /** Among the detections that have an image: the best recognized, of the species given first. */
 const coverOf = (detections: DetectionRow[], speciesId?: number | null) => {
@@ -47,7 +59,7 @@ const headcount = (detections: DetectionRow[]) =>
   maxSimultaneous(detections.map(item => ({ startedAt: item.startedAt, endedAt: presenceEnd(item) })));
 
 export const toVisit = (visit: VisitRow, locale: Locale = DEFAULT_LOCALE): Visit => {
-  const { id, favoriteAt, lockedAt, startedAt, endedAt, site, detections } = visit;
+  const { id, favorites, lockedAt, startedAt, endedAt, site, detections } = visit;
   const { sureSpeciesScore } = getSettings();
   const over = endedAt !== null;
 
@@ -108,7 +120,7 @@ export const toVisit = (visit: VisitRow, locale: Locale = DEFAULT_LOCALE): Visit
     species,
     identifying: waiting.length > 0,
     toReview: species.some(item => item.toReview),
-    favorite: favoriteAt !== null,
+    favorite: !!favorites?.length,
     locked: lockedAt !== null,
     siteId: site.id,
     site: site.name,
@@ -219,6 +231,9 @@ export type VisitFilter = {
   speciesId?: number;
   siteId?: number;
   toReview?: boolean;
+  /** The account asking: its favorites are marked. Without it (a shared link), none is. */
+  userId?: string;
+  /** The favorites of `userId` only. */
   favorite?: boolean;
   /** At most this many, up to `MOST_VISITS`. */
   limit?: number;
@@ -226,12 +241,12 @@ export type VisitFilter = {
 
 /** The visits, from most recent to oldest. Without a period or a limit, the last 100. */
 export const findVisits = async (
-  { since, before, speciesId, siteId, toReview, favorite, limit }: VisitFilter = {},
+  { since, before, speciesId, siteId, toReview, userId = '', favorite, limit }: VisitFilter = {},
   locale: Locale = DEFAULT_LOCALE,
 ) => {
   const where = {
     ...(toReview && { endedAt: { isNotNull: true as const } }),
-    ...(favorite && { favoriteAt: { isNotNull: true as const } }),
+    ...(favorite && { favorites: { userId } }),
     ...((since || before) && { startedAt: { ...(since && { gte: since }), ...(before && { lt: before }) } }),
     ...(speciesId && { species: { speciesId } }),
     ...(siteId && { siteId }),
@@ -243,7 +258,7 @@ export const findVisits = async (
     orderBy: { startedAt: 'desc' },
     // Those to review are sorted out after the query: the limit is applied to what remains.
     limit: toReview ? MOST_VISITS : Math.min(limit ?? (since || favorite ? MOST_VISITS : 100), MOST_VISITS),
-    with: visitWith,
+    with: { ...visitWith, ...ownFavorites(userId) },
   });
 
   const result = visits.map(visit => toVisit(visit, locale));

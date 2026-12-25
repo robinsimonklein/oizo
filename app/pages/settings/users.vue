@@ -13,8 +13,18 @@
         <ul v-else class="divide-default border-default divide-y rounded-lg border">
           <li v-for="account in users" :key="account.id" class="flex items-center gap-3 px-4 py-3">
             <span class="text-highlighted grow">{{ account.name }}</span>
-            <UBadge v-if="account.role === 'admin'" label="Admin" variant="subtle" />
-            <template v-if="account.id !== user?.id">
+            <!-- Another administrator changes one's own role: there is always one left. -->
+            <UBadge v-if="account.id === user?.id" :label="t(`roles.${roleOf(account.role)}.label`)" variant="subtle" />
+            <template v-else>
+              <RoleSelect
+                :model-value="roleOf(account.role)"
+                :aria-label="t('settings.users.roleOf', { name: account.name })"
+                :disabled="changingRole !== undefined"
+                :loading="changingRole === account.id"
+                size="sm"
+                class="w-40 shrink-0"
+                @update:model-value="role => changeRole(account, role)"
+              />
               <UButton
                 icon="i-ph-key"
                 color="neutral"
@@ -40,10 +50,10 @@
               <div class="min-w-0 grow">
                 <p class="text-highlighted truncate">{{ linkName(link) }}</p>
                 <p class="text-muted text-sm">
+                  <template v-if="link.role">{{ t(`roles.${link.role}.label`) }} · </template>
                   {{ t('settings.users.expires', { date: formatShortDay(link.expiresAt) }) }}
                 </p>
               </div>
-              <UBadge v-if="link.role === 'admin'" label="Admin" variant="subtle" />
               <UButton
                 icon="i-ph-link-break"
                 color="error"
@@ -130,6 +140,24 @@ const cancelLink = async (link: AccountLink) => {
   }
   // Used or cancelled meanwhile: the accounts may have changed too.
   await Promise.all([refreshLinks(), refresh()]);
+};
+
+const changingRole = ref<string>();
+const changeRole = async (account: Account, role: Role) => {
+  changingRole.value = account.id;
+  try {
+    await $fetch(`/api/users/${account.id}/role`, { method: 'PUT', body: { role } });
+    toast.add({
+      title: t('settings.users.roleChanged', { name: account.name, role: t(`roles.${role}.label`) }),
+      color: 'success',
+    });
+  } catch (failure) {
+    toast.add({ title: errorText(failure) ?? t('common.error'), color: 'error' });
+  } finally {
+    // The list says what the server kept.
+    await refresh();
+    changingRole.value = undefined;
+  }
 };
 
 const removing = ref<Account>();

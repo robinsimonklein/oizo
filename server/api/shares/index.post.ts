@@ -5,7 +5,7 @@ import { createShare, listShares, prepareSharePreview } from '../../utils/share'
 
 /** Creates a read-only public link: a visit (any account) or a whole site (administrators). */
 export default defineHandler(async event => {
-  const session = await requireSession(event);
+  const session = await requireSession(event, { own: true });
 
   const body = await readValidatedBody(event, shareFormSchema);
   if (body.siteId && session.user.role !== ADMIN_ROLE) throw httpError(event, 403, 'errors.adminOnly');

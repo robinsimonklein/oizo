@@ -136,8 +136,8 @@ writable by the `node` user (uid 1000). Changing a location on an existing insta
 ### First launch
 
 1. Open Oizo: `/setup` creates the **administrator** account (username and password, no email). There is no open
-   sign-up; the administrator then invites the others with a link (Settings, Users). Do it right away: until it
-   exists, the first person to open the application creates it.
+   sign-up; the administrator then invites the others with a link (Settings, Users), each with its role
+   (below). Do it right away: until it exists, the first person to open the application creates it.
 2. The wizard connects Frigate (`http://frigate:5000`) and the MQTT broker, puts each camera on a site and places it
    on a map (optional, roughly is enough: it drives the weather and the local species list), then downloads the
    identification model.
@@ -146,6 +146,14 @@ An **invitation** is a link to send, or a QR code to show: whoever opens it choo
 once, for 7 days, and can be cancelled. A forgotten password is replaced the same way, with a link that works for 24
 hours. The links use the address of `OIZO_AUTH_URL`, or the one the administrator is using: set it if they are to work
 outside your network.
+
+Each account has a role, which an administrator can change at any time in Settings, Users:
+
+| Role              | May                                                                                       |
+| ----------------- | ----------------------------------------------------------------------------------------- |
+| **Administrator** | Everything, including the settings, the accounts and sharing a whole site                 |
+| **Ornithologist** | See everything, correct species and visits, choose portraits, say the seeds were refilled |
+| **Observer**      | See everything, keep favorites and share a visit, without correcting anything             |
 
 Lost the administrator's password? `docker compose exec oizo node scripts/reset-password.mjs [username]` sets a random
 one (oldest administrator by default), prints it once and signs the account out everywhere.

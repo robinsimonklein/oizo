@@ -9,11 +9,11 @@ const HEARTBEAT_MS = 25_000;
  * changed (`shared/utils/events.ts`); the stream lives as long as the session that opened it.
  */
 export default defineHandler(async event => {
-  const { session } = await requireSession(event);
+  const { session, user } = await requireSession(event);
   const stream = new EventStream(event);
   const closed = () => {};
 
-  const stop = onAppEvent(message => void stream.push(JSON.stringify(message)).catch(closed));
+  const stop = onAppEvent(message => void stream.push(JSON.stringify(message)).catch(closed), user.id);
   const heartbeat = setInterval(async () => {
     // A revoked or expired session, or a removed account, ends the stream too.
     const current = await useAuth()

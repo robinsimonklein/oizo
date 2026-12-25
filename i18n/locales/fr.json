@@ -33,6 +33,9 @@
     "visitOrSpeciesNotFound": "Visite ou espèce introuvable.",
     "signInRequired": "Connexion requise.",
     "adminOnly": "Réservé aux administrateurs.",
+    "observerReadOnly": "Votre compte permet de regarder, pas de modifier.",
+    "accountNotFound": "Compte introuvable.",
+    "lastAdmin": "Le dernier administrateur garde ce rôle : nommez-en un autre d’abord.",
     "fileMissing": "Fichier manquant.",
     "modelRejected": "Modèle refusé : {message}",
     "modelUnknown": "Modèle inconnu",
@@ -90,7 +93,6 @@
     "deviceNotFound": "Appareil introuvable.",
     "deviceBuiltIn": "Cet appareil fait partie de l’installation et ne peut pas être oublié.",
     "exportQuery": "Cet export est impossible : vérifiez ses jours (un an au plus).",
-    "accountNotFound": "Compte introuvable.",
     "accountLinkInvalid": "Ce lien ne fonctionne plus."
   },
   "validation": {
@@ -779,6 +781,9 @@
       "loadFailed": "Impossible de charger les comptes.",
       "resetFor": "Réinitialiser le mot de passe de {name}",
       "deleteAccount": "Supprimer {name}",
+      "role": "Rôle",
+      "roleOf": "Rôle de {name}",
+      "roleChanged": "{name} a maintenant le rôle {role}",
       "deleteTitle": "Supprimer {name} ?",
       "deleteHint": "Cette action est définitive.",
       "invite": "Inviter",
@@ -787,15 +792,6 @@
       "label": "Pour qui",
       "labelHint": "Facultatif, visible ici seulement.",
       "labelPlaceholder": "ex. Louise",
-      "role": "Rôle",
-      "roles": {
-        "user": "Utilisateur",
-        "admin": "Administrateur"
-      },
-      "roleHints": {
-        "user": "Regarde les oiseaux, corrige les espèces et trie les visites.",
-        "admin": "Gère aussi les caméras, les réglages et les comptes."
-      },
       "createLink": "Créer le lien",
       "pending": "En attente",
       "invitation": "Invitation",
@@ -1189,6 +1185,20 @@
     "lowHint": "À ce rythme, la réserve sera vide d’ici un jour.",
     "emptyTitle": "Plus de graines : {site}",
     "emptyHint": "La réserve semble vide."
+  },
+  "roles": {
+    "admin": {
+      "label": "Administrateur",
+      "description": "Tout, y compris les réglages et les comptes"
+    },
+    "user": {
+      "label": "Ornithologue",
+      "description": "Corrige les espèces et les visites"
+    },
+    "observer": {
+      "label": "Observateur",
+      "description": "Regarde et partage, ne corrige rien"
+    }
   },
   "account": {
     "changePassword": "Changer mon mot de passe",

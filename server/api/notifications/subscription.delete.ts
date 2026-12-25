@@ -4,7 +4,7 @@ import { z } from 'zod';
 import { pushSubscriptionTable } from '../../database/schema';
 
 export default defineHandler(async event => {
-  const { user } = await requireSession(event);
+  const { user } = await requireSession(event, { own: true });
   const parsed = await readValidatedBody(event, z.object({ endpoint: z.string().min(1) }));
 
   useDrizzle()

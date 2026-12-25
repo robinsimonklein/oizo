@@ -30,6 +30,10 @@
         icon="i-ph-browser"
         :title="t('invite.inApp', { browser: inAppBrowser })"
       />
+      <div v-if="link?.role" class="bg-elevated mb-6 rounded-lg px-4 py-3 text-sm">
+        <p class="text-highlighted font-medium">{{ t(`roles.${link.role}.label`) }}</p>
+        <p class="text-muted">{{ t(`roles.${link.role}.description`) }}</p>
+      </div>
       <UAuthForm
         :schema="schema"
         :fields="fields"
@@ -52,7 +56,7 @@ definePageMeta({ auth: false, layout: false });
 const t = useTranslate();
 useHead({ title: () => `${t('invite.pageTitle')} · Oizo` });
 
-const { status, loading, errorMessage, check, submit } = useAccountLink('invitation');
+const { status, link, loading, errorMessage, check, submit } = useAccountLink('invitation');
 
 const schema = computed(() => accountSchemas(t).newAccountSchema);
 const fields = computed(() => newAccountFields(t));

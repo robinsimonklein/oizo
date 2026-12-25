@@ -154,4 +154,34 @@ describe('migrations', () => {
       none: [],
     });
   });
+
+  it('give the favorites of the household to every account', () => {
+    const client = new DatabaseSync(':memory:');
+    const directories = readdirSync(folder).sort();
+    const index = directories.findIndex(directory => directory.endsWith('_favorites_per_account'));
+    const run = (directory: string) =>
+      readFileSync(join(folder, directory, 'migration.sql'), 'utf8')
+        .split('--> statement-breakpoint')
+        .forEach(statement => client.exec(statement));
+    directories.slice(0, index).forEach(run);
+    client.exec(`
+      insert into user (id, name, email, email_verified, created_at, updated_at)
+        values ('robin', 'robin', 'r', 0, 0, 0), ('lea', 'lea', 'l', 0, 0, 0);
+      insert into site (id, name, type, created_at) values (1, 'Garden', 'feeder', 0);
+      insert into visit (id, site_id, started_at, favorite_at) values (1, 1, 10, 500), (2, 1, 20, null);
+    `);
+    run(directories[index]!);
+
+    expect(
+      client
+        .prepare('select user_id, visit_id, created_at from favorite order by user_id')
+        .all()
+        .map(row => ({ ...row })),
+    ).toEqual([
+      { user_id: 'lea', visit_id: 1, created_at: 500 },
+      { user_id: 'robin', visit_id: 1, created_at: 500 },
+    ]);
+    // The visits stay.
+    expect(client.prepare('select count(*) as count from visit').get()).toEqual({ count: 2 });
+  });
 });
