@@ -8,6 +8,7 @@ import {
 } from '../../shared/utils/inaturalist';
 import { translator } from '../../server/utils/i18n';
 import {
+  addInaturalistSound,
   connectInaturalist,
   createInaturalistObservation,
   deleteInaturalistObservation,
@@ -42,6 +43,7 @@ const inaturalist = (url: URL, init?: RequestInit) => {
   if (url.pathname === '/v1/users/me') return Response.json({ results: [{ login: 'gardener' }] });
   if (url.pathname === '/v1/observations' && init?.method === 'POST') return Response.json({ id: 42 });
   if (url.pathname === '/v1/observation_photos') return Response.json({ id: 7 });
+  if (url.pathname === '/v1/observation_sounds') return Response.json({ id: 8 });
   if (url.pathname === '/v1/observations/42' && init?.method === 'DELETE') return Response.json({});
   return Response.json({ error: 'not found' }, { status: 404 });
 };
@@ -220,6 +222,16 @@ describe('iNaturalist sending', () => {
       params: { status: 422 },
     });
     expect(paths()).toEqual(['POST /v1/observations', 'POST /v1/observation_photos', 'DELETE /v1/observations/42']);
+  });
+
+  it('adds a sound to an observation, as an M4A file', async () => {
+    await connect();
+    answerFetch(inaturalist);
+    await addInaturalistSound(42, new Uint8Array([1, 2, 3]));
+    expect(paths()).toEqual(['POST /v1/observation_sounds']);
+    const form = calls[0]!.init!.body as FormData;
+    expect(form.get('observation_sound[observation_id]')).toBe('42');
+    expect((form.get('file') as File).type).toBe('audio/mp4');
   });
 
   it('counts an observation already gone from iNaturalist as removed', async () => {

@@ -37,6 +37,27 @@
               <p v-else-if="species.blocker" class="text-muted text-xs">
                 {{ t(`inaturalist.blocker.${species.blocker}`) }}
               </p>
+              <!-- Heard by the sound model as well: listened to, and kept or left out, before sending. Its length is asked
+                   at once, so that a sound no longer there is said before sending. -->
+              <div v-else-if="species.sound" class="mt-2 space-y-1">
+                <UCheckbox
+                  v-model="withSound[species.id]"
+                  :label="t('inaturalist.soundAttach')"
+                  :disabled="unavailable.has(species.id)"
+                  size="sm"
+                />
+                <p v-if="unavailable.has(species.id)" class="text-muted text-xs">
+                  {{ t('inaturalist.soundUnavailable') }}
+                </p>
+                <audio
+                  v-else
+                  :src="`/api/visits/${visitId}/inaturalist/${species.id}/sound.m4a`"
+                  controls
+                  preload="metadata"
+                  class="h-8 w-full max-w-xs"
+                  @error="soundFailed(species.id)"
+                />
+              </div>
             </div>
 
             <div v-if="species.sent" class="flex shrink-0 flex-wrap justify-end gap-1">
@@ -109,7 +130,7 @@ const { data, error, refresh } = useFetch<InaturalistVisit>(() => `/api/visits/$
   watch: false,
   server: false,
 });
-watch(open, value => value && ((removing.value = undefined), void refresh()));
+watch(open, value => value && ((removing.value = undefined), unavailable.clear(), void refresh()));
 
 const description = computed(() =>
   data.value?.connected && data.value.login ? t('inaturalist.description', { login: data.value.login }) : undefined,
@@ -120,12 +141,28 @@ const fail = (failure: unknown) => {
   toast.add({ title: message ?? t('common.error'), color: 'error' });
 };
 
+// Whether to add the sound heard, per species: yes unless the person unchecks it.
+const withSound = reactive<Record<number, boolean>>({});
+watch(data, value => {
+  for (const species of value?.species ?? []) if (species.sound) withSound[species.id] ??= true;
+});
+// Species whose sound could not be played: the video or its sound is gone.
+const unavailable = reactive(new Set<number>());
+const soundFailed = (speciesId: number) => {
+  unavailable.add(speciesId);
+  withSound[speciesId] = false;
+};
+
 const send = async (speciesId: number) => {
   try {
-    data.value = await $fetch<InaturalistVisit>(`/api/visits/${props.visitId}/inaturalist/${speciesId}`, {
-      method: 'POST',
-    });
-    toast.add({ title: t('inaturalist.sentDone'), color: 'success' });
+    const sound = !!data.value?.species.find(item => item.id === speciesId)?.sound && !!withSound[speciesId];
+    const answer = await $fetch<InaturalistVisit & { sound: InaturalistSoundResult }>(
+      `/api/visits/${props.visitId}/inaturalist/${speciesId}`,
+      { method: 'POST', body: { sound } },
+    );
+    data.value = answer;
+    if (answer.sound === 'failed') toast.add({ title: t('inaturalist.sentWithoutSound'), color: 'warning' });
+    else toast.add({ title: t('inaturalist.sentDone'), color: 'success' });
   } catch (failure) {
     fail(failure);
   }

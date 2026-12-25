@@ -25,7 +25,15 @@ export type InaturalistSpecies = {
   /** Empty: it can be sent. */
   blocker: InaturalistBlocker | null;
   sent: { observationId: number; url: string; sentAt: string } | null;
+  /** The passage where the sound model heard this species, offered with the photo; null when it did not. */
+  sound: SoundClip | null;
 };
+
+/** A passage of a visit's video, in seconds, and the sound model's best score for the species in it. */
+export type SoundClip = { start: number; end: number; score: number };
+
+/** What became of the sound asked with an observation: added, or missing while the observation was sent. */
+export type InaturalistSoundResult = 'sent' | 'failed' | null;
 
 /** What the sending window of a visit shows. */
 export type InaturalistVisit = {
@@ -56,6 +64,9 @@ export const inaturalistBlocker = (
 /** Said with every observation: how the picture was taken, and who named the bird. */
 export const OBSERVATION_NOTE =
   'Photographed by a fixed camera at a garden feeder, recorded with Oizo. The species was suggested by an image classifier, then checked by the observer before sending.';
+/** Added when a sound goes with it: where it comes from, and why it is this bird's. */
+export const OBSERVATION_SOUND_NOTE =
+  "The sound was recorded by the feeder's microphone during the same visit; a sound classifier heard the same species there.";
 
 /** The observation as iNaturalist's API takes it. */
 export const observationBody = (input: {
@@ -65,6 +76,7 @@ export const observationBody = (input: {
   latitude: number;
   longitude: number;
   geoprivacy: Geoprivacy;
+  withSound?: boolean;
 }) => ({
   observation: {
     taxon_id: input.taxonId,
@@ -74,7 +86,7 @@ export const observationBody = (input: {
     latitude: input.latitude,
     longitude: input.longitude,
     geoprivacy: input.geoprivacy,
-    description: OBSERVATION_NOTE,
+    description: input.withSound ? `${OBSERVATION_NOTE} ${OBSERVATION_SOUND_NOTE}` : OBSERVATION_NOTE,
   },
 });
 
