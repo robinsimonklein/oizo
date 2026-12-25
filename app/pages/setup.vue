@@ -15,7 +15,7 @@
 </template>
 
 <script setup lang="ts">
-import type { AuthFormField, FormSubmitEvent } from '@nuxt/ui';
+import type { FormSubmitEvent } from '@nuxt/ui';
 definePageMeta({ auth: 'setup', layout: false });
 const t = useTranslate();
 const { locale } = useI18n();
@@ -23,29 +23,7 @@ useHead({ title: () => `${t('setup.pageTitle')} · Oizo` });
 
 const schema = computed(() => accountSchemas(t).newAccountSchema);
 
-// Large, as is the button, for a thumb on a phone.
-const fields = computed<AuthFormField[]>(() =>
-  [
-    {
-      name: 'username',
-      type: 'text',
-      label: t('auth.username'),
-      autocomplete: 'username',
-      autocapitalize: 'none',
-      autocorrect: 'off',
-      spellcheck: false,
-      required: true,
-    },
-    { name: 'password', type: 'password', label: t('auth.password'), autocomplete: 'new-password', required: true },
-    {
-      name: 'passwordConfirm',
-      type: 'password',
-      label: t('auth.confirmPassword'),
-      autocomplete: 'new-password',
-      required: true,
-    },
-  ].map(field => ({ ...field, size: 'xl' })),
-);
+const fields = computed(() => newAccountFields(t));
 
 const { fetchSession } = useUserSession();
 const { remember } = useLocale();

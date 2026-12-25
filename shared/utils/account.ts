@@ -3,6 +3,10 @@ import type { Translate } from './locale';
 
 export const ADMIN_ROLE = 'admin';
 
+/** The roles an account can have, the least powerful first; their names are `settings.users.roles.<role>`. */
+export const ACCOUNT_ROLES = ['user', ADMIN_ROLE] as const;
+export type AccountRole = (typeof ACCOUNT_ROLES)[number];
+
 export const PASSWORD_MIN_LENGTH = 8;
 
 /** The validation of accounts' fields, with messages in the language of `t`. */
@@ -21,15 +25,14 @@ export const accountSchemas = (t: Translate) => {
 
   const credentialsSchema = z.object({ username: usernameSchema, password: passwordSchema });
 
-  // Account creation forms. The confirmation is only checked in the browser.
-  const newAccountSchema = credentialsSchema
-    .extend({ passwordConfirm: z.string(t('validation.confirmPassword')) })
-    .refine(account => account.password === account.passwordConfirm, {
-      message: t('validation.passwordMismatch'),
-      path: ['passwordConfirm'],
-    });
+  // Forms that choose a password, twice. The confirmation is only checked in the browser.
+  const confirmation = { passwordConfirm: z.string(t('validation.confirmPassword')) };
+  const confirmed = (form: { password: string; passwordConfirm: string }) => form.password === form.passwordConfirm;
+  const mismatch = { message: t('validation.passwordMismatch'), path: ['passwordConfirm'] };
+  const newAccountSchema = credentialsSchema.extend(confirmation).refine(confirmed, mismatch);
+  const newPasswordSchema = z.object({ password: passwordSchema, ...confirmation }).refine(confirmed, mismatch);
 
-  return { usernameSchema, passwordSchema, credentialsSchema, newAccountSchema };
+  return { usernameSchema, passwordSchema, credentialsSchema, newAccountSchema, newPasswordSchema };
 };
 
 // better-auth requires a unique email per account: oizo does not ask for one, so we make up one that serves no purpose.

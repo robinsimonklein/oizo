@@ -25,7 +25,8 @@ export default defineNuxtRouteMiddleware(async to => {
     if (auth === true && to.path !== '/onboarding' && (await useOnboarding().needed())) {
       return navigateTo('/onboarding', { replace: true });
     }
-    return;
+    // Unless the server, asked on the way, answered that the session kept on the device is over.
+    if (loggedIn.value) return;
   }
 
   const { needed } = await $fetch<{ needed: boolean }>('/api/setup');

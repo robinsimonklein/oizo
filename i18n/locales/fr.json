@@ -89,7 +89,9 @@
     "placesUnavailable": "La recherche de lieux est indisponible.",
     "deviceNotFound": "Appareil introuvable.",
     "deviceBuiltIn": "Cet appareil fait partie de l’installation et ne peut pas être oublié.",
-    "exportQuery": "Cet export est impossible : vérifiez ses jours (un an au plus)."
+    "exportQuery": "Cet export est impossible : vérifiez ses jours (un an au plus).",
+    "accountNotFound": "Compte introuvable.",
+    "accountLinkInvalid": "Ce lien ne fonctionne plus."
   },
   "validation": {
     "required": "Requis",
@@ -522,6 +524,30 @@
     "submit": "Créer le compte",
     "failed": "La création du compte a échoué, rechargez la page."
   },
+  "invite": {
+    "pageTitle": "Invitation",
+    "title": "Bienvenue sur Oizo",
+    "description": "On vous invite à observer les oiseaux du jardin. Choisissez comment vous connecter.",
+    "submit": "Créer mon compte",
+    "inApp": "Ouvrez d’abord cette page dans {browser} : Oizo ne peut être installé que de là.",
+    "signedIn": "Une session est déjà ouverte : {name}",
+    "signedInHint": "Ce lien crée un autre compte. Pour le donner à quelqu’un, envoyez-le sans l’utiliser.",
+    "signOut": "Se déconnecter et l’utiliser",
+    "home": "Retour à Oizo"
+  },
+  "resetPassword": {
+    "pageTitle": "Nouveau mot de passe",
+    "title": "Nouveau mot de passe",
+    "description": "Choisissez le nouveau mot de passe de {name}. Vos autres appareils seront déconnectés.",
+    "submit": "Enregistrer et se connecter"
+  },
+  "accountLink": {
+    "title": "Ce lien ne fonctionne plus",
+    "description": "Il a déjà servi, a été annulé ou est trop ancien.",
+    "hint": "Demandez-en un autre à l’administrateur. Si vous avez déjà un compte, connectez-vous.",
+    "failed": "Le lien n’a pas pu être vérifié. Vérifiez votre connexion, puis réessayez.",
+    "retry": "Réessayer"
+  },
   "welcome": {
     "pageTitle": "Bienvenue",
     "title": "Bienvenue sur Oizo",
@@ -567,7 +593,8 @@
     "ios": {
       "share": "Touchez Partager, dans la barre du navigateur ou dans le menu à côté de l’adresse.",
       "add": "Touchez « En voir plus » s’il est là, puis « Sur l’écran d’accueil ».",
-      "confirm": "Touchez Ajouter, puis ouvrez Oizo depuis son icône."
+      "confirm": "Touchez Ajouter, puis ouvrez Oizo depuis son icône.",
+      "signIn": "La première fois, reconnectez-vous en tant que {name} : l’application ne partage pas la session du navigateur."
     },
     "android": {
       "menu": "Ouvrez le menu du navigateur.",
@@ -752,14 +779,39 @@
       "loadFailed": "Impossible de charger les comptes.",
       "resetFor": "Réinitialiser le mot de passe de {name}",
       "deleteAccount": "Supprimer {name}",
-      "new": "Nouvel utilisateur",
-      "administrator": "Administrateur",
-      "create": "Créer",
-      "newPasswordFor": "Nouveau mot de passe pour {name}",
-      "reset": "Réinitialiser",
       "deleteTitle": "Supprimer {name} ?",
       "deleteHint": "Cette action est définitive.",
-      "resetDone": "Mot de passe réinitialisé"
+      "invite": "Inviter",
+      "inviteTitle": "Inviter quelqu’un",
+      "inviteHint": "La personne choisit son identifiant et son mot de passe. Le lien sert une seule fois, pendant 7 jours.",
+      "label": "Pour qui",
+      "labelHint": "Facultatif, visible ici seulement.",
+      "labelPlaceholder": "ex. Louise",
+      "role": "Rôle",
+      "roles": {
+        "user": "Utilisateur",
+        "admin": "Administrateur"
+      },
+      "roleHints": {
+        "user": "Regarde les oiseaux, corrige les espèces et trie les visites.",
+        "admin": "Gère aussi les caméras, les réglages et les comptes."
+      },
+      "createLink": "Créer le lien",
+      "pending": "En attente",
+      "invitation": "Invitation",
+      "invitationFor": "Invitation pour {name}",
+      "resetPending": "Nouveau mot de passe pour {name}",
+      "expires": "Jusqu’au {date}",
+      "cancelLink": "Annuler « {name} »",
+      "linkCancelled": "Lien annulé",
+      "resetTitle": "Nouveau mot de passe pour {name}",
+      "resetHint": "{name} le choisit depuis un lien, qui sert une seule fois, pendant 24 heures. D’ici là, le mot de passe actuel fonctionne encore.",
+      "ready": "Le lien est prêt",
+      "readyInvitation": "Envoyez-le ou faites-le scanner. Il n’est affiché que maintenant, et toute personne qui l’a peut créer le compte.",
+      "readyReset": "Envoyez-le à {name} ou faites-le scanner. Il n’est affiché que maintenant, et toute personne qui l’a peut se connecter au compte.",
+      "qr": "QR code du lien",
+      "send": "Envoyer",
+      "done": "Terminé"
     },
     "sites": {
       "title": "Sites et caméras",

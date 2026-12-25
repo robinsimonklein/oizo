@@ -89,7 +89,9 @@
     "placesUnavailable": "Place search is unavailable.",
     "deviceNotFound": "Device not found.",
     "deviceBuiltIn": "This device is part of the installation and cannot be forgotten.",
-    "exportQuery": "This export cannot be made: check its days (a year at most)."
+    "exportQuery": "This export cannot be made: check its days (a year at most).",
+    "accountNotFound": "Account not found.",
+    "accountLinkInvalid": "This link no longer works."
   },
   "validation": {
     "required": "Required",
@@ -522,6 +524,30 @@
     "submit": "Create the account",
     "failed": "Creating the account failed, reload the page."
   },
+  "invite": {
+    "pageTitle": "Invitation",
+    "title": "Welcome to Oizo",
+    "description": "You are invited to watch the birds of the garden. Choose how you will sign in.",
+    "submit": "Create my account",
+    "inApp": "Open this page in {browser} first: Oizo can only be installed from there.",
+    "signedIn": "You are already signed in as {name}",
+    "signedInHint": "This link creates another account. To give it to someone, send it without using it.",
+    "signOut": "Sign out and use it",
+    "home": "Back to Oizo"
+  },
+  "resetPassword": {
+    "pageTitle": "New password",
+    "title": "New password",
+    "description": "Choose the new password of {name}. Your other devices will be signed out.",
+    "submit": "Save and sign in"
+  },
+  "accountLink": {
+    "title": "This link no longer works",
+    "description": "It has already been used, was cancelled or is too old.",
+    "hint": "Ask the administrator for another one. If you already have an account, sign in.",
+    "failed": "The link could not be checked. Check your connection, then try again.",
+    "retry": "Try again"
+  },
   "welcome": {
     "pageTitle": "Welcome",
     "title": "Welcome to Oizo",
@@ -567,7 +593,8 @@
     "ios": {
       "share": "Tap Share, in the browser’s bar or in the menu next to the address.",
       "add": "Tap “View More” if you see it, then “Add to Home Screen”.",
-      "confirm": "Tap Add, then open Oizo from its icon."
+      "confirm": "Tap Add, then open Oizo from its icon.",
+      "signIn": "The first time, sign in again as {name}: the application does not share the browser’s session."
     },
     "android": {
       "menu": "Open the browser’s menu.",
@@ -752,14 +779,39 @@
       "loadFailed": "Could not load the accounts.",
       "resetFor": "Reset the password of {name}",
       "deleteAccount": "Delete {name}",
-      "new": "New user",
-      "administrator": "Administrator",
-      "create": "Create",
-      "newPasswordFor": "New password for {name}",
-      "reset": "Reset",
       "deleteTitle": "Delete {name}?",
       "deleteHint": "This cannot be undone.",
-      "resetDone": "Password reset"
+      "invite": "Invite",
+      "inviteTitle": "Invite someone",
+      "inviteHint": "They choose their own username and password. The link works once, for 7 days.",
+      "label": "For whom",
+      "labelHint": "Optional, only shown here.",
+      "labelPlaceholder": "e.g. Louise",
+      "role": "Role",
+      "roles": {
+        "user": "User",
+        "admin": "Administrator"
+      },
+      "roleHints": {
+        "user": "Watches the birds, corrects the species and sorts the visits.",
+        "admin": "Also manages the cameras, the settings and the accounts."
+      },
+      "createLink": "Create the link",
+      "pending": "Waiting to be used",
+      "invitation": "Invitation",
+      "invitationFor": "Invitation for {name}",
+      "resetPending": "New password for {name}",
+      "expires": "Until {date}",
+      "cancelLink": "Cancel “{name}”",
+      "linkCancelled": "Link cancelled",
+      "resetTitle": "New password for {name}",
+      "resetHint": "{name} chooses it from a link, which works once, for 24 hours. The current password works until then.",
+      "ready": "The link is ready",
+      "readyInvitation": "Send it, or have it scanned. It is only shown now, and anyone who has it can create the account.",
+      "readyReset": "Send it to {name}, or have it scanned. It is only shown now, and anyone who has it can sign in to the account.",
+      "qr": "QR code of the link",
+      "send": "Send",
+      "done": "Done"
     },
     "sites": {
       "title": "Sites and cameras",

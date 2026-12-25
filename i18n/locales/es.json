@@ -89,7 +89,9 @@
     "placesUnavailable": "La búsqueda de lugares no está disponible.",
     "deviceNotFound": "Dispositivo no encontrado.",
     "deviceBuiltIn": "Este dispositivo forma parte de la instalación y no se puede olvidar.",
-    "exportQuery": "No se puede hacer esta exportación: revise sus días (un año como máximo)."
+    "exportQuery": "No se puede hacer esta exportación: revise sus días (un año como máximo).",
+    "accountNotFound": "Cuenta no encontrada.",
+    "accountLinkInvalid": "Este enlace ya no funciona."
   },
   "validation": {
     "required": "Obligatorio",
@@ -522,6 +524,30 @@
     "submit": "Crear la cuenta",
     "failed": "No se ha podido crear la cuenta, recarga la página."
   },
+  "invite": {
+    "pageTitle": "Invitación",
+    "title": "Te damos la bienvenida a Oizo",
+    "description": "Tienes una invitación para observar las aves del jardín. Elige cómo iniciar sesión.",
+    "submit": "Crear mi cuenta",
+    "inApp": "Abre primero esta página en {browser}: Oizo solo se puede instalar desde allí.",
+    "signedIn": "Ya has iniciado sesión como {name}",
+    "signedInHint": "Este enlace crea otra cuenta. Para dárselo a alguien, envíalo sin usarlo.",
+    "signOut": "Cerrar sesión y usarlo",
+    "home": "Volver a Oizo"
+  },
+  "resetPassword": {
+    "pageTitle": "Nueva contraseña",
+    "title": "Nueva contraseña",
+    "description": "Elige la nueva contraseña de {name}. Se cerrará la sesión en tus otros dispositivos.",
+    "submit": "Guardar e iniciar sesión"
+  },
+  "accountLink": {
+    "title": "Este enlace ya no funciona",
+    "description": "Ya se ha usado, se ha anulado o es demasiado antiguo.",
+    "hint": "Pide otro al administrador. Si ya tienes una cuenta, inicia sesión.",
+    "failed": "No se ha podido comprobar el enlace. Revisa tu conexión y vuelve a intentarlo.",
+    "retry": "Reintentar"
+  },
   "welcome": {
     "pageTitle": "Bienvenida",
     "title": "Te damos la bienvenida a Oizo",
@@ -567,7 +593,8 @@
     "ios": {
       "share": "Toca Compartir, en la barra del navegador o en el menú junto a la dirección.",
       "add": "Toca «Ver más» si aparece y luego «Añadir a pantalla de inicio».",
-      "confirm": "Toca Añadir y abre Oizo desde su icono."
+      "confirm": "Toca Añadir y abre Oizo desde su icono.",
+      "signIn": "La primera vez, vuelve a iniciar sesión como {name}: la aplicación no comparte la sesión del navegador."
     },
     "android": {
       "menu": "Abre el menú del navegador.",
@@ -752,14 +779,39 @@
       "loadFailed": "No se han podido cargar las cuentas.",
       "resetFor": "Restablecer la contraseña de {name}",
       "deleteAccount": "Eliminar a {name}",
-      "new": "Nuevo usuario",
-      "administrator": "Administrador",
-      "create": "Crear",
-      "newPasswordFor": "Nueva contraseña para {name}",
-      "reset": "Restablecer",
       "deleteTitle": "¿Eliminar a {name}?",
       "deleteHint": "Esta acción no se puede deshacer.",
-      "resetDone": "Contraseña restablecida"
+      "invite": "Invitar",
+      "inviteTitle": "Invitar a alguien",
+      "inviteHint": "La persona elige su usuario y su contraseña. El enlace sirve una sola vez, durante 7 días.",
+      "label": "Para quién",
+      "labelHint": "Opcional, solo visible aquí.",
+      "labelPlaceholder": "p. ej. Louise",
+      "role": "Rol",
+      "roles": {
+        "user": "Usuario",
+        "admin": "Administrador"
+      },
+      "roleHints": {
+        "user": "Observa las aves, corrige las especies y ordena las visitas.",
+        "admin": "También gestiona las cámaras, los ajustes y las cuentas."
+      },
+      "createLink": "Crear el enlace",
+      "pending": "Pendientes",
+      "invitation": "Invitación",
+      "invitationFor": "Invitación para {name}",
+      "resetPending": "Nueva contraseña para {name}",
+      "expires": "Hasta el {date}",
+      "cancelLink": "Anular «{name}»",
+      "linkCancelled": "Enlace anulado",
+      "resetTitle": "Nueva contraseña para {name}",
+      "resetHint": "{name} la elige desde un enlace, que sirve una sola vez, durante 24 horas. Hasta entonces, la contraseña actual sigue funcionando.",
+      "ready": "El enlace está listo",
+      "readyInvitation": "Envíalo o haz que lo escaneen. Solo se muestra ahora, y quien lo tenga puede crear la cuenta.",
+      "readyReset": "Envíaselo a {name} o haz que lo escanee. Solo se muestra ahora, y quien lo tenga puede entrar en la cuenta.",
+      "qr": "Código QR del enlace",
+      "send": "Enviar",
+      "done": "Listo"
     },
     "sites": {
       "title": "Lugares y cámaras",
