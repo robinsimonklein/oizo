@@ -103,6 +103,13 @@ body {
   padding-top: env(safe-area-inset-top);
 }
 
+/* Under the status bar, iOS 26 and 27 give an installed application a viewport too short by that bar's height, unless
+   the page itself is as high as the screen (https://bugs.webkit.org/show_bug.cgi?id=301108): the tab bar ended well
+   above the bottom of the screen. Elsewhere `safe-area-inset-top` is 0, or `100lvh` the height the page already has. */
+html {
+  min-height: min(100lvh, 100% + env(safe-area-inset-top, 0px));
+}
+
 /* Toasts stay above the home indicator of an app added to the home screen and, below 768 px, above the tab bar
    (`AppTabBar`: 3.5 rem and its border). */
 :root {
