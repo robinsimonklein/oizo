@@ -1,65 +1,69 @@
 <template>
-  <UContainer class="flex min-h-[calc(100dvh-env(safe-area-inset-top))] max-w-lg flex-col gap-6 py-6">
-    <LocaleSwitcher class="ms-auto" />
+  <div class="fixed inset-0 overflow-y-auto pt-[env(safe-area-inset-top)]">
+    <!-- Pinned to the screen, as the application's own layout: a page as high as the screen would add the room kept for
+         the status bar (`main.css`), and end below it in the installed application. -->
+    <UContainer class="flex min-h-full max-w-lg flex-col gap-6 py-6">
+      <LocaleSwitcher class="ms-auto" />
 
-    <div v-if="screen" :key="step" class="my-auto space-y-6">
-      <div class="flex flex-col items-center gap-5 text-center">
-        <img v-if="step === 'install'" src="/icon-192.png" alt="" class="size-18 rounded-md" />
-        <span v-else class="bg-elevated text-primary flex size-18 items-center justify-center rounded-full">
-          <UIcon :name="screen.icon" class="size-9" />
-        </span>
-        <div class="space-y-2">
-          <h1 class="text-highlighted text-2xl font-semibold text-balance">{{ screen.title }}</h1>
-          <p class="text-muted text-pretty">{{ screen.description }}</p>
+      <div v-if="screen" :key="step" class="my-auto space-y-6">
+        <div class="flex flex-col items-center gap-5 text-center">
+          <img v-if="step === 'install'" src="/icon-192.png" alt="" class="size-18 rounded-md" />
+          <span v-else class="bg-elevated text-primary flex size-18 items-center justify-center rounded-full">
+            <UIcon :name="screen.icon" class="size-9" />
+          </span>
+          <div class="space-y-2">
+            <h1 class="text-highlighted text-2xl font-semibold text-balance">{{ screen.title }}</h1>
+            <p class="text-muted text-pretty">{{ screen.description }}</p>
+          </div>
         </div>
+
+        <template v-if="step === 'notifications'">
+          <NotificationTypeList v-if="state" :types="TYPES" :selected="state.types" @toggle="toggle" />
+
+          <UAlert
+            v-if="!push.supported.value"
+            color="neutral"
+            variant="subtle"
+            icon="i-ph-bell-slash"
+            :title="t('settings.notifications.unavailable')"
+            :description="t(push.insecure.value ? 'onboarding.insecureHint' : 'onboarding.unsupportedHint')"
+          />
+          <UAlert
+            v-else-if="push.permission.value === 'denied'"
+            color="warning"
+            variant="subtle"
+            icon="i-ph-bell-slash"
+            :title="t('settings.notifications.denied')"
+            :description="t('onboarding.deniedHint')"
+          />
+        </template>
       </div>
 
-      <template v-if="step === 'notifications'">
-        <NotificationTypeList v-if="state" :types="TYPES" :selected="state.types" @toggle="toggle" />
-
-        <UAlert
-          v-if="!push.supported.value"
-          color="neutral"
-          variant="subtle"
-          icon="i-ph-bell-slash"
-          :title="t('settings.notifications.unavailable')"
-          :description="t(push.insecure.value ? 'onboarding.insecureHint' : 'onboarding.unsupportedHint')"
+      <div v-if="screen" class="space-y-2 pb-[env(safe-area-inset-bottom)]">
+        <UButton
+          v-if="screen.action"
+          :label="screen.action.label"
+          :icon="screen.action.icon"
+          size="lg"
+          block
+          :loading="leaving || push.busy.value"
+          loading-auto
+          @click="screen.action.run"
         />
-        <UAlert
-          v-else-if="push.permission.value === 'denied'"
-          color="warning"
-          variant="subtle"
-          icon="i-ph-bell-slash"
-          :title="t('settings.notifications.denied')"
-          :description="t('onboarding.deniedHint')"
+        <UButton
+          :label="screen.action ? screen.later : t('welcome.continue')"
+          :color="screen.action ? 'neutral' : 'primary'"
+          :variant="screen.action ? 'ghost' : 'solid'"
+          size="lg"
+          block
+          :loading="!screen.action && leaving"
+          :disabled="leaving || push.busy.value"
+          @click="pass"
         />
-      </template>
-    </div>
-
-    <div v-if="screen" class="space-y-2 pb-[env(safe-area-inset-bottom)]">
-      <UButton
-        v-if="screen.action"
-        :label="screen.action.label"
-        :icon="screen.action.icon"
-        size="lg"
-        block
-        :loading="leaving || push.busy.value"
-        loading-auto
-        @click="screen.action.run"
-      />
-      <UButton
-        :label="screen.action ? screen.later : t('welcome.continue')"
-        :color="screen.action ? 'neutral' : 'primary'"
-        :variant="screen.action ? 'ghost' : 'solid'"
-        size="lg"
-        block
-        :loading="!screen.action && leaving"
-        :disabled="leaving || push.busy.value"
-        @click="pass"
-      />
-      <p v-if="step === 'notifications'" class="text-muted text-center text-xs">{{ t('onboarding.settingsHint') }}</p>
-    </div>
-  </UContainer>
+        <p v-if="step === 'notifications'" class="text-muted text-center text-xs">{{ t('onboarding.settingsHint') }}</p>
+      </div>
+    </UContainer>
+  </div>
 </template>
 
 <script setup lang="ts">
