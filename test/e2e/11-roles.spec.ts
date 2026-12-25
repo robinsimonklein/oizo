@@ -1,31 +1,33 @@
+import { choosePassword, createLink } from './support/account-links';
 import { expect, test, text } from './support/fixtures';
 
 const OBSERVER = { username: 'observer', password: 'oizo-e2e-observer' };
 
 test('an observer looks without correcting, and follows its role at once', async ({ page, goto, browser, baseURL }) => {
-  // The administrator creates the account.
+  // The administrator invites them: an observer, unless another role is picked.
   await goto('/settings/users', { waitUntil: 'hydration' });
-  await page.getByRole('button', { name: text('common.add') }).click();
-  const form = page.getByRole('dialog');
-  await form.getByLabel(text('auth.username')).fill(OBSERVER.username);
-  await form.getByLabel(text('auth.password'), { exact: true }).fill(OBSERVER.password);
-  await form.getByLabel(text('auth.confirmPassword')).fill(OBSERVER.password);
-  await form.getByRole('combobox', { name: text('settings.users.role') }).click();
-  await page.getByRole('option', { name: text('roles.observer.label') }).click();
-  await form.getByRole('button', { name: text('settings.users.create') }).click();
-  const role = page.getByRole('combobox', { name: text('settings.users.roleOf', { name: OBSERVER.username }) });
-  await expect(role).toContainText(text('roles.observer.label'));
+  await page.getByRole('button', { name: text('settings.users.invite') }).click();
+  await expect(page.getByRole('radio', { name: text('roles.observer.label') })).toBeChecked();
+  const invitation = await createLink(page);
 
-  // Elsewhere, the observer signs in.
+  // Elsewhere, the observer creates their account.
   const context = await browser.newContext({ baseURL, storageState: { cookies: [], origins: [] } });
   await context.addInitScript(() => Reflect.deleteProperty(window, 'PushManager'));
   const theirs = await context.newPage();
-  await theirs.goto('/login');
+  await theirs.goto(invitation);
+  await expect(theirs.getByText(text('roles.observer.description'))).toBeVisible();
   await theirs.getByLabel(text('auth.username')).fill(OBSERVER.username);
-  await theirs.getByLabel(text('auth.password'), { exact: true }).fill(OBSERVER.password);
-  await theirs.getByRole('button', { name: text('auth.signIn') }).click();
+  await choosePassword(theirs, OBSERVER.password);
+  await theirs.getByRole('button', { name: text('invite.submit') }).click();
   await theirs.getByRole('button', { name: text('welcome.continue') }).click();
   await expect(theirs.getByRole('heading', { name: text('today.latest') })).toBeVisible();
+
+  await page.reload();
+  const role = page.getByRole('combobox', { name: text('settings.users.roleOf', { name: OBSERVER.username }) });
+  await expect(role).toContainText(text('roles.observer.label'));
+  // Only an administrator invites.
+  const refused = await context.request.post('/api/account-links', { data: { kind: 'invitation', role: 'admin' } });
+  expect(refused.status()).toBe(403);
 
   // The visits, without anything to review; the favorites are its own.
   await theirs.goto('/visits/review');

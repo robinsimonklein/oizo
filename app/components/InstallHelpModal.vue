@@ -14,6 +14,10 @@
           </p>
         </li>
       </ol>
+      <!-- An installed application of iOS has a storage of its own: whoever just signed in here has to do it again. -->
+      <p v-if="guide === 'ios' && user" class="text-muted mt-4 text-sm">
+        {{ t('install.ios.signIn', { name: user.name }) }}
+      </p>
     </template>
     <template #footer>
       <UButton :label="t('install.gotIt')" size="lg" block @click="helpOpen = false" />
@@ -25,6 +29,7 @@
 /** How to install Oizo by hand, in three steps, for the browsers that do not do it themselves (`useInstall`). */
 const t = useTranslate();
 const { guide, helpOpen } = useInstall();
+const { user } = useUserSession();
 
 const inApp = computed(() => guide.value?.endsWith('in-app'));
 

@@ -92,7 +92,8 @@
     "placesUnavailable": "Die Ortssuche ist nicht verfügbar.",
     "deviceNotFound": "Gerät nicht gefunden.",
     "deviceBuiltIn": "Dieses Gerät gehört zur Installation und kann nicht vergessen werden.",
-    "exportQuery": "Dieser Export ist nicht möglich: Prüfen Sie die Tage (höchstens ein Jahr)."
+    "exportQuery": "Dieser Export ist nicht möglich: Prüfen Sie die Tage (höchstens ein Jahr).",
+    "accountLinkInvalid": "Dieser Link funktioniert nicht mehr."
   },
   "validation": {
     "required": "Erforderlich",
@@ -525,6 +526,30 @@
     "submit": "Konto erstellen",
     "failed": "Das Konto konnte nicht erstellt werden, lade die Seite neu."
   },
+  "invite": {
+    "pageTitle": "Einladung",
+    "title": "Willkommen bei Oizo",
+    "description": "Du bist eingeladen, die Vögel im Garten zu beobachten. Wähle, wie du dich anmeldest.",
+    "submit": "Mein Konto erstellen",
+    "inApp": "Öffne diese Seite zuerst in {browser}: Nur von dort lässt sich Oizo installieren.",
+    "signedIn": "Du bist bereits als {name} angemeldet",
+    "signedInHint": "Dieser Link erstellt ein weiteres Konto. Um ihn weiterzugeben, sende ihn, ohne ihn zu benutzen.",
+    "signOut": "Abmelden und benutzen",
+    "home": "Zurück zu Oizo"
+  },
+  "resetPassword": {
+    "pageTitle": "Neues Passwort",
+    "title": "Neues Passwort",
+    "description": "Wähle das neue Passwort von {name}. Deine anderen Geräte werden abgemeldet.",
+    "submit": "Speichern und anmelden"
+  },
+  "accountLink": {
+    "title": "Dieser Link funktioniert nicht mehr",
+    "description": "Er wurde schon benutzt, zurückgezogen oder ist zu alt.",
+    "hint": "Bitte die Administration um einen neuen. Wenn du schon ein Konto hast, melde dich an.",
+    "failed": "Der Link konnte nicht geprüft werden. Prüfe deine Verbindung und versuche es erneut.",
+    "retry": "Erneut versuchen"
+  },
   "welcome": {
     "pageTitle": "Willkommen",
     "title": "Willkommen bei Oizo",
@@ -570,7 +595,8 @@
     "ios": {
       "share": "Tippe auf Teilen, in der Leiste des Browsers oder im Menü neben der Adresse.",
       "add": "Tippe auf „Mehr anzeigen“, falls vorhanden, dann auf „Zum Home-Bildschirm“.",
-      "confirm": "Tippe auf Hinzufügen und öffne Oizo dann über das Symbol."
+      "confirm": "Tippe auf Hinzufügen und öffne Oizo dann über das Symbol.",
+      "signIn": "Melde dich beim ersten Mal erneut als {name} an: Die App teilt die Sitzung des Browsers nicht."
     },
     "android": {
       "menu": "Öffne das Menü des Browsers.",
@@ -755,16 +781,33 @@
       "loadFailed": "Die Konten konnten nicht geladen werden.",
       "resetFor": "Passwort von {name} zurücksetzen",
       "deleteAccount": "{name} löschen",
-      "new": "Neuer Benutzer",
       "role": "Rolle",
       "roleOf": "Rolle von {name}",
       "roleChanged": "{name} hat jetzt die Rolle {role}",
-      "create": "Erstellen",
-      "newPasswordFor": "Neues Passwort für {name}",
-      "reset": "Zurücksetzen",
       "deleteTitle": "{name} löschen?",
       "deleteHint": "Das kann nicht rückgängig gemacht werden.",
-      "resetDone": "Passwort zurückgesetzt"
+      "invite": "Einladen",
+      "inviteTitle": "Jemanden einladen",
+      "inviteHint": "Benutzername und Passwort wählt die Person selbst. Der Link gilt einmal, 7 Tage lang.",
+      "label": "Für wen",
+      "labelHint": "Optional, nur hier sichtbar.",
+      "labelPlaceholder": "z. B. Louise",
+      "createLink": "Link erstellen",
+      "pending": "Ausstehend",
+      "invitation": "Einladung",
+      "invitationFor": "Einladung für {name}",
+      "resetPending": "Neues Passwort für {name}",
+      "expires": "Bis {date}",
+      "cancelLink": "„{name}“ zurückziehen",
+      "linkCancelled": "Link zurückgezogen",
+      "resetTitle": "Neues Passwort für {name}",
+      "resetHint": "{name} wählt es über einen Link, der einmal gilt, 24 Stunden lang. Bis dahin funktioniert das aktuelle Passwort weiter.",
+      "ready": "Der Link ist bereit",
+      "readyInvitation": "Sende ihn oder lass ihn scannen. Er wird nur jetzt angezeigt, und wer ihn hat, kann das Konto erstellen.",
+      "readyReset": "Sende ihn an {name} oder lass ihn scannen. Er wird nur jetzt angezeigt, und wer ihn hat, kann sich bei dem Konto anmelden.",
+      "qr": "QR-Code des Links",
+      "send": "Senden",
+      "done": "Fertig"
     },
     "sites": {
       "title": "Stellen und Kameras",

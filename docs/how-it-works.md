@@ -52,6 +52,29 @@ dropped. Without WebGL, or when the map's style cannot be loaded (no internet), 
 The browser loads the tiles itself, so OpenFreeMap sees the area shown; the server sends the position to Open-Meteo
 and GBIF with 3 decimals only (about 100 m): enough for the weather and the species of the region.
 
+**Accounts** (Settings > Users, administrators): there is no email and no open sign-up. An account is created from an
+invitation, a link to send or a QR code to scan; the person chooses their username and password on `/invite`, is signed
+in, and goes on to the first screens of an account (see Notifications). A forgotten password is replaced from a link too
+(`/reset-password`), which signs the account out everywhere when it is used; until then the current password works.
+
+Both links are rows of `account_link` (`server/utils/account-link.ts`):
+
+- a link works once: its row is deleted as it is used, in one statement, so two requests at once cannot both have it. An
+  invitation whose username turns out to be taken is put back;
+- an invitation lasts 7 days, a password reset 24 hours; an account has one reset link at a time. They can be cancelled,
+  and those of a deleted administrator, or of one who no longer is, stop working, as do those for a deleted account;
+- the role is chosen with the invitation (observer unless another is picked) and read from its row: the page shows it
+  but does not send it;
+- only the SHA-256 of the token is stored, so the address is shown once, when it is created. The token is in the
+  fragment of the address (`/invite#…`), which browsers send neither to the server nor in `Referer`, and the page sends
+  it in the body of its requests: it appears in no log;
+- the routes open to everyone (`/api/account-links/open`, `accept`, `reset`) take 20 calls a minute from an address.
+
+Opened by someone already signed in, an invitation is not used: the page says so first. On an iPhone, the installed
+application does not share the session of the browser: the help to install it says that the first launch asks to sign in
+again, and with which username. In the browser of another application, which cannot install Oizo, the page asks to be
+opened in the real one before the account is created.
+
 ## Detections and visits
 
 The server subscribes to `frigate/events` on the configured broker, and reconnects when the setting changes. With

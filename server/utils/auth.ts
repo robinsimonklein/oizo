@@ -8,6 +8,7 @@ import { ADMIN_ROLE, DEFAULT_ROLE, PASSWORD_MIN_LENGTH } from '../../shared/util
 import { LOCALES } from '../../shared/utils/locale';
 import { roleAccess } from '../../shared/utils/role-access';
 import * as schema from '../database/schema';
+import { useDrizzle } from './drizzle';
 import { devTrustedOrigins, passkeyHost } from './passkeys';
 import { authSecret } from './secrets';
 
@@ -37,7 +38,8 @@ const createAuth = () => {
         passkey: schema.passkeyTable,
       },
     }),
-    // No open sign-up: the first account comes from `/api/setup`, the following ones from the administrator.
+    // No open sign-up: the first account comes from `/api/setup`, the following ones from an
+    // administrator's invitation (`account-link.ts`).
     emailAndPassword: { enabled: true, disableSignUp: true, minPasswordLength: PASSWORD_MIN_LENGTH },
     disabledPaths: [
       // Sign-in is by username only.

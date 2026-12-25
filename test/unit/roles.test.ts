@@ -143,8 +143,16 @@ describe('routes that write', () => {
     'shares/index.post.ts',
     'visits/[id]/favorite.put.ts',
   ];
-  /** Open without an account: the first launch, refused as soon as an account exists. */
-  const PUBLIC = ['setup.post.ts'];
+  /**
+   * Open without an account: the first launch, refused as soon as an account exists, and what the holder of an
+   * invitation or of a password reset link does.
+   */
+  const PUBLIC = [
+    'setup.post.ts',
+    'account-links/accept.post.ts',
+    'account-links/open.post.ts',
+    'account-links/reset.post.ts',
+  ];
 
   const status = async (file: string, method: string, cookie = '') => {
     const { default: handler } = await import(join(folder, file));

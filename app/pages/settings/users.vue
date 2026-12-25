@@ -2,12 +2,12 @@
   <UDashboardPanel id="users">
     <template #header>
       <AppNavbar :title="t('settings.users.title')" back="/settings">
-        <UButton :label="t('common.add')" icon="i-ph-user-plus" @click="openCreate" />
+        <UButton :label="t('settings.users.invite')" icon="i-ph-user-plus" @click="openLink({ kind: 'invitation' })" />
       </AppNavbar>
     </template>
 
     <template #body>
-      <div class="w-full max-w-2xl">
+      <div class="w-full max-w-2xl space-y-6">
         <UAlert v-if="error" color="error" variant="subtle" :title="t('settings.users.loadFailed')" />
 
         <ul v-else class="divide-default border-default divide-y rounded-lg border">
@@ -30,7 +30,7 @@
                 color="neutral"
                 variant="ghost"
                 :aria-label="t('settings.users.resetFor', { name: account.name })"
-                @click="openReset(account)"
+                @click="openLink({ kind: 'password_reset', account })"
               />
               <UButton
                 icon="i-ph-trash"
@@ -42,45 +42,32 @@
             </template>
           </li>
         </ul>
+
+        <section v-if="links.length" class="space-y-2">
+          <h2 class="text-muted text-sm font-medium">{{ t('settings.users.pending') }}</h2>
+          <ul class="divide-default border-default divide-y rounded-lg border">
+            <li v-for="link in links" :key="link.id" class="flex items-center gap-3 px-4 py-3">
+              <div class="min-w-0 grow">
+                <p class="text-highlighted truncate">{{ linkName(link) }}</p>
+                <p class="text-muted text-sm">
+                  <template v-if="link.role">{{ t(`roles.${link.role}.label`) }} · </template>
+                  {{ t('settings.users.expires', { date: formatShortDay(link.expiresAt) }) }}
+                </p>
+              </div>
+              <UButton
+                icon="i-ph-link-break"
+                color="error"
+                variant="ghost"
+                :aria-label="t('settings.users.cancelLink', { name: linkName(link) })"
+                loading-auto
+                @click="cancelLink(link)"
+              />
+            </li>
+          </ul>
+        </section>
       </div>
 
-      <UModal v-model:open="createOpen" :title="t('settings.users.new')">
-        <template #body>
-          <UForm :schema="newAccountSchema" :state="created" class="space-y-4" @submit="create">
-            <UFormField :label="t('auth.username')" name="username">
-              <UInput
-                v-model="created.username"
-                autocomplete="off"
-                autocapitalize="none"
-                autocorrect="off"
-                :spellcheck="false"
-                class="w-full"
-              />
-            </UFormField>
-            <UFormField :label="t('auth.password')" name="password">
-              <UInput v-model="created.password" type="password" autocomplete="new-password" class="w-full" />
-            </UFormField>
-            <UFormField :label="t('auth.confirmPassword')" name="passwordConfirm">
-              <UInput v-model="created.passwordConfirm" type="password" autocomplete="new-password" class="w-full" />
-            </UFormField>
-            <UFormField :label="t('settings.users.role')" name="role">
-              <RoleSelect v-model="createdRole" class="w-full" />
-            </UFormField>
-            <UButton type="submit" :label="t('settings.users.create')" block loading-auto />
-          </UForm>
-        </template>
-      </UModal>
-
-      <UModal v-model:open="resetOpen" :title="t('settings.users.newPasswordFor', { name: resetting?.name })">
-        <template #body>
-          <UForm :schema="resetSchema" :state="reset" class="space-y-4" @submit="resetPassword">
-            <UFormField :label="t('auth.password')" name="password">
-              <UInput v-model="reset.password" type="password" autocomplete="new-password" class="w-full" />
-            </UFormField>
-            <UButton type="submit" :label="t('settings.users.reset')" block loading-auto />
-          </UForm>
-        </template>
-      </UModal>
+      <AccountLinkModal v-model:open="linkOpen" :target="linkTarget" @created="refreshLinks()" />
 
       <UModal
         :open="!!removing"
@@ -98,13 +85,9 @@
 </template>
 
 <script setup lang="ts">
-import { z } from 'zod';
-
 definePageMeta({ auth: 'admin' });
 const t = useTranslate();
 useHead({ title: () => `${t('settings.users.title')} · Oizo` });
-
-const newAccountSchema = computed(() => accountSchemas(t).newAccountSchema);
 
 type Account = { id: string; name: string };
 
@@ -129,27 +112,34 @@ const {
 const showError = (failure: { code?: string; status?: number }) =>
   toast.add({ title: authErrorMessage(t, failure), color: 'error' });
 
-const createOpen = ref(false);
-const created = reactive({ username: '', password: '', passwordConfirm: '' });
-const createdRole = ref<Role>(DEFAULT_ROLE);
+const { formatShortDay } = useFormat();
+// Invitations and password resets waiting to be used.
+const { data: links, refresh: refreshLinks } = useFetch<AccountLink[]>('/api/account-links', { default: () => [] });
 
-const openCreate = () => {
-  Object.assign(created, { username: '', password: '', passwordConfirm: '' });
-  createdRole.value = DEFAULT_ROLE;
-  createOpen.value = true;
+const linkOpen = ref(false);
+const linkTarget = ref<AccountLinkTarget>({ kind: 'invitation' });
+const openLink = (target: AccountLinkTarget) => {
+  linkTarget.value = target;
+  linkOpen.value = true;
 };
 
-const create = async () => {
-  const { error } = await authClient.admin.createUser({
-    email: placeholderEmail(),
-    name: created.username,
-    password: created.password,
-    role: createdRole.value,
-    data: { username: created.username },
-  });
-  if (error) return showError(error);
-  createOpen.value = false;
-  await refresh();
+const linkName = (link: AccountLink) => {
+  if (link.kind === 'invitation') {
+    return link.label ? t('settings.users.invitationFor', { name: link.label }) : t('settings.users.invitation');
+  }
+  const name = users.value.find(account => account.id === link.userId)?.name ?? '…';
+  return t('settings.users.resetPending', { name });
+};
+
+const cancelLink = async (link: AccountLink) => {
+  try {
+    await $fetch(`/api/account-links/${link.id}`, { method: 'DELETE' });
+    toast.add({ title: t('settings.users.linkCancelled'), color: 'success' });
+  } catch (failure) {
+    toast.add({ title: errorText(failure) ?? t('common.error'), color: 'error' });
+  }
+  // Used or cancelled meanwhile: the accounts may have changed too.
+  await Promise.all([refreshLinks(), refresh()]);
 };
 
 const changingRole = ref<string>();
@@ -162,35 +152,12 @@ const changeRole = async (account: Account, role: Role) => {
       color: 'success',
     });
   } catch (failure) {
-    const data = (failure as { data?: { message?: string } }).data;
-    toast.add({ title: data?.message ?? t('common.error'), color: 'error' });
+    toast.add({ title: errorText(failure) ?? t('common.error'), color: 'error' });
   } finally {
     // The list says what the server kept.
     await refresh();
     changingRole.value = undefined;
   }
-};
-
-const resetting = ref<Account>();
-const resetOpen = ref(false);
-const reset = reactive({ password: '' });
-const resetSchema = computed(() => z.object({ password: accountSchemas(t).passwordSchema }));
-
-const openReset = (account: Account) => {
-  resetting.value = account;
-  reset.password = '';
-  resetOpen.value = true;
-};
-
-const resetPassword = async () => {
-  const userId = resetting.value!.id;
-  const { error } = await authClient.admin.setUserPassword({ userId, newPassword: reset.password });
-  if (error) return showError(error);
-  // The old password may have leaked: sessions opened with it are closed.
-  const { error: revokeError } = await authClient.admin.revokeUserSessions({ userId });
-  if (revokeError) return showError(revokeError);
-  resetOpen.value = false;
-  toast.add({ title: t('settings.users.resetDone'), color: 'success' });
 };
 
 const removing = ref<Account>();
@@ -199,6 +166,7 @@ const remove = async () => {
   const { error } = await authClient.admin.removeUser({ userId: removing.value!.id });
   if (error) return showError(error);
   removing.value = undefined;
-  await refresh();
+  // Its links went with it.
+  await Promise.all([refresh(), refreshLinks()]);
 };
 </script>

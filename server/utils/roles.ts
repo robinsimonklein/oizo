@@ -1,6 +1,6 @@
 import { eq } from 'drizzle-orm';
 import { ADMIN_ROLE, type Role } from '../../shared/utils/account';
-import { userTable } from '../database/schema';
+import { accountLinkTable, userTable } from '../database/schema';
 import { useDrizzle } from './drizzle';
 import { accountChanged } from './events';
 
@@ -22,6 +22,8 @@ export const changeRole = (userId: string, role: Role): 'done' | 'notFound' | 'l
       if (admins.length < 2) return 'lastAdmin';
     }
     tx.update(userTable).set({ role, updatedAt: new Date() }).where(eq(userTable.id, userId)).run();
+    // The links it handed out as an administrator stop working.
+    if (role !== ADMIN_ROLE) tx.delete(accountLinkTable).where(eq(accountLinkTable.createdBy, userId)).run();
     return 'done';
   });
   if (result === 'done') accountChanged(userId);

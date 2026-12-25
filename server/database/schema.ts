@@ -1,4 +1,6 @@
 import { index, integer, primaryKey, real, snakeCase, text, unique } from 'drizzle-orm/sqlite-core';
+import type { Role } from '../../shared/utils/account';
+import type { AccountLinkKind } from '../../shared/utils/account-link';
 import type { DeviceKind, DeviceReport } from '../../shared/utils/device';
 import type { ReserveView, ReserveZone } from '../../shared/utils/reserve';
 
@@ -620,6 +622,31 @@ export const inaturalistObservationTable = snakeCase.table(
     sentAt: integer({ mode: 'timestamp_ms' }).notNull(),
   },
   t => [index('inaturalist_observation_detection_id_idx').on(t.detectionId)],
+);
+
+// A link an administrator hands to someone, used once: `invitation` creates an account, `password_reset` gives one a new
+// password (`server/utils/account-link.ts`). Its row goes as soon as it is used or cancelled.
+export const accountLinkTable = snakeCase.table(
+  'account_link',
+  {
+    id: integer().primaryKey({ autoIncrement: true }),
+    kind: text().$type<AccountLinkKind>().notNull(),
+    // SHA-256 of the token, which only the link holds: reading the database opens nothing.
+    tokenHash: text().notNull().unique(),
+    // Invitation: the role of the account it creates.
+    role: text().$type<Role>(),
+    // Invitation: who it is for, to tell the pending ones apart.
+    label: text(),
+    // Password reset: the account it is for.
+    userId: text().references(() => userTable.id, { onDelete: 'cascade' }),
+    // The links of a deleted administrator stop working.
+    createdBy: text()
+      .notNull()
+      .references(() => userTable.id, { onDelete: 'cascade' }),
+    expiresAt: integer({ mode: 'timestamp_ms' }).notNull(),
+    createdAt: integer({ mode: 'timestamp_ms' }).notNull(),
+  },
+  t => [index('account_link_user_id_idx').on(t.userId), index('account_link_created_by_idx').on(t.createdBy)],
 );
 
 // A read-only public link, opened without an account at `/s/<token>`: one visit, or a whole site (its species, its
