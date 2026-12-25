@@ -88,6 +88,15 @@ export const emptyDatabase = () => {
     db.delete(table).run();
 };
 
+/** An account, whose name is its identifier. */
+export const addAccount = (id: string) => {
+  const now = new Date();
+  useDrizzle()
+    .insert(userTable)
+    .values({ id, name: id, email: `${id}@oizo.invalid`, emailVerified: false, createdAt: now, updatedAt: now })
+    .run();
+};
+
 /** The visits in order, with their detections and the French names of their species, the most seen first. */
 export const visits = async () => {
   const rows = await useDrizzle().query.visitTable.findMany({

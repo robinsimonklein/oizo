@@ -7,7 +7,7 @@ import { cameraTable, detectionTable, siteTable, visitTable } from '../database/
 import { useDrizzle } from './drizzle';
 import { endOf, groupSightings } from './grouping';
 import { visitGapOf } from './visit-gap';
-import { chunks, type Transaction, writeVisits } from './visits';
+import { type Transaction, writeVisits } from './visits';
 
 /** At most this many changes are described, the latest first. */
 const LISTED_CHANGES = 20;
@@ -144,13 +144,7 @@ export const applyRegrouping = () =>
       .all()
       .map(site => {
         const { summary, changed } = planSite(tx, site);
-        const ids = [...new Set(changed.flat().flatMap(item => item.visitId ?? []))];
-        const known = new Map(
-          chunks(ids)
-            .flatMap(slice => tx.select().from(visitTable).where(inArray(visitTable.id, slice)).all())
-            .map(visit => [visit.id, visit]),
-        );
-        writeVisits(tx, site.id, changed, known);
+        writeVisits(tx, site.id, changed);
         return summary;
       }),
   );

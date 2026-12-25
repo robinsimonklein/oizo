@@ -1,12 +1,13 @@
 import { eq } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { detectionTable, settingTable, visitTable } from '../../server/database/schema';
+import { detectionTable, favoriteTable, settingTable, userTable, visitTable } from '../../server/database/schema';
 import { useDrizzle } from '../../server/utils/drizzle';
 import { ingestDetection } from '../../server/utils/ingest';
 import { resetSettingsCache } from '../../server/utils/settings';
 import { findVisits, neighbours } from '../../server/utils/visit';
-import { dismissVisit, mergeVisits, setFavorite, splitVisit } from '../../server/utils/visit-actions';
-import { detection, emptyDatabase, visits } from '../helpers';
+import { dismissVisit, mergeVisits, splitVisit } from '../../server/utils/visit-actions';
+import { setFavorite } from '../../server/utils/favorites';
+import { addAccount, detection, emptyDatabase, visits } from '../helpers';
 
 const ids = async () => (await visits()).map(visit => visit.id);
 const visitRow = (id: number) => useDrizzle().select().from(visitTable).where(eq(visitTable.id, id)).get();
@@ -15,33 +16,73 @@ beforeEach(() => {
   useDrizzle().delete(settingTable).run();
   resetSettingsCache();
   emptyDatabase();
+  addAccount('robin');
+  addAccount('lea');
   // Two visits more than a minute apart.
   ingestDetection(detection('a', 0, 10));
   ingestDetection(detection('b', 20, 30));
   ingestDetection(detection('c', 200, 210));
 });
 
-describe('favoris', () => {
-  it('se posent, se filtrent et s’enlèvent', async () => {
-    const [first] = await ids();
-    expect(setFavorite(first!, true)).toBe(true);
+const favoritesOf = async (userId: string) =>
+  (await findVisits({ userId, favorite: true })).map(visit => visit.id).sort((a, b) => a - b);
 
-    expect((await findVisits({ favorite: true })).map(visit => visit.id)).toEqual([first]);
-    expect((await findVisits({ favorite: true }))[0]!.favorite).toBe(true);
+describe('favorites', () => {
+  it('are set, listed and removed, each account its own', async () => {
+    const [first, second] = await ids();
+    expect(setFavorite('robin', first!, true)).toBe(true);
+    expect(setFavorite('robin', first!, true)).toBe(true);
+    setFavorite('lea', second!, true);
 
-    setFavorite(first!, false);
-    expect(await findVisits({ favorite: true })).toEqual([]);
-    expect(setFavorite(9999, true)).toBe(false);
+    expect(await favoritesOf('robin')).toEqual([first]);
+    expect(await favoritesOf('lea')).toEqual([second]);
+    const seen = async (userId?: string) =>
+      (await findVisits({ userId })).filter(visit => visit.favorite).map(visit => visit.id);
+    expect(await seen('robin')).toEqual([first]);
+    // Without an account (a shared link), nobody's favorites show.
+    expect(await seen()).toEqual([]);
+
+    setFavorite('robin', first!, false);
+    expect(await favoritesOf('robin')).toEqual([]);
+    expect(await favoritesOf('lea')).toEqual([second]);
+    expect(setFavorite('robin', 9999, true)).toBe(false);
   });
 
-  it('survivent au regroupement de la visite', async () => {
-    const [first] = await ids();
-    setFavorite(first!, true);
+  it('survive the regrouping of the visit, for each account', async () => {
+    const [first, second] = await ids();
+    setFavorite('robin', first!, true);
+    setFavorite('lea', first!, true);
+    setFavorite('lea', second!, true);
     // A late detection links the two visits.
     ingestDetection(detection('d', 25, 195));
 
     expect(await visits()).toHaveLength(1);
-    expect((await findVisits({ favorite: true })).map(visit => visit.id)).toEqual([first]);
+    expect(await favoritesOf('robin')).toEqual(await ids());
+    expect(await favoritesOf('lea')).toEqual(await ids());
+  });
+
+  it('follow a visit merged, then split', async () => {
+    const [first, second] = await ids();
+    setFavorite('robin', first!, true);
+    setFavorite('robin', second!, true);
+    setFavorite('lea', second!, true);
+
+    mergeVisits(first!, second!);
+    expect(await favoritesOf('robin')).toEqual([first]);
+    expect(await favoritesOf('lea')).toEqual([first]);
+
+    const created = splitVisit(first!, 'c');
+    expect(await favoritesOf('robin')).toEqual([first, created]);
+    expect(await favoritesOf('lea')).toEqual([first, created]);
+  });
+
+  it('go with their account', async () => {
+    const [first] = await ids();
+    setFavorite('robin', first!, true);
+    setFavorite('lea', first!, true);
+    useDrizzle().delete(userTable).where(eq(userTable.id, 'robin')).run();
+
+    expect(useDrizzle().select().from(favoriteTable).all()).toMatchObject([{ userId: 'lea', visitId: first }]);
   });
 });
 

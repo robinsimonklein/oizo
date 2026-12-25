@@ -28,15 +28,7 @@
             :aria-label="t('visit.older')"
           />
           <USeparator orientation="vertical" class="mx-1 h-5" />
-          <!-- An observer sees a favorite, without choosing it. -->
-          <UIcon
-            v-if="!mayEdit && visit.favorite"
-            name="i-ph-star-fill"
-            class="text-warning mx-1.5 size-5 shrink-0"
-            :aria-label="t('visits.favorite')"
-          />
           <UButton
-            v-if="mayEdit"
             :icon="visit.favorite ? 'i-ph-star-fill' : 'i-ph-star'"
             :color="visit.favorite ? 'warning' : 'neutral'"
             :variant="visit.favorite ? 'soft' : 'ghost'"

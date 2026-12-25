@@ -221,7 +221,9 @@ const hourOfVisit = () =>
   ]).hours;
 
 const insertVisit = db.prepare(`
-  INSERT INTO visit (site_id, started_at, ended_at, favorite_at, clip_attempts) VALUES (?, ?, ?, ?, 5)`);
+  INSERT INTO visit (site_id, started_at, ended_at, clip_attempts) VALUES (?, ?, ?, 5)`);
+// Favorites are each account's own: every account gets the same ones.
+const insertFavorites = db.prepare('INSERT INTO favorite (user_id, visit_id, created_at) SELECT id, ?, ? FROM user');
 const insertSpecies = db.prepare(`
   INSERT INTO visit_species (visit_id, species_id, birds, detections, score, reviewed) VALUES (?, ?, ?, ?, ?, ?)`);
 const insertDetection = db.prepare(`
@@ -342,7 +344,8 @@ const seedMoment = async (start, now, plan = randomPlan()) => {
   // Older sure visits are often confirmed already; a few are favorites.
   const reviewed = sure && now - visitEnd > 2 * 86400000 && random() < 0.4 ? visitEnd + 3600000 : null;
   const favorite = sure && random() < 0.08 ? visitEnd + 600000 : null;
-  const { lastInsertRowid: visitId } = insertVisit.run(site.id, visitStart, visitEnd, favorite);
+  const { lastInsertRowid: visitId } = insertVisit.run(site.id, visitStart, visitEnd);
+  if (favorite) insertFavorites.run(visitId, favorite);
 
   const presences = plan
     .filter(entry => entry.state !== 'unknown')

@@ -148,7 +148,7 @@ Each account has a role, which an administrator can change at any time in Settin
 | ----------------- | ----------------------------------------------------------------------------------------- |
 | **Administrator** | Everything, including the settings, the accounts and sharing a whole site                 |
 | **Ornithologist** | See everything, correct species and visits, choose portraits, say the seeds were refilled |
-| **Observer**      | See everything and share a visit, without correcting anything                             |
+| **Observer**      | See everything, keep favorites and share a visit, without correcting anything             |
 
 Lost the administrator's password? `docker compose exec oizo node scripts/reset-password.mjs [username]` sets a random
 one (oldest administrator by default), prints it once and signs the account out everywhere.

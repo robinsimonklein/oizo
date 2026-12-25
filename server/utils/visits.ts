@@ -1,12 +1,12 @@
 import { and, eq, gte, inArray, isNull, lte, or } from 'drizzle-orm';
 import { cameraTable, detectionTable, siteTable, visitSpeciesTable, visitTable } from '../database/schema';
 import type { useDrizzle } from './drizzle';
+import { favoritesOf, passFavorites } from './favorites';
 import { endOf, groupSightings, MAX_OPEN, presencesOf, reachOf } from './grouping';
 import { visitGapOf } from './visit-gap';
 
 export type Transaction = Parameters<Parameters<ReturnType<typeof useDrizzle>['transaction']>[0]>[0];
 type DetectionRow = typeof detectionTable.$inferSelect;
-type VisitRow = typeof visitTable.$inferSelect;
 
 // SQLite binds at most 32,766 parameters per statement: long lists go in slices.
 export const CHUNK = 500;
@@ -85,22 +85,19 @@ export const regroupVisits = (tx: Transaction, detectionId: string) => {
   );
   // Locked visits stay as they are.
   const found = around.filter(item => item.visitId === null || !known.get(item.visitId)?.lockedAt);
-  writeVisits(tx, camera.siteId, groupSightings(found, gap), known);
+  writeVisits(tx, camera.siteId, groupSightings(found, gap));
 };
 
 /**
  * Writes the visits of a site from groups of its detections (none from a locked visit). The largest groups choose
- * first: a visit keeps its identifier (hence its address). `known` holds the visits these detections belonged to;
- * those left without any detection disappear.
+ * first: a visit keeps its identifier (hence its address). Visits left without
+ * any detection disappear.
  */
-export const writeVisits = (
-  tx: Transaction,
-  siteId: number,
-  groups: DetectionRow[][],
-  known: Map<number, VisitRow>,
-) => {
+export const writeVisits = (tx: Transaction, siteId: number, groups: DetectionRow[][]) => {
   const previous = new Set(groups.flat().flatMap(item => item.visitId ?? []));
   const kept = new Set<number>();
+  // As they were before anything moves.
+  const favorites = Map.groupBy(favoritesOf(tx, [...previous]), favorite => favorite.visitId);
 
   for (const group of [...groups].sort((a, b) => b.length - a.length)) {
     const counts = new Map<number, number>();
@@ -109,18 +106,15 @@ export const writeVisits = (
       counts.set(visitId, (counts.get(visitId) ?? 0) + 1);
     }
 
-    // A favorite stays one when its visit changes shape.
-    const favorites = group.flatMap(item => known.get(item.visitId ?? -1)?.favoriteAt?.getTime() ?? []);
-    const values = {
-      siteId,
-      favoriteAt: favorites.length ? new Date(latest(favorites, -Infinity)) : null,
-      ...timesOf(group),
-    };
+    const values = { siteId, ...timesOf(group) };
 
     let visitId = [...counts].sort((a, b) => b[1] - a[1])[0]?.[0];
     if (visitId === undefined) visitId = tx.insert(visitTable).values(values).returning().get().id;
     else tx.update(visitTable).set(values).where(eq(visitTable.id, visitId)).run();
     kept.add(visitId);
+    // A favorite stays one when its visit changes shape.
+    for (const id of new Set(group.map(item => item.visitId)))
+      if (id !== null && id !== visitId) passFavorites(tx, favorites.get(id) ?? [], visitId);
 
     // Detections already in place are left alone: on a whole history, most are.
     const moved = group.filter(item => item.visitId !== visitId).map(item => item.id);

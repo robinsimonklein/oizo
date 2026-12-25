@@ -28,6 +28,11 @@ const emit = (event: AppEvent) => {
   for (const listener of listeners.keys()) listener(event);
 };
 
+/** To the tabs of one account alone. */
+const emitTo = (userId: string, event: AppEvent) => {
+  for (const [listener, listening] of listeners) if (listening === userId) listener(event);
+};
+
 const emitVisits = (siteId: number, visitIds: Changed) =>
   emit({ type: 'visits', siteId, visitIds: !visitIds || visitIds.size > MAX_EVENT_VISITS ? [] : [...visitIds] });
 
@@ -92,7 +97,17 @@ export const statusChanged = () => emit({ type: 'status' });
 
 /** Says to an account's own tabs that its rights changed. */
 export const accountChanged = (userId: string) => {
-  for (const [listener, listening] of listeners) if (listening === userId) listener({ type: 'account' });
+  emitTo(userId, { type: 'account' });
+};
+
+/** Says to an account's own tabs that a visit became its favorite, or no longer is. */
+export const favoriteChanged = (userId: string, visitId: number) => {
+  const visit = useDrizzle()
+    .select({ siteId: visitTable.siteId })
+    .from(visitTable)
+    .where(eq(visitTable.id, visitId))
+    .get();
+  if (visit) emitTo(userId, { type: 'visits', siteId: visit.siteId, visitIds: [visitId] });
 };
 
 /** Says that a model's download started, went on or ended. */

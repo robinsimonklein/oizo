@@ -141,6 +141,7 @@ describe('routes that write', () => {
     'onboarding.post.ts',
     'shares/[id].delete.ts',
     'shares/index.post.ts',
+    'visits/[id]/favorite.put.ts',
   ];
   /** Open without an account: the first launch, refused as soon as an account exists. */
   const PUBLIC = ['setup.post.ts'];

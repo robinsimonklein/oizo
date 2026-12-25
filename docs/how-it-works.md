@@ -17,11 +17,11 @@ password is never sent back to the browser.
 
 **Roles** (`shared/utils/account.ts`, stored in `user.role`): an administrator (`admin`) does everything; an
 ornithologist (`user`, the default) sees everything and corrects it (species, visits, portraits, "I refilled it"); an
-observer (`observer`) sees the same but only changes what is its own (notifications, password, passkeys, language, the
-links it shared). The server decides (`server/utils/session.ts`): `requireSession` refuses an observer on every route
-that writes, unless the route says it only touches the account's own data (`{ own: true }`), so that a new route is
-closed to observers until someone opens it; `test/unit/roles.test.ts` goes through all of them. The interface then leaves
-out what the account may not do, "To review" and its counter and reminder included. This has nothing to do with the
+observer (`observer`) sees the same but only changes what is its own (favorites, notifications, password, passkeys,
+language, the links it shared). The server decides (`server/utils/session.ts`): `requireSession` refuses an observer on
+every route that writes, unless the route says it only touches the account's own data (`{ own: true }`), so that a new
+route is closed to observers until someone opens it; `test/unit/roles.test.ts` goes through all of them. The interface
+then leaves out what the account may not do, "To review" and its counter and reminder included. This has nothing to do with the
 read-only Frigate below, which concerns the whole instance.
 
 Settings › Users changes the role of another account (`PUT /api/users/:id/role`), never that of the last
@@ -80,8 +80,8 @@ Past visits are only regrouped on request: under the settings, "Compare" replays
 whole history and lists what would change (each set of detections the two groupings disagree on: the visits it forms
 now, and how many it would form), without changing anything. "Regroup the history" then applies it in one
 transaction. As with a late detection, a visit keeps its identifier (the largest group of its detections keeps it) and
-its favorite. Visits merged or split by hand (`visit.locked_at`) are never regrouped, neither by the rules as
-detections arrive nor by the replay.
+the accounts it is a favorite of. Visits merged or split by hand (`visit.locked_at`) are never regrouped, neither by
+the rules as detections arrive nor by the replay.
 
 The species of a visit are computed from its
 detections (`visit_species`): for each, its headcount (the most birds of that species seen at the same time), its
@@ -136,9 +136,9 @@ events that name it.
 The server says so when a detection is saved or completed (a new bird, a bird that left) and when one is identified
 (`server/utils/events.ts`). A site speaks at once, then at most once every 2 seconds, since Frigate completes a
 detection with many messages; above 50 visits changed at once (a backfill), the event names none and means the whole
-site. So does a change made by hand (a species corrected, a visit merged, split, removed or made a favorite), since
-its birds may have moved to other visits: the account's other tabs and devices, and the other accounts, follow it.
-Events stay in memory: one process, no broker.
+site. So does a change made by hand (a species corrected, a visit merged, split or removed), since its birds
+may have moved to other visits: the account's other tabs and devices, and the other accounts, follow it. A favorite is
+the account's own: only its tabs are told. Events stay in memory: one process, no broker.
 
 The same stream says when the detection listener's state changes (`{ type: 'status' }`: connecting, connected,
 unreachable), which the Frigate settings show without asking every few seconds, and how far a model's download is
@@ -322,7 +322,8 @@ The "To review" queue (`/visits/review`) runs through the species to review, eac
 its first bird and the same question in one line under it, with the keyboard: Enter confirms, `1` to `3` pick another suggested
 species, `/` opens the palette, → skips, `x` removes ("Not a bird").
 
-From a visit's page: the star makes it a favorite (for the whole household); the "…" menu merges it with the previous or
+From a visit's page: the star makes it a favorite of the account, which no other account sees (`favorite`
+table; visits merged, split or regrouped keep the favorites of each account); the "…" menu merges it with the previous or
 next visit of the same site, or removes it; "Split the visit here" on a selected bird splits the visit right before it. A merged or split
 visit is no longer grouped automatically (`visit.locked_at`). Removed detections stay in the database
 (`detection.dismissed_at`) so that Frigate does not bring them back, and follow retention.
@@ -789,7 +790,8 @@ its figures come its latest visits (eight at most, `limit` on `/api/visits`), a 
 shows the species' own best image of that visit, not the visit's, which may be another species'.
 
 Folder: `media/` next to the database (so in `/data`), or `OIZO_MEDIA_DIR` for another volume (see "Data"). Settings >
-Retention and storage: video copying, retention (30 days by default, except favorites and confirmed visits), and size
+Retention and storage: video copying, retention (30 days by default, except confirmed visits and those that
+are a favorite of at least one account), and size
 used. Images follow the retention of visits. Order of magnitude: 100 detections a day, 10 to 20 MB of images; ~1 MB per
 10 s video visit, so ~30 GB for 30 days at 1,000 visits a day.
 
