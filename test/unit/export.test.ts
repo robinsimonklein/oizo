@@ -3,11 +3,14 @@ import { dirname } from 'node:path';
 import { eq } from 'drizzle-orm';
 import sharp from 'sharp';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { detectionTable, siteTable, speciesTable } from '../../server/database/schema';
+import { H3Event } from 'nitro/h3';
+import { detectionTable, inaturalistObservationTable, siteTable, speciesTable } from '../../server/database/schema';
 import { useDrizzle } from '../../server/utils/drizzle';
 import { translator } from '../../server/utils/i18n';
 import { ingestDetection } from '../../server/utils/ingest';
+import { inaturalistVisit, sendToInaturalist } from '../../server/utils/inaturalist-observation';
 import { saveInaturalistSettings } from '../../server/utils/integrations/inaturalist';
+import { writeIntegration } from '../../server/utils/integrations/store';
 import { detectionImagePath } from '../../server/utils/media-store';
 import {
   exportSummary,
@@ -230,6 +233,25 @@ describe('export of the database', () => {
       geoprivacy: 'obscured',
     });
     expect(exportSummary({ ...query, reliability: 'reviewed' }, 'en')).toMatchObject({ observations: 1, leftOut: 2 });
+  });
+
+  // A bird sent to iNaturalist from its visit, as `species` (its observation number: `id`).
+  const sendFromVisit = (detectionId: string, species: string, id = 1) =>
+    useDrizzle()
+      .insert(inaturalistObservationTable)
+      .values({ observationId: id, detectionId, speciesId: idOf(species), sentAt: new Date() })
+      .run();
+
+  it('counts a bird corrected after it was sent as sent, under its new species too', async () => {
+    // Sent as a robin, then corrected: from the visit, it cannot be sent again as a great tit.
+    sendFromVisit('robin', 'European robin');
+    identifyAs('robin', idOf('Great tit'), 0.5, { reviewedAt: new Date() });
+    writeIntegration('inaturalist', { config: { accessToken: 'token' }, connectedAt: new Date() });
+    const event = new H3Event(new Request('http://oizo.test/'));
+    const visitId = useDrizzle().select().from(detectionTable).where(eq(detectionTable.id, 'robin')).get()!.visitId!;
+    const window = await inaturalistVisit(event, visitId);
+    expect(window.species.find(item => item.id === idOf('Great tit'))?.sent).toMatchObject({ observationId: 1 });
+    await expect(sendToInaturalist(event, visitId, idOf('Great tit'), 'user')).rejects.toMatchObject({ status: 409 });
   });
 
   it('gives photos their time, place and species, then the CSV naming them', async () => {

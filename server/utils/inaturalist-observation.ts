@@ -10,6 +10,8 @@ import {
 } from '../../shared/utils/inaturalist';
 import { inaturalistObservationTable } from '../database/schema';
 import { cropToBox, fetchBirdImage } from './crop';
+import { useDrizzle } from './drizzle';
+import { httpError, requestLocale, TranslatedError } from './i18n';
 import {
   addInaturalistSound,
   createInaturalistObservation,
@@ -20,7 +22,7 @@ import {
 import { cutInaturalistSound, inaturalistSoundClip, removeInaturalistSounds } from './inaturalist-sound';
 import { detectionImagePath, fileExists } from './media-store';
 import { getSettings } from './settings';
-import { visitWith } from './visit';
+import { toVisit, visitWith } from './visit';
 
 // Sending a species of a visit to iNaturalist. Always asked by a person, one species at a time, and only once that
 // species is settled (sure, or set by hand): iNaturalist does not take what a machine posts by itself.
@@ -41,6 +43,22 @@ const sentOf = (detectionIds: string[]) => {
     .all();
 };
 
+/**
+ * The observation already sent for a species of a visit: one sent as that species, or of a bird that is that species
+ * now. A bird corrected after it was sent is still the same bird, so neither its old species nor its new one can be
+ * sent again (the observation is then corrected on iNaturalist, or removed from here first).
+ */
+const sentFor = (
+  sent: ReturnType<typeof sentOf>,
+  detections: { id: string; speciesId: number | null }[],
+  speciesId: number,
+) =>
+  sent.find(
+    row =>
+      row.speciesId === speciesId ||
+      detections.some(detection => detection.id === row.detectionId && detection.speciesId === speciesId),
+  );
+
 /** What the sending window of a visit shows: each species, whether it can be sent, and what was sent already. */
 export const inaturalistVisit = async (event: H3Event, id: number): Promise<InaturalistVisit> => {
   const visit = await loadVisit(event, id);
@@ -52,7 +70,7 @@ export const inaturalistVisit = async (event: H3Event, id: number): Promise<Inat
     placed: visit.site.latitude !== null && visit.site.longitude !== null,
     species: summary.species.flatMap(group => {
       if (group.id === null) return [];
-      const row = sent.find(item => item.speciesId === group.id);
+      const row = sentFor(sent, visit.detections, group.id);
       const blocker = inaturalistBlocker(summary, group);
       return {
         id: group.id,
@@ -121,7 +139,7 @@ export const sendToInaturalist = async (
   if (blocker) throw httpError(event, 409, `inaturalist.blocker.${blocker}`);
   const { latitude, longitude } = visit.site;
   if (latitude === null || longitude === null) throw httpError(event, 409, 'inaturalist.notPlaced');
-  if (sentOf(visit.detections.map(item => item.id)).some(item => item.speciesId === speciesId))
+  if (sentFor(sentOf(visit.detections.map(item => item.id)), visit.detections, speciesId))
     throw httpError(event, 409, 'errors.inaturalistAlreadySent');
 
   const key = `${visitId}:${speciesId}`;
@@ -173,7 +191,7 @@ export const sendToInaturalist = async (
 /** Takes an observation of a visit back from iNaturalist. */
 export const removeFromInaturalist = async (event: H3Event, visitId: number, speciesId: number) => {
   const visit = await loadVisit(event, visitId);
-  const row = sentOf(visit.detections.map(item => item.id)).find(item => item.speciesId === speciesId);
+  const row = sentFor(sentOf(visit.detections.map(item => item.id)), visit.detections, speciesId);
   if (!row) return;
   try {
     await deleteInaturalistObservation(row.observationId);
