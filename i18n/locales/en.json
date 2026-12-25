@@ -33,6 +33,9 @@
     "visitOrSpeciesNotFound": "Visit or species not found.",
     "signInRequired": "Sign-in required.",
     "adminOnly": "Reserved for administrators.",
+    "observerReadOnly": "Your account can look, but not change this.",
+    "accountNotFound": "Account not found.",
+    "lastAdmin": "The last administrator keeps this role: name another one first.",
     "fileMissing": "File missing.",
     "modelRejected": "Model rejected: {message}",
     "modelUnknown": "Unknown model",
@@ -753,7 +756,9 @@
       "resetFor": "Reset the password of {name}",
       "deleteAccount": "Delete {name}",
       "new": "New user",
-      "administrator": "Administrator",
+      "role": "Role",
+      "roleOf": "Role of {name}",
+      "roleChanged": "{name} now has the role {role}",
       "create": "Create",
       "newPasswordFor": "New password for {name}",
       "reset": "Reset",
@@ -1137,6 +1142,20 @@
     "lowHint": "At this pace, the reserve will be empty within a day.",
     "emptyTitle": "No seeds left: {site}",
     "emptyHint": "The reserve looks empty."
+  },
+  "roles": {
+    "admin": {
+      "label": "Administrator",
+      "description": "Everything, including the settings and the accounts"
+    },
+    "user": {
+      "label": "Ornithologist",
+      "description": "Corrects species and visits"
+    },
+    "observer": {
+      "label": "Observer",
+      "description": "Looks and shares, corrects nothing"
+    }
   },
   "account": {
     "changePassword": "Change my password",

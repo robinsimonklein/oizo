@@ -15,7 +15,7 @@
         class="absolute top-2 left-2"
       />
       <UBadge
-        v-else-if="visit.toReview"
+        v-else-if="visit.toReview && mayEdit"
         :label="t('visits.toReview')"
         color="warning"
         variant="solid"
@@ -48,6 +48,7 @@ const props = defineProps<{ visit: Visit; /** Names the site, when several are s
 
 const t = useTranslate();
 const { formatDuration } = useFormat();
+const { mayEdit } = useUserSession();
 // In the browser: the day depends on its clock and time zone.
 const today = computed(() => new Date(props.visit.startedAt).toDateString() === new Date().toDateString());
 </script>

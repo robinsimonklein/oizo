@@ -28,7 +28,15 @@
             :aria-label="t('visit.older')"
           />
           <USeparator orientation="vertical" class="mx-1 h-5" />
+          <!-- An observer sees a favorite, without choosing it. -->
+          <UIcon
+            v-if="!mayEdit && visit.favorite"
+            name="i-ph-star-fill"
+            class="text-warning mx-1.5 size-5 shrink-0"
+            :aria-label="t('visits.favorite')"
+          />
           <UButton
+            v-if="mayEdit"
             :icon="visit.favorite ? 'i-ph-star-fill' : 'i-ph-star'"
             :color="visit.favorite ? 'warning' : 'neutral'"
             :variant="visit.favorite ? 'soft' : 'ghost'"
@@ -104,7 +112,7 @@
           :visit="visit"
           :playback="playback"
           :asking="toReview && keyOf(toReview)"
-          editable
+          :editable="mayEdit"
           title
           @seek="seconds => player?.seek(seconds)"
           @scrub="seconds => player?.scrub(seconds)"
@@ -140,14 +148,14 @@
       <VideoExportModal v-model:open="videoOpen" :phase="videoPhase" @share="shareVideo" />
 
       <SpeciesPicker
-        v-if="visit"
+        v-if="visit && mayEdit"
         v-model:open="picking"
         :site-id="visit.siteId"
         :description="t('visit.correctBird')"
         @select="correct"
       />
       <SpeciesPicker
-        v-if="visit"
+        v-if="visit && mayEdit"
         v-model:open="changingOpen"
         :site-id="visit.siteId"
         :description="changing?.name ? t('review.whichHintSpecies', { species: changing.name }) : undefined"
@@ -203,12 +211,15 @@ const place = computed(() => {
     : null;
 });
 
+// Observers look at a visit as it is: nothing is asked, corrected or removed.
+const { isAdmin, mayEdit } = useUserSession();
+
 // The species asked about, in its row: the one chosen in the list, else the first one to review.
 const reviewing = ref<string>();
 const keyOf = (group: VisitSpecies) => String(group.id ?? 'unknown');
 const pending = computed(() => {
   const value = visit.value;
-  return !value || value.identifying ? [] : value.species.filter(group => group.toReview);
+  return !value || value.identifying || !mayEdit.value ? [] : value.species.filter(group => group.toReview);
 });
 const toReview = computed(() => pending.value.find(group => keyOf(group) === reviewing.value) ?? pending.value[0]);
 // One species settled, the next one to review takes its place.
@@ -298,7 +309,6 @@ const correct = async (speciesId: number) => {
 
 const shareOpen = ref(false);
 // Sending to iNaturalist is the administrator's: observations go out in the name of the account they connected.
-const { isAdmin } = useUserSession();
 const inaturalistOpen = ref(false);
 const {
   save: saveVideo,
@@ -394,30 +404,33 @@ const menu = computed<DropdownMenuItem[][]>(() => {
           ]
         : []),
     ],
-    [
-      {
-        label: t('visit.mergePrevious'),
-        icon: 'i-ph-arrow-line-up',
-        disabled: !previousId,
-        onSelect: () => void merge(previousId!, false),
-      },
-      {
-        label: t('visit.mergeNext'),
-        icon: 'i-ph-arrow-line-down',
-        disabled: !nextId,
-        onSelect: () => void merge(nextId!, true),
-      },
-    ],
-    [
-      {
-        label: t('visit.notABird'),
-        icon: 'i-ph-prohibit',
-        color: 'error' as const,
-        onSelect: () => (dismissOpen.value = true),
-      },
-    ],
+    ...(mayEdit.value ? editing(previousId, nextId) : []),
   ];
 });
+const editing = (previousId: number | null, nextId: number | null): DropdownMenuItem[][] => [
+  [
+    {
+      label: t('visit.mergePrevious'),
+      icon: 'i-ph-arrow-line-up',
+      disabled: !previousId,
+      onSelect: () => void merge(previousId!, false),
+    },
+    {
+      label: t('visit.mergeNext'),
+      icon: 'i-ph-arrow-line-down',
+      disabled: !nextId,
+      onSelect: () => void merge(nextId!, true),
+    },
+  ],
+  [
+    {
+      label: t('visit.notABird'),
+      icon: 'i-ph-prohibit',
+      color: 'error' as const,
+      onSelect: () => (dismissOpen.value = true),
+    },
+  ],
+];
 
 const player = useTemplateRef('player');
 

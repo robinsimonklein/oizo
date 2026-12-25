@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { canEdit, roleOf } from './account';
 
 /** What can trigger a notification. */
 export const NOTIFICATION_TYPES = [
@@ -18,6 +19,10 @@ export type NotificationType = (typeof NOTIFICATION_TYPES)[number];
 
 /** Types received as long as the account has chosen nothing: all but every single visit, for the curious only. */
 export const DEFAULT_TYPES: NotificationType[] = NOTIFICATION_TYPES.filter(type => type !== 'visit');
+/** Whether an account of this role can receive a type: only what it can act on, or see. */
+export const receivesType = (type: NotificationType, role: string | null | undefined) =>
+  type === 'health' ? roleOf(role) === 'admin' : type === 'to_review' ? canEdit(role) : true;
+
 /** Default quiet hours: 10 pm to 7 am. */
 export const DEFAULT_QUIET_START = 22 * 60;
 export const DEFAULT_QUIET_END = 7 * 60;

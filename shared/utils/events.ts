@@ -22,12 +22,16 @@ export const camerasEventSchema = z.object({ type: z.literal('cameras') });
 /** A job started or ended (`JobsState`). */
 export const jobsEventSchema = z.object({ type: z.literal('jobs') });
 
+/** The rights of the account that listens changed: only its own tabs are told. */
+export const accountEventSchema = z.object({ type: z.literal('account') });
+
 export const appEventSchema = z.discriminatedUnion('type', [
   visitsEventSchema,
   statusEventSchema,
   modelEventSchema,
   camerasEventSchema,
   jobsEventSchema,
+  accountEventSchema,
 ]);
 
 export type VisitsEvent = z.infer<typeof visitsEventSchema>;

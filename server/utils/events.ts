@@ -20,11 +20,12 @@ export const MAX_EVENT_VISITS = 50;
 /** What changed on a site: some visits, or `null` when any of them may have. */
 type Changed = Set<number> | null;
 
-const listeners = new Set<Listener>();
+/** Who listens, and with which account. */
+const listeners = new Map<Listener, string | undefined>();
 const windows = new Map<number, { visitIds: Changed; changed: boolean }>();
 
 const emit = (event: AppEvent) => {
-  for (const listener of listeners) listener(event);
+  for (const listener of listeners.keys()) listener(event);
 };
 
 const emitVisits = (siteId: number, visitIds: Changed) =>
@@ -42,9 +43,9 @@ const openWindow = (siteId: number) => {
   }, EVENT_WINDOW_MS).unref();
 };
 
-/** Listens to the events; the function returned stops listening. */
-export const onAppEvent = (listener: Listener) => {
-  listeners.add(listener);
+/** Listens to the events, those of the account `userId` included; the function returned stops listening. */
+export const onAppEvent = (listener: Listener, userId?: string) => {
+  listeners.set(listener, userId);
   return () => void listeners.delete(listener);
 };
 
@@ -88,6 +89,11 @@ export const allVisitsChanged = () => {
 
 /** Says that the detection listener's state changed. */
 export const statusChanged = () => emit({ type: 'status' });
+
+/** Says to an account's own tabs that its rights changed. */
+export const accountChanged = (userId: string) => {
+  for (const [listener, listening] of listeners) if (listening === userId) listener({ type: 'account' });
+};
 
 /** Says that a model's download started, went on or ended. */
 export const modelChanged = () => emit({ type: 'model' });

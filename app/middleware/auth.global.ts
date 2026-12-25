@@ -5,22 +5,23 @@ declare module '#app' {
      * - `'guest'`: sign-in, reserved for visitors.
      * - `'setup'`: first launch, as long as no account exists.
      * - `'admin'`: reserved for administrators.
+     * - `'editor'`: reserved for the accounts that may edit (not observers).
      * - `false`: public, open to anyone, signed in or not (shared links).
      */
-    auth?: boolean | 'guest' | 'setup' | 'admin';
+    auth?: boolean | 'guest' | 'setup' | 'admin' | 'editor';
   }
 }
 
 export default defineNuxtRouteMiddleware(async to => {
-  const { loggedIn, isAdmin, confirmed } = useUserSession();
+  const { loggedIn, mayOpen, confirmed } = useUserSession();
   const auth = to.meta.auth ?? true;
   if (auth === false) return;
-  // A session kept on the device opens the account's pages at once; to send it away from the sign-in, or to tell an
-  // administrator, the server's answer is awaited.
+  // A session kept on the device opens the account's pages at once; to send it away from the sign-in, or to tell a
+  // role, the server's answer is awaited.
   if (auth !== true) await confirmed();
 
   if (loggedIn.value) {
-    if (auth === 'guest' || auth === 'setup' || (auth === 'admin' && !isAdmin.value)) return navigateTo('/');
+    if (auth === 'guest' || auth === 'setup' || !mayOpen(auth)) return navigateTo('/');
     // The account's first screen, once. The wizard of a new instance comes first.
     if (auth === true && to.path !== '/onboarding' && (await useOnboarding().needed())) {
       return navigateTo('/onboarding', { replace: true });

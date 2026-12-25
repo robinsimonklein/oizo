@@ -7,7 +7,7 @@ export const authClient = createAuthClient({
   // `locale`, `onboardedAt`: the additional fields declared in `server/utils/auth.ts`.
   plugins: [
     usernameClient(),
-    adminClient(),
+    adminClient(roleAccess),
     passkeyClient(),
     inferAdditionalFields({
       user: {

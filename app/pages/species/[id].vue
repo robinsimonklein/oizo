@@ -156,8 +156,9 @@
                   }"
                 />
               </ULink>
-              <!-- Shown on hover, always on the pinned image and on touch screens. -->
+              <!-- Shown on hover, always on the pinned image and on touch screens; not for observers. -->
               <UButton
+                v-if="mayEdit"
                 :icon="species.pinnedId === image.detectionId ? 'i-ph-push-pin-slash' : 'i-ph-push-pin'"
                 :aria-label="t(species.pinnedId === image.detectionId ? 'species.unpin' : 'species.pin')"
                 :color="species.pinnedId === image.detectionId ? 'primary' : 'neutral'"
@@ -289,6 +290,7 @@ const habits = computed(() => {
   return lines;
 });
 
+const { mayEdit } = useUserSession();
 const toast = useToast();
 const pin = async (detectionId: string | null) => {
   try {

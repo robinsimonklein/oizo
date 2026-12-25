@@ -13,8 +13,18 @@
         <ul v-else class="divide-default border-default divide-y rounded-lg border">
           <li v-for="account in users" :key="account.id" class="flex items-center gap-3 px-4 py-3">
             <span class="text-highlighted grow">{{ account.name }}</span>
-            <UBadge v-if="account.role === 'admin'" label="Admin" variant="subtle" />
-            <template v-if="account.id !== user?.id">
+            <!-- Another administrator changes one's own role: there is always one left. -->
+            <UBadge v-if="account.id === user?.id" :label="t(`roles.${roleOf(account.role)}.label`)" variant="subtle" />
+            <template v-else>
+              <RoleSelect
+                :model-value="roleOf(account.role)"
+                :aria-label="t('settings.users.roleOf', { name: account.name })"
+                :disabled="changingRole !== undefined"
+                :loading="changingRole === account.id"
+                size="sm"
+                class="w-40 shrink-0"
+                @update:model-value="role => changeRole(account, role)"
+              />
               <UButton
                 icon="i-ph-key"
                 color="neutral"
@@ -53,7 +63,9 @@
             <UFormField :label="t('auth.confirmPassword')" name="passwordConfirm">
               <UInput v-model="created.passwordConfirm" type="password" autocomplete="new-password" class="w-full" />
             </UFormField>
-            <USwitch v-model="createdAsAdmin" :label="t('settings.users.administrator')" />
+            <UFormField :label="t('settings.users.role')" name="role">
+              <RoleSelect v-model="createdRole" class="w-full" />
+            </UFormField>
             <UButton type="submit" :label="t('settings.users.create')" block loading-auto />
           </UForm>
         </template>
@@ -119,11 +131,11 @@ const showError = (failure: { code?: string; status?: number }) =>
 
 const createOpen = ref(false);
 const created = reactive({ username: '', password: '', passwordConfirm: '' });
-const createdAsAdmin = ref(false);
+const createdRole = ref<Role>(DEFAULT_ROLE);
 
 const openCreate = () => {
   Object.assign(created, { username: '', password: '', passwordConfirm: '' });
-  createdAsAdmin.value = false;
+  createdRole.value = DEFAULT_ROLE;
   createOpen.value = true;
 };
 
@@ -132,12 +144,31 @@ const create = async () => {
     email: placeholderEmail(),
     name: created.username,
     password: created.password,
-    role: createdAsAdmin.value ? 'admin' : 'user',
+    role: createdRole.value,
     data: { username: created.username },
   });
   if (error) return showError(error);
   createOpen.value = false;
   await refresh();
+};
+
+const changingRole = ref<string>();
+const changeRole = async (account: Account, role: Role) => {
+  changingRole.value = account.id;
+  try {
+    await $fetch(`/api/users/${account.id}/role`, { method: 'PUT', body: { role } });
+    toast.add({
+      title: t('settings.users.roleChanged', { name: account.name, role: t(`roles.${role}.label`) }),
+      color: 'success',
+    });
+  } catch (failure) {
+    const data = (failure as { data?: { message?: string } }).data;
+    toast.add({ title: data?.message ?? t('common.error'), color: 'error' });
+  } finally {
+    // The list says what the server kept.
+    await refresh();
+    changingRole.value = undefined;
+  }
 };
 
 const resetting = ref<Account>();

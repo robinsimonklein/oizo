@@ -1,4 +1,5 @@
 import { parseJSON } from 'better-auth/client';
+import type { PageMeta } from '#app';
 
 // Session without its `token`: it is serialized in the HTML, and kept on the device, while its cookie is `httpOnly`.
 type UserSession = { user: AuthSession['user']; session: Omit<AuthSession['session'], 'token'> };
@@ -16,7 +17,12 @@ export const useUserSession = () => {
 
   const user = computed(() => session.value?.user ?? null);
   const loggedIn = computed(() => !!session.value);
-  const isAdmin = computed(() => user.value?.role === 'admin');
+  const isAdmin = computed(() => user.value?.role === ADMIN_ROLE);
+  /** May change what every account sees: everyone but observers. The server refuses them whatever is shown. */
+  const mayEdit = computed(() => !!user.value && canEdit(user.value.role));
+  /** Whether the role of the account opens a page (`definePageMeta({ auth })`). */
+  const mayOpen = (auth: PageMeta['auth']) =>
+    auth === 'admin' ? isAdmin.value : auth === 'editor' ? mayEdit.value : true;
 
   const fetchSession = async () => {
     const response = await $fetch.raw<AuthSession | null>('/api/auth/get-session', {
@@ -82,6 +88,8 @@ export const useUserSession = () => {
     user,
     loggedIn,
     isAdmin,
+    mayEdit,
+    mayOpen,
     fetchSession,
     patchUser,
     signOut,

@@ -15,6 +15,19 @@ not been saved, it takes the matching environment variable if there is one (`OIZ
 `OIZO_MQTT_USERNAME`, `OIZO_MQTT_PASSWORD`, `OIZO_MQTT_TOPIC_PREFIX`): these variables only prefill. The broker
 password is never sent back to the browser.
 
+**Roles** (`shared/utils/account.ts`, stored in `user.role`): an administrator (`admin`) does everything; an
+ornithologist (`user`, the default) sees everything and corrects it (species, visits, portraits, "I refilled it"); an
+observer (`observer`) sees the same but only changes what is its own (notifications, password, passkeys, language, the
+links it shared). The server decides (`server/utils/session.ts`): `requireSession` refuses an observer on every route
+that writes, unless the route says it only touches the account's own data (`{ own: true }`), so that a new route is
+closed to observers until someone opens it; `test/unit/roles.test.ts` goes through all of them. The interface then leaves
+out what the account may not do, "To review" and its counter and reminder included. This has nothing to do with the
+read-only Frigate below, which concerns the whole instance.
+
+Settings › Users changes the role of another account (`PUT /api/users/:id/role`), never that of the last
+administrator. The role is read again on each request, and the account's open tabs are told at once
+(`{ type: 'account' }` in the events stream, to that account alone).
+
 **Read-only Frigate** (Settings > Frigate and MQTT): nothing is written back to Frigate (species sub-labels) and no push
 notification is sent, while detections are still received, identified and shown. It lets a test or staging instance
 share the real Frigate and broker without polluting them. `OIZO_FRIGATE_READ_ONLY=true` forces it on whatever the saved
