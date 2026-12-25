@@ -1,14 +1,15 @@
 import { eq } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { settingTable, siteTable, speciesTable, visitTable } from '../../server/database/schema';
+import { favoriteTable, settingTable, siteTable, speciesTable } from '../../server/database/schema';
 import { useDrizzle } from '../../server/utils/drizzle';
 import { ingestDetection } from '../../server/utils/ingest';
 import { applyRegrouping, previewRegrouping } from '../../server/utils/regroup';
 import { resetSettingsCache, saveSettings } from '../../server/utils/settings';
 import { seedSpecies } from '../../server/utils/species';
-import { mergeVisits, setFavorite } from '../../server/utils/visit-actions';
+import { setFavorite } from '../../server/utils/favorites';
+import { mergeVisits } from '../../server/utils/visit-actions';
 import { updateVisitGaps, visitGapOf, visitGaps } from '../../server/utils/visit-gap';
-import { at, detection, emptyDatabase, identifyAs, visits } from '../helpers';
+import { addAccount, at, detection, emptyDatabase, identifyAs, visits } from '../helpers';
 
 const speciesId = (frenchName: string) =>
   useDrizzle().select().from(speciesTable).where(eq(speciesTable.frenchName, frenchName)).get()!.id;
@@ -128,7 +129,8 @@ describe('regrouping the history', () => {
 
   it('applies them, keeping the identifiers and the favorites', async () => {
     const [first] = await visits();
-    setFavorite(first!.id, true);
+    addAccount('robin');
+    setFavorite('robin', first!.id, true);
 
     saveSettings({ visitGapMode: 'manual', visitGapSeconds: 35 });
     applyRegrouping();
@@ -136,12 +138,9 @@ describe('regrouping the history', () => {
     const after = await visits();
     expect(after.map(visit => visit.detections.join(''))).toEqual(['ab', 'c', 'de']);
     expect(after[0]!.id).toBe(first!.id);
-    const favorites = useDrizzle()
-      .select()
-      .from(visitTable)
-      .all()
-      .filter(visit => visit.favoriteAt);
-    expect(favorites.map(visit => visit.id)).toContain(first!.id);
+    // Both halves of the favorite are.
+    const favorites = useDrizzle().select().from(favoriteTable).all();
+    expect(favorites.map(favorite => favorite.visitId).sort((a, b) => a - b)).toEqual([after[0]!.id, after[1]!.id]);
     expect(previewRegrouping()[0]!.changes).toEqual([]);
 
     // And back: the split visits join again.

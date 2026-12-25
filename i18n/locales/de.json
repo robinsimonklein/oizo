@@ -33,6 +33,9 @@
     "visitOrSpeciesNotFound": "Besuch oder Art nicht gefunden.",
     "signInRequired": "Anmeldung erforderlich.",
     "adminOnly": "Nur für Administratoren.",
+    "observerReadOnly": "Mit deinem Konto kannst du zusehen, aber hier nichts ändern.",
+    "accountNotFound": "Konto nicht gefunden.",
+    "lastAdmin": "Der letzte Administrator behält diese Rolle: Ernenne zuerst einen anderen.",
     "fileMissing": "Datei fehlt.",
     "modelRejected": "Modell abgelehnt: {message}",
     "modelUnknown": "Unbekanntes Modell",
@@ -753,7 +756,9 @@
       "resetFor": "Passwort von {name} zurücksetzen",
       "deleteAccount": "{name} löschen",
       "new": "Neuer Benutzer",
-      "administrator": "Administrator",
+      "role": "Rolle",
+      "roleOf": "Rolle von {name}",
+      "roleChanged": "{name} hat jetzt die Rolle {role}",
       "create": "Erstellen",
       "newPasswordFor": "Neues Passwort für {name}",
       "reset": "Zurücksetzen",
@@ -1137,6 +1142,20 @@
     "lowHint": "Bei diesem Tempo ist der Vorrat innerhalb eines Tages leer.",
     "emptyTitle": "Kein Futter mehr: {site}",
     "emptyHint": "Der Vorrat scheint leer zu sein."
+  },
+  "roles": {
+    "admin": {
+      "label": "Administrator",
+      "description": "Alles, auch Einstellungen und Konten"
+    },
+    "user": {
+      "label": "Ornithologe",
+      "description": "Korrigiert Arten und Besuche"
+    },
+    "observer": {
+      "label": "Beobachter",
+      "description": "Schaut zu und teilt, korrigiert nichts"
+    }
   },
   "account": {
     "changePassword": "Mein Passwort ändern",

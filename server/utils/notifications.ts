@@ -1,5 +1,4 @@
 import { and, eq, gt, gte, inArray, isNull, lt, ne } from 'drizzle-orm';
-import { ADMIN_ROLE } from '../../shared/utils/account';
 import { DEFAULT_LOCALE, isLocale } from '../../shared/utils/locale';
 import {
   DEFAULT_QUIET_END,
@@ -9,6 +8,7 @@ import {
   MAX_INDIVIDUAL,
   type NotificationPreference,
   type NotificationType,
+  receivesType,
   VISIT_GROUP_MINUTES,
 } from '../../shared/utils/notification';
 import { notificationPreferenceTable, notificationTable, pushSubscriptionTable, userTable } from '../database/schema';
@@ -83,7 +83,7 @@ export const enqueue = (
     const { types, timezone } = preference;
     for (const draft of [...drafts, ...personal(preference)]) {
       if (!types.includes(draft.type)) continue;
-      if (draft.type === 'health' && user.role !== ADMIN_ROLE) continue;
+      if (!receivesType(draft.type, user.role)) continue;
       // A visit already announced for what makes it special is not announced again as a mere visit.
       if (draft.type === 'visit' && isAnnounced(user.id, draft.url)) continue;
       // The unique key avoids sending again an event already announced to this account.

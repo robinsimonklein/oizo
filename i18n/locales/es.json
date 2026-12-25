@@ -33,6 +33,9 @@
     "visitOrSpeciesNotFound": "Visita o especie no encontrada.",
     "signInRequired": "Se requiere iniciar sesión.",
     "adminOnly": "Reservado a los administradores.",
+    "observerReadOnly": "Tu cuenta permite mirar, pero no modificar.",
+    "accountNotFound": "Cuenta no encontrada.",
+    "lastAdmin": "El último administrador conserva este rol: nombra antes a otro.",
     "fileMissing": "Falta el archivo.",
     "modelRejected": "Modelo rechazado: {message}",
     "modelUnknown": "Modelo desconocido",
@@ -753,7 +756,9 @@
       "resetFor": "Restablecer la contraseña de {name}",
       "deleteAccount": "Eliminar a {name}",
       "new": "Nuevo usuario",
-      "administrator": "Administrador",
+      "role": "Rol",
+      "roleOf": "Rol de {name}",
+      "roleChanged": "{name} tiene ahora el rol {role}",
       "create": "Crear",
       "newPasswordFor": "Nueva contraseña para {name}",
       "reset": "Restablecer",
@@ -1137,6 +1142,20 @@
     "lowHint": "A este ritmo, la reserva estará vacía en menos de un día.",
     "emptyTitle": "No quedan semillas: {site}",
     "emptyHint": "La reserva parece vacía."
+  },
+  "roles": {
+    "admin": {
+      "label": "Administrador",
+      "description": "Todo, incluidos los ajustes y las cuentas"
+    },
+    "user": {
+      "label": "Ornitólogo",
+      "description": "Corrige especies y visitas"
+    },
+    "observer": {
+      "label": "Observador",
+      "description": "Mira y comparte, no corrige nada"
+    }
   },
   "account": {
     "changePassword": "Cambiar mi contraseña",

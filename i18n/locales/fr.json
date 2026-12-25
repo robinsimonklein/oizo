@@ -33,6 +33,9 @@
     "visitOrSpeciesNotFound": "Visite ou espèce introuvable.",
     "signInRequired": "Connexion requise.",
     "adminOnly": "Réservé aux administrateurs.",
+    "observerReadOnly": "Votre compte permet de regarder, pas de modifier.",
+    "accountNotFound": "Compte introuvable.",
+    "lastAdmin": "Le dernier administrateur garde ce rôle : nommez-en un autre d’abord.",
     "fileMissing": "Fichier manquant.",
     "modelRejected": "Modèle refusé : {message}",
     "modelUnknown": "Modèle inconnu",
@@ -753,7 +756,9 @@
       "resetFor": "Réinitialiser le mot de passe de {name}",
       "deleteAccount": "Supprimer {name}",
       "new": "Nouvel utilisateur",
-      "administrator": "Administrateur",
+      "role": "Rôle",
+      "roleOf": "Rôle de {name}",
+      "roleChanged": "{name} a maintenant le rôle {role}",
       "create": "Créer",
       "newPasswordFor": "Nouveau mot de passe pour {name}",
       "reset": "Réinitialiser",
@@ -1137,6 +1142,20 @@
     "lowHint": "À ce rythme, la réserve sera vide d’ici un jour.",
     "emptyTitle": "Plus de graines : {site}",
     "emptyHint": "La réserve semble vide."
+  },
+  "roles": {
+    "admin": {
+      "label": "Administrateur",
+      "description": "Tout, y compris les réglages et les comptes"
+    },
+    "user": {
+      "label": "Ornithologue",
+      "description": "Corrige les espèces et les visites"
+    },
+    "observer": {
+      "label": "Observateur",
+      "description": "Regarde et partage, ne corrige rien"
+    }
   },
   "account": {
     "changePassword": "Changer mon mot de passe",

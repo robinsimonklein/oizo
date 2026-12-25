@@ -3,7 +3,7 @@ import { preferenceSchema } from '../../../shared/utils/notification';
 import { notificationPreferenceTable } from '../../database/schema';
 
 export default defineHandler(async event => {
-  const { user } = await requireSession(event);
+  const { user } = await requireSession(event, { own: true });
   const parsed = await readValidatedBody(event, preferenceSchema);
 
   const values = { ...parsed, userId: user.id };

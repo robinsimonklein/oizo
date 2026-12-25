@@ -55,6 +55,15 @@ export const closeEvents = () => {
 };
 
 /**
+ * Calls `refresh` when the rights of this account changed, or may have while the stream was down, whatever is
+ * displayed. For the whole application: it is never removed.
+ */
+export const onAccountEvent = (refresh: () => unknown) =>
+  listeners.add(event => {
+    if (!event || event.type === 'account') refresh();
+  });
+
+/**
  * Calls `refresh` when an event of one of `types` comes, while the component is displayed: with the event, or without
  * one when anything may have changed (stream back after a cut, page shown again, safety interval). A hidden page
  * waits to be shown.

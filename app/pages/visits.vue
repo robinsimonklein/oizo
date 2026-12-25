@@ -118,9 +118,16 @@ const { formatDate, formatGap } = useFormat();
 const route = useRoute();
 const inDetail = computed(() => route.path.replace(/\/$/, '') !== '/visits');
 
+const { mayEdit } = useUserSession();
 const filter = ref(
-  route.query.filter === 'to-review' ? 'review' : route.query.filter === 'favorites' ? 'starred' : 'all',
+  route.query.filter === 'to-review' && mayEdit.value
+    ? 'review'
+    : route.query.filter === 'favorites'
+      ? 'starred'
+      : 'all',
 );
+// Observers review nothing: the list goes back to all visits if the account becomes one.
+watch(mayEdit, value => !value && filter.value === 'review' && (filter.value = 'all'));
 // Loaded in the browser: hours follow its time zone, not the server's.
 const speciesId = computed(() => Number(route.query.species) || undefined);
 
@@ -233,7 +240,7 @@ const chosenSite = useSite();
 const manySites = computed(() => !chosenSite.value && sites.value.length > 1);
 const filters = computed(() => [
   { label: t('visits.filters.all'), value: 'all' },
-  { label: t('visits.filters.review'), value: 'review' },
+  ...(mayEdit.value ? [{ label: t('visits.filters.review'), value: 'review' }] : []),
   { label: t('visits.filters.starred'), value: 'starred' },
 ]);
 </script>

@@ -1,21 +1,8 @@
 import { and, eq, gte, inArray, isNull } from 'drizzle-orm';
 import { detectionTable, visitTable } from '../database/schema';
 import { useDrizzle } from './drizzle';
+import { favoritesOf, passFavorites } from './favorites';
 import { refreshVisit } from './visits';
-
-const latest = (...dates: (Date | null)[]) => {
-  const times = dates.flatMap(date => date?.getTime() ?? []);
-  return times.length ? new Date(Math.max(...times)) : null;
-};
-
-/** Marks a visit as favorite, or removes it. */
-export const setFavorite = (visitId: number, favorite: boolean) =>
-  useDrizzle()
-    .update(visitTable)
-    .set({ favoriteAt: favorite ? new Date() : null })
-    .where(eq(visitTable.id, visitId))
-    .returning()
-    .get() !== undefined;
 
 /**
  * "Not a bird": the visit disappears, or only its birds suggested as `from` (left unnamed for `null`). They stay in
@@ -52,14 +39,10 @@ export const mergeVisits = (visitId: number, otherId: number) =>
     if (!target || !other || visitId === otherId || target.siteId !== other.siteId) return false;
 
     tx.update(detectionTable).set({ visitId }).where(eq(detectionTable.visitId, otherId)).run();
+    // Before the other visit goes, and its favorites with it.
+    passFavorites(tx, favoritesOf(tx, [otherId]), visitId);
     tx.delete(visitTable).where(eq(visitTable.id, otherId)).run();
-    tx.update(visitTable)
-      .set({
-        lockedAt: new Date(),
-        favoriteAt: latest(target.favoriteAt, other.favoriteAt),
-      })
-      .where(eq(visitTable.id, visitId))
-      .run();
+    tx.update(visitTable).set({ lockedAt: new Date() }).where(eq(visitTable.id, visitId)).run();
     refreshVisit(tx, visitId);
     return true;
   });
@@ -87,9 +70,10 @@ export const splitVisit = (visitId: number, detectionId: string) =>
     const lockedAt = new Date();
     const created = tx
       .insert(visitTable)
-      .values({ siteId: visit.siteId, startedAt: detection.startedAt, lockedAt, favoriteAt: visit.favoriteAt })
+      .values({ siteId: visit.siteId, startedAt: detection.startedAt, lockedAt })
       .returning()
       .get();
+    passFavorites(tx, favoritesOf(tx, [visitId]), created.id);
     tx.update(detectionTable).set({ visitId: created.id }).where(after).run();
     tx.update(visitTable).set({ lockedAt }).where(eq(visitTable.id, visitId)).run();
 

@@ -49,7 +49,7 @@
         :aria-label="t('share.open')"
       />
     </UTooltip>
-    <UTooltip :text="t('share.revoke')">
+    <UTooltip v-if="mayRevoke" :text="t('share.revoke')">
       <UButton
         icon="i-ph-link-break"
         color="error"
@@ -74,6 +74,9 @@ const t = useTranslate();
 const toast = useToast();
 const { formatShortDay } = useFormat();
 const { shareUrl, copyShare } = useShareLink();
+
+const { user, mayEdit } = useUserSession();
+const mayRevoke = computed(() => mayEdit.value || props.share.createdBy === user.value?.id);
 
 const url = computed(() => shareUrl(props.share));
 // Known in the browser only: the button appears once the page is there.
