@@ -1269,13 +1269,16 @@
     "remove": "Retirer",
     "confirmRemove": "Retirer d’iNaturalist",
     "sentDone": "Observation envoyée à iNaturalist.",
+    "sentWithoutSound": "Observation envoyée, mais sans le son : il n’a pas pu être ajouté.",
     "removedDone": "Observation retirée d’iNaturalist.",
     "position": {
       "obscured": "La position est floutée sur iNaturalist.",
       "open": "La position exacte est visible sur iNaturalist.",
       "private": "La position est masquée sur iNaturalist."
     },
-    "note": "L’observation précise que la photo vient d’une caméra de mangeoire et que vous avez vérifié l’espèce."
+    "note": "L’observation précise que la photo vient d’une caméra de mangeoire et que vous avez vérifié l’espèce.",
+    "soundAttach": "Joindre le chant entendu",
+    "soundUnavailable": "Le son de cette visite n’est plus disponible."
   },
   "share": {
     "action": "Partager",

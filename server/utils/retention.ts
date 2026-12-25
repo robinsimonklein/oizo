@@ -2,6 +2,7 @@ import { and, eq, inArray, isNotNull, isNull, lt, notExists } from 'drizzle-orm'
 import { detectionTable, visitTable } from '../database/schema';
 import { MAX_MEDIA_ATTEMPTS } from './media-copy';
 import { clipPath, DETECTION_IMAGES, detectionImagePath, removeFile } from './media-store';
+import { removeInaturalistSounds } from './inaturalist-sound';
 import { removeSpectrograms } from './spectrogram';
 import { useDrizzle } from './drizzle';
 import { allVisitsChanged } from './events';
@@ -59,6 +60,7 @@ export const purgeOldVisits = (now = Date.now()) => {
   for (const id of removedVisits) {
     removeFile(clipPath(id));
     removeSpectrograms(id);
+    removeInaturalistSounds(id);
   }
   if (count) allVisitsChanged();
   return count;
@@ -100,6 +102,7 @@ export const purgeOldClips = (now = Date.now()) => {
   for (const id of old) {
     removeFile(clipPath(id));
     removeSpectrograms(id);
+    removeInaturalistSounds(id);
   }
   return old.length;
 };

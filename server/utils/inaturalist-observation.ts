@@ -3,6 +3,7 @@ import { eq, inArray } from 'drizzle-orm';
 import type { H3Event } from 'nitro/h3';
 import {
   inaturalistBlocker,
+  type InaturalistSoundResult,
   type InaturalistVisit,
   inaturalistUrl,
   observationBody,
@@ -10,11 +11,13 @@ import {
 import { inaturalistObservationTable } from '../database/schema';
 import { cropToBox, fetchBirdImage } from './crop';
 import {
+  addInaturalistSound,
   createInaturalistObservation,
   deleteInaturalistObservation,
   inaturalistAccount,
   inaturalistTaxon,
 } from './integrations/inaturalist';
+import { cutInaturalistSound, inaturalistSoundClip, removeInaturalistSounds } from './inaturalist-sound';
 import { detectionImagePath, fileExists } from './media-store';
 import { getSettings } from './settings';
 import { visitWith } from './visit';
@@ -50,13 +53,16 @@ export const inaturalistVisit = async (event: H3Event, id: number): Promise<Inat
     species: summary.species.flatMap(group => {
       if (group.id === null) return [];
       const row = sent.find(item => item.speciesId === group.id);
+      const blocker = inaturalistBlocker(summary, group);
       return {
         id: group.id,
         name: group.name ?? '',
         scientificName: group.scientificName ?? '',
         coverId: group.coverId,
         coverBox: group.coverBox,
-        blocker: inaturalistBlocker(summary, group),
+        blocker,
+        // Offered only for what can still be sent.
+        sound: row || blocker ? null : inaturalistSoundClip(id, group.id),
         sent: row
           ? {
               observationId: row.observationId,
@@ -92,7 +98,18 @@ const observationPhoto = async (detection: DetectionRow) => {
 const sending = new Set<string>();
 
 /** Sends one species of a visit to iNaturalist, as the connected account. */
-export const sendToInaturalist = async (event: H3Event, visitId: number, speciesId: number, userId: string) => {
+/**
+ * Sends a species of a visit, with the passage where the sound model heard it when `withSound` (and it did). The
+ * sound is added once the observation stands on its photo: when it cannot be cut or iNaturalist refuses it, the
+ * observation stays, and the answer says the sound is missing.
+ */
+export const sendToInaturalist = async (
+  event: H3Event,
+  visitId: number,
+  speciesId: number,
+  userId: string,
+  withSound = false,
+): Promise<InaturalistSoundResult> => {
   const account = inaturalistAccount();
   if (!account.connected) throw httpError(event, 409, 'errors.inaturalistNotConnected');
 
@@ -116,6 +133,8 @@ export const sendToInaturalist = async (event: H3Event, visitId: number, species
     if (!photo) throw httpError(event, 409, 'inaturalist.blocker.noImage');
     const taxonId = await inaturalistTaxon(group.scientificName);
     if (!taxonId) throw httpError(event, 409, 'errors.inaturalistTaxon', { species: group.scientificName });
+    const clip = withSound ? inaturalistSoundClip(visitId, speciesId) : null;
+    const soundPath = clip && (await cutInaturalistSound(visitId, clip));
 
     const observationId = await createInaturalistObservation(
       observationBody({
@@ -125,6 +144,7 @@ export const sendToInaturalist = async (event: H3Event, visitId: number, species
         latitude,
         longitude,
         geoprivacy: account.geoprivacy,
+        withSound: !!soundPath,
       }),
       photo,
     );
@@ -132,6 +152,16 @@ export const sendToInaturalist = async (event: H3Event, visitId: number, species
       .insert(inaturalistObservationTable)
       .values({ observationId, detectionId: detection.id, speciesId, userId, sentAt: new Date() })
       .run();
+
+    if (!clip) return null;
+    if (!soundPath) return 'failed';
+    try {
+      await addInaturalistSound(observationId, new Uint8Array(await readFile(soundPath)));
+      removeInaturalistSounds(visitId);
+      return 'sent';
+    } catch {
+      return 'failed';
+    }
   } catch (error) {
     if (error instanceof TranslatedError) throw httpError(event, 502, error.key, error.params);
     throw error;

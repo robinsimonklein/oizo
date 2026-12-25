@@ -1269,13 +1269,16 @@
     "remove": "Remove",
     "confirmRemove": "Remove from iNaturalist",
     "sentDone": "Observation sent to iNaturalist.",
+    "sentWithoutSound": "Observation sent, but without the sound: it could not be added.",
     "removedDone": "Observation removed from iNaturalist.",
     "position": {
       "obscured": "The position is blurred on iNaturalist.",
       "open": "The exact position is shown on iNaturalist.",
       "private": "The position is hidden on iNaturalist."
     },
-    "note": "The observation says the photo comes from a feeder camera and that you checked the species."
+    "note": "The observation says the photo comes from a feeder camera and that you checked the species.",
+    "soundAttach": "Add the song heard",
+    "soundUnavailable": "The sound of this visit is no longer available."
   },
   "share": {
     "action": "Share",

@@ -1269,13 +1269,16 @@
     "remove": "Entfernen",
     "confirmRemove": "Von iNaturalist entfernen",
     "sentDone": "Beobachtung an iNaturalist gesendet.",
+    "sentWithoutSound": "Beobachtung gesendet, aber ohne Ton: Er konnte nicht hinzugefügt werden.",
     "removedDone": "Beobachtung von iNaturalist entfernt.",
     "position": {
       "obscured": "Die Position ist auf iNaturalist verschleiert.",
       "open": "Die genaue Position ist auf iNaturalist sichtbar.",
       "private": "Die Position ist auf iNaturalist verborgen."
     },
-    "note": "Die Beobachtung gibt an, dass das Foto von einer Kamera an der Futterstelle stammt und dass Sie die Art geprüft haben."
+    "note": "Die Beobachtung gibt an, dass das Foto von einer Kamera an der Futterstelle stammt und dass Sie die Art geprüft haben.",
+    "soundAttach": "Gehörten Gesang anhängen",
+    "soundUnavailable": "Der Ton dieses Besuchs ist nicht mehr verfügbar."
   },
   "share": {
     "action": "Teilen",

@@ -589,6 +589,19 @@ photo: the bird cut from the best frame Frigate has, at full size, otherwise the
 An observation whose photo cannot be added is taken back at once. The position is blurred by default (iNaturalist's
 "obscured" geoprivacy, about 20 km): a feeder is at home. Settings › Integrations offers the exact position or none.
 
+A sound can go with the photo, only when the sound model heard the species the person confirmed in that visit (a
+window at `HEARD_SCORE` or more, see "Media"): a doubtful sound, another bird or a voice in the garden, is never
+offered. The window offers it checked, with a player to listen to it first, and it can be left out
+(`server/utils/inaturalist-sound.ts`). The passage is the stretch of overlapping windows around the best one, whenever
+it was in the visit (birds often sing as they arrive or leave), with 1.5 seconds on each side, at most 15 seconds
+centered on the best window. It is cut from the visit's video (its copy, otherwise Frigate's cut) with its AAC sound
+copied as is into an M4A file (`observation_sounds`, which takes WAV, MP3 and M4A), kept in the cache folder
+(`inaturalist-sounds/`) until sent and removed with the video. The sound is added once the observation stands on its
+photo: when the video is gone or iNaturalist refuses the sound, the observation stays and the window says the sound is
+missing. Its note then also says the sound comes from the feeder's microphone. A visit without sound, without the sound
+model, or whose video is gone is sent as before, with its photo only. The period export ("Export") stays photos only:
+iNaturalist's CSV import takes no sound.
+
 What was sent is kept in `inaturalist_observation`, tied to the detection whose image was sent, so it follows that
 bird through a merge or a split: the window then shows the link to the observation, and "Remove" deletes it on
 iNaturalist (asked twice). A species already sent cannot be sent again.
