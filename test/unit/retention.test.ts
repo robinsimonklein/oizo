@@ -1,10 +1,11 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { settingTable } from '../../server/database/schema';
 import { useDrizzle } from '../../server/utils/drizzle';
+import { setFavorite } from '../../server/utils/favorites';
 import { ingestDetection } from '../../server/utils/ingest';
 import { purgeOldVisits } from '../../server/utils/retention';
 import { resetSettingsCache, saveSettings } from '../../server/utils/settings';
-import { at, detection, emptyDatabase, visits } from '../helpers';
+import { addAccount, at, detection, emptyDatabase, visits } from '../helpers';
 
 const DAY = 24 * 3600;
 
@@ -27,5 +28,24 @@ describe('rétention', () => {
 
     expect(purgeOldVisits(at(10 * DAY).getTime())).toBe(1);
     expect((await visits()).flatMap(visit => visit.detections)).toEqual(['en-cours', 'recente']);
+  });
+
+  it('garde une visite tant qu’un compte l’a en favori', async () => {
+    saveSettings({ retentionDays: 7 });
+    const old = (await visits()).find(visit => visit.detections.includes('ancienne'))!;
+    for (const account of ['robin', 'camille']) {
+      addAccount(account);
+      setFavorite(account, old.id, true);
+    }
+
+    expect(purgeOldVisits(at(10 * DAY).getTime())).toBe(0);
+    setFavorite('robin', old.id, false);
+    expect(purgeOldVisits(at(1000 * DAY).getTime())).toBe(1);
+    expect((await visits()).flatMap(visit => visit.detections).sort()).toEqual(['ancienne', 'en-cours']);
+
+    // The last favorite removed, it follows retention again.
+    setFavorite('camille', old.id, false);
+    expect(purgeOldVisits(at(10 * DAY).getTime())).toBe(1);
+    expect((await visits()).flatMap(visit => visit.detections)).toEqual(['en-cours']);
   });
 });

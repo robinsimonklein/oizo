@@ -744,7 +744,7 @@
     "storage": {
       "title": "Retention and storage",
       "keepVisits": "Keep the visits",
-      "keepVisitsHint": "Older visits are deleted every night. 0: all are kept.",
+      "keepVisitsHint": "Older visits are deleted every night, except favorites. 0: all are kept.",
       "imagesNote": "The images of each detection are copied into the application and kept as long as the visit. They are small (about 100 KB per detection).",
       "saveClips": "Copy each visit’s video",
       "saveClipsHint": "Heavier: a few MB per visit, depending on its length.",

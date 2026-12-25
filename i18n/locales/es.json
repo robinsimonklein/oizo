@@ -744,7 +744,7 @@
     "storage": {
       "title": "Retención y almacenamiento",
       "keepVisits": "Conservar las visitas",
-      "keepVisitsHint": "Las visitas más antiguas se eliminan cada noche. 0: se conservan todas.",
+      "keepVisitsHint": "Las visitas más antiguas se eliminan cada noche, salvo las favoritas. 0: se conservan todas.",
       "imagesNote": "Las imágenes de cada detección se copian en la aplicación y se conservan mientras dure la visita. Son pequeñas (unos 100 KB por detección).",
       "saveClips": "Copiar el vídeo de cada visita",
       "saveClipsHint": "Pesa más: unos pocos MB por visita, según su duración.",

@@ -813,9 +813,11 @@ its figures come its latest visits (eight at most, `limit` on `/api/visits`), a 
 shows the species' own best image of that visit, not the visit's, which may be another species'.
 
 Folder: `media/` next to the database (so in `/data`), or `OIZO_MEDIA_DIR` for another volume (see "Data"). Settings >
-Retention and storage: video copying, retention (30 days by default, except confirmed visits and those that
-are a favorite of at least one account), and size
-used. Images follow the retention of visits. Order of magnitude: 100 detections a day, 10 to 20 MB of images; ~1 MB per
+Retention and storage: video copying, retention of the videos (30 days by default, except confirmed visits and
+favorites), retention of the visits (all kept by default), and size used. A visit that is a favorite of at least one
+account is never deleted by either, nor are its birds, images and copied video; without any favorite left, it follows
+retention again. A video that was not copied lasts as long as Frigate's recordings, favorite or not. Images follow the
+retention of visits. Order of magnitude: 100 detections a day, 10 to 20 MB of images; ~1 MB per
 10 s video visit, so ~30 GB for 30 days at 1,000 visits a day.
 
 **Keeping a video**: a finished visit's "…" menu saves its video (`app/composables/useVideoExport.ts`), named after

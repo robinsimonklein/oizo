@@ -264,6 +264,25 @@ describe('rétention des médias', () => {
     expect(existsSync(detectionImagePath('1796747146.080924-old', 'snapshot.jpg')!)).toBe(false);
   });
 
+  it('garde les images et la vidéo d’une visite en favori, puis les supprime avec elle', async () => {
+    const id = '1796747146.080924-old';
+    ingestDetection(detection(id, 0, 10));
+    await copyDetectionImages('http://frigate.test:5000');
+    await copyVisitClips('http://frigate.test:5000', at(DAY).getTime());
+    const [visit] = visits();
+    const files = [detectionImagePath(id, 'snapshot.jpg')!, clipPath(visit!.id)];
+    addAccount('robin');
+    setFavorite('robin', visit!.id, true);
+    saveSettings({ retentionDays: 7, clipRetentionDays: 7 });
+
+    expect(purgeOldVisits(at(10 * DAY).getTime()) + purgeOldClips(at(10 * DAY).getTime())).toBe(0);
+    expect(files.map(existsSync)).toEqual([true, true]);
+
+    setFavorite('robin', visit!.id, false);
+    expect(purgeOldVisits(at(10 * DAY).getTime())).toBe(1);
+    expect(files.map(existsSync)).toEqual([false, false]);
+  });
+
   it('supprime les vieilles vidéos sauf celles des favoris et des visites confirmées', async () => {
     ingestDetection(detection('a', 0, 10));
     ingestDetection(detection('b', 3600, 3610));
