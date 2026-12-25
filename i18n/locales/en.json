@@ -1361,6 +1361,7 @@
     "summary": "No observation | {count} observation | {count} observations",
     "species": "{count} species | {count} species",
     "leftOut": "{count} bird left out: its species is not sure enough. | {count} birds left out: their species is not sure enough.",
+    "alreadySent": "{count} observation already on iNaturalist, sent from its visit: left out. | {count} observations already on iNaturalist, sent from their visit: left out.",
     "withoutPhoto": "{count} observation has no photo left: it is only in the CSV file. | {count} observations have no photo left: they are only in the CSV file.",
     "unplaced": "No position for {sites}: their observations will have none. A site is placed in Sites.",
     "empty": "No bird sure enough on these days.",

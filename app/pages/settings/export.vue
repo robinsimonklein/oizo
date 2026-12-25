@@ -223,9 +223,10 @@ watchDebounced(
 /** What the summary leaves out, in one line: birds not sure enough, photos gone, sites without a position. */
 const notes = computed(() => {
   if (!summary.value) return '';
-  const { leftOut, withoutPhoto, unplacedSites } = summary.value;
+  const { leftOut, alreadySent, withoutPhoto, unplacedSites } = summary.value;
   return [
     leftOut && t('export.leftOut', { count: leftOut }),
+    alreadySent && t('export.alreadySent', { count: alreadySent }),
     withoutPhoto && t('export.withoutPhoto', { count: withoutPhoto }),
     unplacedSites.length && t('export.unplaced', { sites: unplacedSites.join(', ') }),
   ]

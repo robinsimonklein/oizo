@@ -569,7 +569,11 @@ An observation whose photo cannot be added is taken back at once. The position i
 
 What was sent is kept in `inaturalist_observation`, tied to the detection whose image was sent, so it follows that
 bird through a merge or a split: the window then shows the link to the observation, and "Remove" deletes it on
-iNaturalist (asked twice). A species already sent cannot be sent again.
+iNaturalist (asked twice). A species already sent cannot be sent again, and neither can a bird corrected after it was
+sent: a species counts as sent when an observation was sent as that species, or when the bird it was sent with is of
+that species now (it is the same bird; the observation is corrected on iNaturalist, or removed from here first). After
+a split, each part of the visit keeps the observations of its own birds, so the other part can send its own. Sending
+is for administrators only, and one iNaturalist account serves the whole installation.
 
 Connection (`server/utils/integrations/inaturalist.ts`): as for Netatmo, each installation uses its own application.
 Create one on [iNaturalist](https://www.inaturalist.org/oauth/applications/new) with the redirect URI shown in
@@ -636,6 +640,12 @@ and takes a whole period at once. It is a ZIP archive for iNaturalist's own tool
   position), the date as `YYYY-MM-DD HH:MM:SS` local time, the geoprivacy of the iNaturalist integration (Settings >
   Integrations, also offered in the export's options: one setting for sending and exporting, obscured by default), and the tags `Oizo` and the photo's file name, to match the two up. Photos cannot go through
   the CSV.
+
+What was already sent from a visit ("Sending to iNaturalist") is left out, and the summary says how much: the export
+makes one observation per species, day and site, so a single bird sent that day at that site leaves out the whole of
+it, under the species it was sent as and the one it has now. The other way round, nothing is marked as sent when the
+archive is downloaded, since the application cannot know whether it was imported: exporting a period again gives the
+same observations, and sending a bird of an exported day from its visit is not refused.
 
 The description of an observation says it comes from a fixed feeder camera, how many times the species was seen that
 day and how many birds at once, and whether the species was checked by hand or only suggested by the model (with its

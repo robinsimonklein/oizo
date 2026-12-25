@@ -1361,6 +1361,7 @@
     "summary": "Ninguna observación | {count} observación | {count} observaciones",
     "species": "{count} especie | {count} especies",
     "leftOut": "{count} ave omitida: su especie no es lo bastante segura. | {count} aves omitidas: su especie no es lo bastante segura.",
+    "alreadySent": "{count} observación ya está en iNaturalist, enviada desde su visita: omitida. | {count} observaciones ya están en iNaturalist, enviadas desde su visita: omitidas.",
     "withoutPhoto": "{count} observación ya no tiene foto: solo está en el archivo CSV. | {count} observaciones ya no tienen foto: solo están en el archivo CSV.",
     "unplaced": "Sin posición para {sites}: sus observaciones no tendrán. Un sitio se sitúa en Sitios.",
     "empty": "Ningún ave lo bastante segura esos días.",

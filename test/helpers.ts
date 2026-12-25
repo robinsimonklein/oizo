@@ -3,6 +3,7 @@ import {
   cameraTable,
   cameraViewTable,
   deviceTable,
+  inaturalistObservationTable,
   detectionTable,
   siteSpeciesTable,
   speciesInfoTable,
@@ -61,6 +62,7 @@ export const englishOf = (frenchName: string) => {
 export const emptyDatabase = () => {
   const db = useDrizzle();
   for (const table of [
+    inaturalistObservationTable,
     deviceTable,
     shareTable,
     notificationTable,
