@@ -548,13 +548,50 @@
     "pageTitle": "Notifications",
     "title": "News from the birds?",
     "description": "Oizo can let you know what happens in the garden, even when it is closed.",
-    "installTitle": "Add Oizo to the home screen",
-    "installHint": "On iPhone and iPad, notifications only work in the installed application: tap Share, then Add to Home Screen, and open Oizo from its icon. This screen will be waiting for you there.",
     "insecureHint": "Browsers only allow them over https. Open Oizo at its https address to enable them.",
     "unsupportedHint": "This browser does not support them. You can enable them from another device.",
     "deniedHint": "Allow them for Oizo in the device or browser settings, then enable them in Settings, Notifications.",
     "later": "Not now",
     "settingsHint": "You will also hear about new species and rare visitors. Everything can be changed in Settings, Notifications."
+  },
+  "install": {
+    "title": "Install Oizo",
+    "description": "Full screen, one tap from your home screen, with notifications.",
+    "action": "Install",
+    "how": "How to install",
+    "stay": "Continue in the browser",
+    "done": "Oizo is installed",
+    "doneHint": "Open it from its icon to go on.",
+    "help": "Add Oizo to the home screen",
+    "gotIt": "Got it",
+    "ios": {
+      "share": "Tap Share, in the browser’s bar or in the menu next to the address.",
+      "add": "Tap “View More” if you see it, then “Add to Home Screen”.",
+      "confirm": "Tap Add, then open Oizo from its icon."
+    },
+    "android": {
+      "menu": "Open the browser’s menu.",
+      "add": "Choose “Install app” or “Add to Home screen”.",
+      "confirm": "Confirm, then open Oizo from its icon."
+    },
+    "inApp": {
+      "title": "Open Oizo in your browser first",
+      "menu": "Open the menu of this page.",
+      "open": "Choose to open it in {browser}, then install Oizo from there."
+    }
+  },
+  "permission": {
+    "later": "Not now",
+    "notifications": {
+      "title": "Know who visits the garden",
+      "description": "A summary in the evening, new species, rare visitors. You choose what you receive."
+    },
+    "position": {
+      "title": "Place the site where you are",
+      "description": "For its weather, its sun times and the species around it. Your position is read once, only to fill in these fields.",
+      "denied": "Position not allowed",
+      "deniedHint": "Allow it for Oizo in the device or browser settings, or search for the town."
+    }
   },
   "sites": {
     "all": "All sites",
@@ -758,7 +795,7 @@
       "title": "Notifications",
       "thisDevice": "This device",
       "unavailable": "Notifications unavailable here",
-      "unavailableHint": "On iPhone, first add Oizo to the home screen (Share, Add to Home Screen), then open it from the icon.",
+      "unavailableHint": "On iPhone and iPad, they only work in the installed application.",
       "denied": "Notifications denied",
       "deniedHint": "Allow them for Oizo in the device or browser settings, then come back here.",
       "enable": "Enable notifications",

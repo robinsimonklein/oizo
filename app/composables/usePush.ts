@@ -38,16 +38,13 @@ export const syncPushSubscription = async () => {
   }
 };
 
-// An iPad presents itself as a Mac, which has no touch screen.
-const isIos = () =>
-  /iPhone|iPad|iPod/.test(navigator.userAgent) ||
-  (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
-const isStandalone = () =>
-  window.matchMedia('(display-mode: standalone)').matches ||
-  (navigator as { standalone?: boolean }).standalone === true;
+/** Where this browser remembers that the offer to enable them was put off. */
+const LATER_KEY = 'oizo:push-later';
 
 /** This device's Web Push subscription. On iPhone, the application must be installed on the home screen. */
 export const usePush = () => {
+  const t = useTranslate();
+  const toast = useToast();
   /** True once the browser has been looked at: what follows means nothing before. */
   const ready = ref(false);
   const supported = ref(false);
@@ -58,6 +55,9 @@ export const usePush = () => {
   const permission = ref<NotificationPermission>('default');
   const subscribed = ref(false);
   const busy = ref(false);
+  const postponed = ref(true);
+  /** The installed application on a device never asked: the moment to offer them, once (`PhoneSetupBanner`). */
+  const due = computed(() => supported.value && permission.value === 'default' && !postponed.value);
 
   // The worker is registered by the PWA module (`pwa` in `nuxt.config.ts`); without one after a while, we give up.
   const registration = () =>
@@ -69,10 +69,17 @@ export const usePush = () => {
   onMounted(async () => {
     supported.value = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
     insecure.value = !window.isSecureContext;
-    needsInstall.value = !supported.value && !insecure.value && isIos() && !isStandalone();
+    needsInstall.value =
+      !supported.value &&
+      !insecure.value &&
+      isIosDevice(navigator.userAgent, navigator.maxTouchPoints) &&
+      !isStandalone();
+    postponed.value = !isStandalone() || !!localStorage.getItem(LATER_KEY);
     ready.value = true;
     if (!supported.value) return;
     permission.value = Notification.permission;
+    // No subscription without the permission: the browser is only asked for it then.
+    if (permission.value !== 'granted') return;
     subscribed.value = await registration()
       .then(async worker => !!(await worker.pushManager.getSubscription()))
       .catch(() => false);
@@ -103,6 +110,24 @@ export const usePush = () => {
     }
   };
 
+  /** Subscribes this device and says how it went. To call right on a tap: iOS refuses the question otherwise. */
+  const enable = async () => {
+    try {
+      if (!(await subscribe())) return false;
+      toast.add({ title: t('settings.notifications.activated'), color: 'success' });
+      return true;
+    } catch {
+      toast.add({ title: t('settings.notifications.activationFailed'), color: 'error' });
+      return false;
+    }
+  };
+
+  /** Not now: this browser does not offer them again. The settings still do. */
+  const later = () => {
+    localStorage.setItem(LATER_KEY, '1');
+    postponed.value = true;
+  };
+
   const unsubscribe = async () => {
     busy.value = true;
     try {
@@ -120,5 +145,17 @@ export const usePush = () => {
     }
   };
 
-  return { ready, supported, needsInstall, insecure, permission, subscribed, busy, subscribe, unsubscribe };
+  return {
+    ready,
+    supported,
+    needsInstall,
+    insecure,
+    permission,
+    subscribed,
+    busy,
+    due,
+    enable,
+    later,
+    unsubscribe,
+  };
 };

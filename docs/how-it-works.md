@@ -683,12 +683,27 @@ Anti-spam: a unique key per account and per event (`notification.key`), quiet ho
 default, only outages get through), and beyond 3 pending notifications a single grouped message goes out ("4
 updates": the first three titles, then how many more).
 
-**First screen of an account** (`/onboarding`): after signing in for the first time (and after the wizard, `/welcome`,
-for the administrator of a new instance), each account is shown one screen, once (`user.onboarded_at`): the switches of
-the two types above, and the button that asks for the permission, right on the tap as iOS requires. On an iPhone
-outside the installed application, where Web Push does not exist, it explains how to install Oizo instead; it is then
-only put off for that browser, and shows up again in the installed application. The same choices stay in Settings ›
-Notifications.
+**First screens of an account** (`/onboarding`): after signing in for the first time (and after the wizard, `/welcome`,
+for the administrator of a new instance), each account goes once (`user.onboarded_at`) through what this browser can do,
+one thing per screen: install Oizo (see below), enable the notifications (the switches of the two types above, and the
+button that asks for the permission, right on the tap as iOS requires), create a passkey. On an iPhone outside the
+installed application, where Web Push does not exist, the notifications are left out; the screens are then only put
+off for that browser, and show up again in the installed application. The same choices stay in Settings.
+
+**Installing on a phone** (`useInstall`): on a phone or a tablet, in a browser over https, Oizo offers to be installed:
+on the first screens, then on Today (`PhoneSetupBanner`) until it is answered, once per browser; Settings keeps the
+way to do it. Chrome and Samsung Internet hand their own prompt to the page (`beforeinstallprompt`), which the button
+opens. Elsewhere (every browser of an iPhone, Firefox) no page can start it: the button opens a short help
+(`InstallHelpModal`), which depends on the platform (`shared/utils/install.ts`). The browser other applications open
+their links in cannot install anything: the help says to open the page in the real one first. Its words are those of
+the system's menus in each language (Safari on iOS 27: the menu next to the address, Share, View More, Add to Home
+Screen). In the installed application, the same place on Today then offers the notifications, once, to an account that
+went through its first screens on another device.
+
+**Before a permission**: the system asks only once, and a refusal can only be undone in its settings. What it is for is
+therefore said first, in a sentence, with a button that brings the system's question (`PermissionModal`, or the screen
+itself on `/onboarding` and the banner on Today). There are two: the notifications, and the position of the device, to
+place a site. Already allowed, nothing is explained again; already refused, the page says where to allow it.
 
 **What a notification shows.** iOS keeps only the title and the body of a Web Push notification, under the
 application's icon and name: no picture, no icon of our own, no buttons (`image`, `icon`, `badge`, `actions` and `tag`

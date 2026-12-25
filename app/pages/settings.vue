@@ -64,6 +64,7 @@ const route = useRoute();
 const { user, isAdmin, signOut } = useUserSession();
 const passwordOpen = usePasswordModal();
 const passkeys = usePasskeys();
+const install = useInstall();
 
 const inSection = computed(() => route.path.replace(/\/$/, '') !== '/settings');
 
@@ -99,6 +100,10 @@ const groups = computed<{ key: string; label: string; items: SettingsRow[] }[]>(
 ]);
 
 const account = computed<SettingsRow[]>(() => [
+  // Only on a phone, outside the installed application.
+  ...(install.available.value
+    ? [{ label: t('install.title'), icon: 'i-ph-device-mobile', onSelect: install.install }]
+    : []),
   { label: t('settings.notifications.title'), icon: 'i-ph-bell', to: '/settings/notifications' },
   { label: t('account.changePassword'), icon: 'i-ph-key', onSelect: () => (passwordOpen.value = true) },
   // Only where this browser can use them.
