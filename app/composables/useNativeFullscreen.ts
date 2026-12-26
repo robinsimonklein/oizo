@@ -25,6 +25,12 @@ export const useNativeFullscreen = (video: Ref<HTMLVideoElement | null | undefin
     return true;
   };
 
+  /** Closes the native player, when it shows the video. */
+  const exit = () => {
+    const element = video.value as IosVideo | null | undefined;
+    if (element?.webkitDisplayingFullscreen) element.webkitExitFullscreen?.();
+  };
+
   const wake = () => {
     (document.activeElement as HTMLElement | null)?.blur?.();
     const root = document.scrollingElement;
@@ -55,10 +61,7 @@ export const useNativeFullscreen = (video: Ref<HTMLVideoElement | null | undefin
     window.addEventListener('pageshow', restored);
   });
   // Removing a video from the page while the native player shows it can leave the app unable to take any tap.
-  onBeforeUnmount(() => {
-    const element = video.value as IosVideo | null | undefined;
-    if (element?.webkitDisplayingFullscreen) element.webkitExitFullscreen?.();
-  });
+  onBeforeUnmount(exit);
   onUnmounted(() => {
     video.value?.removeEventListener('webkitbeginfullscreen', began);
     video.value?.removeEventListener('webkitendfullscreen', ended);
@@ -66,5 +69,5 @@ export const useNativeFullscreen = (video: Ref<HTMLVideoElement | null | undefin
     window.removeEventListener('pageshow', restored);
   });
 
-  return { active, enter };
+  return { active, enter, exit };
 };

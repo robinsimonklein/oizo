@@ -148,6 +148,11 @@ stays in the page between two live views, and the tap that starts one plays it r
 its sound for good. If the browser refuses the sound all the same, the live view starts muted rather than black, with
 a "Tap for sound" label: a tap on the image turns the sound on.
 
+The last still image stays until the live view shows its first one. A stream that fails, shows nothing within 10 seconds
+or freezes for 6 is asked for once more, then the page says that the live view is unavailable. After its 5 minutes, it
+says so over the image, with a button to resume. On an iPhone, both close the system's player first: it would hide what
+the page says.
+
 ### Live updates
 
 The home page, the visits list, a visit's page, the species and the statistics follow the visits as they happen. Each
