@@ -998,6 +998,8 @@
     "affluenceHours": "{hours} h",
     "affluenceTitle": "{label} : {perHour} visites par heure, sur {hours} h",
     "visitsPerHour": "Visites par heure",
+    "speciesHours": "Heures de chaque espèce",
+    "speciesHoursCaption": "Visites par espèce et par heure",
     "new": "Nouvelle",
     "periods": {
       "week": "7 jours",

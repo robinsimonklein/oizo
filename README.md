@@ -37,7 +37,7 @@ actually enjoy. Self-hosted, private, one Docker container.
   species, or answer for one bird alone. A "To review" queue clears them with the keyboard, and a visit can be merged
   or split.
 - 📊 **Stats worth looking at.** The season at a glance, or the last 7 days or 12 months: what stands out, visits over
-  time and arrival times by species, newcomers, peak headcount, what changed since the previous week or the same season
+  time and arrival times by species, the hours of each, newcomers, peak headcount, what changed since the previous week or the same season
   last year, and how rain and temperature change things. Keep a life list of every species in the order it first came.
 - 📍 **Several sites.** A feeder, a nest box… each Frigate camera belongs to a site.
 - 🔴 **Live view and notifications.** Watch the camera live, and get push notifications (PWA) for a new species, a
@@ -59,7 +59,7 @@ actually enjoy. Self-hosted, private, one Docker container.
 <table>
   <tr>
     <td width="50%"><img src="docs/screenshots/visit.webp" alt="A visit beside the journal of the day: the video with the species on screen, and under it each species with its birds, the one to review asking its question" /></td>
-    <td width="50%"><img src="docs/screenshots/stats.webp" alt="Stats over a week: what stands out, visits per day by species, the effect of the weather, and the species seen as portraits" /></td>
+    <td width="50%"><img src="docs/screenshots/stats.webp" alt="Stats of the season: what stands out, visits per day and arrival times by species, and the species seen as portraits" /></td>
   </tr>
   <tr>
     <td><img src="docs/screenshots/species.webp" alt="The species seen at the feeder as portraits, beside the page of one of them" /></td>

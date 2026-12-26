@@ -36,7 +36,7 @@
           <LoadingSkeleton v-else-if="!data" kind="charts" :count="2" />
 
           <template v-else-if="visits.length">
-            <!-- On a wide screen, both charts side by side, then the species. No legend: the dot of a species below is its
+            <!-- On a wide screen, both charts side by side, then the species, their hours and the weather. No legend: the dot of a species below is its
                  color in the charts. -->
             <div class="detail:grid-cols-2 grid items-start gap-x-10 gap-y-8 sm:gap-y-10">
               <section class="space-y-3">
@@ -86,34 +86,45 @@
                   <p v-if="firstBird">{{ firstBird }}</p>
                 </div>
               </section>
-            </div>
 
-            <UCollapsible v-if="weather" v-model:open="weatherOpen">
-              <UButton
-                :label="t('stats.byWeather')"
-                :trailing-icon="weatherOpen ? 'i-ph-caret-up' : 'i-ph-caret-down'"
-                color="neutral"
-                variant="link"
-                class="text-highlighted px-0"
-              />
-              <template #content>
-                <div class="max-w-3xl space-y-3 pt-2">
-                  <p class="text-muted text-sm">{{ t('stats.byWeatherHint', { hours: FEW_HOURS }) }}</p>
-                  <div class="grid gap-6 sm:grid-cols-[2fr_3fr]">
-                    <div
-                      v-for="chart in weather"
-                      :key="chart.title"
-                      class="space-y-2"
-                      :class="{ 'sm:col-span-2': chart.wide }"
-                    >
-                      <h4 class="text-muted text-xs">{{ chart.title }}</h4>
-                      <StackedBars :bars="chart.bars" :caption="chart.caption" centered height="h-20" />
-                      <p v-if="chart.note" class="text-muted text-sm">{{ chart.note }}</p>
+              <section v-if="speciesHours.length" class="detail:order-last space-y-3">
+                <h3 class="text-highlighted text-sm font-medium">{{ t('stats.speciesHours') }}</h3>
+                <HourGrid
+                  :rows="speciesHours"
+                  :caption="t('stats.speciesHoursCaption')"
+                  :from="range.from"
+                  :to="range.to"
+                  label-width="7.5rem"
+                />
+              </section>
+
+              <UCollapsible v-if="weather" v-model:open="weatherOpen" class="detail:order-last">
+                <UButton
+                  :label="t('stats.byWeather')"
+                  :trailing-icon="weatherOpen ? 'i-ph-caret-up' : 'i-ph-caret-down'"
+                  color="neutral"
+                  variant="link"
+                  class="text-highlighted px-0"
+                />
+                <template #content>
+                  <div class="space-y-3 pt-2">
+                    <p class="text-muted text-sm">{{ t('stats.byWeatherHint', { hours: FEW_HOURS }) }}</p>
+                    <div class="grid gap-6 sm:grid-cols-[2fr_3fr]">
+                      <div
+                        v-for="chart in weather"
+                        :key="chart.title"
+                        class="space-y-2"
+                        :class="{ 'sm:col-span-2': chart.wide }"
+                      >
+                        <h4 class="text-muted text-xs">{{ chart.title }}</h4>
+                        <StackedBars :bars="chart.bars" :caption="chart.caption" centered height="h-20" />
+                        <p v-if="chart.note" class="text-muted text-sm">{{ chart.note }}</p>
+                      </div>
                     </div>
                   </div>
-                </div>
-              </template>
-            </UCollapsible>
+                </template>
+              </UCollapsible>
+            </div>
           </template>
         </div>
       </div>
@@ -336,6 +347,15 @@ const peak = computed(() => {
 const firstBird = computed(() => {
   const gap = data.value ? firstBirdAfterSunrise(data.value) : null;
   return gap === null ? null : t('stats.firstBird', { when: lowercase(sunriseGapLabel(gap)) });
+});
+
+// The 8 most present species, hour by hour.
+const speciesHours = computed(() => {
+  const top = ranking.value.slice(0, 8);
+  return speciesPerHour(
+    visits.value,
+    top.map(item => item.id),
+  ).map((values, index) => ({ label: top[index]!.name, values }));
 });
 
 // The species as portraits, in the order of the ranking: new ones, those rare around the sites and those that come

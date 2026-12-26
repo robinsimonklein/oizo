@@ -18,8 +18,10 @@ import {
   speciesColors,
   SPECIES_COLORS,
   assignColorSlots,
+  speciesPerHour,
   topSpecies,
   visitsPerDay,
+  visitsPerHour,
   monthHourGrid,
 } from '../../shared/utils/stats';
 import { plain } from '../helpers';
@@ -163,6 +165,14 @@ describe('comptes', () => {
     expect(days.map(day => day.value)).toEqual([2, 0, 2]);
   });
 
+  it('range par heure locale', () => {
+    const hours = visitsPerHour(visits);
+
+    expect(hours[8]).toBe(2);
+    expect(hours[14]).toBe(1);
+    expect(hours[23]).toBe(1);
+  });
+
   it('range par mois et par heure, janvier d’abord, seulement les mois avec des visites', () => {
     const grid = monthHourGrid([...visits, visit('2027-01-05T09:30:00'), visit('2025-12-20T08:05:00')]);
 
@@ -204,6 +214,13 @@ describe('espèces', () => {
     visit('2026-12-08T15:00:00', 60, null, 7),
     visit('2026-12-09T09:00:00', 60, 3),
   ];
+
+  it('répartit chaque espèce par heure', () => {
+    const [pie, geai] = speciesPerHour(visits, [1, 2]);
+    expect(pie![8]).toBe(1);
+    expect(pie![14]).toBe(1);
+    expect(geai![8]).toBe(1);
+  });
 
   it('passe des jours aux semaines puis aux mois quand la période s’allonge', () => {
     const bars = (from: string, to: string) =>

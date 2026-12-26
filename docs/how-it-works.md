@@ -384,8 +384,8 @@ sector). A phone shows the first six and the colored ones until asked for all.
 
 "By weather", closed at first, holds the visits per daylight hour depending on rain or snow, on temperature, and on how
 far the day was from the seasonal normal (much colder, colder, normal within 1 °C, milder, much milder beyond 5 °C),
-with the period's mean gap under it; a kind of weather with fewer than 5 hours behind it is in gray. The hours of one
-species are on its own page.
+with the period's mean gap under it; a kind of weather with fewer than 5 hours behind it is in gray. Above it, a grid
+gives the hours of the eight most present species.
 
 **Colors of the species** (`speciesColors`, `assignColorSlots` in `shared/utils/stats.ts`). A usual species holds one
 of the six colors for good (`species.color`), so that it is the same in the day's chart, in the statistics and along a

@@ -355,6 +355,13 @@ export const visitsPerDay = (visits: StatsVisit[], from: Date, now = new Date())
   return days;
 };
 
+/** 24 counts, one per arrival hour. */
+export const visitsPerHour = (visits: StatsVisit[]) => {
+  const hours = Array.from({ length: 24 }, () => 0);
+  for (const { startedAt } of visits) hours[new Date(startedAt).getHours()]!++;
+  return hours;
+};
+
 /**
  * Visits by month and clock hour, January first, only the months with some: birds keep no week, but their day follows
  * the light, later in winter, earlier in spring. The years add up.
@@ -386,6 +393,10 @@ export const topSpecies = ({ species, visits }: StatsData) =>
     })
     .filter(item => item.visits)
     .sort((a, b) => b.visits - a.visits || b.presence - a.presence);
+
+/** For each species, its visits hour by hour (24 counts), in the given order. */
+export const speciesPerHour = (visits: StatsVisit[], speciesIds: number[]) =>
+  speciesIds.map(id => visitsPerHour(visits.filter(visit => has(visit, id))));
 
 /**
  * The most birds present at once on a site: each visit's headcount, all species together. Visits of a site only
