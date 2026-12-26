@@ -978,6 +978,12 @@ The version is in `package.json`, shown in Settings > About (`runtimeConfig.publ
 `npm version <patch|minor|major> --no-git-tag-version`, commit, then tag `vX.Y.Z`; the tag triggers the Docker image
 build on GHCR.
 
+**New version available** (`server/utils/release.ts`, `GET /api/release`, administrators only): Settings puts an "Update"
+badge on About, which names the version and links to its release notes. When an administrator opens the settings, the
+server asks GitHub for the latest release, at most every 6 hours (1 hour after a failure), and compares it with its own
+version: nothing about the instance is sent, not even that version. Without an answer, nothing is shown. Oizo only says
+so: updating is pulling the new image (see the [README](../README.md#updating)).
+
 ### Moving to a new version
 
 An open page does not move to a new version by reloading at any moment. An installed application is rarely started

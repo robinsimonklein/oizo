@@ -70,6 +70,7 @@ const { user, isAdmin, signOut } = useUserSession();
 const passwordOpen = usePasswordModal();
 const passkeys = usePasskeys();
 const install = useInstall();
+const newer = useNewerRelease();
 
 const inSection = computed(() => route.path.replace(/\/$/, '') !== '/settings');
 
@@ -99,7 +100,14 @@ const groups = computed<{ key: string; label: string; items: SettingsRow[] }[]>(
     items: [
       { label: t('settings.storage.title'), icon: 'i-ph-hard-drives', to: '/settings/storage' },
       { label: t('nav.system'), icon: 'i-ph-pulse', to: '/settings/system' },
-      { label: t('settings.about.title'), icon: 'i-ph-info', to: '/settings/about' },
+      {
+        label: t('settings.about.title'),
+        icon: 'i-ph-info',
+        to: '/settings/about',
+        badge: newer.value
+          ? { label: t('settings.about.update'), color: 'primary' as const, variant: 'subtle' as const }
+          : undefined,
+      },
     ],
   },
 ]);

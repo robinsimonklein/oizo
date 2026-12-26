@@ -41,7 +41,15 @@
           </li>
         </ul>
 
-        <p class="text-highlighted text-sm font-medium select-none" @click="versionClick">Oizo {{ version }}</p>
+        <div class="space-y-1 text-sm">
+          <p class="text-highlighted font-medium select-none" @click="versionClick">Oizo {{ version }}</p>
+          <p v-if="newer" class="text-muted">
+            {{ t('settings.about.newVersion', { version: newer.version }) }}
+            <ULink :to="newer.url" target="_blank" class="text-primary underline">{{
+              t('settings.about.releaseNotes')
+            }}</ULink>
+          </p>
+        </div>
 
         <i18n-t keypath="settings.about.credits" tag="p" class="text-muted text-sm">
           <template #ioc>
@@ -61,6 +69,7 @@ definePageMeta({ auth: 'admin' });
 const t = useTranslate();
 const { formatBytes } = useFormat();
 const { version } = useRuntimeConfig().public;
+const newer = useNewerRelease();
 useHead({ title: () => `${t('settings.about.pageTitle')} · Oizo` });
 
 // Easter egg: five quick clicks on the version.

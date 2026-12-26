@@ -12,6 +12,7 @@
       >
         <UIcon :name="item.icon" class="text-muted size-5.5 shrink-0" />
         <span class="min-w-0 grow truncate">{{ item.label }}</span>
+        <UBadge v-if="item.badge" v-bind="item.badge" size="sm" class="shrink-0" />
         <UIcon v-if="item.to" name="i-ph-caret-right" class="text-dimmed size-4 shrink-0" />
       </component>
     </li>
@@ -25,11 +26,14 @@
 </template>
 
 <script setup lang="ts">
+import type { BadgeProps } from '@nuxt/ui';
 import { ULink } from '#components';
 
 export interface SettingsRow {
   label: string;
   icon: string;
+  /** What the section has to say, at the end of its row. */
+  badge?: Pick<BadgeProps, 'label' | 'color' | 'variant'>;
   to?: string;
   onSelect?: () => void;
 }

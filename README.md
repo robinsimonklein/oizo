@@ -167,10 +167,10 @@ Everything can then be changed in Settings.
 
 ### Updating
 
-`compose.yaml` follows the latest release. To update, back up the volume, then run
-`docker compose pull && docker compose up -d`; database migrations run at startup. To stay on a given version, put
-`OIZO_VERSION=0.6.0` (see the [releases](https://github.com/robinsimonklein/oizo/releases)) in a `.env` file next to
-`compose.yaml`.
+`compose.yaml` follows the latest release. Settings tells administrators when a new version is out. To update, back up
+the volume, then run `docker compose pull && docker compose up -d`; database migrations run at startup. To stay on a
+given version, put `OIZO_VERSION=0.6.0` (see the [releases](https://github.com/robinsimonklein/oizo/releases)) in a
+`.env` file next to `compose.yaml`.
 
 ## Identification models
 
