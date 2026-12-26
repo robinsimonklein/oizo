@@ -9,7 +9,7 @@ test('shows a bird, then its species, without reloading the page', async ({ page
   test.setTimeout(2 * 60_000);
   await goto('/', { waitUntil: 'hydration' });
   const latest = page.locator('section').filter({ has: page.getByRole('heading', { name: text('today.latest') }) });
-  const visits = latest.locator('li');
+  const visits = latest.getByRole('group');
   // In the list itself: after dusk, the day's headline above also reads "No visits yet." (the day ends at dusk).
   await expect(latest.getByText(text('visits.none')).or(visits.first())).toBeVisible();
   const before = await visits.count();
