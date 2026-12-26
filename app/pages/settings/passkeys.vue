@@ -60,17 +60,14 @@
         </template>
       </UModal>
 
-      <UModal
+      <ConfirmModal
         :open="!!removing"
         :title="t('settings.passkeys.deleteTitle', { name: removing && nameOf(removing) })"
         :description="t('settings.passkeys.deleteHint')"
+        :label="t('common.delete')"
+        :action="remove"
         @update:open="removing = undefined"
-      >
-        <template #footer>
-          <UButton :label="t('common.cancel')" color="neutral" variant="ghost" @click="removing = undefined" />
-          <UButton :label="t('common.delete')" color="error" loading-auto @click="remove" />
-        </template>
-      </UModal>
+      />
     </template>
   </UDashboardPanel>
 </template>

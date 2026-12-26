@@ -77,19 +77,14 @@
       <template #label="{ item }">{{ t(`model.tier.${item.tier}.name`) }}</template>
     </URadioGroup>
 
-    <UModal
+    <ConfirmModal
       :open="!!removing"
       :title="t('model.uninstallTitle')"
       :description="t('model.uninstallBody', { name: removingName })"
+      :label="t('model.uninstall')"
+      :action="uninstall"
       @update:open="removing = undefined"
-    >
-      <template #footer>
-        <div class="flex w-full justify-end gap-2">
-          <UButton :label="t('common.cancel')" color="neutral" variant="outline" @click="removing = undefined" />
-          <UButton :label="t('model.uninstall')" color="error" loading-auto @click="uninstall" />
-        </div>
-      </template>
-    </UModal>
+    />
 
     <UAlert
       v-if="state?.download.status === 'failed'"

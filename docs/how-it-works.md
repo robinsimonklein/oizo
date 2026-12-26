@@ -1003,7 +1003,8 @@ sign-in again (`app/plugins/auth.ts`).
 
 **Windows and sheets** (`ResponsiveModal`): a window in the middle of a computer's screen is, below 768 px, a sheet that
 slides up from the bottom (Nuxt UI's `Drawer`) and is dragged down to close; from inside a list, only once the list is
-back at its top. So far: the choice of a species, sharing, and sending to iNaturalist. iOS slides its keyboard over the
+back at its top. So far: the choice of a species, sharing, sending to iNaturalist, and the
+confirmations (`ConfirmModal`), whose two large buttons sit at the bottom of the screen. iOS slides its keyboard over the
 page without resizing it, which would hide the bottom of a sheet: `keyboard-inset.client.ts` keeps the height it covers
 in `--keyboard-inset`, and the sheet stands above it. On a phone the species' search does not take the focus by itself,
 so that the list shows whole before the keyboard is asked for.

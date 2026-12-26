@@ -178,17 +178,15 @@
         :placed="!!reserveCamera.placed"
         @update:open="value => !value && (reserveCameraId = undefined)"
       />
-      <UModal
+      <ConfirmModal
         :open="!!relearning"
         :title="t('settings.sites.relearn')"
         :description="t('settings.sites.relearnHint')"
-        @update:open="value => !value && (relearning = undefined)"
-      >
-        <template #footer>
-          <UButton :label="t('settings.sites.relearn')" loading-auto @click="relearn" />
-          <UButton :label="t('common.cancel')" color="neutral" variant="ghost" @click="relearning = undefined" />
-        </template>
-      </UModal>
+        :label="t('settings.sites.relearn')"
+        color="primary"
+        :action="relearn"
+        @update:open="relearning = undefined"
+      />
 
       <ShareModal
         v-if="sharingSite"

@@ -154,12 +154,13 @@
         @select="changeSpecies"
       />
 
-      <UModal v-model:open="dismissOpen" :title="t('visit.notABirdTitle')" :description="t('visit.notABirdHint')">
-        <template #footer>
-          <UButton :label="t('common.cancel')" color="neutral" variant="ghost" @click="dismissOpen = false" />
-          <UButton :label="t('visit.remove')" color="error" loading-auto @click="dismiss" />
-        </template>
-      </UModal>
+      <ConfirmModal
+        v-model:open="dismissOpen"
+        :title="t('visit.notABirdTitle')"
+        :description="t('visit.notABirdHint')"
+        :label="t('visit.remove')"
+        :action="dismiss"
+      />
     </template>
   </UDashboardPanel>
 </template>

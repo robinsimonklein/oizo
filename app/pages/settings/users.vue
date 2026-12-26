@@ -69,17 +69,14 @@
 
       <AccountLinkModal v-model:open="linkOpen" :target="linkTarget" @created="refreshLinks()" />
 
-      <UModal
+      <ConfirmModal
         :open="!!removing"
         :title="t('settings.users.deleteTitle', { name: removing?.name })"
         :description="t('settings.users.deleteHint')"
+        :label="t('common.delete')"
+        :action="remove"
         @update:open="removing = undefined"
-      >
-        <template #footer>
-          <UButton :label="t('common.cancel')" color="neutral" variant="ghost" @click="removing = undefined" />
-          <UButton :label="t('common.delete')" color="error" loading-auto @click="remove" />
-        </template>
-      </UModal>
+      />
     </template>
   </UDashboardPanel>
 </template>

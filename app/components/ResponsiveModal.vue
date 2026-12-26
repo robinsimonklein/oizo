@@ -6,7 +6,8 @@
     :description="description"
     :ui="fill ? { body: 'p-0 sm:p-0' } : undefined"
   >
-    <template #body><slot name="body" :sheet="false" /></template>
+    <template v-if="$slots.body" #body><slot name="body" :sheet="false" /></template>
+    <template v-if="$slots.footer" #footer><slot name="footer" :sheet="false" /></template>
   </UModal>
 
   <UDrawer
@@ -14,10 +15,11 @@
     v-model:open="open"
     :title="title"
     :description="description"
-    close
+    :close="!$slots.footer"
     :ui="fill ? { content: 'h-full', body: 'flex flex-col overflow-hidden p-0' } : undefined"
   >
-    <template #body><slot name="body" :sheet="true" /></template>
+    <template v-if="$slots.body" #body><slot name="body" :sheet="true" /></template>
+    <template v-if="$slots.footer" #footer><slot name="footer" :sheet="true" /></template>
   </UDrawer>
 </template>
 
@@ -35,6 +37,8 @@ defineProps<{
 defineSlots<{
   /** `sheet`: shown in the phone's sheet. */
   body?: (_props: { sheet: boolean }) => unknown;
+  /** Its buttons, closing included: one under the other in the sheet, the last one on top, without a cross above. */
+  footer?: (_props: { sheet: boolean }) => unknown;
 }>();
 const open = defineModel<boolean>('open', { default: false });
 

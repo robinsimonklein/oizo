@@ -81,6 +81,9 @@ export default defineAppConfig({
         header: 'shrink-0 items-start px-4 pt-3 pb-4',
         close: '-me-1.5 -mt-1',
         body: 'min-h-0 overflow-y-auto overscroll-contain px-4 pt-1 pb-[max(1rem,calc(env(safe-area-inset-bottom)-var(--keyboard-inset,0px)))]',
+        // Under the header alone, without a body (`ConfirmModal`).
+        footer:
+          'shrink-0 flex-col-reverse gap-2 px-4 pt-1 pb-[max(1rem,calc(env(safe-area-inset-bottom)-var(--keyboard-inset,0px)))]',
       },
       // Compound, as the values they replace.
       compoundVariants: [
