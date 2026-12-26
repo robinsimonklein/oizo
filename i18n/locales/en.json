@@ -443,10 +443,27 @@
     "favoriteHours": "Favorite hours",
     "monthGridCaption": "Visits by month and hour",
     "gallery": "Gallery",
+    "sounds": {
+      "title": "Songs and calls",
+      "reference": "Reference recordings, made elsewhere.",
+      "play": "Play: {sound}",
+      "pause": "Pause: {sound}",
+      "spectrogram": "Spectrogram of the recording",
+      "unavailable": "This recording cannot be loaded right now.",
+      "source": "See the source",
+      "kinds": {
+        "song": "Song",
+        "call": "Call",
+        "drumming": "Drumming",
+        "alarm": "Alarm call",
+        "flight": "Flight call",
+        "other": "Recording"
+      }
+    },
     "seeVisit": "See the visit",
     "unpin": "Stop using as the image",
     "pin": "Use as the image",
-    "sources": "Sources: Wikipedia (CC BY-SA), Wikidata and the IUCN Red List for the description and status; AVONET (Tobias et al. 2022, CC BY 4.0) for mass, wing, diet and migration; GBIF for the presence in the area.",
+    "sources": "Sources: Wikipedia (CC BY-SA), Wikidata and the IUCN Red List for the description and status; AVONET (Tobias et al. 2022, CC BY 4.0) for mass, wing, diet and migration; GBIF for the presence in the area. Songs and calls: excerpts of recordings from xeno-canto (via Wikimedia Commons) and iNaturalist, shortened and brought to a similar volume.",
     "recentVisits": "Recent visits",
     "seeAllVisits": "See all | See all {count}",
     "withOthers": "with {species}",

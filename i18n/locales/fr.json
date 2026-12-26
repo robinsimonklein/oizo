@@ -443,10 +443,27 @@
     "favoriteHours": "Horaires favoris",
     "monthGridCaption": "Visites par mois et par heure",
     "gallery": "Galerie",
+    "sounds": {
+      "title": "Chants et cris",
+      "reference": "Enregistrements de référence, faits ailleurs.",
+      "play": "Écouter : {sound}",
+      "pause": "Pause : {sound}",
+      "spectrogram": "Spectrogramme de l’enregistrement",
+      "unavailable": "Impossible de charger cet enregistrement pour le moment.",
+      "source": "Voir la source",
+      "kinds": {
+        "song": "Chant",
+        "call": "Cri",
+        "drumming": "Tambourinage",
+        "alarm": "Cri d’alarme",
+        "flight": "Cri en vol",
+        "other": "Enregistrement"
+      }
+    },
     "seeVisit": "Voir la visite",
     "unpin": "Ne plus utiliser comme image",
     "pin": "Utiliser comme image",
-    "sources": "Sources : Wikipédia (CC BY-SA), Wikidata et la Liste rouge de l’UICN pour la description et le statut ; AVONET (Tobias et al. 2022, CC BY 4.0) pour la masse, l’aile, le régime et la migration ; GBIF pour la présence dans le secteur.",
+    "sources": "Sources : Wikipédia (CC BY-SA), Wikidata et la Liste rouge de l’UICN pour la description et le statut ; AVONET (Tobias et al. 2022, CC BY 4.0) pour la masse, l’aile, le régime et la migration ; GBIF pour la présence dans le secteur. Chants et cris : extraits d’enregistrements de xeno-canto (via Wikimedia Commons) et d’iNaturalist, raccourcis et ramenés à un volume proche.",
     "recentVisits": "Visites récentes",
     "seeAllVisits": "Tout voir | Tout voir ({count})",
     "withOthers": "avec {species}",

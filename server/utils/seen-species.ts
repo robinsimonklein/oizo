@@ -9,6 +9,7 @@ import { getSettings } from './settings';
 import { detectionTable, siteTable, speciesTable, visitSpeciesTable, visitTable } from '../database/schema';
 import { useDrizzle } from './drizzle';
 import { nameColumn } from './species';
+import { speciesSounds } from './species-sound';
 import { monthlyPresence, seenSpeciesRarity, siteNames } from './seasonal-rarity';
 
 const GALLERY_SIZE = 12;
@@ -159,6 +160,7 @@ export const findSeenSpecies = (
           months,
         }
       : null,
+    sounds: speciesSounds(species.scientificName, `/api/species/${speciesId}/sounds`),
   };
 };
 

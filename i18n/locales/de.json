@@ -443,10 +443,27 @@
     "favoriteHours": "Lieblingszeiten",
     "monthGridCaption": "Besuche nach Monat und Uhrzeit",
     "gallery": "Galerie",
+    "sounds": {
+      "title": "Gesang und Rufe",
+      "reference": "Referenzaufnahmen, anderswo entstanden.",
+      "play": "Abspielen: {sound}",
+      "pause": "Pause: {sound}",
+      "spectrogram": "Spektrogramm der Aufnahme",
+      "unavailable": "Diese Aufnahme kann gerade nicht geladen werden.",
+      "source": "Zur Quelle",
+      "kinds": {
+        "song": "Gesang",
+        "call": "Ruf",
+        "drumming": "Trommeln",
+        "alarm": "Warnruf",
+        "flight": "Flugruf",
+        "other": "Aufnahme"
+      }
+    },
     "seeVisit": "Besuch ansehen",
     "unpin": "Nicht mehr als Bild verwenden",
     "pin": "Als Bild verwenden",
-    "sources": "Quellen: Wikipedia (CC BY-SA), Wikidata und die IUCN-Rote-Liste für Beschreibung und Status; AVONET (Tobias et al. 2022, CC BY 4.0) für Gewicht, Flügel, Ernährung und Zug; GBIF für das Vorkommen in der Gegend.",
+    "sources": "Quellen: Wikipedia (CC BY-SA), Wikidata und die IUCN-Rote-Liste für Beschreibung und Status; AVONET (Tobias et al. 2022, CC BY 4.0) für Gewicht, Flügel, Ernährung und Zug; GBIF für das Vorkommen in der Gegend. Gesang und Rufe: Ausschnitte aus Aufnahmen von xeno-canto (über Wikimedia Commons) und iNaturalist, gekürzt und in der Lautstärke angeglichen.",
     "recentVisits": "Letzte Besuche",
     "seeAllVisits": "Alle ansehen | Alle {count} ansehen",
     "withOthers": "mit {species}",
