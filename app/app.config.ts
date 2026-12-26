@@ -74,7 +74,8 @@ export default defineAppConfig({
     // In a panel's scrolling column, an alert keeps its height instead of being squeezed and clipped.
     alert: { slots: { root: 'shrink-0', close: 'max-md:relative max-md:after:absolute max-md:after:-inset-3' } },
     // The close button sits over the end of the header: a long title or description wraps before reaching it.
-    modal: { slots: { wrapper: 'min-w-0 pe-10' } },
+    // The header and the footer keep their height above and below a long body.
+    modal: { slots: { header: 'shrink-0', wrapper: 'min-w-0 pe-10', footer: 'shrink-0' } },
     // The sheets of a phone (`ResponsiveModal`): the header stays while the body scrolls, clear of the status bar, of
     // the home indicator and of the keyboard (`keyboard-inset.client.ts`).
     drawer: {
