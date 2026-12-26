@@ -12,7 +12,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/today.webp" alt="The Today screen: the feeder camera, the weather and the sun's course, and the summary of the day" width="900" />
+  <img src="docs/screenshots/today.webp" alt="The Today screen: the feeder camera, the weather and the sun's course, the latest visits, and the summary of the day" width="900" />
 </p>
 
 Oizo plugs into [Frigate](https://frigate.video), the open-source video surveillance system. Frigate spots a bird on
@@ -66,7 +66,7 @@ actually enjoy. Self-hosted, private, one Docker container.
     <td><img src="docs/screenshots/species.webp" alt="The species seen at the feeder as portraits, beside the page of one of them" /></td>
     <td>
       <p align="center">
-        <img src="docs/screenshots/today-mobile.webp" alt="The summary of the day on a phone" width="45%" />
+        <img src="docs/screenshots/today-mobile.webp" alt="The Today screen on a phone: the camera, the latest visits to swipe through, and the weather" width="45%" />
         &nbsp;
         <img src="docs/screenshots/visit-mobile.webp" alt="A visit on a phone: the video pinned at the top, the species to review asking its question" width="45%" />
       </p>

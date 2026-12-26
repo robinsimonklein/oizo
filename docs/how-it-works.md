@@ -399,8 +399,9 @@ sites). Once the notebook spans several years, its heading says how many species
 ## Today
 
 The home page has two parts. "Right now": the camera of the selected site (otherwise the most recently active one),
-with the visit in progress or the time since the last one written over it, and next to it the site's conditions: the
-sky as a colored icon (Meteocons), the current quarter hour's temperature, how the day compares with the seasonal
+with the visit in progress or the time since the last one written over it, the six latest visits right under it (on a
+phone, a row of cards to swipe through), and the site's conditions, next to the camera on a wide screen, in a tighter
+card under the visits otherwise: the sky as a colored icon (Meteocons), the current quarter hour's temperature, how the day compares with the seasonal
 normal (see "Seasonal normals"), wind and humidity, the rain since midnight, and the sun on its arc with where it is in its course (see below: since it rose, then until it sets). Around sunrise and sunset the sky lights up behind
 the arc, from the horizon and around the sun, with colors that follow its actual height (`suncalc`): an ember glow
 under a night blue in twilight, amber then gold under a day blue while it is low, with a touch of rose in between
@@ -415,8 +416,8 @@ otherwise the most seen species. Under it, the visits
 compared with the day before over the same duration, and the species (what is left to review is not a figure of the
 day: it is counted next to "Visits" in the navigation). The chart has one bar
 per clock hour, stacked by the main species of each visit (the one with the most birds), with the twilight tinted and a
-line at the present time, and its legend under it; the day's species are shown as portraits whose dot is their color
-in the chart.
+line at the present time. It has no legend: right under it, the day's species are shown as portraits whose dot is their
+color in the chart (gray for those beyond the six colored ones).
 
 ## Seed reserve
 

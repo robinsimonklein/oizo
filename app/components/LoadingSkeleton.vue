@@ -20,9 +20,12 @@
       </div>
     </div>
 
-    <!-- Visits as `VisitCard`: the bird wider than tall, then two lines. -->
-    <div v-else-if="kind === 'cards'" class="grid grid-cols-2 gap-x-3 gap-y-4 sm:grid-cols-3 xl:grid-cols-6">
-      <div v-for="index in count" :key="index">
+    <!-- Visits as `VisitCard`: the bird wider than tall, then two lines; on a phone, one row that goes off the screen. -->
+    <div
+      v-else-if="kind === 'cards'"
+      class="-me-4 flex gap-3 overflow-hidden sm:me-0 sm:grid sm:grid-cols-3 sm:gap-y-4 xl:grid-cols-6"
+    >
+      <div v-for="index in count" :key="index" class="w-40 shrink-0 sm:w-auto">
         <USkeleton class="aspect-4/3 w-full rounded-lg" />
         <USkeleton class="mt-2 h-4 w-3/4" />
         <USkeleton class="mt-1.5 h-3 w-1/2" />
