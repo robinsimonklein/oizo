@@ -820,7 +820,9 @@ the top of its page, its gallery) are those of its birds surely of the species f
 review" threshold), then the best scored, then the best recognized; an image pinned by hand comes first. The species
 page shows its portrait large and round at its top, its names under it, rather than stretched across the page. Under
 its figures come its latest visits (eight at most, `limit` on `/api/visits`), a row of cards to swipe through: each
-shows the species' own best image of that visit, not the visit's, which may be another species'.
+shows the species' own best image of that visit, not the visit's, which may be another species'. It is the same
+row as the latest visits of the home page (`CardRow`, on Nuxt UI's carousel): it only moves sideways, and a vertical
+swipe that starts on it scrolls the page.
 
 Folder: `media/` next to the database (so in `/data`), or `OIZO_MEDIA_DIR` for another volume (see "Data"). Settings >
 Retention and storage: video copying, retention of the videos (30 days by default, except confirmed visits and

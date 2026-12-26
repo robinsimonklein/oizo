@@ -9,34 +9,29 @@
         {{ t('species.seeAllVisits', { count: total }) }}<UIcon name="i-ph-caret-right" class="size-4" />
       </ULink>
     </div>
-    <!-- Out to the panel's edges, so that the next card shows it scrolls; each stops on its start. -->
-    <ul
-      class="-mx-4 flex snap-x snap-mandatory scroll-px-4 [scrollbar-width:none] gap-2.5 overflow-x-auto px-4 pb-1 sm:-mx-6 sm:scroll-px-6 sm:px-6"
-    >
-      <li v-for="visit in visits" :key="visit.id" class="w-36 shrink-0 snap-start">
-        <NuxtLink :to="`/visits/${visit.id}`" class="group block">
-          <div class="relative overflow-hidden rounded-lg">
-            <VisitThumbnail
-              :detection-id="own(visit)?.coverId ?? visit.coverId"
-              fill
-              wide
-              class="transition-transform group-hover:scale-105"
-            />
-            <UBadge
-              v-if="!visit.endedAt"
-              :label="t('visits.inProgress')"
-              variant="solid"
-              size="sm"
-              class="absolute top-1.5 left-1.5"
-            />
-          </div>
-          <p class="text-highlighted mt-1.5 truncate text-sm font-medium tabular-nums">
-            <DayLabel :at="visit.startedAt" short />, <TimeOfDay :at="visit.startedAt" />
-          </p>
-          <p class="text-muted truncate text-xs">{{ details(visit) }}</p>
-        </NuxtLink>
-      </li>
-    </ul>
+    <CardRow v-slot="{ item: visit }" :items="visits" :label="t('species.recentVisits')">
+      <NuxtLink :to="`/visits/${visit.id}`" class="group block">
+        <div class="relative overflow-hidden rounded-lg">
+          <VisitThumbnail
+            :detection-id="own(visit)?.coverId ?? visit.coverId"
+            fill
+            wide
+            class="transition-transform group-hover:scale-105"
+          />
+          <UBadge
+            v-if="!visit.endedAt"
+            :label="t('visits.inProgress')"
+            variant="solid"
+            size="sm"
+            class="absolute top-1.5 left-1.5"
+          />
+        </div>
+        <p class="text-highlighted mt-1.5 truncate text-sm font-medium tabular-nums">
+          <DayLabel :at="visit.startedAt" short />, <TimeOfDay :at="visit.startedAt" />
+        </p>
+        <p class="text-muted truncate text-xs">{{ details(visit) }}</p>
+      </NuxtLink>
+    </CardRow>
   </section>
 </template>
 

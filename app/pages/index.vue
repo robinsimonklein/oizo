@@ -47,15 +47,9 @@
                 <UAlert v-if="error" color="error" variant="subtle" :title="t('visits.loadFailed')" />
                 <LoadingSkeleton v-else-if="!latestLoaded" kind="cards" />
                 <UEmpty v-else-if="!latest.length" icon="i-ph-bird" :description="t('visits.none')" />
-                <!-- On a phone, a row to swipe through, out to the panel's edges so that the next card shows it scrolls. -->
-                <ul
-                  v-else
-                  class="-mx-4 flex snap-x snap-mandatory scroll-px-4 [scrollbar-width:none] gap-3 overflow-x-auto px-4 sm:mx-0 sm:grid sm:grid-cols-3 sm:gap-y-4 sm:overflow-visible sm:px-0 xl:grid-cols-6"
-                >
-                  <li v-for="visit in latest" :key="visit.id" class="w-40 shrink-0 snap-start sm:w-auto">
-                    <VisitCard :visit="visit" :site="!selected && sites.length > 1" />
-                  </li>
-                </ul>
+                <CardRow v-else v-slot="{ item: visit }" :items="latest" :label="t('today.latest')" grid>
+                  <VisitCard :visit="visit" :site="!selected && sites.length > 1" />
+                </CardRow>
               </section>
 
               <SiteConditions
