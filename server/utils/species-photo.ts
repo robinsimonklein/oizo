@@ -89,6 +89,14 @@ const download = async (file: string) => {
   }
 };
 
+/** Whether the species' photo is still to download: neither on disk, nor given up on for now. */
+export const speciesPhotoMissing = (scientificName: string | null, size: PhotoSize) => {
+  const entry = scientificName ? PHOTOS[scientificName] : undefined;
+  return (
+    !!entry && !existsSync(photoPath(entry.file, size)) && Date.now() - (failedAt.get(entry.file) ?? 0) >= RETRY_AFTER
+  );
+};
+
 /**
  * Where the species' photo is on disk, downloaded from Commons the first time it is asked for, then kept in the cache;
  * `null` for a species without a photo, or when Commons cannot be reached (the interface then shows an icon).

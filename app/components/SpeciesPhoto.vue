@@ -15,12 +15,12 @@
       @click.stop
     >
       <img
-        :src="`/api/species/${speciesId}/photo?size=small`"
+        :src="`/api/species/${speciesId}/photo?size=small${attempt ? `&attempt=${attempt}` : ''}`"
         alt=""
         loading="lazy"
         decoding="async"
         class="size-full object-cover"
-        @error="available = false"
+        @error="retryLater"
       />
     </button>
 
@@ -70,12 +70,32 @@ const props = defineProps<{
 const t = useTranslate();
 const hover = useMediaQuery('(hover: hover) and (pointer: fine)');
 
-// A photo that Commons could not give yet: the icon, as for a species without one.
+// The server downloads a photo the first time it is asked for, and says so rather than make the page wait: the icon
+// meanwhile, as for a species without one, and the photo asked for again a few times, further and further apart.
+const RETRIES = 5;
+const attempt = ref(0);
 const available = ref(props.photo);
+let retry: ReturnType<typeof setTimeout> | undefined;
+const retryLater = () => {
+  available.value = false;
+  if (attempt.value >= RETRIES) return;
+  retry = setTimeout(
+    () => {
+      attempt.value++;
+      available.value = props.photo;
+    },
+    1000 * 2 ** attempt.value,
+  );
+};
 watch(
   () => props.photo,
-  value => (available.value = value),
+  value => {
+    clearTimeout(retry);
+    attempt.value = 0;
+    available.value = value;
+  },
 );
+onBeforeUnmount(() => clearTimeout(retry));
 
 // Asked for the first time the photo is enlarged, when the list did not bring it.
 const fetched = ref<SpeciesPhoto | null>(null);

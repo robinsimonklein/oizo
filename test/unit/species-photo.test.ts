@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import photos from '../../server/database/photos.json';
 import species from '../../server/database/species.json';
 import { cacheDir } from '../../server/utils/dirs';
-import { speciesPhoto, speciesPhotoFile } from '../../server/utils/species-photo';
+import { speciesPhoto, speciesPhotoFile, speciesPhotoMissing } from '../../server/utils/species-photo';
 
 const jpeg = () =>
   sharp({ create: { width: 500, height: 375, channels: 3, background: '#7a8' } })
@@ -40,6 +40,7 @@ describe('reference photos', () => {
     const fetch = vi.fn(async () => new Response(new Uint8Array(image)));
     vi.stubGlobal('fetch', fetch);
 
+    expect(speciesPhotoMissing('Parus major', 'small')).toBe(true);
     const [small, large] = await Promise.all([
       speciesPhotoFile('Parus major', 'small'),
       speciesPhotoFile('Parus major', 'large'),
@@ -49,6 +50,7 @@ describe('reference photos', () => {
     expect(await sharp(small!).metadata()).toMatchObject({ format: 'webp', width: 120, height: 120 });
     expect(await sharp(large!).metadata()).toMatchObject({ format: 'webp', width: 500 });
 
+    expect(speciesPhotoMissing('Parus major', 'small')).toBe(false);
     expect(await speciesPhotoFile('Parus major', 'small')).toBe(small);
     expect(fetch).toHaveBeenCalledOnce();
   });
@@ -62,5 +64,8 @@ describe('reference photos', () => {
     expect(await speciesPhotoFile('Cyanistes caeruleus', 'large')).toBeNull();
     expect(fetch).toHaveBeenCalledOnce();
     expect(await speciesPhotoFile('Avis inventa', 'small')).toBeNull();
+    // Nothing more to wait for, for either.
+    expect(speciesPhotoMissing('Cyanistes caeruleus', 'small')).toBe(false);
+    expect(speciesPhotoMissing('Avis inventa', 'small')).toBe(false);
   });
 });

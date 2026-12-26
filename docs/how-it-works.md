@@ -339,7 +339,10 @@ bird, a specimen or a drawing, otherwise the English Wikipedia article's lead im
 few chosen by hand (`OVERRIDES`). A species without one (about 2 %, mostly renamed genera unknown to Wikidata) shows an
 icon. The server downloads a photo from Commons the first time it is asked for (`/api/species/:id/photo`, three at a
 time, a failure not retried for an hour) and keeps two WebP versions in the cache folder (`species-photos/`): a 120 px
-square for lists and the whole photo, 500 px wide. Without access to Commons, the icon stays.
+square for lists and the whole photo, 500 px wide. A list asks for dozens of squares at once: the first time, each
+answers right away that it is still downloading (503) and the page asks for it again a little later, showing the icon
+meanwhile. Held until the download, they would take all the connections a browser opens to a server, and the species
+picked would wait behind them. Without access to Commons, the icon stays.
 
 What waits is counted next to "Visits" in the navigation, in the side column as on the phone's tab bar
 (`/api/visits/review-count`, for the selected site, asked again as visits change), and a visit or a species to review
