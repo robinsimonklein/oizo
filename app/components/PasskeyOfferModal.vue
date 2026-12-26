@@ -1,16 +1,28 @@
 <template>
   <!-- Closing the window counts as "Not now": the offer is made once. -->
-  <UModal
+  <ResponsiveModal
     :open="open"
     :title="t('settings.passkeys.offer.title')"
     :description="t('settings.passkeys.offer.description')"
     @update:open="later"
   >
-    <template #footer>
-      <UButton :label="t('settings.passkeys.offer.later')" color="neutral" variant="ghost" @click="later" />
-      <UButton :label="t('settings.passkeys.offer.create')" icon="i-ph-fingerprint" loading-auto @click="accept" />
+    <template #footer="{ sheet }">
+      <UButton
+        :label="t('settings.passkeys.offer.later')"
+        color="neutral"
+        :variant="sheet ? 'soft' : 'ghost'"
+        v-bind="sheet ? SHEET_BUTTON : {}"
+        @click="later"
+      />
+      <UButton
+        :label="t('settings.passkeys.offer.create')"
+        icon="i-ph-fingerprint"
+        v-bind="sheet ? SHEET_BUTTON : {}"
+        loading-auto
+        @click="accept"
+      />
     </template>
-  </UModal>
+  </ResponsiveModal>
 </template>
 
 <script setup lang="ts">

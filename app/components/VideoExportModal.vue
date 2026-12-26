@@ -1,9 +1,9 @@
 <template>
-  <UModal
+  <ResponsiveModal
     v-model:open="open"
     :title="phase === 'ready' ? t('visit.videoReady') : t('visit.savingVideo')"
     :description="phase === 'ready' ? t('visit.videoReadyHint') : t('visit.savingVideoHint')"
-    :ui="{ content: 'sm:max-w-sm' }"
+    class="md:max-w-sm"
   >
     <template #content>
       <div class="flex flex-col items-center gap-4 p-6 text-center">
@@ -33,7 +33,7 @@
         </div>
       </div>
     </template>
-  </UModal>
+  </ResponsiveModal>
 </template>
 
 <script setup lang="ts">

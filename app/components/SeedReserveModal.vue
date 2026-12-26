@@ -1,15 +1,16 @@
 <template>
-  <UModal
+  <ResponsiveModal
     v-model:open="open"
     :title="t('reserve.title', { camera: frigateName })"
     :description="t('reserve.description')"
-    class="max-w-2xl"
+    class="md:max-w-2xl"
   >
     <template #body>
       <div class="space-y-4">
         <UAlert v-if="!placed" color="warning" variant="subtle" :title="t('reserve.needsPosition')" />
         <div
           ref="frame"
+          data-vaul-no-drag
           class="border-default bg-muted relative touch-none overflow-hidden rounded-lg border select-none"
           :class="{ 'cursor-crosshair': corners.length < 4 }"
           @pointerdown.prevent="place"
@@ -95,7 +96,7 @@
         />
       </div>
     </template>
-  </UModal>
+  </ResponsiveModal>
 </template>
 
 <script setup lang="ts">

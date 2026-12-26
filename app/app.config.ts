@@ -60,6 +60,8 @@ export default defineAppConfig({
     dashboardNavbar: {
       slots: { root: 'px-4 sm:px-4', left: 'touch-targets', right: 'touch-targets min-[22.5rem]:max-md:gap-3' },
     },
+    // On a phone, a tab answers over 44 px too.
+    tabs: { slots: { trigger: 'max-md:after:absolute max-md:after:inset-x-0 max-md:after:-inset-y-2' } },
     // On a phone, rows of 44 px to touch, and an opening that visibly comes out of the button.
     dropdownMenu: {
       slots: {
@@ -70,7 +72,7 @@ export default defineAppConfig({
       },
     },
     // In a panel's scrolling column, an alert keeps its height instead of being squeezed and clipped.
-    alert: { slots: { root: 'shrink-0' } },
+    alert: { slots: { root: 'shrink-0', close: 'max-md:relative max-md:after:absolute max-md:after:-inset-3' } },
     // The close button sits over the end of the header: a long title or description wraps before reaching it.
     modal: { slots: { wrapper: 'min-w-0 pe-10' } },
     // The sheets of a phone (`ResponsiveModal`): the header stays while the body scrolls, clear of the status bar, of
@@ -80,8 +82,7 @@ export default defineAppConfig({
         container: 'min-h-0 flex-1 gap-0 overflow-hidden p-0',
         header: 'shrink-0 items-start px-4 pt-3 pb-4',
         close: '-me-1.5 -mt-1',
-        body: 'min-h-0 overflow-y-auto overscroll-contain px-4 pt-1 pb-[max(1rem,calc(env(safe-area-inset-bottom)-var(--keyboard-inset,0px)))]',
-        // Under the header alone, without a body (`ConfirmModal`).
+        body: 'min-h-0 not-last:pb-4 overflow-y-auto overscroll-contain px-4 pt-1 pb-[max(1rem,calc(env(safe-area-inset-bottom)-var(--keyboard-inset,0px)))]',
         footer:
           'shrink-0 flex-col-reverse gap-2 px-4 pt-1 pb-[max(1rem,calc(env(safe-area-inset-bottom)-var(--keyboard-inset,0px)))]',
       },

@@ -6,17 +6,13 @@
         :label="t('common.cancel')"
         color="neutral"
         :variant="sheet ? 'soft' : 'ghost'"
-        :size="sheet ? 'xl' : 'md'"
-        :block="sheet"
-        :class="{ 'min-h-12': sheet }"
+        v-bind="sheet ? SHEET_BUTTON : {}"
         @click="open = false"
       />
       <UButton
         :label="shown.label"
         :color="color"
-        :size="sheet ? 'xl' : 'md'"
-        :block="sheet"
-        :class="{ 'min-h-12': sheet }"
+        v-bind="sheet ? SHEET_BUTTON : {}"
         loading-auto
         @click="() => action()"
       />

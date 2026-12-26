@@ -15,7 +15,7 @@
       class="rounded-xl px-3 pt-2.5 pb-3"
       :class="row.key === asking || row.group?.toReview ? 'bg-elevated/60' : ''"
     >
-      <div class="flex min-w-0 items-center gap-3">
+      <div class="touch-targets flex min-w-0 items-center gap-3">
         <div class="size-11 shrink-0 overflow-hidden rounded-full">
           <VisitThumbnail :base="base" :detection-id="row.coverId" fill />
         </div>
@@ -94,6 +94,7 @@
               color="primary"
               variant="ghost"
               size="xs"
+              class="max-md:p-2"
               :aria-label="t('visit.confirmed')"
               data-confirmed
             />
@@ -125,6 +126,7 @@
               color="neutral"
               variant="ghost"
               size="xs"
+              class="max-md:p-2"
               :aria-label="t('visit.confirmSpecies')"
               data-confirm
               @click="emit('confirm', row.group)"
@@ -137,6 +139,7 @@
               color="neutral"
               variant="ghost"
               size="xs"
+              class="max-md:p-2"
               :aria-label="t('visit.changeSpecies')"
               @click="emit('change', row.group)"
             />
@@ -147,6 +150,7 @@
                 color="neutral"
                 variant="ghost"
                 size="xs"
+                class="max-md:p-2"
                 :aria-label="t('visit.changeSpecies')"
               />
               <template #content="{ close }">
@@ -384,7 +388,8 @@ const confirmation = (speciesId: number) => {
 /** A bird confirmed as the model's species (its score kept), not corrected: the confirmation can be taken back. */
 const undoable = (speciesId: number) => reviewedOf(speciesId).some(detection => detection.speciesScore !== null);
 
-const CHOICE = 'hover:bg-elevated flex w-full cursor-pointer items-center gap-2 rounded-md p-1.5 text-start text-sm';
+const CHOICE =
+  'hover:bg-elevated flex w-full cursor-pointer items-center gap-2 rounded-md p-1.5 text-start text-sm max-md:min-h-11 max-md:text-base';
 
 const hatched = (color: string) =>
   `repeating-linear-gradient(135deg, ${color} 0 4px, color-mix(in oklab, ${color} 45%, transparent) 4px 8px)`;

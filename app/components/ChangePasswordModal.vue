@@ -1,5 +1,9 @@
 <template>
-  <UModal v-model:open="open" :title="t('account.changePassword')" :description="t('account.changePasswordHint')">
+  <ResponsiveModal
+    v-model:open="open"
+    :title="t('account.changePassword')"
+    :description="t('account.changePasswordHint')"
+  >
     <template #body>
       <UForm :schema="schema" :state="state" class="space-y-4" @submit="onSubmit">
         <UFormField :label="t('account.currentPassword')" name="currentPassword">
@@ -11,7 +15,7 @@
         <UButton type="submit" :label="t('account.change')" block loading-auto />
       </UForm>
     </template>
-  </UModal>
+  </ResponsiveModal>
 </template>
 
 <script setup lang="ts">

@@ -1,6 +1,6 @@
 <template>
   <!-- The link is shown once: a tap next to the window must not lose it. -->
-  <UModal v-model:open="open" :title="title" :description="description" :dismissible="!link">
+  <ResponsiveModal v-model:open="open" :title="title" :description="description" :dismissible="!link">
     <template #body>
       <div v-if="link" class="space-y-4">
         <!-- Dark on light in both themes: not every camera reads a code the other way round. -->
@@ -53,7 +53,7 @@
         <UButton type="submit" :label="t('settings.users.createLink')" icon="i-ph-link" size="lg" block loading-auto />
       </UForm>
     </template>
-  </UModal>
+  </ResponsiveModal>
 </template>
 
 <script setup lang="ts">

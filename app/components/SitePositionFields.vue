@@ -17,7 +17,7 @@
       <template #empty>{{ searchMessage }}</template>
     </UInputMenu>
 
-    <div v-if="mapUsable" class="border-default bg-elevated h-60 overflow-hidden rounded-md border">
+    <div v-if="mapUsable" data-vaul-no-drag class="border-default bg-elevated h-60 overflow-hidden rounded-md border">
       <LazySiteMap
         :position="position"
         :others="others"

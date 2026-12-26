@@ -793,7 +793,7 @@
       "storage": "Almacenamiento",
       "paths": "Base de datos: {database}. Medios: {media}. Caché: {cache}.",
       "database": "Base de datos",
-      "databaseSince": "{size}, {visits} desde el {date}.",
+      "databaseSince": "{size}, {visits} desde el {date}",
       "databaseSize": "{size}, {visits}."
     },
     "users": {

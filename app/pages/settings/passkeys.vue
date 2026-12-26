@@ -49,7 +49,7 @@
         </ul>
       </div>
 
-      <UModal v-model:open="renameOpen" :title="t('settings.passkeys.renameTitle')">
+      <ResponsiveModal v-model:open="renameOpen" :title="t('settings.passkeys.renameTitle')">
         <template #body>
           <UForm :schema="nameSchema" :state="renamed" class="space-y-4" @submit="rename">
             <UFormField :label="t('settings.passkeys.name')" name="name">
@@ -58,7 +58,7 @@
             <UButton type="submit" :label="t('common.save')" block loading-auto />
           </UForm>
         </template>
-      </UModal>
+      </ResponsiveModal>
 
       <ConfirmModal
         :open="!!removing"

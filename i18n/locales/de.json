@@ -793,7 +793,7 @@
       "storage": "Speicher",
       "paths": "Datenbank: {database}. Medien: {media}. Cache: {cache}.",
       "database": "Datenbank",
-      "databaseSince": "{size}, {visits} seit {date}.",
+      "databaseSince": "{size}, {visits} seit {date}",
       "databaseSize": "{size}, {visits}."
     },
     "users": {
