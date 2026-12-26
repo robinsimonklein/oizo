@@ -27,7 +27,7 @@
             :disabled="!neighbors.older"
             :aria-label="t('visit.older')"
           />
-          <USeparator orientation="vertical" class="mx-1 h-5" />
+          <USeparator orientation="vertical" class="h-5 md:mx-1" />
           <UButton
             :icon="visit.favorite ? 'i-ph-star-fill' : 'i-ph-star'"
             :color="visit.favorite ? 'warning' : 'neutral'"
@@ -154,12 +154,13 @@
         @select="changeSpecies"
       />
 
-      <UModal v-model:open="dismissOpen" :title="t('visit.notABirdTitle')" :description="t('visit.notABirdHint')">
-        <template #footer>
-          <UButton :label="t('common.cancel')" color="neutral" variant="ghost" @click="dismissOpen = false" />
-          <UButton :label="t('visit.remove')" color="error" loading-auto @click="dismiss" />
-        </template>
-      </UModal>
+      <ConfirmModal
+        v-model:open="dismissOpen"
+        :title="t('visit.notABirdTitle')"
+        :description="t('visit.notABirdHint')"
+        :label="t('visit.remove')"
+        :action="dismiss"
+      />
     </template>
   </UDashboardPanel>
 </template>

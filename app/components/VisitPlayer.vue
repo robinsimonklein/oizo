@@ -177,7 +177,7 @@
           </div>
         </div>
 
-        <div class="flex items-center gap-1">
+        <div class="touch-targets flex items-center gap-1 max-md:gap-3 max-md:[&_button]:after:top-0">
           <UButton
             :icon="playing ? 'i-ph-pause' : 'i-ph-play'"
             color="neutral"

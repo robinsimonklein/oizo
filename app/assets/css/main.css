@@ -70,6 +70,50 @@
 }
 
 /* Text of a task in progress (identification…): a shimmer runs across it. */
+/* On a phone, the buttons and links inside answer 6 px around what they show: 44 px for a button of 32. */
+@utility touch-targets {
+  @media (width < 48rem) {
+    & :is(a, button) {
+      position: relative;
+
+      &::after {
+        content: '';
+        position: absolute;
+        inset: -0.375rem;
+      }
+    }
+  }
+}
+
+/* The menus of a phone grow from their button (`app.config.ts`, `dropdownMenu`). */
+@keyframes menu-in {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+}
+
+@keyframes menu-out {
+  to {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  @keyframes menu-in {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @keyframes menu-out {
+    to {
+      opacity: 0;
+    }
+  }
+}
+
 @utility shimmer {
   background: linear-gradient(
       100deg,

@@ -1,5 +1,5 @@
 <template>
-  <UModal v-model:open="open" :title="t('inaturalist.action')" :description="description">
+  <ResponsiveModal v-model:open="open" :title="t('inaturalist.action')" :description="description">
     <template #body>
       <UAlert v-if="error" color="error" variant="subtle" :title="t('inaturalist.loadFailed')" />
       <LoadingSkeleton v-else-if="!data" kind="rows" :count="2" />
@@ -19,7 +19,8 @@
         <UAlert v-if="!data.placed" color="warning" variant="subtle" :title="t('inaturalist.notPlaced')" />
 
         <ul class="divide-default border-default divide-y rounded-lg border">
-          <li v-for="species in data.species" :key="species.id" class="flex items-center gap-3 p-3">
+          <!-- On a phone the buttons go under the text, which keeps the width for the name and the player. -->
+          <li v-for="species in data.species" :key="species.id" class="flex items-center gap-3 p-3 max-md:flex-wrap">
             <img
               v-if="species.coverId"
               :src="`/api/detections/${species.coverId}/crop.jpg?w=160&f=webp`"
@@ -28,7 +29,7 @@
             />
             <span v-else class="bg-elevated size-14 shrink-0 rounded-md" />
 
-            <div class="min-w-0 grow">
+            <div class="min-w-0 grow max-md:basis-[calc(100%-4.25rem)]">
               <p class="text-highlighted font-medium">{{ species.name }}</p>
               <p class="text-muted truncate text-sm italic">{{ species.scientificName }}</p>
               <p v-if="species.sent" class="text-muted text-xs">
@@ -53,6 +54,7 @@
                   v-else
                   :src="`/api/visits/${visitId}/inaturalist/${species.id}/sound.m4a`"
                   controls
+                  data-vaul-no-drag
                   preload="metadata"
                   class="h-8 w-full max-w-xs"
                   @error="soundFailed(species.id)"
@@ -60,7 +62,7 @@
               </div>
             </div>
 
-            <div v-if="species.sent" class="flex shrink-0 flex-wrap justify-end gap-1">
+            <div v-if="species.sent" class="flex shrink-0 flex-wrap gap-1 max-md:ms-17 md:justify-end">
               <UButton
                 :label="t('inaturalist.view')"
                 :to="species.sent.url"
@@ -89,7 +91,7 @@
               color="neutral"
               variant="outline"
               size="sm"
-              class="shrink-0"
+              class="shrink-0 max-md:ms-17"
               loading-auto
               @click="confirm(species.id)"
             />
@@ -98,7 +100,7 @@
               :label="t('inaturalist.send')"
               icon="i-ph-paper-plane-tilt"
               size="sm"
-              class="shrink-0"
+              class="shrink-0 max-md:ms-17"
               :disabled="!!species.blocker || !data.placed"
               loading-auto
               @click="send(species.id)"
@@ -109,7 +111,7 @@
         <p class="text-muted text-xs">{{ t(`inaturalist.position.${data.geoprivacy}`) }} {{ t('inaturalist.note') }}</p>
       </div>
     </template>
-  </UModal>
+  </ResponsiveModal>
 </template>
 
 <script setup lang="ts">

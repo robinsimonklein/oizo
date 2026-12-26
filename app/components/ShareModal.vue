@@ -1,5 +1,5 @@
 <template>
-  <UModal v-model:open="open" :title="title" :description="t('share.description')">
+  <ResponsiveModal v-model:open="open" :title="title" :description="t('share.description')">
     <template #body>
       <div class="space-y-6">
         <section v-if="shares?.length" class="space-y-2">
@@ -30,7 +30,7 @@
         </UForm>
       </div>
     </template>
-  </UModal>
+  </ResponsiveModal>
 </template>
 
 <script setup lang="ts">

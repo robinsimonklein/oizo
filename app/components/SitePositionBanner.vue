@@ -10,7 +10,7 @@
     :actions="actions"
   />
 
-  <UModal
+  <ResponsiveModal
     v-if="isAdmin && current"
     v-model:open="placing"
     :title="t('sites.placeModal.title', { site: current.name })"
@@ -24,13 +24,24 @@
         :others="placedSites(sites)"
       />
     </template>
-    <template #footer>
-      <div class="flex w-full justify-end gap-2">
-        <UButton :label="t('common.cancel')" color="neutral" variant="ghost" @click="placing = false" />
-        <UButton :label="t('common.save')" :disabled="!position" loading-auto @click="save" />
-      </div>
+    <template #footer="{ sheet }">
+      <UButton
+        :label="t('common.cancel')"
+        color="neutral"
+        :variant="sheet ? 'soft' : 'ghost'"
+        :class="{ 'ms-auto': !sheet }"
+        v-bind="sheet ? SHEET_BUTTON : {}"
+        @click="placing = false"
+      />
+      <UButton
+        :label="t('common.save')"
+        :disabled="!position"
+        loading-auto
+        v-bind="sheet ? SHEET_BUTTON : {}"
+        @click="save"
+      />
     </template>
-  </UModal>
+  </ResponsiveModal>
 </template>
 
 <script setup lang="ts">

@@ -1,5 +1,5 @@
 <template>
-  <UModal v-model:open="helpOpen" :title="t(inApp ? 'install.inApp.title' : 'install.help')">
+  <ResponsiveModal v-model:open="helpOpen" :title="t(inApp ? 'install.inApp.title' : 'install.help')">
     <template #body>
       <ol class="space-y-4">
         <li v-for="(step, index) in steps" :key="step.text" class="flex items-center gap-3">
@@ -22,7 +22,7 @@
     <template #footer>
       <UButton :label="t('install.gotIt')" size="lg" block @click="helpOpen = false" />
     </template>
-  </UModal>
+  </ResponsiveModal>
 </template>
 
 <script setup lang="ts">

@@ -1,5 +1,5 @@
 <template>
-  <UModal v-model:open="open" :title="t('sites.speciesModal.title', { site: site.name })" scrollable>
+  <ResponsiveModal v-model:open="open" :title="t('sites.speciesModal.title', { site: site.name })">
     <template #description>
       <i18n-t v-if="site.speciesFetchedAt" keypath="sites.speciesModal.fromGbif" scope="global" tag="span">
         <template #date><ShortDay :at="site.speciesFetchedAt" /></template>
@@ -50,7 +50,7 @@
         </ul>
       </div>
     </template>
-  </UModal>
+  </ResponsiveModal>
 </template>
 
 <script setup lang="ts">

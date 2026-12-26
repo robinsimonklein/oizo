@@ -76,12 +76,12 @@
           :label="t('review.confirm')"
           icon="i-ph-check"
           size="sm"
-          class="h-8 @max-lg:flex-1 @max-lg:justify-center"
+          class="h-8 max-md:h-11 @max-lg:flex-1 @max-lg:justify-center"
           :loading="saving === current.id"
           :disabled="saving !== undefined"
           @click="save(current.id)"
         >
-          <template v-if="shortcuts" #trailing><UKbd value="enter" size="sm" /></template>
+          <template v-if="shortcuts" #trailing><UKbd value="enter" size="sm" class="max-md:hidden" /></template>
         </UButton>
 
         <!-- Everything else it may be: the model's other guesses, any species, or no bird at all. -->
@@ -92,7 +92,7 @@
             :color="current ? 'neutral' : 'primary'"
             :variant="current ? 'subtle' : 'solid'"
             size="sm"
-            class="h-8 @max-lg:flex-1 @max-lg:justify-center"
+            class="h-8 max-md:h-11 @max-lg:flex-1 @max-lg:justify-center"
           />
           <template #content>
             <div class="w-72 max-w-[calc(100vw-2rem)] p-1">
@@ -117,19 +117,19 @@
                   </span>
                 </span>
                 <UIcon v-if="saving === choice.id" name="i-ph-circle-notch" class="text-muted size-4 animate-spin" />
-                <UKbd v-else-if="shortcuts" :value="choice.key" size="sm" />
+                <UKbd v-else-if="shortcuts" :value="choice.key" size="sm" class="max-md:hidden" />
               </button>
               <USeparator v-if="others.length" class="my-1" />
               <button type="button" :class="ITEM" @click="search">
                 <UIcon name="i-ph-magnifying-glass" class="text-dimmed size-4" />
                 <span class="grow">{{ t('review.search') }}</span>
-                <UKbd v-if="shortcuts" value="/" size="sm" />
+                <UKbd v-if="shortcuts" value="/" size="sm" class="max-md:hidden" />
               </button>
               <!-- Removing is for all of them. -->
               <button v-if="!picked" type="button" :class="ITEM" @click="dismiss">
                 <UIcon name="i-ph-prohibit" class="text-dimmed size-4" />
                 <span class="grow">{{ t('visit.notABird') }}</span>
-                <UKbd v-if="shortcuts" value="x" size="sm" />
+                <UKbd v-if="shortcuts" value="x" size="sm" class="max-md:hidden" />
               </button>
             </div>
           </template>
@@ -178,7 +178,7 @@ const toast = useToast();
 const { formatPercent } = useFormat();
 
 const ITEM =
-  'hover:bg-elevated flex w-full cursor-pointer items-center gap-2.5 rounded-md px-2 py-1.5 text-start text-sm';
+  'hover:bg-elevated flex w-full cursor-pointer items-center gap-2.5 rounded-md px-2 py-1.5 text-start text-sm max-md:min-h-11';
 // Birds shown; the others are counted.
 const SHOWN = 4;
 // The model's other guesses offered.

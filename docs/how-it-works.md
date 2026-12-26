@@ -1001,6 +1001,19 @@ with is kept too (`localStorage`, without its token, the `httpOnly` cookie stays
 without waiting for the server, which confirms the session behind them; signed out meanwhile, the page asks for the
 sign-in again (`app/plugins/auth.ts`).
 
+**Windows and sheets** (`ResponsiveModal`): a window in the middle of a computer's screen is, below 768 px, a sheet that
+slides up from the bottom (Nuxt UI's `Drawer`) and is dragged down to close; from inside a list, only once the list is
+back at its top. Confirmations (`ConfirmModal`) put two large buttons at the bottom of the screen. What is dragged inside a
+sheet (the map, the corners of the seed zone) carries `data-vaul-no-drag`, or the sheet would follow the finger. iOS slides its keyboard over the
+page without resizing it, which would hide the bottom of a sheet: `keyboard-inset.client.ts` keeps the height it covers
+in `--keyboard-inset`, and the sheet stands above it. On a phone the species' search does not take the focus by itself,
+so that the list shows whole before the keyboard is asked for.
+
+**Menus** stay menus on a phone, as on iOS: below 768 px their rows are 44 px high and they grow out of their button
+(`app.config.ts`, `dropdownMenu`). The buttons at the top of a page look the same as on a computer but answer over 44 px,
+through an invisible margin (`touch-targets`, in `main.css`), as do the small buttons of the player, of the birds' lines
+and of the sites. The review's buttons are 44 px high, without the keyboard's hints.
+
 Nothing jumps while data arrives:
 
 - until a page's first answer, a skeleton of the same shapes and sizes stands in for its content

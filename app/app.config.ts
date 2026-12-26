@@ -55,10 +55,50 @@ export default defineAppConfig({
     dashboardSidebar: { slots: { root: 'md:flex bg-muted [--ui-bg-elevated:var(--ui-bg-accented)]' } },
     // Below 768 px the panels share the height with the tab bar.
     dashboardPanel: { slots: { root: 'min-h-0 shrink md:min-h-0 md:not-last:border-e md:not-last:border-default' } },
-    dashboardNavbar: { slots: { root: 'px-4 sm:px-4' } },
+    // On a phone its buttons keep their size but answer over 44 px: the gap is what each gains on its sides.
+    // The narrowest screens keep the small gap, for the title.
+    dashboardNavbar: {
+      slots: { root: 'px-4 sm:px-4', left: 'touch-targets', right: 'touch-targets min-[22.5rem]:max-md:gap-3' },
+    },
+    // On a phone, a tab answers over 44 px too.
+    tabs: { slots: { trigger: 'max-md:after:absolute max-md:after:inset-x-0 max-md:after:-inset-y-2' } },
+    // On a phone, rows of 44 px to touch, and an opening that visibly comes out of the button.
+    dropdownMenu: {
+      slots: {
+        content:
+          'max-md:min-w-56 max-md:data-[state=open]:animate-[menu-in_200ms_var(--ease-out)] max-md:data-[state=closed]:animate-[menu-out_150ms_var(--ease-out)]',
+        label: 'max-md:min-h-11 max-md:px-3',
+        item: 'max-md:min-h-11 max-md:items-center max-md:gap-3 max-md:px-3 max-md:text-base',
+      },
+    },
     // In a panel's scrolling column, an alert keeps its height instead of being squeezed and clipped.
-    alert: { slots: { root: 'shrink-0' } },
+    alert: { slots: { root: 'shrink-0', close: 'max-md:relative max-md:after:absolute max-md:after:-inset-3' } },
     // The close button sits over the end of the header: a long title or description wraps before reaching it.
-    modal: { slots: { wrapper: 'min-w-0 pe-10' } },
+    // The header and the footer keep their height above and below a long body.
+    modal: { slots: { header: 'shrink-0', wrapper: 'min-w-0 pe-10', footer: 'shrink-0' } },
+    // The sheets of a phone (`ResponsiveModal`): the header stays while the body scrolls, clear of the status bar, of
+    // the home indicator and of the keyboard (`keyboard-inset.client.ts`).
+    drawer: {
+      slots: {
+        container: 'min-h-0 flex-1 gap-0 overflow-hidden p-0',
+        header: 'shrink-0 items-start px-4 pt-3 pb-4',
+        close: '-me-1.5 -mt-1',
+        body: 'min-h-0 not-last:pb-4 overflow-y-auto overscroll-contain px-4 pt-1 pb-[max(1rem,calc(env(safe-area-inset-bottom)-var(--keyboard-inset,0px)))]',
+        footer:
+          'shrink-0 flex-col-reverse gap-2 px-4 pt-1 pb-[max(1rem,calc(env(safe-area-inset-bottom)-var(--keyboard-inset,0px)))]',
+      },
+      // Compound, as the values they replace.
+      compoundVariants: [
+        {
+          direction: 'bottom' as const,
+          inset: false,
+          class: {
+            content:
+              'mt-0 bottom-(--keyboard-inset,0px) max-h-[calc(var(--visible-height,100dvh)-env(safe-area-inset-top)-1rem)] rounded-t-2xl',
+            handle: 'mt-2.5',
+          },
+        },
+      ],
+    },
   },
 });

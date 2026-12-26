@@ -1,16 +1,16 @@
 <template>
   <!-- The palette brings its own margins: the body adds none around it. -->
-  <UModal v-model:open="open" :title="t('review.which')" :description="description" :ui="{ body: 'p-0 sm:p-0' }">
-    <slot />
-
-    <template #body>
+  <ResponsiveModal v-model:open="open" :title="t('review.which')" :description="description" fill>
+    <template #body="{ sheet }">
+      <!-- On a phone the expected species come first, and the keyboard only once the search is pressed. -->
       <UCommandPalette
         :groups="groups"
         :fuse="{ resultLimit: 40, fuseOptions: { ignoreDiacritics: true, keys: ['label', 'suffix'] } }"
         :loading="status === 'pending'"
         :placeholder="t('review.search')"
-        :ui="{ item: 'items-center' }"
-        class="h-96 max-h-[60dvh]"
+        :autofocus="!sheet"
+        :ui="{ item: 'items-center', ...(sheet && { viewport: SHEET_VIEWPORT }) }"
+        :class="sheet ? 'border-default min-h-0 flex-1 border-t' : 'h-96 max-h-[60dvh]'"
       >
         <!-- A photo of each species, to compare the bird with before picking (larger when hovered or tapped). -->
         <template #item-leading="{ item }">
@@ -24,7 +24,7 @@
         </template>
       </UCommandPalette>
     </template>
-  </UModal>
+  </ResponsiveModal>
 </template>
 
 <script setup lang="ts">
@@ -34,6 +34,10 @@ const emit = defineEmits<{ select: [speciesId: number] }>();
 const open = defineModel<boolean>('open', { default: false });
 
 const t = useTranslate();
+
+// The last species scrolls clear of the home indicator, which the keyboard covers when it is there.
+const SHEET_VIEWPORT =
+  'overscroll-contain pb-[max(0.25rem,calc(env(safe-area-inset-bottom)-var(--keyboard-inset,0px)))]';
 
 // Loaded on first open only.
 const {

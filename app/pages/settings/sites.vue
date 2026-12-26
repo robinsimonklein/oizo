@@ -11,8 +11,8 @@
         <UAlert v-if="error" color="error" variant="subtle" :title="t('settings.sites.loadFailed')" />
 
         <ul v-else class="divide-default border-default divide-y rounded-lg border">
-          <li v-for="site in sites" :key="site.id" class="flex items-center gap-3 px-4 py-3">
-            <UIcon :name="site.type === 'nestbox' ? 'i-ph-house' : 'i-ph-bird'" class="text-muted size-5" />
+          <li v-for="site in sites" :key="site.id" class="touch-targets flex items-center gap-3 px-4 py-3">
+            <UIcon :name="site.type === 'nestbox' ? 'i-ph-house' : 'i-ph-bird'" class="text-muted size-5 shrink-0" />
             <div class="min-w-0 grow">
               <p class="text-highlighted">{{ site.name }}</p>
               <p class="text-muted text-sm">
@@ -69,8 +69,12 @@
           <p class="text-muted text-sm">{{ t('settings.sites.camerasHint') }}</p>
           <UAlert v-if="frigate && !frigate.ok" color="warning" variant="subtle" :title="frigate.error" />
           <ul class="divide-default border-default divide-y rounded-lg border">
-            <li v-for="camera in cameras" :key="camera.frigateName" class="flex items-center gap-3 px-4 py-3">
-              <UIcon name="i-ph-security-camera" class="text-muted size-5" />
+            <li
+              v-for="camera in cameras"
+              :key="camera.frigateName"
+              class="touch-targets flex items-center gap-3 px-4 py-3"
+            >
+              <UIcon name="i-ph-security-camera" class="text-muted size-5 shrink-0" />
               <div class="min-w-0 grow">
                 <p class="truncate font-mono text-sm">{{ camera.frigateName }}</p>
                 <p v-if="camera.id" class="text-muted text-sm">
@@ -116,7 +120,10 @@
         </section>
       </div>
 
-      <UModal v-model:open="editOpen" :title="t(editing.id ? 'settings.sites.editTitle' : 'settings.sites.newTitle')">
+      <ResponsiveModal
+        v-model:open="editOpen"
+        :title="t(editing.id ? 'settings.sites.editTitle' : 'settings.sites.newTitle')"
+      >
         <template #body>
           <UForm
             :schema="formSchema"
@@ -167,7 +174,7 @@
             <UButton type="submit" :label="t('common.save')" block loading-auto />
           </UForm>
         </template>
-      </UModal>
+      </ResponsiveModal>
 
       <SeedReserveModal
         v-if="reserveCamera"
@@ -178,17 +185,15 @@
         :placed="!!reserveCamera.placed"
         @update:open="value => !value && (reserveCameraId = undefined)"
       />
-      <UModal
+      <ConfirmModal
         :open="!!relearning"
         :title="t('settings.sites.relearn')"
         :description="t('settings.sites.relearnHint')"
-        @update:open="value => !value && (relearning = undefined)"
-      >
-        <template #footer>
-          <UButton :label="t('settings.sites.relearn')" loading-auto @click="relearn" />
-          <UButton :label="t('common.cancel')" color="neutral" variant="ghost" @click="relearning = undefined" />
-        </template>
-      </UModal>
+        :label="t('settings.sites.relearn')"
+        color="primary"
+        :action="relearn"
+        @update:open="relearning = undefined"
+      />
 
       <ShareModal
         v-if="sharingSite"

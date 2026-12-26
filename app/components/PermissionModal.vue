@@ -1,5 +1,5 @@
 <template>
-  <UModal v-model:open="open" :title="title" :description="description" :ui="{ content: 'max-w-sm' }">
+  <ResponsiveModal v-model:open="open" :title="title" :description="description" class="md:max-w-sm">
     <template #content>
       <div class="flex flex-col items-center gap-6 p-6 text-center">
         <span class="bg-elevated text-primary flex size-16 items-center justify-center rounded-full">
@@ -23,7 +23,7 @@
         </div>
       </div>
     </template>
-  </UModal>
+  </ResponsiveModal>
 </template>
 
 <script setup lang="ts">

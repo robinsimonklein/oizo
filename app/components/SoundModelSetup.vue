@@ -64,19 +64,13 @@
       :description="state.download.error"
     />
 
-    <UModal
-      :open="removing"
+    <ConfirmModal
+      v-model:open="removing"
       :title="t('soundModel.uninstallTitle')"
       :description="t('soundModel.uninstallBody')"
-      @update:open="removing = false"
-    >
-      <template #footer>
-        <div class="flex w-full justify-end gap-2">
-          <UButton :label="t('common.cancel')" color="neutral" variant="outline" @click="removing = false" />
-          <UButton :label="t('model.uninstall')" color="error" loading-auto @click="uninstall" />
-        </div>
-      </template>
-    </UModal>
+      :label="t('model.uninstall')"
+      :action="uninstall"
+    />
   </div>
 </template>
 

@@ -49,7 +49,7 @@
         </ul>
       </div>
 
-      <UModal v-model:open="renameOpen" :title="t('settings.passkeys.renameTitle')">
+      <ResponsiveModal v-model:open="renameOpen" :title="t('settings.passkeys.renameTitle')">
         <template #body>
           <UForm :schema="nameSchema" :state="renamed" class="space-y-4" @submit="rename">
             <UFormField :label="t('settings.passkeys.name')" name="name">
@@ -58,19 +58,16 @@
             <UButton type="submit" :label="t('common.save')" block loading-auto />
           </UForm>
         </template>
-      </UModal>
+      </ResponsiveModal>
 
-      <UModal
+      <ConfirmModal
         :open="!!removing"
         :title="t('settings.passkeys.deleteTitle', { name: removing && nameOf(removing) })"
         :description="t('settings.passkeys.deleteHint')"
+        :label="t('common.delete')"
+        :action="remove"
         @update:open="removing = undefined"
-      >
-        <template #footer>
-          <UButton :label="t('common.cancel')" color="neutral" variant="ghost" @click="removing = undefined" />
-          <UButton :label="t('common.delete')" color="error" loading-auto @click="remove" />
-        </template>
-      </UModal>
+      />
     </template>
   </UDashboardPanel>
 </template>

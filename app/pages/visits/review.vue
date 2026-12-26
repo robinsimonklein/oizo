@@ -66,10 +66,10 @@
                 color="neutral"
                 variant="ghost"
                 size="sm"
-                class="h-8 @max-lg:flex-1 @max-lg:justify-center"
+                class="h-8 max-md:h-11 @max-lg:flex-1 @max-lg:justify-center"
                 @click="skip"
               >
-                <template #trailing><UKbd value="arrowright" size="sm" /></template>
+                <template #trailing><UKbd value="arrowright" size="sm" class="max-md:hidden" /></template>
               </UButton>
             </VisitReview>
           </template>
