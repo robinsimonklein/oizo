@@ -1,5 +1,11 @@
 <template>
-  <UDashboardNavbar :title="title" :toggle="false">
+  <!-- On a phone, it stays above the page that scrolls, and covers what passes under the status bar. -->
+  <UDashboardNavbar
+    :title="title"
+    :toggle="false"
+    data-app-navbar
+    class="max-md:bg-default max-md:sticky max-md:top-0 max-md:z-30 max-md:-mt-[env(safe-area-inset-top)] max-md:h-[calc(var(--ui-header-height)+env(safe-area-inset-top))] max-md:pt-[env(safe-area-inset-top)]"
+  >
     <template v-if="$slots.title" #title><slot name="title" /></template>
 
     <template v-if="back" #leading>

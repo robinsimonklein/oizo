@@ -53,8 +53,17 @@ export default defineAppConfig({
     // The side navigation shows from 768 px (Nuxt UI plans it for 1024 px). It is tinted, so its selected item takes
     // the next shade to stay visible.
     dashboardSidebar: { slots: { root: 'md:flex bg-muted [--ui-bg-elevated:var(--ui-bg-accented)]' } },
-    // Below 768 px the panels share the height with the tab bar.
-    dashboardPanel: { slots: { root: 'min-h-0 shrink md:min-h-0 md:not-last:border-e md:not-last:border-default' } },
+    // Below 768 px the page itself scrolls, between a title bar and a tab bar that stay (`AppNavbar`, `AppTabBar`): iOS
+    // goes back to the top of nothing else when its status bar is touched. Above, each panel scrolls on its own.
+    dashboardGroup: {
+      base: 'max-md:static max-md:min-h-[calc(min(100lvh,100dvh+env(safe-area-inset-top,0px))-env(safe-area-inset-top,0px))] max-md:overflow-x-clip max-md:overflow-y-visible',
+    },
+    dashboardPanel: {
+      slots: {
+        root: 'min-h-0 max-md:shrink-0 max-md:basis-auto md:min-h-0 md:shrink md:not-last:border-e md:not-last:border-default',
+        body: 'max-md:overflow-y-visible',
+      },
+    },
     // On a phone its buttons keep their size but answer over 44 px: the gap is what each gains on its sides.
     // The narrowest screens keep the small gap, for the title.
     dashboardNavbar: {

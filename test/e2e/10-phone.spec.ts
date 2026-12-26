@@ -31,6 +31,33 @@ test.describe('on an iPhone, in the browser', () => {
     await page.getByRole('button', { name: text('install.title') }).click();
     await expect(help).toBeVisible();
   });
+
+  test('scrolls the page itself between its two bars, and finds a list again where it was left', async ({
+    page,
+    goto,
+  }) => {
+    await goto('/settings', { waitUntil: 'hydration' });
+    const tabs = page.getByRole('navigation', { name: text('nav.main') });
+    const scrolled = () => page.evaluate(() => Math.round(window.scrollY));
+    // Clicked from the page: Playwright first scrolls a sticky bar's own place into view.
+    const click = (href: string, bar: string) =>
+      page
+        .locator(`${bar} a[href="${href}"]`)
+        .first()
+        .evaluate((link: HTMLElement) => link.click());
+
+    await page.evaluate(() => window.scrollTo(0, 200));
+    await expect.poll(scrolled).toBe(200);
+    await expect(page.locator('[data-app-navbar]')).toBeInViewport({ ratio: 1 });
+    await expect(tabs).toBeInViewport({ ratio: 1 });
+
+    await click('/settings/about', 'body');
+    await expect(page).toHaveURL(/\/settings\/about$/);
+    await expect.poll(scrolled).toBe(0);
+    await click('/settings', '[data-app-navbar]');
+    await expect(page).toHaveURL(/\/settings$/);
+    await expect.poll(scrolled).toBe(200);
+  });
 });
 
 test('does not offer it on a computer', async ({ page, goto }) => {
