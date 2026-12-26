@@ -245,7 +245,8 @@ without a species and will be identified once the model is installed.
 **The suggested species** depend on the site. With its position, the application asks [GBIF](https://www.gbif.org) for
 the bird species observed since 2015 within 25 km, at least 20 times, and the model only chooses among them. Without a
 position, or if GBIF does not answer, no region is assumed and every species of the model is allowed (a position is
-never guessed). Each species can be ticked or unticked by hand, per site. A site's list is the chosen model's: the
+never guessed). Saving a new position waits 2 s at most for GBIF: a slower answer counts when it arrives, and every
+species is allowed until then. Each species can be ticked or unticked by hand, per site. A site's list is the chosen model's: the
 species its region knows; the observations are kept for every species of the reference, so a list follows a change of
 model without asking GBIF again. The mapping between the species and GBIF is in `server/database/gbif.json`
 (`node scripts/gbif/match.mjs` redoes it).

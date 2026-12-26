@@ -147,6 +147,47 @@ describe('espèces d’un site', () => {
     expect(allowedSpecies(site)).toEqual(regionSpecies('europe'));
   });
 
+  it('does not hold the save while GBIF is slow, and takes its answer when it arrives', async () => {
+    answerGbif({ 'Pie bavarde': 300 });
+    const site = newSite();
+    await refreshSiteSpecies(site);
+
+    answerGbif({ 'Moineau domestique': 1059 });
+    const answer = globalThis.fetch;
+    let arrive = () => {};
+    const arrival = new Promise<void>(resolve => (arrive = resolve));
+    vi.stubGlobal('fetch', async (url: URL) => {
+      await arrival;
+      return answer(url);
+    });
+    const moved = { id: site, latitude: 48.85, longitude: 2.35 };
+    useDrizzle().update(siteTable).set(moved).where(eq(siteTable.id, site)).run();
+
+    vi.useFakeTimers();
+    try {
+      const saving = updateSpeciesIfMoved({ latitude: 53.29, longitude: 7.75 }, moved, translator('fr'));
+      await vi.advanceTimersByTimeAsync(2_000);
+      expect(await saving).toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
+    // Neither the old place's species, nor the new one's yet.
+    expect(allowedSpecies(site)).toEqual(regionSpecies('europe'));
+
+    arrive();
+    await vi.waitFor(() => expect(allowedNames(site)).toEqual(['Moineau domestique']));
+  });
+
+  it('ignores an answer about a place the site has left since', async () => {
+    answerGbif({ 'Pie bavarde': 300 });
+    const site = newSite();
+    const answer = refreshSiteSpecies(site);
+    useDrizzle().update(siteTable).set({ latitude: 48.85, longitude: 2.35 }).where(eq(siteTable.id, site)).run();
+    await answer;
+
+    expect(allowedSpecies(site)).toEqual(regionSpecies('europe'));
+  });
+
   it('ne liste que les espèces que connaissent les modèles de la région choisie', async () => {
     answerGbif({ 'Moineau domestique': 1059, 'Cardinal rouge': 300 });
     const site = newSite();

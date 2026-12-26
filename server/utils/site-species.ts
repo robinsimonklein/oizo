@@ -94,6 +94,9 @@ export const refreshSiteSpecies = async (siteId: number) => {
     : [];
 
   db.transaction(tx => {
+    // Moved again or deleted while GBIF was answering: this answer is about somewhere else.
+    const now = tx.select().from(siteTable).where(eq(siteTable.id, siteId)).get();
+    if (now?.latitude !== site.latitude || now.longitude !== site.longitude) return;
     tx.update(siteSpeciesTable).set({ occurrences: 0, months: null }).where(eq(siteSpeciesTable.siteId, siteId)).run();
     if (occurrences && monthly) {
       for (const row of tx.select().from(speciesTable).all()) {
@@ -235,7 +238,13 @@ export const allowedSpecies = (siteId: number, region: ModelRegion = selectedSpe
 
 type Position = { latitude: number | null; longitude: number | null };
 
-/** After saving a site: new list if its position changed. Returns GBIF's error, if any. */
+/** How long saving a site waits for GBIF, which can take much longer than that. */
+const GBIF_PATIENCE = 2_000;
+
+/**
+ * After saving a site: new list if its position changed. Returns GBIF's error, if it comes soon; a slower answer is
+ * taken into account when it arrives, without holding the save.
+ */
 export const updateSpeciesIfMoved = async (
   before: Position | undefined,
   site: Position & { id: number },
@@ -243,15 +252,21 @@ export const updateSpeciesIfMoved = async (
 ) => {
   if (before?.latitude === site.latitude && before?.longitude === site.longitude) return null;
   if (!before && site.latitude === null) return null;
-  try {
-    await refreshSiteSpecies(site.id);
-    return null;
-  } catch (error) {
-    // The old position's list is no longer valid: back to the full model list.
-    const db = useDrizzle();
-    db.update(siteSpeciesTable).set({ occurrences: 0, months: null }).where(eq(siteSpeciesTable.siteId, site.id)).run();
-    db.update(siteTable).set({ speciesFetchedAt: null, monthTotals: null }).where(eq(siteTable.id, site.id)).run();
-    cache = new Map();
-    return t('errors.gbifUnavailableKeepingFullList', { message: (error as Error).message });
-  }
+
+  // The old position's list is no longer valid: the full model list, until GBIF has answered for the new one.
+  const db = useDrizzle();
+  db.update(siteSpeciesTable).set({ occurrences: 0, months: null }).where(eq(siteSpeciesTable.siteId, site.id)).run();
+  db.update(siteTable).set({ speciesFetchedAt: null, monthTotals: null }).where(eq(siteTable.id, site.id)).run();
+  cache = new Map();
+
+  const update = refreshSiteSpecies(site.id).then(
+    () => null,
+    (error: Error) => {
+      console.warn(`[site-species] site ${site.id}: ${error.message}`);
+      return t('errors.gbifUnavailableKeepingFullList', { message: error.message });
+    },
+  );
+  let timer: ReturnType<typeof setTimeout>;
+  const patience = new Promise<null>(resolve => (timer = setTimeout(resolve, GBIF_PATIENCE, null)));
+  return Promise.race([update, patience]).finally(() => clearTimeout(timer));
 };
