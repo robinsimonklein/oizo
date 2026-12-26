@@ -983,10 +983,12 @@
   "stats": {
     "loadFailed": "Die Statistik konnte nicht geladen werden.",
     "empty": "Keine Besuche in diesem Zeitraum.",
-    "visitsPerDay": "Besuche pro Tag",
-    "visitsPerDayAria": "Besuche pro Tag und Art",
+    "visitsPer": {
+      "day": "Besuche pro Tag",
+      "week": "Besuche pro Woche",
+      "month": "Besuche pro Monat"
+    },
     "busiestDay": "Höhepunkt am {day} ({visits})",
-    "speciesADay": "{count} Art pro Tag im Schnitt | {count} Arten pro Tag im Schnitt",
     "arrivalHours": "Ankunftszeiten",
     "arrivalHoursAria": "Besuche nach Ankunftsstunde und Art",
     "byWeather": "Nach Wetter",
@@ -996,34 +998,24 @@
     "affluenceHours": "{hours} h",
     "affluenceTitle": "{label}: {perHour} Besuche pro Stunde, über {hours} h",
     "visitsPerHour": "Besuche pro Stunde",
-    "speciesHours": "Zeiten jeder Art",
-    "speciesHoursCaption": "Besuche nach Art und Uhrzeit",
     "new": "Neu",
-    "upTo": "bis zu {count}",
     "periods": {
       "week": "7 Tage",
-      "month": "30 Tage",
-      "season": "Saison",
-      "year": "Jahr"
+      "season": "Jahreszeit",
+      "year": "12 Monate"
     },
-    "compareWith": "Vergleichen mit",
-    "bases": {
-      "previous": "Vorheriger Zeitraum",
-      "lastYear": "Vorjahr"
+    "seasons": {
+      "spring": "Frühling",
+      "summer": "Sommer",
+      "autumn": "Herbst",
+      "winter": "Winter"
     },
     "comparedWith": "Verglichen mit {range}.",
-    "nothingToCompare": "Keine Besuche im Zeitraum {range} zum Vergleich.",
-    "changes": {
-      "title": "Von einem Zeitraum zum anderen",
-      "arrived": "Neu dabei",
-      "gone": "Nicht wieder gesehen",
-      "more": "Häufiger",
-      "fewer": "Seltener"
-    },
+    "allSpecies": "Alle {count} Arten anzeigen",
+    "gone": "Nicht wieder gesehen: {species}.",
     "firstBird": "Der erste Vogel des Tages kommt meist {when}.",
     "visitsPerHourByRain": "Besuche pro Stunde nach Regen oder Schnee",
     "visitsPerHourByTemperature": "Besuche pro Stunde nach Temperatur",
-    "presence": "Anwesenheit",
     "maxCount": "Höchstzahl",
     "comparedWithNormal": "Im Vergleich zum Normalwert",
     "visitsPerHourByNormal": "Besuche pro Stunde nach Abweichung vom jahreszeitlichen Normalwert",
@@ -1039,9 +1031,7 @@
       "below": "Im Schnitt waren die Tage {gap} kälter als normal.",
       "above": "Im Schnitt waren die Tage {gap} milder als normal.",
       "near": "Im Schnitt lagen die Tage nahe am Normalwert."
-    },
-    "otherSpecies": "Andere Arten",
-    "legend": "Farben der Arten"
+    }
   },
   "system": {
     "loadFailed": "Die Geräte konnten nicht geladen werden.",

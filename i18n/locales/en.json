@@ -983,10 +983,12 @@
   "stats": {
     "loadFailed": "Could not load the statistics.",
     "empty": "No visits in this period.",
-    "visitsPerDay": "Visits per day",
-    "visitsPerDayAria": "Visits per day and species",
+    "visitsPer": {
+      "day": "Visits per day",
+      "week": "Visits per week",
+      "month": "Visits per month"
+    },
     "busiestDay": "Peak on {day} ({visits})",
-    "speciesADay": "{count} species a day on average | {count} species a day on average",
     "arrivalHours": "Arrival times",
     "arrivalHoursAria": "Visits by arrival hour and species",
     "byWeather": "By weather",
@@ -996,34 +998,24 @@
     "affluenceHours": "{hours} h",
     "affluenceTitle": "{label}: {perHour} visits per hour, over {hours} h",
     "visitsPerHour": "Visits per hour",
-    "speciesHours": "Hours of each species",
-    "speciesHoursCaption": "Visits by species and hour",
     "new": "New",
-    "upTo": "up to {count}",
     "periods": {
       "week": "7 days",
-      "month": "30 days",
       "season": "Season",
-      "year": "Year"
+      "year": "12 months"
     },
-    "compareWith": "Compare with",
-    "bases": {
-      "previous": "Previous period",
-      "lastYear": "Last year"
+    "seasons": {
+      "spring": "Spring",
+      "summer": "Summer",
+      "autumn": "Autumn",
+      "winter": "Winter"
     },
     "comparedWith": "Compared with {range}.",
-    "nothingToCompare": "No visits on {range} to compare with.",
-    "changes": {
-      "title": "From one period to the other",
-      "arrived": "Arrived",
-      "gone": "Not back",
-      "more": "Seen more",
-      "fewer": "Seen less"
-    },
+    "allSpecies": "Show all {count} species",
+    "gone": "Not back: {species}.",
     "firstBird": "The first bird of the day usually arrives {when}.",
     "visitsPerHourByRain": "Visits per hour by rain or snow",
     "visitsPerHourByTemperature": "Visits per hour by temperature",
-    "presence": "Presence",
     "maxCount": "Max count",
     "comparedWithNormal": "Against the seasonal normal",
     "visitsPerHourByNormal": "Visits per hour by gap to the seasonal normal",
@@ -1039,9 +1031,7 @@
       "below": "On average, the days were {gap} colder than normal.",
       "above": "On average, the days were {gap} milder than normal.",
       "near": "On average, the days were close to normal."
-    },
-    "otherSpecies": "Other species",
-    "legend": "Colors of the species"
+    }
   },
   "system": {
     "loadFailed": "Could not load the devices.",

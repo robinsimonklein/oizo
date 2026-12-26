@@ -362,22 +362,30 @@ visit is no longer grouped automatically (`visit.locked_at`). Removed detections
 
 ## Statistics
 
-Over 7 days, 30 days, the season or the year (since 1 January). As on the today page, the period opens on what stands out (species seen for the
-first time, otherwise the largest group of one species, otherwise the most seen one) and its figures: visits, species,
-time of presence and peak headcount. The overall peak adds up the visits of a site that overlap in time: 3 blue tits and
-2 great tits at the feeder together make 5.
+The page opens on the season, and also shows the last 7 days or 12 months. The season is the meteorological one (from
+1 December, March, June or September), named after the hemisphere of the site; the 12 months are calendar ones, the
+current one included, so that a winter is never cut in two on 1 January. A season or a year starts with the very first
+visit when that came later (`shownStart`). As on the today page, the period opens on what stands out (species seen for
+the first time, otherwise the largest group of one species, otherwise the most seen one), then its figures: visits,
+species and peak headcount. During the first week of a feeder every species is a first: none is told as new
+(`newSince`). The overall peak adds up the visits of a site that overlap in time: 3 blue tits and 2 great tits at the
+feeder together make 5.
 
 The charts are drawn in plain HTML like the today one (`StackedBars`), without axes and with their values on hover, so
-that a finger scrolling the page on a phone goes through them. Visits per day and arrival hours are stacked by the main
-species of each visit (the one with the most birds): six species have a color, the others are gray, and a legend
-under each chart names them. A bar of the days leads to the visits list at that day. Under the days, the busiest one and how many species a day (over the days with visits); under the hours, the
-busiest one and the usual time of the first bird relative to sunrise. The hours shown go from an hour before the first
-arrival (or sunrise) to an hour after the last one (or sunset), with the night tinted after the period's mean sunrise
-and sunset at the first placed site. By weather: visits per daylight hour depending on rain or snow, on temperature,
-and on how far the day was from the seasonal normal (much colder, colder, normal within 1 °C, milder, much milder beyond
-5 °C), with the period's mean gap under it; a kind of weather with fewer than 5 hours behind it in gray. The species of the period are portraits, the most present
-first, with their color in the charts, their visits, time of presence and largest group, and the marks of the today
-page (new, uncommon or rare in the sector); the hours of the eight most present follow.
+that a finger scrolling the page on a phone goes through them. Visits over time have a bar per day up to 31 days, per
+week up to 18 weeks (7 days counted back from today, so that the last bar is a whole one), then per month
+(`periodBars`). A bar leads to the visits list at its last day; the busiest day is written under them. Arrival hours go
+from an hour before the first arrival (or sunrise) to an hour after the last one (or sunset), with the night tinted
+after the period's mean sunrise and sunset at the first placed site; under them, the busiest hour and the usual time of
+the first bird relative to sunrise. Both are stacked by the main species of each visit (the one with the most birds):
+six species have a color, the others are gray. There is no legend: the species' portraits, the most present first, carry
+the colors, with their visits, how much they changed, and the marks of the today page (new, uncommon or rare in the
+sector). A phone shows the first six and the colored ones until asked for all.
+
+"By weather", closed at first, holds the visits per daylight hour depending on rain or snow, on temperature, and on how
+far the day was from the seasonal normal (much colder, colder, normal within 1 °C, milder, much milder beyond 5 °C),
+with the period's mean gap under it; a kind of weather with fewer than 5 hours behind it is in gray. The hours of one
+species are on its own page.
 
 **Colors of the species** (`speciesColors`, `assignColorSlots` in `shared/utils/stats.ts`). A usual species holds one
 of the six colors for good (`species.color`), so that it is the same in the day's chart, in the statistics and along a
@@ -387,14 +395,14 @@ colors do not move as the ranking does: with the six held, only a species seen t
 takes its place, and a species left without a visit gives its color back. On a screen, the holders present keep their
 color and the others take those left, the most present first; the species beyond six are gray.
 
-**Comparisons** (`comparisonWindow`, `compareSpecies` in `shared/utils/stats.ts`). The period is compared with the
-previous one (the 7 or 30 days before, the previous season or year) or with the same one a year earlier, always over the
-same length as the period so far: on 21 December, the winter's first 21 days are compared with 1–21 September, or with
-1–21 December of the year before. The comparison is fetched from the same endpoint (`/api/stats?since=…&until=…`), its
-end moved on the hour only. When it has visits, the figures carry their change (visits and presence in percent, species
-as a difference), and a section lists the species that arrived, those that did not come back, and those seen notably
-more or less often: a change of at least 25 % in visits, on at least 5 visits in one period or the other. Without
-visits in the window compared with (a young installation), only a line says so.
+**Comparisons** (`comparisonWindow`, `compareSpecies` in `shared/utils/stats.ts`). There is nothing to choose: 7 days are
+compared with the 7 before, a season or 12 months with the same ones a year earlier, since birds follow the seasons,
+always over the same length as the period so far: on 21 December, the winter's first 21 days are compared with 1–21
+December of the year before. When the feeder came during the window compared with, only the days since count, brought to
+the same length; with less than half of the window left, or no visit in it, nothing is compared and nothing is said. The
+comparison is fetched from the same endpoint (`/api/stats?since=…&until=…`), its end moved on the hour only. The visits
+carry their change in percent, and so does each species seen notably more or less often: a change of at least 25 % in
+visits, on at least 5 visits in one period or the other. The species that did not come back are named under the others.
 
 **Life list.** The species tab sorts the species by visits, last seen, name, or by arrival: then they are listed year by
 year, the latest first, numbered in the order they first came, with the day of their first visit on the site (or on all

@@ -14,7 +14,8 @@
             <header class="flex flex-wrap items-end justify-between gap-x-4 gap-y-3">
               <div class="min-w-0">
                 <p class="text-muted text-sm">
-                  {{ formatDayRange(from, now) }}<template v-if="selected"> · {{ selected.name }}</template>
+                  <template v-if="seasonName">{{ seasonName }} · </template>{{ formatDayRange(from, now)
+                  }}<template v-if="selected"> · {{ selected.name }}</template>
                 </p>
                 <h2 class="text-highlighted mt-1 text-2xl font-semibold tracking-tight text-balance sm:text-3xl">
                   <template v-if="headline">{{ headline }}</template>
@@ -25,25 +26,9 @@
             </header>
             <KeyFigures v-if="visits.length" :figures="figures" />
             <LoadingSkeleton v-else-if="!data && !error" kind="figures" :count="3" />
-            <!-- What the period is compared with: the one before it, or the same a year earlier. -->
-            <div v-if="data" class="flex flex-wrap items-center gap-x-3 gap-y-2">
-              <UTabs
-                v-if="period !== 'year'"
-                v-model="basis"
-                :items="bases"
-                :content="false"
-                size="xs"
-                variant="link"
-                :aria-label="t('stats.compareWith')"
-              />
-              <p class="text-muted text-sm" data-comparison>
-                {{
-                  t(compared && !compared.visits.length ? 'stats.nothingToCompare' : 'stats.comparedWith', {
-                    range: formatDayRange(comparison.from, comparison.to),
-                  })
-                }}
-              </p>
-            </div>
+            <p v-if="before" class="text-muted text-sm" data-comparison>
+              {{ t('stats.comparedWith', { range: formatDayRange(before.window.from, before.window.to) }) }}
+            </p>
           </section>
 
           <UAlert v-if="error" color="error" variant="subtle" :title="t('stats.loadFailed')" />
@@ -51,97 +36,84 @@
           <LoadingSkeleton v-else-if="!data" kind="charts" :count="2" />
 
           <template v-else-if="visits.length">
+            <!-- On a wide screen, both charts side by side, then the species. No legend: the dot of a species below is its
+                 color in the charts. -->
             <div class="detail:grid-cols-2 grid items-start gap-x-10 gap-y-8 sm:gap-y-10">
-              <section class="space-y-3" :class="{ 'detail:col-span-2': !weather }">
-                <h3 class="text-highlighted text-sm font-medium">{{ t('stats.visitsPerDay') }}</h3>
-                <StackedBars :bars="dayBars" :caption="t('stats.visitsPerDayAria')" centered />
-                <ChartLegend :species="ranking" :colors="colors" />
-                <p v-if="daysSummary" class="text-muted text-sm">{{ daysSummary }}</p>
+              <section class="space-y-3">
+                <h3 class="text-highlighted text-sm font-medium">{{ t(`stats.visitsPer.${timeline.step}`) }}</h3>
+                <StackedBars :bars="timelineBars" :caption="t(`stats.visitsPer.${timeline.step}`)" centered />
+                <p v-if="busiestDay" class="text-muted text-sm">{{ busiestDay }}</p>
               </section>
 
-              <section v-if="weather" class="space-y-3">
-                <h3 class="text-highlighted text-sm font-medium">{{ t('stats.byWeather') }}</h3>
-                <p class="text-muted text-sm">{{ t('stats.byWeatherHint', { hours: FEW_HOURS }) }}</p>
-                <div class="grid gap-6 sm:grid-cols-[2fr_3fr]">
-                  <div
-                    v-for="chart in weather"
-                    :key="chart.title"
-                    class="space-y-2"
-                    :class="{ 'sm:col-span-2': chart.wide }"
-                  >
-                    <h4 class="text-muted text-xs">{{ chart.title }}</h4>
-                    <StackedBars :bars="chart.bars" :caption="chart.caption" centered height="h-20" />
-                    <p v-if="chart.note" class="text-muted text-sm">{{ chart.note }}</p>
-                  </div>
-                </div>
-              </section>
-            </div>
-
-            <!-- The species of the period, the most present first: their dot is their color in the charts. -->
-            <section class="space-y-3">
-              <h3 class="text-highlighted text-sm font-medium">{{ t('nav.species') }}</h3>
-              <ul class="grid grid-cols-3 gap-x-3 gap-y-4 sm:grid-cols-5 lg:grid-cols-8">
-                <li v-for="item in species" :key="item.id">
-                  <SpeciesPortrait
-                    :id="item.id"
-                    :name="item.name"
-                    :cover-id="item.coverId"
-                    :color="colors.get(item.id) ?? OTHER_COLOR"
-                    :is-new="item.isNew"
-                    :rarity="item.rarity"
-                  >
-                    {{ t('summary.visits', { count: item.visits }) }}<br />
-                    {{ formatPresence(item.presence)
-                    }}<template v-if="item.birds > 1"> · {{ t('stats.upTo', { count: item.birds }) }}</template>
-                  </SpeciesPortrait>
-                </li>
-              </ul>
-            </section>
-
-            <!-- From one period to the other: which species came, which did not come back, which changed. -->
-            <section v-if="changes.length" class="space-y-3" data-species-changes>
-              <h3 class="text-highlighted text-sm font-medium">{{ t('stats.changes.title') }}</h3>
-              <dl class="grid gap-x-10 gap-y-4 sm:grid-cols-2">
-                <div v-for="group in changes" :key="group.key" class="space-y-1.5">
-                  <dt class="text-muted text-xs">{{ group.label }}</dt>
-                  <dd class="flex flex-wrap gap-1.5">
-                    <UButton
-                      v-for="item in group.items"
-                      :key="item.id"
-                      :to="`/species/${item.id}`"
-                      color="neutral"
-                      variant="outline"
-                      size="xs"
+              <section class="detail:order-last detail:col-span-2 space-y-3">
+                <h3 class="text-highlighted text-sm font-medium">{{ t('nav.species') }}</h3>
+                <ul class="grid grid-cols-3 gap-x-3 gap-y-4 sm:grid-cols-5 lg:grid-cols-8">
+                  <li v-for="item in species" :key="item.id" :class="{ 'max-sm:hidden': item.extra && !allSpecies }">
+                    <SpeciesPortrait
+                      :id="item.id"
+                      :name="item.name"
+                      :cover-id="item.coverId"
+                      :color="colors.get(item.id) ?? OTHER_COLOR"
+                      :is-new="item.isNew"
+                      :rarity="item.rarity"
                     >
-                      {{ item.name }}<span v-if="item.note" class="text-muted">{{ item.note }}</span>
-                    </UButton>
-                  </dd>
-                </div>
-              </dl>
-            </section>
+                      {{ t('summary.visits', { count: item.visits })
+                      }}<template v-if="item.change"><br />{{ item.change }}</template>
+                    </SpeciesPortrait>
+                  </li>
+                </ul>
+                <!-- On a phone, the first ones only, until asked. -->
+                <UButton
+                  v-if="!allSpecies && species.some(item => item.extra)"
+                  :label="t('stats.allSpecies', { count: species.length })"
+                  trailing-icon="i-ph-caret-down"
+                  color="neutral"
+                  variant="link"
+                  size="sm"
+                  class="px-0 sm:hidden"
+                  @click="allSpecies = true"
+                />
+                <p v-if="gone.length" class="text-muted text-sm" data-gone>
+                  {{ t('stats.gone', { species: formatList(gone.map(item => item.name)) }) }}
+                </p>
+              </section>
 
-            <div class="detail:grid-cols-2 grid items-start gap-x-10 gap-y-8 sm:gap-y-10">
               <section class="space-y-3">
                 <h3 class="text-highlighted text-sm font-medium">{{ t('stats.arrivalHours') }}</h3>
                 <StackedBars :bars="hourBars" :caption="t('stats.arrivalHoursAria')" :bands="night" />
-                <ChartLegend :species="ranking" :colors="colors" />
                 <div class="text-muted space-y-0.5 text-sm">
                   <p v-if="peak">{{ peak }}</p>
                   <p v-if="firstBird">{{ firstBird }}</p>
                 </div>
               </section>
-
-              <section v-if="speciesHours.length" class="space-y-3">
-                <h3 class="text-highlighted text-sm font-medium">{{ t('stats.speciesHours') }}</h3>
-                <HourGrid
-                  :rows="speciesHours"
-                  :caption="t('stats.speciesHoursCaption')"
-                  :from="range.from"
-                  :to="range.to"
-                  label-width="7.5rem"
-                />
-              </section>
             </div>
+
+            <UCollapsible v-if="weather" v-model:open="weatherOpen">
+              <UButton
+                :label="t('stats.byWeather')"
+                :trailing-icon="weatherOpen ? 'i-ph-caret-up' : 'i-ph-caret-down'"
+                color="neutral"
+                variant="link"
+                class="text-highlighted px-0"
+              />
+              <template #content>
+                <div class="max-w-3xl space-y-3 pt-2">
+                  <p class="text-muted text-sm">{{ t('stats.byWeatherHint', { hours: FEW_HOURS }) }}</p>
+                  <div class="grid gap-6 sm:grid-cols-[2fr_3fr]">
+                    <div
+                      v-for="chart in weather"
+                      :key="chart.title"
+                      class="space-y-2"
+                      :class="{ 'sm:col-span-2': chart.wide }"
+                    >
+                      <h4 class="text-muted text-xs">{{ chart.title }}</h4>
+                      <StackedBars :bars="chart.bars" :caption="chart.caption" centered height="h-20" />
+                      <p v-if="chart.note" class="text-muted text-sm">{{ chart.note }}</p>
+                    </div>
+                  </div>
+                </div>
+              </template>
+            </UCollapsible>
           </template>
         </div>
       </div>
@@ -160,51 +132,65 @@ const {
   dayHeadline,
   formatChange,
   formatDayRange,
-  formatDifference,
   formatHour,
+  formatList,
   formatNumber,
-  formatPresence,
+  formatMonth,
   formatShortDay,
   lowercase,
+  monthNames,
   sunriseGapLabel,
   formatTemperature,
   temperatureBandLabel,
 } = useFormat();
 useHead({ title: () => `${t('nav.stats')} · Oizo` });
 
-const period = ref<Period>('week');
+// The season first: a week is too short to tell who comes, and the today page already shows the last days.
+const period = ref<Period>('season');
 const periods = computed(() => [
   { label: t('stats.periods.week'), value: 'week' },
-  { label: t('stats.periods.month'), value: 'month' },
   { label: t('stats.periods.season'), value: 'season' },
   { label: t('stats.periods.year'), value: 'year' },
 ]);
 
 // Computed in the browser: the period starts at midnight where they are.
 const now = ref(new Date());
-const from = computed(() => periodStart(period.value, now.value));
-const since = computed(() => from.value.toISOString());
+const since = computed(() => periodStart(period.value, now.value).toISOString());
 const site = useSiteQuery();
 const { data: sites } = useSites();
 const selected = computed(() => sites.value.find(item => item.id === site.value));
 const { data, error, refresh } = useFetch<StatsData>('/api/stats', { query: { since, site }, server: false });
 
-// The window compared with, as long as the period so far; moved on the hour only, not to fetch it again every minute.
-const basis = ref<ComparisonBasis>('previous');
-const bases = computed(() => [
-  { label: t('stats.bases.previous'), value: 'previous' },
-  { label: t('stats.bases.lastYear'), value: 'lastYear' },
-]);
-const hour = computed(() => new Date(now.value).setMinutes(0, 0, 0));
-const comparison = computed(() => comparisonWindow(period.value, basis.value, new Date(hour.value)));
-const { data: compared } = useFetch<StatsData>('/api/stats', {
-  query: {
-    since: computed(() => comparison.value.from.toISOString()),
-    until: computed(() => comparison.value.to.toISOString()),
-    site,
-  },
-  server: false,
+const firstVisitAt = computed(() => data.value?.firstVisitAt ?? null);
+// The first day shown: not before the first visit ever.
+const from = computed(() => shownStart(period.value, firstVisitAt.value, now.value));
+// The season's name, once a site says which hemisphere it is in.
+const seasonName = computed(() => {
+  const latitude = data.value?.sites[0]?.latitude;
+  const season = period.value === 'season' && latitude !== undefined ? seasonOf(now.value, latitude) : null;
+  return season && t(`stats.seasons.${season}`);
 });
+
+// The window compared with, when there were visits then; moved on the hour only, not to fetch it again every minute.
+const hour = computed(() => new Date(now.value).setMinutes(0, 0, 0));
+const comparison = computed(() => comparisonWindow(period.value, firstVisitAt.value, new Date(hour.value)));
+const comparisonKey = computed(() =>
+  comparison.value
+    ? [comparison.value.from.toISOString(), comparison.value.to.toISOString(), site.value ?? ''].join('/')
+    : null,
+);
+const { data: compared } = useAsyncData(
+  'stats-compared',
+  async () => {
+    const [window, key] = [comparison.value, comparisonKey.value];
+    if (!window) return null;
+    const stats = await $fetch<StatsData>('/api/stats', {
+      query: { since: window.from.toISOString(), until: window.to.toISOString(), site: site.value },
+    });
+    return { key, stats };
+  },
+  { watch: [comparisonKey], server: false },
+);
 
 useRefresh(() => (now.value = new Date()), 60_000);
 useVisitEvents(() => {
@@ -230,89 +216,77 @@ const partsOf = ({ parts }: StackedVisits) =>
   }));
 
 // What stands out, as on the today page: a new species, otherwise the largest group, otherwise the most seen.
+const newFrom = computed(() => newSince(from.value, firstVisitAt.value));
 const headline = computed(() => {
   if (!data.value) return null;
   if (!visits.value.length) return t('stats.empty');
   return dayHeadline({
     visits: visits.value.length,
-    highlight: highlightOf(data.value.species, visits.value, from.value),
+    highlight: highlightOf(data.value.species, visits.value, newFrom.value),
   });
 });
 
-// The figures, each with its change from the window compared with, when it had visits.
-const before = computed(() => (compared.value?.visits.length ? compared.value : null));
-const previousRanking = computed(() => (before.value ? topSpecies(before.value) : []));
-const changeNote = (after: number, earlier: number) => {
-  const change = relativeChange(after, earlier);
-  return change === null ? undefined : formatChange(change);
-};
-const figures = computed(() => [
-  {
-    label: t('nav.visits'),
-    value: visits.value.length,
-    note: before.value ? changeNote(visits.value.length, before.value.visits.length) : undefined,
-  },
-  {
-    label: t('nav.species'),
-    value: ranking.value.length,
-    note: before.value ? formatDifference(ranking.value.length - previousRanking.value.length) : undefined,
-  },
-  {
-    label: t('stats.presence'),
-    value: formatPresence(presence(visits.value)),
-    note: before.value ? changeNote(presence(visits.value), presence(before.value.visits)) : undefined,
-  },
-  { label: t('stats.maxCount'), value: maxBirds(visits.value).overall },
-]);
-
-const MOST_CHANGES = 6;
-const changes = computed(() => {
-  if (!before.value) return [];
-  const { arrived, gone, more, fewer } = compareSpecies(ranking.value, previousRanking.value);
-  // The largest changes only.
-  const withChange = (items: typeof more) =>
-    items.slice(0, MOST_CHANGES).map(item => ({ ...item, note: ` ${formatChange(item.change)}` }));
+// What it was in the window compared with; nothing while the one of another period is still there.
+const before = computed(() => {
+  const window = comparison.value;
+  const stats = compared.value?.key === comparisonKey.value ? compared.value?.stats : null;
+  return window && stats?.visits.length ? { window, stats } : null;
+});
+const figures = computed(() => {
+  const change =
+    before.value && relativeChange(visits.value.length, before.value.stats.visits.length * before.value.window.scale);
   return [
-    { key: 'arrived', label: t('stats.changes.arrived'), items: arrived.map(item => ({ ...item, note: '' })) },
-    { key: 'gone', label: t('stats.changes.gone'), items: gone.map(item => ({ ...item, note: '' })) },
-    { key: 'more', label: t('stats.changes.more'), items: withChange(more) },
-    { key: 'fewer', label: t('stats.changes.fewer'), items: withChange(fewer) },
-  ].filter(group => group.items.length);
+    { label: t('nav.visits'), value: visits.value.length, note: change === null ? undefined : formatChange(change) },
+    { label: t('nav.species'), value: ranking.value.length },
+    { label: t('stats.maxCount'), value: maxBirds(visits.value).overall },
+  ];
 });
+const comparedSpecies = computed(() =>
+  before.value ? compareSpecies(ranking.value, topSpecies(before.value.stats), before.value.window.scale) : null,
+);
+const gone = computed(() => comparedSpecies.value?.gone ?? []);
 
-// Day by day: a label every few days, today's always; its count above each bar while there are few.
-const days = computed(() => periodDays(visits.value, from.value, colors.value, now.value));
-const dayBars = computed((): StackedBar[] => {
-  const count = days.value.length;
-  const step = count <= 10 ? 1 : count <= 21 ? 3 : count <= 45 ? 7 : 14;
-  return days.value.map((day, index) => ({
-    key: day.date.getTime(),
-    label: (count - 1 - index) % step === 0 ? formatShortDay(day.date) : '',
-    title: [
-      formatShortDay(day.date),
-      t('summary.visits', { count: day.visits }),
-      t('summary.species', { count: day.species }),
-    ].join(' · '),
-    parts: partsOf(day),
-    note: count <= 14 && day.visits ? formatNumber(day.visits) : undefined,
-    // To the visits list, at that day.
-    to: day.visits ? { path: '/visits', query: { day: dayKey(day.date) } } : undefined,
-  }));
+// Day by day, by week or by month: a label every few bars, the last one's always; its count above each while there are
+// few.
+const timeline = computed(() => periodBars(visits.value, from.value, colors.value, now.value));
+const timelineBars = computed((): StackedBar[] => {
+  const { step, bars } = timeline.value;
+  const count = bars.length;
+  const every = step === 'month' ? 2 : count <= 7 ? 1 : count <= 21 ? 3 : 7;
+  return bars.map((bar, index) => {
+    const name =
+      step === 'day'
+        ? formatShortDay(bar.from)
+        : step === 'week'
+          ? formatDayRange(bar.from, bar.to)
+          : formatMonth(bar.from);
+    return {
+      key: bar.from.getTime(),
+      label:
+        (count - 1 - index) % every
+          ? ''
+          : step === 'month'
+            ? monthNames()[bar.from.getMonth()]
+            : formatShortDay(bar.from),
+      title: [name, t('summary.visits', { count: bar.visits }), t('summary.species', { count: bar.species })].join(
+        ' · ',
+      ),
+      parts: partsOf(bar),
+      note: count <= 15 && bar.visits ? formatNumber(bar.visits) : undefined,
+      // To the visits list, from the last day of the bar.
+      to: bar.visits ? { path: '/visits', query: { day: dayKey(bar.to) } } : undefined,
+    };
+  });
 });
-// The busiest day, and how many species a day (the days with visits only: without any, the camera may have been off).
-const daysSummary = computed(() => {
-  const active = days.value.filter(day => day.visits);
+// The busiest day (the days with visits only: without any, the camera may have been off).
+const busiestDay = computed(() => {
+  const active = visitsPerDay(visits.value, from.value, now.value).filter(day => day.value);
   if (active.length < 2) return null;
-  const busiest = active.reduce((best, day) => (day.visits > best.visits ? day : best));
-  const average = Math.round(active.reduce((sum, day) => sum + day.species, 0) / active.length);
-  const most = Math.max(...active.map(day => day.species));
-  return [
-    t('stats.busiestDay', {
-      day: formatShortDay(busiest.date),
-      visits: t('summary.visits', { count: busiest.visits }),
-    }),
-    t('stats.speciesADay', { count: average }) + (most > average ? `, ${t('stats.upTo', { count: most })}` : ''),
-  ].join(' · ');
+  const busiest = active.reduce((best, day) => (day.value > best.value ? day : best));
+  return t('stats.busiestDay', {
+    day: formatShortDay(busiest.date),
+    visits: t('summary.visits', { count: busiest.value }),
+  });
 });
 
 // Hour by hour, around the hours with birds, with the night tinted after the period's mean sunrise and sunset at the
@@ -364,27 +338,27 @@ const firstBird = computed(() => {
   return gap === null ? null : t('stats.firstBird', { when: lowercase(sunriseGapLabel(gap)) });
 });
 
-// The 8 most present species, hour by hour.
-const speciesHours = computed(() => {
-  const top = ranking.value.slice(0, 8);
-  return speciesPerHour(
-    visits.value,
-    top.map(item => item.id),
-  ).map((values, index) => ({ label: top[index]!.name, values }));
-});
-
-// The species as portraits, in the order of the ranking: new ones and those rare around the sites are marked.
+// The species as portraits, in the order of the ranking: new ones, those rare around the sites and those that come
+// notably more or less than before are marked. On a phone, the first ones and those with a color, until asked.
+const FIRST_SPECIES = 6;
+const allSpecies = ref(false);
 const species = computed(() => {
   if (!data.value) return [];
   const window = { from: from.value, to: now.value, sun: false };
   const marks = new Map(daySpecies(data.value, window, now.value).map(item => [item.id, item]));
   const covers = new Map(data.value.species.map(item => [item.id, item.coverId]));
-  return ranking.value.map(item => ({
-    ...item,
-    coverId: covers.get(item.id) ?? null,
-    isNew: marks.get(item.id)?.isNew ?? false,
-    rarity: marks.get(item.id)?.rarity ?? null,
-  }));
+  const firstSeen = new Map(data.value.species.map(item => [item.id, new Date(item.firstSeenAt)]));
+  return ranking.value.map((item, index) => {
+    const change = comparedSpecies.value?.changes.get(item.id);
+    return {
+      ...item,
+      coverId: covers.get(item.id) ?? null,
+      isNew: firstSeen.get(item.id)! >= newFrom.value,
+      rarity: marks.get(item.id)?.rarity ?? null,
+      change: change === undefined ? null : formatChange(change),
+      extra: index >= FIRST_SPECIES && !colors.value.has(item.id),
+    };
+  });
 });
 
 // How far the period's days were from the seasonal normal, on average.
@@ -394,6 +368,8 @@ const normalSummary = computed(() => {
   return t(`stats.normalGap.${anomalyKind(gap)}`, { gap: formatTemperature(Math.abs(gap)) });
 });
 
+// Closed at first: a detail for the curious.
+const weatherOpen = ref(false);
 // Visits per daylight hour by weather; a kind of weather with too few hours behind it is gray.
 const WEATHER_COLOR = 'color-mix(in oklab, var(--ui-primary) 60%, transparent)';
 const weather = computed(() => {

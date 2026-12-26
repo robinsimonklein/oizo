@@ -108,7 +108,14 @@ export default defineHandler(async (event): Promise<StatsData> => {
     }),
   );
 
+  const first = db
+    .select({ at: min(visitTable.startedAt) })
+    .from(visitTable)
+    .where(siteId ? eq(visitTable.siteId, siteId) : undefined)
+    .get();
+
   return {
+    firstVisitAt: first?.at?.toISOString() ?? null,
     sites,
     weather,
     normals: siteNormals(siteId),

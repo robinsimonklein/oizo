@@ -36,10 +36,9 @@ actually enjoy. Self-hosted, private, one Docker container.
 - ✅ **Fix it in one tap.** Uncertain identifications are asked in the species' row under the video: confirm, pick another
   species, or answer for one bird alone. A "To review" queue clears them with the keyboard, and a visit can be merged
   or split.
-- 📊 **Stats worth looking at.** Over a week, a month, the season or the year: what stands out, visits per day and
-  arrival times by species, the hours of each species, newcomers, peak headcount, and how rain and temperature change
-  things. Compare with the previous period or the same one last year, and keep a life list of every species in the
-  order it first came.
+- 📊 **Stats worth looking at.** The season at a glance, or the last 7 days or 12 months: what stands out, visits over
+  time and arrival times by species, newcomers, peak headcount, what changed since the previous week or the same season
+  last year, and how rain and temperature change things. Keep a life list of every species in the order it first came.
 - 📍 **Several sites.** A feeder, a nest box… each Frigate camera belongs to a site.
 - 🔴 **Live view and notifications.** Watch the camera live, and get push notifications (PWA) for a new species, a
   rare visitor, the first of the season, every visit if you are curious, and a summary of the day after sunset.

@@ -15,7 +15,6 @@ import {
   formatNumber,
   formatPercent,
   formatChange,
-  formatDifference,
   formatPresence,
   formatRainfall,
   formatDayRange,
@@ -51,11 +50,6 @@ describe('nombres et unités', () => {
       '+31 %',
       '-25%',
       '0%',
-    ]);
-    expect([formatDifference('en', 3), formatDifference('en', -2), formatDifference('en', 0)]).toEqual([
-      '+3',
-      '-2',
-      '0',
     ]);
   });
 

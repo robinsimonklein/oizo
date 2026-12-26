@@ -117,31 +117,47 @@ const stackOf = (visits: StatsVisit[], colored: Map<number, string>): StackedVis
   };
 };
 
-const groupBy = <Key>(visits: StatsVisit[], keyOf: (_visit: StatsVisit) => Key) => {
-  const groups = new Map<Key, StatsVisit[]>();
-  for (const visit of visits) {
-    const key = keyOf(visit);
+const groupBy = <Item, Key>(items: Item[], keyOf: (_item: Item, _index: number) => Key) => {
+  const groups = new Map<Key, Item[]>();
+  for (const [index, item] of items.entries()) {
+    const key = keyOf(item, index);
     const group = groups.get(key);
-    if (group) group.push(visit);
-    else groups.set(key, [visit]);
+    if (group) group.push(item);
+    else groups.set(key, [item]);
   }
   return groups;
 };
 
+/** Up to this many days, a bar each; beyond, a bar per week, then per month: bars stay wide enough to read on a phone. */
+const MOST_DAY_BARS = 31;
+const MOST_WEEK_BARS = 18;
+
+export type PeriodStep = 'day' | 'week' | 'month';
+
 /**
- * Every day from `from` to today, days without visits included: its visits stacked by main species, and the number of
- * different species seen.
+ * The bars of a period: its days, weeks or months depending on its length. A week is 7 days counted back from today, so
+ * that the last bar is a whole one; the first may be shorter. `to` is the last day of the bar.
  */
-export const periodDays = (visits: StatsVisit[], from: Date, colored: Map<number, string>, now = new Date()) => {
-  const byDay = groupBy(visits, visit => new Date(visit.startedAt).toDateString());
-  return visitsPerDay([], from, now).map(({ date }) => {
-    const own = byDay.get(date.toDateString()) ?? [];
-    return {
-      date,
-      ...stackOf(own, colored),
-      species: new Set(own.flatMap(visit => visit.species.map(({ id }) => id))).size,
-    };
+export const periodBars = (visits: StatsVisit[], from: Date, colored: Map<number, string>, now = new Date()) => {
+  const days = visitsPerDay([], from, now).map(({ date }) => date);
+  const step: PeriodStep = days.length <= MOST_DAY_BARS ? 'day' : days.length <= MOST_WEEK_BARS * 7 ? 'week' : 'month';
+  const groups = groupBy(days, (date, index) => {
+    if (step === 'day') return index;
+    return step === 'week' ? Math.floor((days.length - 1 - index) / 7) : date.getFullYear() * 12 + date.getMonth();
   });
+  const byDay = groupBy(visits, visit => new Date(visit.startedAt).toDateString());
+  return {
+    step,
+    bars: [...groups.values()].map(dates => {
+      const own = dates.flatMap(date => byDay.get(date.toDateString()) ?? []);
+      return {
+        from: dates[0]!,
+        to: dates.at(-1)!,
+        ...stackOf(own, colored),
+        species: new Set(own.flatMap(visit => visit.species.map(({ id }) => id))).size,
+      };
+    }),
+  };
 };
 
 /** The 24 clock hours (index = hour): the visits that arrived in each, stacked by main species. */
@@ -194,6 +210,8 @@ export type StatsWeather = Pick<Weather, 'time' | 'temperature' | 'precipitation
 export type StatsSite = { id: number; latitude: number; longitude: number };
 
 export type StatsData = {
+  /** The very first visit on the site (or sites), even before the period: ISO date, null without any. */
+  firstVisitAt: string | null;
   species: StatsSpecies[];
   visits: StatsVisit[];
   /** Hour-by-hour weather of the placed sites, over the period. */
@@ -212,19 +230,18 @@ export type StatsData = {
  */
 export type StatsSector = { siteId: number; totals: number[]; species: Record<number, number[]> };
 
-export type Period = 'week' | 'month' | 'season' | 'year';
+export type Period = 'week' | 'season' | 'year';
 
 /**
- * Start of the period: midnight 6 or 29 days ago, the start of the weather season (1 March, June, Sept., Dec.), or
- * 1 January.
+ * Start of the period: midnight 6 days ago, the start of the weather season (1 March, June, Sept., Dec.), or the first
+ * day of the month 11 months ago: twelve calendar months with the current one, so that a winter is never cut in two.
  */
 export const periodStart = (period: Period, now = new Date()) => {
   const start = new Date(now);
   start.setHours(0, 0, 0, 0);
 
   if (period === 'week') start.setDate(start.getDate() - 6);
-  else if (period === 'month') start.setDate(start.getDate() - 29);
-  else if (period === 'year') start.setMonth(0, 1);
+  else if (period === 'year') start.setMonth(start.getMonth() - 11, 1);
   else {
     // In January and February, the season started in December of the previous year: month -1 leads there.
     const month = start.getMonth() === 11 ? 11 : Math.floor((start.getMonth() + 1) / 3) * 3 - 1;
@@ -233,29 +250,55 @@ export const periodStart = (period: Period, now = new Date()) => {
   return start;
 };
 
-/** What a period is compared with: the one just before it, or the same one a year earlier. */
-export type ComparisonBasis = 'previous' | 'lastYear';
+/**
+ * First day to show: a season or a year starts with the first visit ever when that came later, as the days before the
+ * feeder was there say nothing.
+ */
+export const shownStart = (period: Period, firstVisitAt: string | null, now = new Date()) => {
+  const start = periodStart(period, now);
+  if (period === 'week' || !firstVisitAt) return start;
+  const first = new Date(firstVisitAt);
+  first.setHours(0, 0, 0, 0);
+  return first > start ? first : start;
+};
+
+/** For this long after the very first visit, every species is a first: none is told as new. */
+const SETTLING_DAYS = 7;
+
+/** From when a species seen for the first time is new: the start of the period, once the feeder has settled. */
+export const newSince = (from: Date, firstVisitAt: string | null) => {
+  if (!firstVisitAt) return from;
+  const settled = new Date(firstVisitAt);
+  settled.setDate(settled.getDate() + SETTLING_DAYS);
+  return settled > from ? settled : from;
+};
 
 /**
- * The window a period is compared with, as long as the period so far: the same number of days and hours from the start
- * of the previous period (7 or 30 days before, the season or the year before), or of the same period a year earlier.
- * For a year, both are the same.
+ * The window a period is compared with, as long as the period so far: the 7 days before, or the same season or months a
+ * year earlier (birds follow the seasons: a winter says nothing next to an autumn). It starts with the first visit ever
+ * when that came later, and is null when less than half of it is left. `scale` brings its counts to the length of the
+ * whole window.
  */
-export const comparisonWindow = (period: Period, basis: ComparisonBasis, now = new Date()) => {
-  const start = periodStart(period, now);
-  const from = new Date(start);
-  if (basis === 'lastYear' || period === 'year') from.setFullYear(from.getFullYear() - 1);
-  else if (period === 'week') from.setDate(from.getDate() - 7);
-  else if (period === 'month') from.setDate(from.getDate() - 30);
-  else from.setMonth(from.getMonth() - 3, 1);
-  // Shifted by calendar days, so that a change of daylight saving time in between moves nothing.
-  const to = new Date(from);
-  const today = new Date(now);
-  today.setHours(0, 0, 0, 0);
-  const days = Math.round((today.getTime() - start.getTime()) / 86_400_000);
-  to.setDate(to.getDate() + days);
-  to.setHours(now.getHours(), now.getMinutes(), now.getSeconds(), now.getMilliseconds());
-  return { from, to };
+export const comparisonWindow = (
+  period: Period,
+  firstVisitAt: string | null,
+  now = new Date(),
+): { from: Date; to: Date; scale: number } | null => {
+  const back = (date: Date) => {
+    const moved = new Date(date);
+    if (period === 'week') moved.setDate(moved.getDate() - 7);
+    else moved.setFullYear(moved.getFullYear() - 1);
+    return moved;
+  };
+  if (!firstVisitAt) return null;
+  const start = back(periodStart(period, now));
+  const to = back(now);
+  const first = new Date(firstVisitAt);
+  first.setHours(0, 0, 0, 0);
+  const from = first > start ? first : start;
+  const whole = to.getTime() - start.getTime();
+  const covered = to.getTime() - from.getTime();
+  return covered * 2 < whole ? null : { from, to, scale: whole / covered };
 };
 
 /** Relative change from `before` to `after`; null when there was nothing before. */
@@ -270,23 +313,23 @@ export const NOTABLE_CHANGE = 0.25;
 type RankedSpecies = { id: number; name: string; visits: number };
 
 /**
- * From one period to the other: the species that came and had not then, those that had come and did not, and among
- * the others those that came notably more or less often (by visits; with enough visits behind them).
+ * From one period to the other: the species that had come and did not come back, and how much the others came more or
+ * less often, when it is notable (by visits, with enough of them; those of before brought to the same length by
+ * `scale`).
  */
-export const compareSpecies = (current: RankedSpecies[], previous: RankedSpecies[]) => {
-  const before = new Map(previous.map(item => [item.id, item]));
+export const compareSpecies = (current: RankedSpecies[], previous: RankedSpecies[], scale = 1) => {
+  const before = new Map(previous.map(item => [item.id, item.visits * scale]));
   const now = new Set(current.map(item => item.id));
-  const changes = current.flatMap(item => {
-    const earlier = before.get(item.id);
-    if (!earlier || Math.max(item.visits, earlier.visits) < FEW_VISITS) return [];
-    const change = relativeChange(item.visits, earlier.visits)!;
-    return Math.abs(change) >= NOTABLE_CHANGE ? [{ ...item, change }] : [];
-  });
   return {
-    arrived: current.filter(item => !before.has(item.id)),
     gone: previous.filter(item => !now.has(item.id)),
-    more: changes.filter(item => item.change > 0).sort((a, b) => b.change - a.change),
-    fewer: changes.filter(item => item.change < 0).sort((a, b) => a.change - b.change),
+    changes: new Map(
+      current.flatMap(({ id, visits }) => {
+        const earlier = before.get(id);
+        if (!earlier || Math.max(visits, earlier) < FEW_VISITS) return [];
+        const change = relativeChange(visits, earlier)!;
+        return Math.abs(change) >= NOTABLE_CHANGE ? [[id, change] as const] : [];
+      }),
+    ),
   };
 };
 
@@ -310,13 +353,6 @@ export const visitsPerDay = (visits: StatsVisit[], from: Date, now = new Date())
     days.push({ date: new Date(date), value: counts.get(date.toDateString()) ?? 0 });
   }
   return days;
-};
-
-/** 24 counts, one per arrival hour. */
-export const visitsPerHour = (visits: StatsVisit[]) => {
-  const hours = Array.from({ length: 24 }, () => 0);
-  for (const { startedAt } of visits) hours[new Date(startedAt).getHours()]!++;
-  return hours;
 };
 
 /**
@@ -350,10 +386,6 @@ export const topSpecies = ({ species, visits }: StatsData) =>
     })
     .filter(item => item.visits)
     .sort((a, b) => b.visits - a.visits || b.presence - a.presence);
-
-/** For each species, its visits hour by hour (24 counts), in the given order. */
-export const speciesPerHour = (visits: StatsVisit[], speciesIds: number[]) =>
-  speciesIds.map(id => visitsPerHour(visits.filter(visit => has(visit, id))));
 
 /**
  * The most birds present at once on a site: each visit's headcount, all species together. Visits of a site only

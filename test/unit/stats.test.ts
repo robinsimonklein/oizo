@@ -5,9 +5,11 @@ import {
   mainSpecies,
   maxBirds,
   maxTogether,
-  periodDays,
+  periodBars,
   periodHours,
+  newSince,
   periodStart,
+  shownStart,
   comparisonWindow,
   compareSpecies,
   relativeChange,
@@ -16,10 +18,8 @@ import {
   speciesColors,
   SPECIES_COLORS,
   assignColorSlots,
-  speciesPerHour,
   topSpecies,
   visitsPerDay,
-  visitsPerHour,
   monthHourGrid,
 } from '../../shared/utils/stats';
 import { plain } from '../helpers';
@@ -38,9 +38,25 @@ const visit = (start: string, seconds: number | null = 60, speciesId: number | n
 describe('périodes', () => {
   const now = new Date('2026-12-09T15:30:00');
 
-  it('couvre 7 et 30 jours en comptant aujourd’hui', () => {
+  it('couvre 7 jours en comptant aujourd’hui, et douze mois civils avec celui en cours', () => {
     expect(periodStart('week', now)).toEqual(new Date('2026-12-03T00:00:00'));
-    expect(periodStart('month', now)).toEqual(new Date('2026-11-10T00:00:00'));
+    expect(periodStart('year', now)).toEqual(new Date('2026-01-01T00:00:00'));
+    expect(periodStart('year', new Date('2027-01-31T10:00:00'))).toEqual(new Date('2026-02-01T00:00:00'));
+  });
+
+  it('commence la saison à la première visite quand la mangeoire est plus récente', () => {
+    const first = '2026-12-05T10:00:00';
+    expect(shownStart('season', first, now)).toEqual(new Date('2026-12-05T00:00:00'));
+    expect(shownStart('season', '2025-05-01T10:00:00', now)).toEqual(new Date('2026-12-01T00:00:00'));
+    expect(shownStart('season', null, now)).toEqual(new Date('2026-12-01T00:00:00'));
+    // A week always has its 7 days.
+    expect(shownStart('week', first, now)).toEqual(new Date('2026-12-03T00:00:00'));
+  });
+
+  it('ne dit aucune espèce nouvelle la première semaine d’une mangeoire', () => {
+    const from = new Date('2026-12-01T00:00:00');
+    expect(newSince(from, '2026-12-05T10:00:00')).toEqual(new Date('2026-12-12T10:00:00'));
+    expect(newSince(from, '2025-05-01T10:00:00')).toEqual(from);
   });
 
   it.each([
@@ -59,38 +75,37 @@ describe('comparaisons', () => {
   const now = new Date('2026-12-21T15:30:00');
   const window = (from: string, to: string) => ({ from: new Date(from), to: new Date(to) });
 
-  it('commence l’année le 1er janvier', () => {
-    expect(periodStart('year', now)).toEqual(new Date('2026-01-01T00:00:00'));
-  });
-
   it.each([
-    ['week', 'previous', '2026-12-08T00:00:00', '2026-12-14T15:30:00'],
-    ['month', 'previous', '2026-10-23T00:00:00', '2026-11-21T15:30:00'],
-    ['season', 'previous', '2026-09-01T00:00:00', '2026-09-21T15:30:00'],
-    ['season', 'lastYear', '2025-12-01T00:00:00', '2025-12-21T15:30:00'],
-    ['year', 'previous', '2025-01-01T00:00:00', '2025-12-21T15:30:00'],
-    ['week', 'lastYear', '2025-12-15T00:00:00', '2025-12-21T15:30:00'],
-  ] as const)('%s comparée à la période %s : du %s au %s', (period, basis, from, to) => {
-    expect(comparisonWindow(period, basis, now)).toEqual(window(from, to));
+    ['week', '2026-12-08T00:00:00', '2026-12-14T15:30:00'],
+    ['season', '2025-12-01T00:00:00', '2025-12-21T15:30:00'],
+    ['year', '2025-01-01T00:00:00', '2025-12-21T15:30:00'],
+  ] as const)('%s comparée du %s au %s', (period, from, to) => {
+    expect(comparisonWindow(period, '2024-05-01T10:00:00', now)).toEqual({ ...window(from, to), scale: 1 });
   });
 
-  it('garde la même durée de part et d’autre d’un changement d’heure', () => {
-    // Winter time began on 25 October 2026.
-    const after = new Date('2026-11-05T10:00:00');
-    expect(comparisonWindow('month', 'previous', after)).toEqual(window('2026-09-07T00:00:00', '2026-10-06T10:00:00'));
+  it('ne compare qu’aux jours où la mangeoire était là, ramenés à la même durée', () => {
+    const { from, scale } = comparisonWindow('season', '2025-12-05T10:00:00', now)!;
+    expect(from).toEqual(new Date('2025-12-05T00:00:00'));
+    expect(scale).toBeCloseTo(20.65 / 16.65, 2);
+    // Too few of them, or none.
+    expect(comparisonWindow('season', '2025-12-12T10:00:00', now)).toBeNull();
+    expect(comparisonWindow('season', '2026-12-12T10:00:00', now)).toBeNull();
+    expect(comparisonWindow('season', null, now)).toBeNull();
   });
 
   it('dit ce qui a changé d’une période à l’autre', () => {
     const species = (id: number, visits: number) => ({ id, name: `#${id}`, visits });
-    const result = compareSpecies(
-      [species(1, 20), species(2, 3), species(3, 10), species(4, 2), species(5, 11)],
-      [species(1, 10), species(2, 1), species(3, 20), species(6, 4), species(5, 10)],
-    );
-    expect(result.arrived.map(item => item.id)).toEqual([4]);
-    expect(result.gone.map(item => item.id)).toEqual([6]);
-    // Species 2 grew threefold, but on too few visits; species 5 hardly changed.
-    expect(result.more).toEqual([{ ...species(1, 20), change: 1 }]);
-    expect(result.fewer).toEqual([{ ...species(3, 10), change: -0.5 }]);
+    const current = [species(1, 20), species(2, 3), species(3, 10), species(4, 2), species(5, 11)];
+    const previous = [species(1, 10), species(2, 1), species(3, 20), species(6, 4), species(5, 10)];
+    const { gone, changes } = compareSpecies(current, previous);
+    expect(gone.map(item => item.id)).toEqual([6]);
+    // Species 2 grew threefold, but on too few visits; species 5 hardly changed; species 4 was not there before.
+    expect([...changes]).toEqual([
+      [1, 1],
+      [3, -0.5],
+    ]);
+    // Over half the time, twice as many visits are no change.
+    expect(compareSpecies(current, previous, 2).changes.has(1)).toBe(false);
   });
 
   it('ne donne pas d’écart sans rien avant', () => {
@@ -148,14 +163,6 @@ describe('comptes', () => {
     expect(days.map(day => day.value)).toEqual([2, 0, 2]);
   });
 
-  it('range par heure locale', () => {
-    const hours = visitsPerHour(visits);
-
-    expect(hours[8]).toBe(2);
-    expect(hours[14]).toBe(1);
-    expect(hours[23]).toBe(1);
-  });
-
   it('range par mois et par heure, janvier d’abord, seulement les mois avec des visites', () => {
     const grid = monthHourGrid([...visits, visit('2027-01-05T09:30:00'), visit('2025-12-20T08:05:00')]);
 
@@ -198,16 +205,34 @@ describe('espèces', () => {
     visit('2026-12-09T09:00:00', 60, 3),
   ];
 
-  it('répartit chaque espèce par heure', () => {
-    const [pie, geai] = speciesPerHour(visits, [1, 2]);
-    expect(pie![8]).toBe(1);
-    expect(pie![14]).toBe(1);
-    expect(geai![8]).toBe(1);
+  it('passe des jours aux semaines puis aux mois quand la période s’allonge', () => {
+    const bars = (from: string, to: string) =>
+      periodBars(visits, new Date(`${from}T00:00:00`), speciesColors([1]), new Date(`${to}T18:00:00`));
+    expect(bars('2026-12-01', '2026-12-31')).toMatchObject({ step: 'day', bars: { length: 31 } });
+
+    // Weeks counted back from today: the last one is whole, the first is what is left.
+    const season = bars('2026-12-01', '2027-02-28');
+    expect(season).toMatchObject({ step: 'week', bars: { length: 13 } });
+    expect(season.bars.at(-1)).toMatchObject({
+      from: new Date('2027-02-22T00:00:00'),
+      to: new Date('2027-02-28T00:00:00'),
+    });
+    expect(season.bars[0]!.to).toEqual(new Date('2026-12-06T00:00:00'));
+    expect(season.bars[1]).toMatchObject({ visits: 5, species: 3 });
+
+    const year = bars('2026-02-01', '2027-01-15');
+    expect(year).toMatchObject({ step: 'month', bars: { length: 12 } });
+    expect(year.bars[10]).toMatchObject({ from: new Date('2026-12-01T00:00:00'), visits: 5 });
   });
 
   it('empile les visites par espèce principale, les espèces sans couleur ensemble', () => {
     const colored = speciesColors([1]);
-    const days = periodDays(visits, new Date('2026-12-06T00:00:00'), colored, new Date('2026-12-09T18:00:00'));
+    const { bars: days } = periodBars(
+      visits,
+      new Date('2026-12-06T00:00:00'),
+      colored,
+      new Date('2026-12-09T18:00:00'),
+    );
     expect(days.map(({ visits, parts, species }) => ({ visits, parts, species }))).toEqual([
       { visits: 0, parts: [], species: 0 },
       {

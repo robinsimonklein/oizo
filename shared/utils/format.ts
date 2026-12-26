@@ -181,10 +181,6 @@ export const formatChange = (locale: Locale, ratio: number) =>
     signDisplay: 'exceptZero',
   }).format(ratio);
 
-/** A difference, signed: 3 gives "+3"; no sign for zero. */
-export const formatDifference = (locale: Locale, value: number) =>
-  new Intl.NumberFormat(INTL_LOCALES[locale], { signDisplay: 'exceptZero' }).format(value);
-
 /** "12 °C". */
 export const formatTemperature = (locale: Locale, temperature: number) =>
   new Intl.NumberFormat(INTL_LOCALES[locale], {

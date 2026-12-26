@@ -983,10 +983,12 @@
   "stats": {
     "loadFailed": "No se han podido cargar las estadísticas.",
     "empty": "No hay visitas en este período.",
-    "visitsPerDay": "Visitas por día",
-    "visitsPerDayAria": "Visitas por día y especie",
+    "visitsPer": {
+      "day": "Visitas por día",
+      "week": "Visitas por semana",
+      "month": "Visitas por mes"
+    },
     "busiestDay": "Pico el {day} ({visits})",
-    "speciesADay": "{count} especie al día de media | {count} especies al día de media",
     "arrivalHours": "Horas de llegada",
     "arrivalHoursAria": "Visitas por hora de llegada y especie",
     "byWeather": "Según el tiempo",
@@ -996,34 +998,24 @@
     "affluenceHours": "{hours} h",
     "affluenceTitle": "{label}: {perHour} visitas por hora, en {hours} h",
     "visitsPerHour": "Visitas por hora",
-    "speciesHours": "Horas de cada especie",
-    "speciesHoursCaption": "Visitas por especie y hora",
     "new": "Nueva",
-    "upTo": "hasta {count}",
     "periods": {
       "week": "7 días",
-      "month": "30 días",
-      "season": "Temporada",
-      "year": "Año"
+      "season": "Estación",
+      "year": "12 meses"
     },
-    "compareWith": "Comparar con",
-    "bases": {
-      "previous": "Periodo anterior",
-      "lastYear": "Año pasado"
+    "seasons": {
+      "spring": "Primavera",
+      "summer": "Verano",
+      "autumn": "Otoño",
+      "winter": "Invierno"
     },
     "comparedWith": "Comparado con {range}.",
-    "nothingToCompare": "Sin visitas en {range} para comparar.",
-    "changes": {
-      "title": "De un periodo a otro",
-      "arrived": "Llegadas",
-      "gone": "No han vuelto",
-      "more": "Más presentes",
-      "fewer": "Menos presentes"
-    },
+    "allSpecies": "Ver las {count} especies",
+    "gone": "No han vuelto: {species}.",
     "firstBird": "La primera ave del día suele llegar {when}.",
     "visitsPerHourByRain": "Visitas por hora según lluvia o nieve",
     "visitsPerHourByTemperature": "Visitas por hora según la temperatura",
-    "presence": "Presencia",
     "maxCount": "Máximo",
     "comparedWithNormal": "Frente a lo normal",
     "visitsPerHourByNormal": "Visitas por hora según la diferencia con lo normal para la época",
@@ -1039,9 +1031,7 @@
       "below": "De media, los días fueron {gap} más fríos de lo normal.",
       "above": "De media, los días fueron {gap} más templados de lo normal.",
       "near": "De media, los días estuvieron cerca de lo normal."
-    },
-    "otherSpecies": "Otras especies",
-    "legend": "Colores de las especies"
+    }
   },
   "system": {
     "loadFailed": "No se pudieron cargar los dispositivos.",
