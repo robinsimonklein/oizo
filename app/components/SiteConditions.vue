@@ -1,13 +1,17 @@
 <template>
   <section
-    class="border-default flex flex-col justify-between gap-4 rounded-lg border p-4"
+    class="border-default detail:gap-4 detail:p-4 flex flex-col justify-between gap-3 rounded-lg border px-4 py-3"
     :aria-label="t('today.conditions.title', { site: site.name })"
   >
     <template v-if="weather">
       <div class="flex items-center gap-3">
-        <UIcon v-if="sky" :name="skyDrawing(sky.kind, night)" class="size-16 shrink-0" />
-        <div class="min-w-0">
-          <p v-if="weather.temperature !== null" class="text-highlighted text-3xl font-semibold tabular-nums">
+        <UIcon v-if="sky" :name="skyDrawing(sky.kind, night)" class="detail:size-16 size-12 shrink-0" />
+        <!-- Under the camera, the temperature and the sky share a line; next to it, there is room for one each. -->
+        <div class="detail:block flex min-w-0 flex-wrap items-baseline gap-x-2">
+          <p
+            v-if="weather.temperature !== null"
+            class="text-highlighted detail:text-3xl text-2xl font-semibold tabular-nums"
+          >
             {{ formatTemperature(weather.temperature) }}
           </p>
           <p class="text-muted text-sm">
@@ -17,14 +21,14 @@
             </UTooltip>
           </p>
           <UTooltip v-if="seasonal" :text="seasonal.detail">
-            <p class="text-muted mt-0.5 flex items-center gap-1 text-sm">
+            <p class="text-muted mt-0.5 flex w-full items-center gap-1 text-sm">
               <UIcon :name="seasonal.icon" class="size-4 shrink-0" />{{ seasonal.label }}
             </p>
           </UTooltip>
         </div>
       </div>
 
-      <dl class="border-default grid grid-cols-3 gap-3 border-t pt-4">
+      <dl class="border-default detail:border-t detail:pt-4 grid grid-cols-3 gap-3">
         <div v-for="fact in facts" :key="fact.label" class="flex flex-col-reverse">
           <dd class="text-highlighted font-semibold tabular-nums">{{ fact.value }}</dd>
           <dt class="text-muted text-xs">{{ fact.label }}</dt>
@@ -38,7 +42,7 @@
       :sunset="sun.sunset"
       :at="now"
       :altitude="sunAltitude(now, site.latitude, site.longitude)"
-      :class="{ 'border-default border-t pt-4': weather }"
+      :class="{ 'border-default detail:border-t detail:pt-4': weather }"
     >
       {{ sun.label }}
     </SunArc>
@@ -46,7 +50,8 @@
 </template>
 
 <script setup lang="ts">
-// A placed site right now: the sky, what its station or Open-Meteo measures, and where the sun is in its course.
+// A placed site right now: the sky, what its station or Open-Meteo measures, and where the sun is in its course. Tighter
+// under the camera (phone, tablet) than next to it, where it is as tall as the image.
 const props = defineProps<{
   site: { name: string; latitude: number; longitude: number };
   weather: Weather | null;

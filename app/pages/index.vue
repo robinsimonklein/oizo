@@ -22,30 +22,52 @@
         <ClientOnly>
           <div class="flex flex-col gap-8 sm:gap-10">
             <SeedReserveAlert />
-            <!-- Right now: the camera, and the conditions on its site. -->
-            <section
-              class="grid grid-cols-1 gap-4"
-              :class="placed ? 'detail:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]' : 'detail:max-w-3xl'"
-              :aria-label="t('today.now')"
+            <!-- Right now: the camera, who came last, and the conditions on the site (next to the camera on a wide screen). -->
+            <div
+              class="grid grid-cols-1 gap-x-4 gap-y-6 sm:gap-y-8"
+              :class="{ 'detail:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]': placed }"
             >
-              <CameraSnapshot>
-                <p
-                  v-if="activity"
-                  class="bg-default/90 text-highlighted flex max-w-full items-center gap-2 rounded-md px-2.5 py-1 text-sm backdrop-blur"
+              <section :class="{ 'detail:max-w-3xl': !placed }" :aria-label="t('today.now')">
+                <CameraSnapshot>
+                  <p
+                    v-if="activity"
+                    class="bg-default/90 text-highlighted flex max-w-full items-center gap-2 rounded-md px-2.5 py-1 text-sm backdrop-blur"
+                  >
+                    <span v-if="activity.live" class="bg-primary size-2 shrink-0 animate-pulse rounded-full" />
+                    <span class="truncate">{{ activity.text }}</span>
+                  </p>
+                </CameraSnapshot>
+              </section>
+
+              <section class="space-y-3" :class="{ 'detail:col-span-2': placed }">
+                <header class="flex items-baseline justify-between gap-2">
+                  <h2 class="text-highlighted text-sm font-medium">{{ t('today.latest') }}</h2>
+                  <ULink v-if="latest.length" to="/visits" class="text-sm">{{ t('today.allVisits') }}</ULink>
+                </header>
+                <UAlert v-if="error" color="error" variant="subtle" :title="t('visits.loadFailed')" />
+                <LoadingSkeleton v-else-if="!latestLoaded" kind="cards" />
+                <UEmpty v-else-if="!latest.length" icon="i-ph-bird" :description="t('visits.none')" />
+                <!-- On a phone, a row to swipe through, out to the panel's edges so that the next card shows it scrolls. -->
+                <ul
+                  v-else
+                  class="-mx-4 flex snap-x snap-mandatory scroll-px-4 [scrollbar-width:none] gap-3 overflow-x-auto px-4 sm:mx-0 sm:grid sm:grid-cols-3 sm:gap-y-4 sm:overflow-visible sm:px-0 xl:grid-cols-6"
                 >
-                  <span v-if="activity.live" class="bg-primary size-2 shrink-0 animate-pulse rounded-full" />
-                  <span class="truncate">{{ activity.text }}</span>
-                </p>
-              </CameraSnapshot>
+                  <li v-for="visit in latest" :key="visit.id" class="w-40 shrink-0 snap-start sm:w-auto">
+                    <VisitCard :visit="visit" :site="!selected && sites.length > 1" />
+                  </li>
+                </ul>
+              </section>
+
               <SiteConditions
                 v-if="placed"
+                class="detail:col-start-2 detail:row-start-1"
                 :site="placed"
                 :weather="weather ?? null"
                 :rainfall="rainfall"
                 :normal="normal"
                 :now="now"
               />
-            </section>
+            </div>
 
             <!-- The day: what stands out, its figures, its hours and its species. -->
             <section class="space-y-6">
@@ -71,9 +93,9 @@
               </header>
 
               <template v-if="summary?.visits && stats">
+                <!-- No legend: the portraits below carry the colors of the bars. -->
                 <div>
                   <DayHours :hours="hours" :window="days.window" :colors="colors" :now="now" />
-                  <ChartLegend :species="species" :colors="colors" class="mt-2" />
                   <p v-if="summary.peak" class="text-muted mt-2 text-sm">
                     {{
                       t('today.peak', {
@@ -91,21 +113,6 @@
                 </div>
               </template>
               <LoadingSkeleton v-else-if="!summary" kind="charts" :count="1" />
-            </section>
-
-            <section class="space-y-3">
-              <header class="flex items-baseline justify-between gap-2">
-                <h2 class="text-highlighted text-sm font-medium">{{ t('today.latest') }}</h2>
-                <ULink v-if="latest.length" to="/visits" class="text-sm">{{ t('today.allVisits') }}</ULink>
-              </header>
-              <UAlert v-if="error" color="error" variant="subtle" :title="t('visits.loadFailed')" />
-              <LoadingSkeleton v-else-if="!latestLoaded" kind="cards" />
-              <UEmpty v-else-if="!latest.length" icon="i-ph-bird" :description="t('visits.none')" />
-              <ul v-else class="grid grid-cols-2 gap-x-3 gap-y-4 sm:grid-cols-3 xl:grid-cols-6">
-                <li v-for="visit in latest" :key="visit.id">
-                  <VisitCard :visit="visit" :site="!selected && sites.length > 1" />
-                </li>
-              </ul>
             </section>
           </div>
         </ClientOnly>
