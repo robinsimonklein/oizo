@@ -1022,6 +1022,11 @@ Nothing jumps while data arrives:
   again as they were left, scroll and filters included. Kept aside, they ask nothing and stop their live view and
   videos; shown again, they fetch their data behind what they show (`useActive`, `useRefresh`, `useEvents`).
 
+On a phone (below 768 px), the page itself scrolls, between a title bar and a tab bar that stay in view (`app.config.ts`,
+`dashboardGroup`): touching the status bar of an iPhone then goes back to the top, and Safari folds its own bar away.
+iOS does neither for a box that scrolls inside the page. The window being one for every page, `page-scroll.client.ts`
+keeps where each list was left. On wider screens, each panel scrolls on its own.
+
 ## Versions
 
 The version is in `package.json`, shown in Settings > About (`runtimeConfig.public.version`). To release:

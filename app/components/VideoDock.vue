@@ -7,7 +7,7 @@
     ref="frame"
     class="flex aspect-video max-h-[max(14rem,calc(100dvh-16rem))] w-full items-end justify-start"
     :class="{ 'bg-elevated/50 rounded-lg p-3': docked, [PINNED]: phone }"
-    :style="phone ? { top: `-${inset}px` } : undefined"
+    :style="phone ? { top: `${bar - inset}px` } : undefined"
   >
     <!-- Where it went, while it is away: at the bottom, the part of its room still in view. -->
     <UButton
@@ -60,39 +60,55 @@ const mounted = useMounted();
 const phone = computed(() => mounted.value && narrow.value);
 // The page box's own top margin, which a pinned box would otherwise keep.
 const inset = ref(0);
+// The height of the title bar that stays above the page, where the window is what scrolls.
+const bar = ref(0);
 
-// What scrolls the page: its own box (the dashboard panel's body), or the window itself (a shared page). Null until
-// mounted.
+// What scrolls the page: its own box (the dashboard panel's body), or the window itself (a phone, a shared page).
+// Null until mounted.
 const scroller = shallowRef<HTMLElement | Window | null>(null);
 // The box whose margin and scroll padding count, and the part of the window it shows.
 const box = () => (scroller.value instanceof HTMLElement ? scroller.value : document.documentElement);
 const port = () => {
   const element = scroller.value;
-  if (!(element instanceof HTMLElement)) return { top: 0, left: 0, width: document.documentElement.clientWidth };
+  if (!(element instanceof HTMLElement))
+    return { top: bar.value, left: 0, width: document.documentElement.clientWidth };
   const rect = element.getBoundingClientRect();
   return { top: rect.top + element.clientTop, left: rect.left + element.clientLeft, width: element.clientWidth };
 };
 
-onMounted(() => {
+const find = () => {
   let parent = frame.value?.parentElement ?? null;
   while (parent && !/(auto|scroll)/.test(getComputedStyle(parent).overflowY)) parent = parent.parentElement;
   scroller.value = parent ?? window;
   place();
   update();
-});
+};
+onMounted(find);
+// From one layout to the other, not the same box scrolls.
+const wide = useMediaQuery('(min-width: 48rem)');
+watch(
+  wide,
+  () => {
+    if (scroller.value) box().style.removeProperty('scroll-padding-top');
+    find();
+  },
+  { flush: 'post' },
+);
 onBeforeUnmount(() => scroller.value && box().style.removeProperty('scroll-padding-top'));
 
 // The corner of the page's box, inside its scroll bar.
 const place = () => {
   if (!scroller.value) return;
   inset.value = scroller.value instanceof HTMLElement ? parseFloat(getComputedStyle(box()).paddingTop) || 0 : 0;
+  const navbar = frame.value?.closest('[id*="-panel-"]')?.querySelector<HTMLElement>('[data-app-navbar]');
+  bar.value = scroller.value instanceof HTMLElement ? 0 : (navbar?.offsetHeight ?? 0);
   const { top, left, width: room } = port();
   const width = Math.round(Math.min(WIDEST, Math.max(NARROWEST, room * SHARE)));
   corner.value = { top: `${top + MARGIN}px`, left: `${left + room - MARGIN - width}px`, width: `${width}px` };
   // What the page brings into view (a row asked about) is not hidden under the video.
   const { style } = box();
-  if (phone.value && frame.value) style.scrollPaddingTop = `${frame.value.offsetHeight}px`;
-  else if (docked.value) style.scrollPaddingTop = `${(width * 9) / 16 + 2 * MARGIN}px`;
+  if (phone.value && frame.value) style.scrollPaddingTop = `${bar.value + frame.value.offsetHeight}px`;
+  else if (docked.value) style.scrollPaddingTop = `${bar.value + (width * 9) / 16 + 2 * MARGIN}px`;
   else style.removeProperty('scroll-padding-top');
 };
 
