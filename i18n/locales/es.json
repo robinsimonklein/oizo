@@ -443,10 +443,27 @@
     "favoriteHours": "Horas preferidas",
     "monthGridCaption": "Visitas por mes y hora",
     "gallery": "Galería",
+    "sounds": {
+      "title": "Cantos y reclamos",
+      "reference": "Grabaciones de referencia, hechas en otro lugar.",
+      "play": "Escuchar: {sound}",
+      "pause": "Pausa: {sound}",
+      "spectrogram": "Espectrograma de la grabación",
+      "unavailable": "No se puede cargar esta grabación por ahora.",
+      "source": "Ver la fuente",
+      "kinds": {
+        "song": "Canto",
+        "call": "Reclamo",
+        "drumming": "Tamborileo",
+        "alarm": "Reclamo de alarma",
+        "flight": "Reclamo en vuelo",
+        "other": "Grabación"
+      }
+    },
     "seeVisit": "Ver la visita",
     "unpin": "Dejar de usar como imagen",
     "pin": "Usar como imagen",
-    "sources": "Fuentes: Wikipedia (CC BY-SA), Wikidata y la Lista Roja de la UICN para la descripción y el estado; AVONET (Tobias et al. 2022, CC BY 4.0) para la masa, el ala, la dieta y la migración; GBIF para la presencia en la zona.",
+    "sources": "Fuentes: Wikipedia (CC BY-SA), Wikidata y la Lista Roja de la UICN para la descripción y el estado; AVONET (Tobias et al. 2022, CC BY 4.0) para la masa, el ala, la dieta y la migración; GBIF para la presencia en la zona. Cantos y reclamos: fragmentos de grabaciones de xeno-canto (a través de Wikimedia Commons) e iNaturalist, acortados y llevados a un volumen similar.",
     "recentVisits": "Visitas recientes",
     "seeAllVisits": "Ver todo | Ver las {count}",
     "withOthers": "con {species}",

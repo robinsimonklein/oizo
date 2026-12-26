@@ -26,7 +26,8 @@ actually enjoy. Self-hosted, private, one Docker container.
   European species or on 1,486 species from every continent, runs on your server, names each bird on its own crop, and
   only considers the species actually seen around your feeder.
 - 🎙️ **Birds heard, too.** With a microphone on the camera, an optional [BirdNET+](https://github.com/birdnet-team/birdnet-V3.0-dev)
-  model listens to each visit and shows which birds sang, and when, under its spectrogram.
+  model listens to each visit and shows which birds sang, and when, under its spectrogram. Each species' page plays
+  reference recordings of its song and calls.
 - 🎬 **Visits, not raw detections.** A visit is a moment of activity at the feeder: every bird of every species that
   came until it went quiet again, with their photos, one video, the headcount of each species, the weather and the
   time relative to sunrise or sunset.
@@ -303,6 +304,10 @@ stream (`docker compose up -d --build`).
 - Species reference photos: [Wikimedia Commons](https://commons.wikimedia.org) contributors, each under its own free
   license, credited where the photo is enlarged; the list, with authors and licenses, is
   [`server/database/photos.json`](server/database/photos.json).
+- Species reference songs and calls: recordings of [xeno-canto](https://xeno-canto.org) contributors published on
+  [Wikimedia Commons](https://commons.wikimedia.org), and of [iNaturalist](https://www.inaturalist.org) observers, each
+  under its own free license, credited where it is played, shortened and brought to a similar volume; the list,
+  with authors and licenses, is [`server/database/sounds.json`](server/database/sounds.json).
 - Font: [Geist](https://github.com/vercel/geist-font) (SIL Open Font License 1.1), bundled for the text burnt into
   saved videos (`server/assets/fonts/`).
 - Sign-in prints: woodblock prints by Ohara Koson (1877–1945), [Rijksmuseum](https://www.rijksmuseum.nl), Amsterdam

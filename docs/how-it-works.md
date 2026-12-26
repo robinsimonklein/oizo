@@ -890,6 +890,29 @@ hundred KB or so for a minute) with what places it in the video (where the sound
 more opaque where louder: colors and contrast change without computing anything again. `SPECTROGRAM_VERSION` is bumped
 when the grid is computed differently; it is then drawn again from each kept video. Without `ffmpeg`, no spectrogram.
 
+**Reference songs and calls**: a species' page plays a few recordings of it (`SpeciesSounds`): its song, a call,
+drumming, an alarm call or a flight call, four at most, one of each. They say how the species sounds in general and are
+marked as made elsewhere, so as not to be taken for what the microphone heard here. Nothing is
+downloaded before a press on play, which unfolds the recording: its author and its license, linked to its page, and its
+spectrogram, computed as a visit's with four times the columns, which goes by under a fixed mark while it plays (a drag
+goes to another moment).
+They are chosen once for every installation by `scripts/species-sounds.mjs` and listed in
+`server/database/sounds.json` (source, author, license, excerpt):
+
+- **Wikimedia Commons** first, for the recordings of xeno-canto copied there. xeno-canto itself asks each user for a
+  key, and most of its recordings are under non-commercial licenses; those on Commons are under a free one (CC BY-SA). What they hold and their quality rating come from xeno-canto's dataset on GBIF: rated C or better,
+  of a single kind, best rated first.
+- **iNaturalist** for a species with neither song nor call there (the marsh tit, the tree sparrow): recordings of
+  research-grade observations under CC0, CC BY or CC BY-SA. One is kept only if the sound model clearly hears the
+  species in it. What it holds is known when the observer's note starts with it ("Song.", "Call."); the others are only
+  called "Recording".
+
+A long recording is cut to the 20 seconds where the sound model hears the species best (its beginning, for the
+species outside Europe on Commons). The server downloads a recording the first time it is asked for
+(`/api/species/:id/sounds/<key>.m4a`, a failure not retried for a minute), cuts the excerpt with `ffmpeg`, brings its
+peak just under full scale and writes it as AAC, which every browser plays, iPhones included. It stays in the cache folder (`species-sounds/`) with its spectrogram. Without a recording for the species, the section
+is not shown; without `ffmpeg` or internet access, a press says that the recording cannot be loaded.
+
 **Birds heard**: with the sound model installed (Settings > Identification and visits, or the last step of the
 welcome wizard, offered when Frigate records the sound of a camera), the application listens to each finished visit's
 sound and keeps which species were heard, and when (`server/utils/sound-analysis.ts`, task `sound` every minute). The

@@ -32,8 +32,9 @@
       :aria-valuenow="Math.round(current)"
       v-on="strip.handlers"
     >
-      <canvas
-        ref="canvas"
+      <SpectrogramCanvas
+        :src="spectrogram.src"
+        :max-frequency="spectrogram.maxFrequency"
         class="text-primary absolute inset-y-0 size-full"
         :style="{
           left: `${(spectrogram.offset / duration) * 100}%`,
@@ -105,10 +106,6 @@ const props = defineProps<{
 // Moves the video to this moment, in seconds from the asked start (see `videoPosition`).
 const emit = defineEmits<{ scrub: [seconds: number] }>();
 
-// What is drawn: from 500 Hz, under which only the feeder's knocks and the wind are found, to 11 kHz.
-const LOW = 500;
-const HIGH = 11_000;
-
 const t = useTranslate();
 const { data } = useFetch<VisitSound>(() => `${props.base}/sound`, {
   server: false,
@@ -140,56 +137,4 @@ const clock = (seconds: number) =>
 const duration = computed(() => props.playback?.duration || spectrogram.value?.duration || 1);
 const current = computed(() => props.playback?.current ?? 0);
 const strip = useScrub(ratio => emit('scrub', ratio * duration.value - (props.playback?.lead ?? 0)));
-
-// The image holds intensities: they are drawn in the interface's color, more opaque where louder.
-const canvas = useTemplateRef('canvas');
-const colorMode = useColorMode();
-const image = shallowRef<HTMLImageElement>();
-watch(
-  () => spectrogram.value?.src,
-  src => {
-    image.value = undefined;
-    if (!src) return;
-    const element = new Image();
-    element.onload = () => (image.value = element);
-    element.src = src;
-  },
-  { immediate: true },
-);
-
-const draw = () => {
-  const element = canvas.value;
-  const source = image.value;
-  const { maxFrequency } = spectrogram.value ?? {};
-  if (!element || !source || !maxFrequency) return;
-
-  // The rows of the frequencies drawn, the highest at the top of the image.
-  const top = Math.round((1 - HIGH / maxFrequency) * source.height);
-  const bottom = Math.round((1 - LOW / maxFrequency) * source.height);
-  const width = source.width;
-  const height = Math.max(1, bottom - top);
-  element.width = width;
-  element.height = height;
-  const context = element.getContext('2d', { willReadFrequently: true });
-  if (!context) return;
-  context.drawImage(source, 0, top, width, height, 0, 0, width, height);
-  const pixels = context.getImageData(0, 0, width, height);
-
-  // The color the canvas is given by its class, as the browser resolves it.
-  context.fillStyle = getComputedStyle(element).color;
-  context.fillRect(0, 0, 1, 1);
-  const [red, green, blue] = context.getImageData(0, 0, 1, 1).data;
-
-  const { data: values } = pixels;
-  for (let index = 0; index < values.length; index += 4) {
-    // Raised a little: the faint calls stay visible.
-    const level = values[index]! / 255;
-    values[index] = red!;
-    values[index + 1] = green!;
-    values[index + 2] = blue!;
-    values[index + 3] = Math.round(level ** 0.7 * 255);
-  }
-  context.putImageData(pixels, 0, 0);
-};
-watch([image, canvas, () => colorMode.value], () => nextTick(draw));
 </script>

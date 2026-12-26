@@ -59,3 +59,23 @@ export type SoundTrial = {
   /** The suggestions the sound would change, with how many birds each. */
   changes: { from: NamedSpecies; to: NamedSpecies; birds: number }[];
 };
+
+/**
+ * A reference recording of a species, from Wikimedia Commons or iNaturalist: what it sounds like in general, not what a
+ * microphone heard here.
+ */
+export type SpeciesSound = {
+  /** What it holds; null when it does not say, or mixes several. */
+  kind: 'song' | 'call' | 'drumming' | 'alarm' | 'flight' | null;
+  /** In seconds. */
+  duration: number;
+  audio: string;
+  spectrogram: string;
+  /** The highest frequency of the spectrogram, at the top of the image, in hertz. */
+  maxFrequency: number;
+  author: string | null;
+  license: string | null;
+  licenseUrl: string | null;
+  /** The recording's page. */
+  source: string;
+};

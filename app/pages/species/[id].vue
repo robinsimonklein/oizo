@@ -93,7 +93,9 @@
           <MonthHourGrid :grid="monthHourGrid(species.history)" />
         </section>
 
-        <!-- After what was seen here: what GBIF says of the sector, then of the species in general. -->
+        <!-- After what was seen here: what the species sounds like, what GBIF says of the sector, then of the species in general. -->
+        <SpeciesSounds v-if="species.sounds.length" :sounds="species.sounds" />
+
         <section v-if="species.presence" class="space-y-2">
           <h3 class="text-highlighted text-sm font-medium">
             {{

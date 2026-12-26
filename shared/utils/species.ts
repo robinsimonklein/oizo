@@ -1,3 +1,5 @@
+import type { SpeciesSound } from './sound';
+
 /** A species that has already visited: one cell of the notebook. */
 export type SeenSpecies = {
   id: number;
@@ -37,6 +39,8 @@ export type SpeciesDetail = SeenSpecies & {
    * when the species came to several placed sites.
    */
   presence: { site: string | null; months: MonthPresence[] } | null;
+  /** Its reference recordings (song, call…); empty without any. */
+  sounds: SpeciesSound[];
 };
 
 /** What Wikidata and Wikipedia say about the species. */

@@ -72,11 +72,11 @@ const fft = (re: Float64Array, im: Float64Array) => {
 /**
  * The spectrogram of mono samples: one byte per pixel, a row per frequency (the highest at the top, 0 Hz at the
  * bottom), a column per moment. Each frequency's background noise is taken away: 0 is its noise (or less than
- * `GATE_DB` above it), 255 is `RANGE_DB` decibels above it.
+ * `GATE_DB` above it), 255 is `RANGE_DB` decibels above it. A smaller `hop` gives more columns a second.
  */
-export const spectrogramPixels = (samples: Float32Array) => {
+export const spectrogramPixels = (samples: Float32Array, hop = HOP) => {
   const rows = WINDOW / 2;
-  const frames = samples.length < WINDOW ? 0 : Math.floor((samples.length - WINDOW) / HOP) + 1;
+  const frames = samples.length < WINDOW ? 0 : Math.floor((samples.length - WINDOW) / hop) + 1;
   const group = Math.max(1, Math.ceil(frames / MAX_COLUMNS));
   const columns = Math.ceil(frames / group);
   if (!columns) return null;
@@ -87,7 +87,7 @@ export const spectrogramPixels = (samples: Float32Array) => {
   const re = new Float64Array(WINDOW);
   const im = new Float64Array(WINDOW);
   for (let frame = 0; frame < frames; frame++) {
-    const from = frame * HOP;
+    const from = frame * hop;
     for (let i = 0; i < WINDOW; i++) {
       re[i] = samples[from + i]! * window[i]!;
       im[i] = 0;
@@ -150,16 +150,20 @@ export const readSound = async (source: string, rate: number) => {
   return { samples, offset, duration: format.duration };
 };
 
-/** The spectrogram of a video file, or null when it has no sound. */
-const draw = async (source: string, image: string) => {
-  const sound = await readSound(source, SAMPLE_RATE);
-  if (!sound) return null;
-  const grid = spectrogramPixels(sound.samples);
-  if (!grid) return null;
-
+/** Writes the spectrogram of mono samples at `SAMPLE_RATE` as a grayscale WebP image; false when too short for one. */
+export const writeSpectrogram = async (samples: Float32Array, image: string, hop?: number) => {
+  const grid = spectrogramPixels(samples, hop);
+  if (!grid) return false;
   await sharp(grid.pixels, { raw: { width: grid.columns, height: grid.rows, channels: 1 } })
     .webp({ lossless: true, effort: 4 })
     .toFile(image);
+  return true;
+};
+
+/** The spectrogram of a video file, or null when it has no sound. */
+const draw = async (source: string, image: string) => {
+  const sound = await readSound(source, SAMPLE_RATE);
+  if (!sound || !(await writeSpectrogram(sound.samples, image))) return null;
   return {
     duration: sound.duration,
     offset: sound.offset,
