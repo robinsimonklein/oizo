@@ -60,5 +60,27 @@ export default defineAppConfig({
     alert: { slots: { root: 'shrink-0' } },
     // The close button sits over the end of the header: a long title or description wraps before reaching it.
     modal: { slots: { wrapper: 'min-w-0 pe-10' } },
+    // The sheets of a phone (`ResponsiveModal`): the header stays while the body scrolls, clear of the status bar, of
+    // the home indicator and of the keyboard (`keyboard-inset.client.ts`).
+    drawer: {
+      slots: {
+        container: 'min-h-0 flex-1 gap-0 overflow-hidden p-0',
+        header: 'shrink-0 items-start px-4 pt-3 pb-4',
+        close: '-me-1.5 -mt-1',
+        body: 'min-h-0 overflow-y-auto overscroll-contain px-4 pt-1 pb-[max(1rem,calc(env(safe-area-inset-bottom)-var(--keyboard-inset,0px)))]',
+      },
+      // Compound, as the values they replace.
+      compoundVariants: [
+        {
+          direction: 'bottom' as const,
+          inset: false,
+          class: {
+            content:
+              'mt-0 bottom-(--keyboard-inset,0px) max-h-[calc(var(--visible-height,100dvh)-env(safe-area-inset-top)-1rem)] rounded-t-2xl',
+            handle: 'mt-2.5',
+          },
+        },
+      ],
+    },
   },
 });

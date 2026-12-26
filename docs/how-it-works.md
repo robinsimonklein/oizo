@@ -1001,6 +1001,13 @@ with is kept too (`localStorage`, without its token, the `httpOnly` cookie stays
 without waiting for the server, which confirms the session behind them; signed out meanwhile, the page asks for the
 sign-in again (`app/plugins/auth.ts`).
 
+**Windows and sheets** (`ResponsiveModal`): a window in the middle of a computer's screen is, below 768 px, a sheet that
+slides up from the bottom (Nuxt UI's `Drawer`) and is dragged down to close; from inside a list, only once the list is
+back at its top. So far: the choice of a species, sharing, and sending to iNaturalist. iOS slides its keyboard over the
+page without resizing it, which would hide the bottom of a sheet: `keyboard-inset.client.ts` keeps the height it covers
+in `--keyboard-inset`, and the sheet stands above it. On a phone the species' search does not take the focus by itself,
+so that the list shows whole before the keyboard is asked for.
+
 Nothing jumps while data arrives:
 
 - until a page's first answer, a skeleton of the same shapes and sizes stands in for its content
