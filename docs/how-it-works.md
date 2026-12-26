@@ -1008,6 +1008,10 @@ page without resizing it, which would hide the bottom of a sheet: `keyboard-inse
 in `--keyboard-inset`, and the sheet stands above it. On a phone the species' search does not take the focus by itself,
 so that the list shows whole before the keyboard is asked for.
 
+**Menus** stay menus on a phone, as on iOS: below 768 px their rows are 44 px high and they grow out of their button
+(`app.config.ts`, `dropdownMenu`). The buttons at the top of a page look the same as on a computer but answer over 44 px,
+through an invisible margin (`touch-targets`, in `main.css`).
+
 Nothing jumps while data arrives:
 
 - until a page's first answer, a skeleton of the same shapes and sizes stands in for its content

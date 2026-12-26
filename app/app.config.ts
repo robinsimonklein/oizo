@@ -55,7 +55,20 @@ export default defineAppConfig({
     dashboardSidebar: { slots: { root: 'md:flex bg-muted [--ui-bg-elevated:var(--ui-bg-accented)]' } },
     // Below 768 px the panels share the height with the tab bar.
     dashboardPanel: { slots: { root: 'min-h-0 shrink md:min-h-0 md:not-last:border-e md:not-last:border-default' } },
-    dashboardNavbar: { slots: { root: 'px-4 sm:px-4' } },
+    // On a phone its buttons keep their size but answer over 44 px: the gap is what each gains on its sides.
+    // The narrowest screens keep the small gap, for the title.
+    dashboardNavbar: {
+      slots: { root: 'px-4 sm:px-4', left: 'touch-targets', right: 'touch-targets min-[22.5rem]:max-md:gap-3' },
+    },
+    // On a phone, rows of 44 px to touch, and an opening that visibly comes out of the button.
+    dropdownMenu: {
+      slots: {
+        content:
+          'max-md:min-w-56 max-md:data-[state=open]:animate-[menu-in_200ms_var(--ease-out)] max-md:data-[state=closed]:animate-[menu-out_150ms_var(--ease-out)]',
+        label: 'max-md:min-h-11 max-md:px-3',
+        item: 'max-md:min-h-11 max-md:items-center max-md:gap-3 max-md:px-3 max-md:text-base',
+      },
+    },
     // In a panel's scrolling column, an alert keeps its height instead of being squeezed and clipped.
     alert: { slots: { root: 'shrink-0' } },
     // The close button sits over the end of the header: a long title or description wraps before reaching it.

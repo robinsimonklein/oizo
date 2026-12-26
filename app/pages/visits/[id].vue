@@ -27,7 +27,7 @@
             :disabled="!neighbors.older"
             :aria-label="t('visit.older')"
           />
-          <USeparator orientation="vertical" class="mx-1 h-5" />
+          <USeparator orientation="vertical" class="h-5 md:mx-1" />
           <UButton
             :icon="visit.favorite ? 'i-ph-star-fill' : 'i-ph-star'"
             :color="visit.favorite ? 'warning' : 'neutral'"
