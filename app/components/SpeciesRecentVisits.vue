@@ -14,8 +14,7 @@
         <div class="relative overflow-hidden rounded-lg">
           <VisitThumbnail
             :detection-id="own(visit)?.coverId ?? visit.coverId"
-            fill
-            wide
+            scene
             class="transition-transform group-hover:scale-105"
           />
           <UBadge

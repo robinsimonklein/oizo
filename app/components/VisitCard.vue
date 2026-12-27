@@ -3,8 +3,7 @@
     <div class="relative overflow-hidden rounded-lg">
       <VisitThumbnail
         :detection-id="visit.species[0]?.coverId ?? visit.coverId"
-        fill
-        wide
+        scene
         class="transition-transform group-hover:scale-105"
       />
       <UBadge
@@ -42,8 +41,8 @@
 </template>
 
 <script setup lang="ts">
-// A visit as a card: its bird in large, then its species and when it happened. The latest visits can span several
-// days: the day is said unless it is today ("Yesterday, 13:42").
+// A visit as a card: its bird where it was seen, then its species and when it happened. The latest visits can span
+// several days: the day is said unless it is today ("Yesterday, 13:42").
 const props = defineProps<{ visit: Visit; /** Names the site, when several are shown. */ site?: boolean }>();
 
 const t = useTranslate();

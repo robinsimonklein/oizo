@@ -5,7 +5,7 @@ import { HTTPError, type H3Event } from 'nitro/h3';
 import { useStorage } from 'nitro/storage';
 import { VIDEO_TAIL } from '../../shared/utils/visit';
 import type { detectionTable } from '../database/schema';
-import { fetchBirdImage, fetchPreviewImage, previewImage } from './crop';
+import { fetchBirdImage, fetchPreviewImage, previewImage, sceneImage } from './crop';
 import { frigateEndpoint } from './frigate';
 import { pickFormat, pickWidth, resizeMedia } from './image';
 import { relayFrigate } from './media';
@@ -142,6 +142,33 @@ export const servePreviewImage = async (detection: DetectionRow) => {
     headers: {
       'content-type': 'image/jpeg',
       'cache-control': image.kept ? 'private, max-age=31536000, immutable' : 'private, max-age=3600',
+    },
+  });
+};
+
+/**
+ * The bird in its surroundings, for a visit's card (see `sceneFrame`), from the copied snapshot, then kept in the cache;
+ * from Frigate's while it is not copied yet. A 404 without a box: the card falls back on the crop.
+ */
+export const serveSceneImage = async (detection: DetectionRow) => {
+  if (!detection.box) throw new HTTPError({ status: 404 });
+
+  const path = detectionImagePath(detection.id, 'snapshot.jpg');
+  const copied = fileExists(path);
+  const cache = useStorage('cache');
+  const key = `images:scenes:${detection.id}.webp`;
+  let data = copied ? await cache.getItemRaw<Uint8Array>(key).catch(() => null) : null;
+  if (!data) {
+    const snapshot = copied ? await readFile(path!) : await frigateSnapshot(detection.id);
+    data = snapshot && (await sceneImage(snapshot, detection.box).catch(() => null));
+    if (!data) throw new HTTPError({ status: 404 });
+    if (copied) await cache.setItemRaw(key, data).catch(() => {});
+  }
+
+  return new Response(new Uint8Array(data), {
+    headers: {
+      'content-type': 'image/webp',
+      'cache-control': copied ? 'private, max-age=31536000, immutable' : 'private, max-age=3600',
     },
   });
 };

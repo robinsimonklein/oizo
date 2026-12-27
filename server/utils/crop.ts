@@ -72,6 +72,41 @@ export const previewImage = async (image: Buffer, box: Box | null) => {
     .toBuffer();
 };
 
+/** Height of a scene, as a share of the image's: the bird with what it is on, without the whole garden. */
+const SCENE_SHARE = 0.65;
+/** A scene's height in bird's longest sides: closer to a distant bird, never cutting one right in front of the camera. */
+const SCENE_BIRDS = [1.5, 4] as const;
+
+/**
+ * The 4:3 frame that shows a bird in its surroundings, centered on it as far as the image allows. The same share of the
+ * image for most birds, so that cards side by side show the same place at the same scale.
+ */
+export const sceneFrame = ([x, y, w, h]: Box, width: number, height: number) => {
+  const bird = Math.max(w * width, h * height);
+  const wanted = Math.min(Math.max(height * SCENE_SHARE, bird * SCENE_BIRDS[0]), bird * SCENE_BIRDS[1]);
+  const frameHeight = Math.round(Math.min(height, (width * 3) / 4, Math.max(MIN_SIDE, wanted)));
+  const frameWidth = Math.min(width, Math.round((frameHeight * 4) / 3));
+  const clamp = (value: number, max: number) => Math.min(Math.max(Math.round(value), 0), max);
+  return {
+    left: clamp((x + w / 2) * width - frameWidth / 2, width - frameWidth),
+    top: clamp((y + h / 2) * height - frameHeight / 2, height - frameHeight),
+    width: frameWidth,
+    height: frameHeight,
+  };
+};
+
+/** A detection's image framed as a scene (`sceneFrame`), light enough for a card. */
+export const sceneImage = async (image: Buffer, box: Box) => {
+  const { width, height } = await sharp(image).metadata();
+  if (!width || !height) throw new Error('Unreadable image');
+
+  return sharp(image)
+    .extract(sceneFrame(box, width, height))
+    .resize({ width: 640, withoutEnlargement: true })
+    .webp({ quality: 80 })
+    .toBuffer();
+};
+
 const eventSchema = z.object({
   data: z
     .object({

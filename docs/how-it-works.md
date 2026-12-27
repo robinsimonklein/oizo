@@ -880,6 +880,12 @@ has purged its recordings. Videos copied before the list was kept, or while Frig
 same task, 50 a run. A video not copied yet asks Frigate on each request, waiting 3 s at most; without an answer, the
 video is taken as having no gap.
 
+**The scene** (`GET /api/detections/:id/scene.webp`) is what the cards of the latest visits show (home page and species
+page): the bird with what it is on, where the crop, made for small squares, would fill the card with it. It is a 4:3
+frame of the full image, centered on the bird as far as the image allows and 65% of its height, so that the cards of a
+camera are all at the same scale; tighter on a distant bird, wider on one too close to fit (`sceneFrame`). It is cut on
+request, then kept in the cache once the image is copied. Without the bird's box, the card shows the crop.
+
 **The crop** (`crop.jpg`) is cut as for identification (see "Species identification"), from the recording's frame when
 it can be had, and kept at that frame's resolution: as large as the bird is in it (up to 1080 pixels on a 1080p
 recording, three times what a 640×360 detection stream gives), never enlarged. Lists ask for it reduced (`?w=320`),

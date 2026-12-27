@@ -1,6 +1,15 @@
 import sharp from 'sharp';
 import { describe, expect, it } from 'vitest';
-import { colorLikeness, cropToBox, likeness, previewFrame, previewImage, squareAround } from '../../server/utils/crop';
+import {
+  colorLikeness,
+  cropToBox,
+  likeness,
+  previewFrame,
+  previewImage,
+  sceneFrame,
+  sceneImage,
+  squareAround,
+} from '../../server/utils/crop';
 
 describe('recadrage sur l’oiseau', () => {
   it('garde un carré serré autour de la boîte, avec une marge', () => {
@@ -116,5 +125,36 @@ describe('couleurs de l’oiseau dans sa boîte', () => {
     const empty = await scene(null, 2);
     expect(await likeness(snapshot, empty, box)).toBeGreaterThan(0.95);
     expect(await colorLikeness(snapshot, empty, box)).toBeLessThan(0.8);
+  });
+});
+
+describe('scene of a card', () => {
+  it('shows the bird in the same share of the image, whatever its size', () => {
+    expect(sceneFrame([0.45, 0.45, 0.1, 0.1], 1280, 720)).toMatchObject({ width: 624, height: 468 });
+    expect(sceneFrame([0.4, 0.4, 0.2, 0.2], 1280, 720)).toEqual({ left: 328, top: 126, width: 624, height: 468 });
+  });
+
+  it('stays in the image, with the bird whole', () => {
+    expect(sceneFrame([0.9, 0.85, 0.1, 0.15], 1280, 720)).toEqual({ left: 656, top: 252, width: 624, height: 468 });
+    expect(sceneFrame([0.1, 0, 0.6, 1], 1280, 720)).toEqual({ left: 32, top: 0, width: 960, height: 720 });
+  });
+
+  it('comes closer to a distant bird', () => {
+    expect(sceneFrame([0.5, 0.5, 0.05, 0.05], 1280, 720)).toMatchObject({ width: 341, height: 256 });
+  });
+
+  it('never goes beyond a narrow image', () => {
+    expect(sceneFrame([0.2, 0.2, 0.6, 0.6], 360, 640)).toMatchObject({ left: 0, width: 360, height: 270 });
+  });
+
+  it('is a light image, not enlarged', async () => {
+    const image = await sharp({ create: { width: 640, height: 360, channels: 3, background: '#484' } })
+      .jpeg()
+      .toBuffer();
+    expect(await sharp(await sceneImage(image, [0.4, 0.4, 0.2, 0.2])).metadata()).toMatchObject({
+      format: 'webp',
+      width: 312,
+      height: 234,
+    });
   });
 });
