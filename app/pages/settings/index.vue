@@ -14,7 +14,12 @@ useHead({ title: () => `${t('nav.settings')} · Oizo` });
 // page is the list itself, so it stays displayed.
 const { isAdmin } = useUserSession();
 const wide = useMediaQuery('(min-width: 768px)');
-onMounted(() => {
-  if (isAdmin.value && wide.value) navigateTo('/settings/sites', { replace: true });
-});
+const { data: sites, status } = useSites();
+onMounted(() =>
+  watchEffect(() => {
+    if (!isAdmin.value || !wide.value || !['success', 'error'].includes(status.value)) return;
+    const [first] = sites.value;
+    void navigateTo(first ? `/settings/sites/${first.id}` : '/settings/frigate', { replace: true });
+  }),
+);
 </script>

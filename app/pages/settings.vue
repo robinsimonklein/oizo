@@ -7,7 +7,8 @@
       </template>
 
       <template #body>
-        <!-- What is set up once, what is done with the data, and the machine: three short lists rather than a long one. -->
+        <!-- The sites, what is set up once, what is done with the data, and the machine: short lists rather than a long
+             one. -->
         <template v-if="isAdmin">
           <section v-for="group in groups" :key="group.key" class="space-y-2">
             <h2 class="text-muted px-2.5 text-xs font-medium">{{ group.label }}</h2>
@@ -58,6 +59,8 @@
     </UDashboardPanel>
 
     <NuxtPage />
+
+    <SiteAddModal v-if="adding" v-model:open="adding" @added="id => navigateTo(`/settings/sites/${id}`)" />
   </div>
 </template>
 
@@ -80,12 +83,22 @@ const sharesRow = computed(() => ({
   to: '/settings/shares',
 }));
 
+const { data: sites } = useSites();
+const adding = ref(false);
+
 const groups = computed<{ key: string; label: string; items: SettingsRow[] }[]>(() => [
+  {
+    key: 'sites',
+    label: t('settings.sites.title'),
+    items: [
+      ...sites.value.map(site => ({ label: site.name, icon: siteIcon(site.type), to: `/settings/sites/${site.id}` })),
+      { label: t('settings.sites.add'), icon: 'i-ph-plus', onSelect: () => (adding.value = true) },
+    ],
+  },
   {
     key: 'setup',
     label: t('settings.groups.setup'),
     items: [
-      { label: t('settings.sites.title'), icon: 'i-ph-map-pin', to: '/settings/sites' },
       { label: t('settings.frigate.title'), icon: 'i-ph-plug', to: '/settings/frigate' },
       { label: t('settings.identification.title'), icon: 'i-ph-binoculars', to: '/settings/identification' },
       { label: t('settings.integrations.title'), icon: 'i-ph-puzzle-piece', to: '/settings/integrations' },

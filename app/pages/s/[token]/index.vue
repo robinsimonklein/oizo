@@ -18,7 +18,7 @@
     <header>
       <h1 class="text-highlighted text-2xl font-semibold tracking-tight">{{ page.site.name }}</h1>
       <p class="text-muted mt-1 flex items-center gap-1.5 text-sm">
-        <UIcon :name="page.site.type === 'nestbox' ? 'i-ph-house' : 'i-ph-bird'" class="size-4" />
+        <UIcon :name="siteIcon(page.site.type)" class="size-4" />
         {{ t(`sites.types.${page.site.type}`) }}
         <template v-if="page.placeLabel">
           · <UIcon name="i-ph-map-pin" class="size-4" /> {{ page.placeLabel }}

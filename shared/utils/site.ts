@@ -75,8 +75,7 @@ export type NightPauseState = 'paused' | 'refused';
 export type Site = SiteFields & {
   id: number;
   nightPause: boolean;
-  /** `clearDays`: days its clear view was learned from (`shared/utils/camera-view.ts`). */
-  cameras: { id: number; frigateName: string; clearDays: number; nightPause: NightPauseState | null }[];
+  cameras: { id: number; frigateName: string; nightPause: NightPauseState | null }[];
   visits: number;
   /** Local species list obtained from GBIF, otherwise every species of the model. */
   speciesFetchedAt: string | null;

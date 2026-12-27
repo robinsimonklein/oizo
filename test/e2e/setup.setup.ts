@@ -31,6 +31,7 @@ test('creates the administrator and goes through the wizard', async ({ page, got
   const row = (camera: string) => page.getByRole('listitem').filter({ has: page.getByText(camera, { exact: true }) });
   for (const camera of CAMERAS) await expect(row(camera)).toBeVisible();
   const first = row(CAMERAS[0]);
+  await first.getByRole('button', { name: text('sites.typeCoordinates') }).click();
   await first.getByRole('button', { name: text('sites.useMyPosition') }).click();
   await expect(first.getByLabel(text('sites.latitude'))).toHaveValue(POSITION_KEPT.latitude);
   await expect(first.getByLabel(text('sites.longitude'))).toHaveValue(POSITION_KEPT.longitude);
