@@ -89,8 +89,8 @@ const groups = computed<{ key: string; label: string; items: SettingsRow[] }[]>(
     key: 'data',
     label: t('settings.groups.data'),
     items: [
-      { label: t('settings.export.title'), icon: 'i-ph-export', to: '/settings/export' },
-      { label: t('settings.shares.title'), icon: 'i-ph-share-network', to: '/settings/shares' },
+      { label: t('settings.export.title'), icon: 'i-ph-download-simple', to: '/settings/export' },
+      { label: t('settings.shares.title'), icon: shareIcon(), to: '/settings/shares' },
       { label: t('settings.users.title'), icon: 'i-ph-users', to: '/settings/users' },
     ],
   },

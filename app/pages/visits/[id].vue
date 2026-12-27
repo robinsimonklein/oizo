@@ -38,7 +38,7 @@
           />
           <UTooltip :text="t('share.action')">
             <UButton
-              icon="i-ph-share-network"
+              :icon="shareIcon()"
               color="neutral"
               variant="ghost"
               :aria-label="t('share.visitTitle')"

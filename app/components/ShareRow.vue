@@ -31,7 +31,7 @@
     </UTooltip>
     <UTooltip v-if="canSend" :text="t('share.send')">
       <UButton
-        icon="i-ph-export"
+        :icon="shareIcon()"
         color="neutral"
         variant="ghost"
         :aria-label="t('share.send')"

@@ -32,7 +32,7 @@
               </p>
             </div>
             <UButton
-              icon="i-ph-share-network"
+              :icon="shareIcon()"
               color="neutral"
               variant="ghost"
               :aria-label="t('share.siteTitle', { name: site.name })"

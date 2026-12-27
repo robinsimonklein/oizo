@@ -17,7 +17,7 @@
           <UButton
             v-if="canSend"
             :label="t('settings.users.send')"
-            icon="i-ph-export"
+            :icon="shareIcon()"
             size="lg"
             block
             class="flex-1"
