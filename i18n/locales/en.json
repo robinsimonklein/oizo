@@ -467,15 +467,25 @@
     },
     "range": {
       "title": "Range",
-      "about": "Where the species lives, all seasons together.",
+      "about": "Where the species lives in the world.",
       "map": "Map of where the species lives: {species}",
       "unavailable": "This map cannot be loaded for now.",
-      "source": "Estimated by iNaturalist from its observations"
+      "source": "Estimated by iNaturalist from its observations",
+      "allSeasons": "Where the species lives, all seasons together.",
+      "months": "Where it is in summer (June and July) and in winter (December to February), in the northern hemisphere’s sense.",
+      "sources": "Estimated from observations: range by iNaturalist, seasons from GBIF",
+      "seasons": {
+        "year": "All year",
+        "summer": "Summer",
+        "winter": "Winter",
+        "passage": "On passage",
+        "unknown": "Season not known"
+      }
     },
     "seeVisit": "See the visit",
     "unpin": "Stop using as the image",
     "pin": "Use as the image",
-    "sources": "Sources: Wikipedia (CC BY-SA), Wikidata and the IUCN Red List for the description and status; AVONET (Tobias et al. 2022, CC BY 4.0) for mass, wing, diet and migration; GBIF for the presence in the area. Songs and calls: excerpts of recordings from xeno-canto (via Wikimedia Commons) and iNaturalist, shortened and brought to a similar volume. Range: iNaturalist Open Range Map Dataset (CC BY 4.0), simplified; land from Natural Earth.",
+    "sources": "Sources: Wikipedia (CC BY-SA), Wikidata and the IUCN Red List for the description and status; AVONET (Tobias et al. 2022, CC BY 4.0) for mass, wing, diet and migration; GBIF for the presence in the area. Songs and calls: excerpts of recordings from xeno-canto (via Wikimedia Commons) and iNaturalist, shortened and brought to a similar volume. Range: iNaturalist Open Range Map Dataset (CC BY 4.0), simplified, its seasons worked out from GBIF; land from Natural Earth.",
     "recentVisits": "Recent visits",
     "seeAllVisits": "See all | See all {count}",
     "withOthers": "with {species}",

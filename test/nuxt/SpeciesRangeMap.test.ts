@@ -16,12 +16,22 @@ beforeEach(() => void vi.stubGlobal('IntersectionObserver', FakeObserver));
 afterEach(() => vi.unstubAllGlobals());
 
 const asked = vi.fn();
-const range = { path: 'M1 1l5 0l0 5z', view: [0, 0, 900, 506], source: 'https://www.inaturalist.org/taxa/1' };
+const range = {
+  path: 'M1 1l5 0l0 5z',
+  view: [0, 0, 900, 506],
+  source: 'https://www.inaturalist.org/taxa/1',
+  seasons: [],
+};
+const seasons = [
+  { season: 'summer', path: 'M1 1l9 0l0 9z' },
+  { season: 'winter', path: 'M9 9l9 0l0 9z' },
+];
 registerEndpoint('/api/species/1/range', () => {
   asked();
   return { ...range, atSea: false };
 });
 registerEndpoint('/api/species/2/range', () => ({ ...range, atSea: true }));
+registerEndpoint('/api/species/4/range', () => ({ ...range, seasons, atSea: false }));
 registerEndpoint('/api/species/3/range', () => {
   throw createError({ statusCode: 404 });
 });
@@ -42,7 +52,9 @@ describe('species range map', () => {
     expect(asked).toHaveBeenCalledOnce();
     expect(map.find('svg').attributes()).toMatchObject({ viewBox: '0 0 900 506', role: 'img' });
     expect(map.find('svg').attributes('aria-label')).toContain('Great tit');
-    expect(map.find('path[clip-path]').attributes('d')).toBe(range.path);
+    expect(map.find('g[clip-path] path').attributes('d')).toBe(range.path);
+    expect(map.text()).toContain('all seasons together');
+    expect(map.find('ul').exists()).toBe(false);
     expect(map.findAll('a').map(link => link.attributes('href'))).toContain(range.source);
   });
 
@@ -50,7 +62,15 @@ describe('species range map', () => {
     const map = await mount(2);
     appear();
     await vi.waitFor(() => expect(map.find('svg').exists()).toBe(true));
-    expect(map.find('path[clip-path]').exists()).toBe(false);
+    expect(map.find('g[clip-path]').exists()).toBe(false);
+  });
+
+  it('tells the seasons apart, and names each', async () => {
+    const map = await mount(4);
+    appear();
+    await vi.waitFor(() => expect(map.find('svg').exists()).toBe(true));
+    expect(map.findAll('path[stroke]').map(path => path.attributes('d'))).toEqual(seasons.map(({ path }) => path));
+    expect(map.findAll('li').map(item => item.text())).toEqual(['Summer', 'Winter']);
   });
 
   it('says when the map cannot be had', async () => {

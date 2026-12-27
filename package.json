@@ -54,6 +54,7 @@
   },
   "devDependencies": {
     "@iconify-json/ph": "^1.2.2",
+    "@mapbox/vector-tile": "^3.0.0",
     "@nuxt/devtools": "^4.3.0",
     "@nuxt/eslint": "1.17.0",
     "@nuxt/test-utils": "^4.4.0",
@@ -71,6 +72,7 @@
     "eslint-config-prettier": "^10.1.9",
     "eslint-plugin-prettier": "^5.5.7",
     "happy-dom": "^21.0.4",
+    "pbf": "^5.2.1",
     "prettier": "^3.10.2",
     "prettier-plugin-tailwindcss": "^0.8.1",
     "topojson-client": "^3.1.0",

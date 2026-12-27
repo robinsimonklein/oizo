@@ -159,6 +159,11 @@ export type SpeciesRange = {
   path: string;
   /** The part of the world to show, as an SVG `viewBox`: left, top, width, height. */
   view: [number, number, number, number];
+  /**
+   * Where it is in each season, of the northern hemisphere: paths wider than the range, which clips them. Empty when not
+   * known, or for a species that does not migrate.
+   */
+  seasons: { season: 'year' | 'summer' | 'winter' | 'passage' | 'unknown'; path: string }[];
   /** Whether it lives at sea too: otherwise only the land is colored. */
   atSea: boolean;
   /** Its page at iNaturalist. */

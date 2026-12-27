@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 // Draws the land of the world map that species' ranges are shown on, `app/assets/world-land.json`, from Natural Earth
 // (public domain, 1:50m, packaged by `world-atlas`). Run again if the projection (`server/utils/world-map.ts`) changes:
-//   node scripts/world-land.mjs
+//   node scripts/ranges/land.mjs
 import { readFileSync, writeFileSync } from 'node:fs';
 import { feature } from 'topojson-client';
-import { worldPath } from '../server/utils/world-map.ts';
+import { worldPath } from '../../server/utils/world-map.ts';
 
 const topology = JSON.parse(readFileSync(new URL(import.meta.resolve('world-atlas/land-50m.json')), 'utf8'));
 const polygons = feature(topology, topology.objects.land).features.flatMap(({ geometry }) =>
@@ -45,4 +45,4 @@ const split = ring => {
 // Without Antarctica, which no species of the catalog needs.
 const land = polygons.filter(([outline]) => !outline.every(([, latitude]) => latitude < -60));
 const path = worldPath(land.map(polygon => polygon.flatMap(split)));
-writeFileSync(new URL('../app/assets/world-land.json', import.meta.url), `${JSON.stringify({ path })}\n`);
+writeFileSync(new URL('../../app/assets/world-land.json', import.meta.url), `${JSON.stringify({ path })}\n`);

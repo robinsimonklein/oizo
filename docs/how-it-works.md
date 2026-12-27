@@ -347,21 +347,33 @@ picked would wait behind them. Without access to Commons, the icon stays.
 
 **Where a species lives** is a map on its page (`SpeciesRangeMap`), after its songs and calls. The ranges are those of
 the [iNaturalist Open Range Map Dataset](https://www.inaturalist.org) (CC BY 4.0), which a model estimates from its
-observations: unlike a map of the observations themselves, it is not a map of where the observers are. They are free to
-reuse and need no key, unlike those of BirdLife and eBird, but have limits the page states: all seasons are together
-(no breeding or wintering areas), and it is an estimate, less sure where few people observe.
-`scripts/species-ranges.mjs` lists the species that have one in `server/database/ranges.json` (some fifteen do not: no
-map then); a species iNaturalist holds for the same as another gets none, its range would be too wide.
+observations. They are free to reuse and need no key, unlike those of BirdLife and eBird, but have two flaws that
+`scripts/ranges/` makes up for:
+
+- **Many are wrong** in one version of the model or another: the range of a species living from Europe to the Bering
+  Strait often loses its main part, or gains the whole world. `match.mjs` compares each with where GBIF has
+  observations of the species: the latest version that holds 80 % of them, without being larger than the places around
+  them, is written to `server/database/ranges.json`. The few species wrong in every version (the skylark) have no map,
+  nor have those iNaturalist holds for the same as another.
+- **All seasons are together.** `seasons.mjs` works them out for the species that migrate at least in part (AVONET, and the siskins), on
+  a grid of cells of 2.8°, from GBIF's observations: the share of all the birds observed around a place that are of the
+  species, which makes up for how many people observe there, in June and July, from December to February, and between.
+  Under 8 % of what it is in the other season, the species is counted as absent; seen 12 times more in spring or autumn
+  than in both, as on passage. A place with too few observations takes the season of the nearest ones, or none
+  ("Season not known"). The result is in `server/database/range-seasons.json`. Summer and winter are those of the
+  northern hemisphere, everywhere on the map, which the page says.
+
+It stays an estimate, less sure where few people observe, and the page says that too.
 
 The page asks for the map when it comes into view (`/api/species/:id/range`). The server downloads the range the first
 time (a few hundred KB, a failure not retried for a minute), so iNaturalist's storage sees the server's address and a
-species, never the browser nor a site's position. It leaves out the specks a model puts far from the rest (under 1 % of
-the range, over 1,500 km away), smooths the outline and keeps what is left (some 10 KB) in the cache folder
-(`species-ranges/`); `RANGE_VERSION` is bumped when it is drawn differently. The page draws it in the interface's color
-over the land (`app/assets/world-land.json`, from Natural Earth by `scripts/world-land.mjs`): no tiles, no map service.
-A wide range is given with the seas it spans: only the land is colored, except for a species of the sea or the coasts.
-The view is framed on the range, never closer than a continent. The projection is Equal Earth
-(`server/utils/world-map.ts`), whose areas compare.
+species, never the browser nor a site's position; GBIF is asked nothing for it, the seasons ship with the application.
+The server leaves out the specks a model puts far from the rest (under 1 % of the range, over 1,500 km away), smooths
+the outline and keeps what is left (some 10 to 30 KB) in the cache folder (`species-ranges/`); `RANGE_VERSION` is bumped
+when it is drawn differently. The page draws it over the land (`app/assets/world-land.json`, from Natural Earth by
+`scripts/ranges/land.mjs`): no tiles, no map service. A wide range is given with the seas it spans: only the land is
+colored, except for a species of the sea or the coasts. The view is framed on the range, never closer than a continent.
+The projection is Equal Earth (`server/utils/world-map.ts`), whose areas compare.
 
 What waits is counted next to "Visits" in the navigation, in the side column as on the phone's tab bar
 (`/api/visits/review-count`, for the selected site, asked again as visits change), and a visit or a species to review

@@ -1,5 +1,5 @@
 // The world map a species' range is drawn on (`species-range.ts`), and the outline of its land
-// (`scripts/world-land.mjs`, which imports this file: no import here).
+// (`scripts/ranges/land.mjs`, which imports this file: no import here).
 
 type Point = readonly number[];
 export type Polygons = readonly (readonly (readonly Point[])[])[];
@@ -105,8 +105,11 @@ type Extent = ReturnType<typeof extent>;
 
 // A unit is some 10 km.
 const NEARBY = 150;
-const near = (a: Extent, b: Extent) =>
-  a.left - b.right < NEARBY && b.left - a.right < NEARBY && a.top - b.bottom < NEARBY && b.top - a.bottom < NEARBY;
+const near = (a: Extent, b: Extent, distance = NEARBY) =>
+  a.left - b.right < distance &&
+  b.left - a.right < distance &&
+  a.top - b.bottom < distance &&
+  b.top - a.bottom < distance;
 
 /** The shape of the map shown, width over height: the same for every species. */
 const RATIO = 16 / 9;
@@ -123,8 +126,11 @@ export const drawRange = (polygons: Polygons) => {
   const total = parts.reduce((sum, part) => sum + part.area, 0);
   const main = parts.filter(part => part.area >= total / 100);
   // Many islands, none of them large: all count.
-  const framed = main.length ? main : parts;
-  const kept = parts.filter(part => framed.some(other => near(part, other)));
+  const shown = main.length ? main : parts;
+  const kept = parts.filter(part => shown.some(other => near(part, other)));
+  // Europe's birds taken to New Zealand are drawn there, but do not make the map show the whole world.
+  const largest = shown.filter(part => part.area >= total / 20);
+  const framed = largest.length ? shown.filter(part => largest.some(other => near(part, other, 4 * NEARBY))) : shown;
 
   const [left, right] = [Math.min(...framed.map(part => part.left)), Math.max(...framed.map(part => part.right))];
   const [top, bottom] = [Math.min(...framed.map(part => part.top)), Math.max(...framed.map(part => part.bottom))];
@@ -140,4 +146,93 @@ export const drawRange = (polygons: Polygons) => {
     height,
   ].map(Math.round) as [number, number, number, number];
   return { path: worldPath(kept.map(part => part.polygon)), view };
+};
+
+/** The seasons of `range-seasons.json`, by their letter there. */
+const SEASONS = { y: 'year', s: 'summer', w: 'winter', p: 'passage', '?': 'unknown' } as const;
+type Letter = keyof typeof SEASONS;
+const LETTERS = Object.keys(SEASONS) as Letter[];
+
+// The grid the seasons are given on (`scripts/ranges/shared.mjs`), and how much finer they are drawn.
+const ROWS = 64;
+const COLUMNS = 128;
+const FINER = 8;
+
+/** The outline of the cells of a grid that are `inside`, as closed lines along their edges. */
+const outline = (inside: (..._cell: [column: number, row: number]) => boolean, columns: number, rows: number) => {
+  // Each edge between a cell inside and one outside, from the corner it starts at, the inside on its right.
+  const edges = new Map<number, number[]>();
+  const corner = (column: number, row: number) => row * (columns + 1) + column;
+  const add = (from: number, to: number) => edges.set(from, [...(edges.get(from) ?? []), to]);
+  for (let row = 0; row < rows; row++) {
+    for (let column = 0; column < columns; column++) {
+      if (!inside(column, row)) continue;
+      const [topLeft, topRight] = [corner(column, row), corner(column + 1, row)];
+      const [bottomLeft, bottomRight] = [corner(column, row + 1), corner(column + 1, row + 1)];
+      if (!row || !inside(column, row - 1)) add(topLeft, topRight);
+      if (column === columns - 1 || !inside(column + 1, row)) add(topRight, bottomRight);
+      if (row === rows - 1 || !inside(column, row + 1)) add(bottomRight, bottomLeft);
+      if (!column || !inside(column - 1, row)) add(bottomLeft, topLeft);
+    }
+  }
+  const lines: [number, number][][] = [];
+  for (const [start, ends] of edges) {
+    while (ends.length) {
+      const line: [number, number][] = [];
+      let at = start;
+      do {
+        line.push([at % (columns + 1), Math.floor(at / (columns + 1))]);
+        at = edges.get(at)!.pop()!;
+      } while (at !== start);
+      lines.push(line);
+    }
+  }
+  return lines;
+};
+
+/**
+ * Where a species is in each season, as SVG paths on the world map. They are wider than the range, for it to clip them,
+ * and leave out the cells away from it. `runs` is a line of `range-seasons.json`: `12.3s` is twelve cells away from the
+ * range, then three of summer. The borders between the cells are smoothed.
+ */
+export const drawSeasons = (runs: string) => {
+  const cells = [...runs.matchAll(/(\d*)([.yswp?])/g)].flatMap(([, length, letter]) =>
+    Array<string>(Number(length || 1)).fill(letter!),
+  );
+  const [columns, rows] = [COLUMNS * FINER, ROWS * FINER];
+  const fine = new Int8Array(columns * rows).fill(-1);
+  const weights = LETTERS.map(() => 0);
+  for (let row = 0; row < rows; row++) {
+    const y = (row + 0.5) / FINER - 0.5;
+    const top = Math.floor(y);
+    for (let column = 0; column < columns; column++) {
+      const x = (column + 0.5) / FINER - 0.5;
+      const left = Math.floor(x);
+      weights.fill(0);
+      for (const [r, vertical] of [
+        [top, top + 1 - y],
+        [top + 1, y - top],
+      ] as const) {
+        for (const [c, horizontal] of [
+          [left, left + 1 - x],
+          [left + 1, x - left],
+        ] as const) {
+          const letter = LETTERS.indexOf(cells[r * COLUMNS + ((c + COLUMNS) % COLUMNS)] as Letter);
+          if (letter >= 0) weights[letter]! += vertical * horizontal;
+        }
+      }
+      const most = Math.max(...weights);
+      if (most > 0) fine[row * columns + column] = weights.indexOf(most);
+    }
+  }
+  const step = 180 / rows;
+  return LETTERS.flatMap((letter, index) => {
+    const lines = outline((column, row) => fine[row * columns + column] === index, columns, rows);
+    if (!lines.length) return [];
+    // Closed, as the lines of a polygon are.
+    const polygon = lines.map(line =>
+      [...line, line[0]!].map(([column, row]) => [column * step - 180, 90 - row * step] as const),
+    );
+    return [{ season: SEASONS[letter], path: worldPath([polygon], { tolerance: 3 }) }];
+  });
 };
