@@ -9,20 +9,30 @@
     </header>
 
     <UProgress v-if="gauge && now !== undefined" :model-value="now" :max="100" size="sm" :color="color" />
-    <UChart
-      v-if="plotted && rows.length > 1"
-      type="area"
-      :data="rows"
-      index="label"
-      :categories="categories"
-      :legend="categories.length > 1"
-      :x-axis="false"
-      :format="format"
-      :transition="false"
-      :height="96"
-      :aria-label="t('system.historyAria', { metric: title, device })"
-    />
-    <p v-else-if="plotted" class="text-dimmed flex h-24 items-center text-xs">{{ t('system.noHistory') }}</p>
+    <USkeleton v-if="plotted && status === 'loading'" class="h-28" />
+    <template v-else-if="plotted && measured.length">
+      <!-- An area has nothing to draw for a point alone: the first one is a dot. -->
+      <UChart
+        :type="measured.length < 2 ? 'line' : 'area'"
+        points
+        :data="rows"
+        index="label"
+        :categories="categories"
+        :legend="categories.length > 1"
+        :x-axis="false"
+        :format="format"
+        :transition="false"
+        :height="96"
+        :aria-label="t('system.historyAria', { metric: title, device })"
+      />
+      <p class="text-dimmed flex justify-between text-xs tabular-nums">
+        <span>{{ rows[0]?.label }}</span>
+        <span>{{ rows.at(-1)?.label }}</span>
+      </p>
+    </template>
+    <p v-else-if="plotted" class="text-dimmed flex h-28 items-center text-xs">
+      {{ t(status === 'failed' ? 'system.historyFailed' : 'system.noMeasure') }}
+    </p>
   </section>
 </template>
 
@@ -31,6 +41,8 @@ const props = defineProps<{
   chart: DeviceChart;
   /** The device's series that belong to the chart. */
   series: DeviceSeries[];
+  /** Where the reading of the history stands. */
+  status: 'loading' | 'failed' | 'read';
   /** The device's name, for assistive technologies. */
   device: string;
   /** Latest value of the chart's first measure, when the device reports it. */
@@ -80,20 +92,25 @@ const categories = computed(() => {
   }));
 });
 
+const measured = computed(() => [...new Set(props.series.flatMap(({ points }) => points.map(([at]) => at)))]);
+
+const clock = useNow({ scheduler: update => useIntervalFn(update, 30_000) });
+// The whole span whatever was measured: a chart that starts fills from the right, at its true scale.
 const rows = computed(() => {
   const time = new Intl.DateTimeFormat(intlLocale.value, {
-    ...(props.hours > 24 && { weekday: 'short' }),
+    ...(props.hours > 1 && { weekday: 'short' }),
     hour: '2-digit',
     minute: '2-digit',
   });
-  const byTime = new Map<number, Record<string, number | string>>();
+  const byTime = new Map<number, Record<string, number | string>>(
+    chartTimes(measured.value, props.hours, clock.value.getTime()).map(at => [at, { label: time.format(at) }]),
+  );
   for (const { name, instance, points } of props.series) {
     for (const [at, value] of points) {
-      const row = byTime.get(at) ?? { label: time.format(at) };
-      row[keyOf(name, instance)] = value;
-      byTime.set(at, row);
+      const row = byTime.get(at);
+      if (row) row[keyOf(name, instance)] = value;
     }
   }
-  return [...byTime.entries()].sort(([a], [b]) => a - b).map(([, row]) => row);
+  return [...byTime.values()];
 });
 </script>

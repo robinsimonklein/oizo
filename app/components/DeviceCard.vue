@@ -40,6 +40,7 @@
         :key="chart.id"
         :chart="chart"
         :series="seriesOf(chart)"
+        :status="status"
         :device="device.name"
         :now="current.get(keyOf(chart.names[0]!, ''))"
         :hours="hours"
@@ -74,7 +75,7 @@ const icon = computed(
 // A device that reports again comes back: only one that stopped can be forgotten.
 const forgettable = computed(() => props.device.kind === 'agent' && !props.device.online);
 
-const history = useDeviceHistory(
+const { history, status } = useDeviceHistory(
   () => props.device,
   () => props.hours,
 );

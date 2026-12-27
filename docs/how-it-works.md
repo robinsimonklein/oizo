@@ -549,7 +549,9 @@ measures (`metricsOf` in `shared/utils/device.ts`: a name, an instance such as a
 per minute in `device_metric`, kept a day, and into `device_trend`, which averages them by slice of ten minutes
 (sum and count, updated as the minutes come, so that no job has to fold them) and keeps them a week; the nightly purge
 removes the older rows. A day or less is read from the minutes, a week from the slices; charts average them again by
-slices of 1 minute, 5 minutes and 30 minutes (one hour, 24 hours, 7 days). Adding a measure to a device is adding it to
+slices of 1 minute, 5 minutes and 30 minutes (one hour, 24 hours, 7 days). A chart shows from the first measure, on the
+whole of its span (`chartTimes`): it fills from the right, and a time without measures stays empty, except a hole of
+less than 3 minutes (a restart), which is closed. The history is in the database, so a restart loses none of it. Adding a measure to a device is adding it to
 `metricsOf` and to `DEVICE_CHARTS` (`app/utils/device-charts.ts`): no table changes. An agent can add its own, which
 get a chart each (see `examples/device-agent/README.md`). A device that has not reported for
 3 minutes is shown offline, with its last values; an agent's device that is gone can then be forgotten (it comes back

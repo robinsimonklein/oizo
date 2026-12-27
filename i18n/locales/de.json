@@ -1147,7 +1147,7 @@
     "last1h": "1 Stunde",
     "last24h": "24 Stunden",
     "last7d": "7 Tage",
-    "noHistory": "Noch nicht genug Messungen.",
+    "historyFailed": "Der Verlauf konnte nicht geladen werden.",
     "historyAria": "{metric} von {device} im Zeitverlauf",
     "forget": "Dieses Gerät vergessen",
     "addDevice": "Einen weiteren Rechner überwachen",

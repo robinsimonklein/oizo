@@ -1,3 +1,5 @@
+import { historySlice, OFFLINE_AFTER } from '../../shared/utils/device';
+
 /** How the values of a chart are written. */
 export type ChartUnit = 'percent' | 'degrees' | 'milliseconds' | 'fps' | 'count' | 'plain';
 
@@ -39,4 +41,31 @@ export const chartsFor = (names: Iterable<string>): DeviceChart[] => {
       .sort()
       .map<DeviceChart>(name => ({ id: name, names: [name], unit: 'plain' })),
   ];
+};
+
+/**
+ * The slices of time a chart shows, oldest first: all those of its span up to now, measured or not, so that its scale
+ * stays true from the first measure on. A hole too short for the device to be offline (a restart, a late report) is
+ * closed rather than drawn, and so is the current slice until something is measured in it.
+ */
+export const chartTimes = (measured: Iterable<number>, hours: number, now: number) => {
+  const width = historySlice(hours);
+  const known = new Set(measured);
+  // The server's clock can be ahead of the browser's.
+  const last = Math.max(Math.floor(now / width) * width, ...known);
+  const first = last - hours * 3600_000 + width;
+
+  const times: number[] = [];
+  let hole: number[] = [];
+  for (let time = first; time <= last; time += width) {
+    if (!known.has(time)) {
+      hole.push(time);
+      continue;
+    }
+    const short = times.length > 0 && hole.length * width < OFFLINE_AFTER;
+    times.push(...(short ? [] : hole), time);
+    hole = [];
+  }
+  const late = times.length > 0 && (hole.length === 1 || hole.length * width < OFFLINE_AFTER);
+  return late ? times : [...times, ...hole];
 };

@@ -1147,7 +1147,7 @@
     "last1h": "1 hora",
     "last24h": "24 horas",
     "last7d": "7 días",
-    "noHistory": "Todavía no hay suficientes mediciones.",
+    "historyFailed": "No se ha podido cargar el historial.",
     "historyAria": "{metric} de {device} a lo largo del tiempo",
     "forget": "Olvidar este dispositivo",
     "addDevice": "Vigilar otra máquina",

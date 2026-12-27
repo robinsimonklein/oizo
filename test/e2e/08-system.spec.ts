@@ -39,14 +39,19 @@ test('shows the machines of the installation, and a device as soon as it reports
     );
   await report(12);
   const agent = card(`Feeder camera ${target}`);
+  // The figure above a chart, not the marks of its axis.
+  const value = (figure: string) => agent.locator('header span').getByText(figure, { exact: true });
   await expect(agent.getByText(text('system.online'))).toBeVisible();
-  await expect(agent.getByText('12%')).toBeVisible();
-  await expect(agent.getByText('48°C')).toBeVisible();
+  await expect(value('12%')).toBeVisible();
+  await expect(value('48°C')).toBeVisible();
+  // Its first measure is already on its chart.
+  const chart = text('system.historyAria', { metric: text('system.metric.cpu'), device: `Feeder camera ${target}` });
+  await expect(agent.getByLabel(chart)).toBeVisible();
   // A measure the agent adds gets its own chart.
   await expect(agent.getByRole('heading', { name: 'fan_rpm' })).toBeVisible();
 
   // Its next report replaces the figures.
   await report(34);
-  await expect(agent.getByText('34%')).toBeVisible();
+  await expect(value('34%')).toBeVisible();
   await client.endAsync();
 });

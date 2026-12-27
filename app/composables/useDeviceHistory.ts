@@ -3,8 +3,9 @@
  * screen is open) and extended by each report that comes in live.
  */
 export const useDeviceHistory = (device: () => Device, hours: () => number) => {
-  const { data } = useFetch<DeviceSeries[]>(() => `/api/devices/${encodeURIComponent(device().id)}/history`, {
-    query: { hours },
+  const { data, error } = useFetch<DeviceSeries[]>(() => `/api/devices/${encodeURIComponent(device().id)}/history`, {
+    // A bare function in the query is not called: it would be sent as `undefined`, and refused.
+    query: computed(() => ({ hours: hours() })),
     server: false,
   });
 
@@ -29,5 +30,6 @@ export const useDeviceHistory = (device: () => Device, hours: () => number) => {
     },
   );
 
-  return data;
+  // Another span is another fetch: unknown again until it answers.
+  return { history: data, status: computed(() => (data.value ? 'read' : error.value ? 'failed' : 'loading')) } as const;
 };

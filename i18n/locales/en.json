@@ -1147,7 +1147,7 @@
     "last1h": "1 hour",
     "last24h": "24 hours",
     "last7d": "7 days",
-    "noHistory": "Not enough measurements yet.",
+    "historyFailed": "The history could not be loaded.",
     "historyAria": "{metric} of {device} over time",
     "forget": "Forget this device",
     "addDevice": "Watch another machine",
