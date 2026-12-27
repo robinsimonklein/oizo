@@ -291,6 +291,9 @@ stream (`docker compose up -d --build`).
 - Species names: [IOC World Bird List](https://worldbirdnames.org) 15.2 (CC BY 3.0).
 - Species traits: [AVONET](https://doi.org/10.6084/m9.figshare.16586228) (CC BY 4.0).
 - Species observed near you: [GBIF](https://www.gbif.org).
+- Species range maps: [iNaturalist](https://www.inaturalist.org) Open Range Map Dataset (CC BY 4.0), simplified, the seasons
+  worked out from [GBIF](https://www.gbif.org)'s observations, over land
+  from [Natural Earth](https://www.naturalearthdata.com) (public domain).
 - Site map: [MapLibre GL JS](https://maplibre.org) (BSD-3-Clause), tiles from [OpenFreeMap](https://openfreemap.org)
   (© [OpenMapTiles](https://openmaptiles.org), data © [OpenStreetMap](https://www.openstreetmap.org/copyright)
   contributors), place search by [Photon](https://photon.komoot.io).

@@ -465,10 +465,27 @@
         "other": "Grabación"
       }
     },
+    "range": {
+      "title": "Distribución",
+      "about": "Dónde vive la especie en el mundo.",
+      "map": "Mapa de distribución: {species}",
+      "unavailable": "No se puede cargar este mapa por ahora.",
+      "source": "Estimada por iNaturalist a partir de sus observaciones",
+      "allSeasons": "Dónde vive la especie, todas las estaciones juntas.",
+      "months": "Dónde está en verano (junio y julio) y en invierno (de diciembre a febrero), según las estaciones del hemisferio norte.",
+      "sources": "Estimada a partir de observaciones: área de iNaturalist, estaciones de GBIF",
+      "seasons": {
+        "year": "Todo el año",
+        "summer": "Verano",
+        "winter": "Invierno",
+        "passage": "De paso",
+        "unknown": "Estación desconocida"
+      }
+    },
     "seeVisit": "Ver la visita",
     "unpin": "Dejar de usar como imagen",
     "pin": "Usar como imagen",
-    "sources": "Fuentes: Wikipedia (CC BY-SA), Wikidata y la Lista Roja de la UICN para la descripción y el estado; AVONET (Tobias et al. 2022, CC BY 4.0) para la masa, el ala, la dieta y la migración; GBIF para la presencia en la zona. Cantos y reclamos: fragmentos de grabaciones de xeno-canto (a través de Wikimedia Commons) e iNaturalist, acortados y llevados a un volumen similar.",
+    "sources": "Fuentes: Wikipedia (CC BY-SA), Wikidata y la Lista Roja de la UICN para la descripción y el estado; AVONET (Tobias et al. 2022, CC BY 4.0) para la masa, el ala, la dieta y la migración; GBIF para la presencia en la zona. Cantos y reclamos: fragmentos de grabaciones de xeno-canto (a través de Wikimedia Commons) e iNaturalist, acortados y llevados a un volumen similar. Distribución: iNaturalist Open Range Map Dataset (CC BY 4.0), simplificada, estaciones deducidas de GBIF; tierras de Natural Earth.",
     "recentVisits": "Visitas recientes",
     "seeAllVisits": "Ver todo | Ver las {count}",
     "withOthers": "con {species}",

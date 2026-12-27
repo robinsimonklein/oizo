@@ -41,6 +41,8 @@ export type SpeciesDetail = SeenSpecies & {
   presence: { site: string | null; months: MonthPresence[] } | null;
   /** Its reference recordings (song, call…); empty without any. */
   sounds: SpeciesSound[];
+  /** Whether there is a map of where it lives (`SpeciesRange`). */
+  hasRange: boolean;
 };
 
 /** What Wikidata and Wikipedia say about the species. */
@@ -149,4 +151,21 @@ export type SpeciesExtras = {
   traits: SpeciesTraits | null;
   habits: SpeciesHabits;
   photo: SpeciesPhoto | null;
+};
+
+/** Where a species lives, drawn on the world map (`app/assets/world-land.json`). */
+export type SpeciesRange = {
+  /** An SVG path, to be filled `evenodd`. */
+  path: string;
+  /** The part of the world to show, as an SVG `viewBox`: left, top, width, height. */
+  view: [number, number, number, number];
+  /**
+   * Where it is in each season, of the northern hemisphere: paths wider than the range, which clips them. Empty when not
+   * known, or for a species that does not migrate.
+   */
+  seasons: { season: 'year' | 'summer' | 'winter' | 'passage' | 'unknown'; path: string }[];
+  /** Whether it lives at sea too: otherwise only the land is colored. */
+  atSea: boolean;
+  /** Its page at iNaturalist. */
+  source: string;
 };
