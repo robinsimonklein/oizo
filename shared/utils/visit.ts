@@ -86,10 +86,13 @@ export type VisitDetail = Visit & {
   recordings: Recording[];
   /** Seconds of video before the visit's start: what Frigate keeps before a detection when the video was cut. */
   preRoll: number;
-  /** Neighboring visits of the same site, to merge with. */
-  previousId: number | null;
-  nextId: number | null;
+  /** The visits of the same site just before and just after, to merge with. */
+  older: VisitNeighbor | null;
+  newer: VisitNeighbor | null;
 };
+
+/** What tells a neighboring visit apart: when it began and who came. */
+export type VisitNeighbor = Pick<Visit, 'id' | 'startedAt' | 'species' | 'identifying'>;
 
 /** What the timeline of a visit draws: its species, and each bird's presence along its video. */
 export type TimelineVisit = Pick<

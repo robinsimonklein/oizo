@@ -104,7 +104,11 @@ describe('pas un oiseau', () => {
 describe('fusion et découpage', () => {
   it('fusionne deux visites voisines et ne les sépare plus', async () => {
     const [first, second] = await ids();
-    expect(await neighbours(visitRow(first!)!)).toEqual({ previousId: null, nextId: second });
+    expect(await neighbours(visitRow(first!)!)).toMatchObject({
+      older: null,
+      newer: { id: second, startedAt: detection('c', 200, 210).startedAt.toISOString() },
+    });
+    expect(await neighbours(visitRow(second!)!)).toMatchObject({ older: { id: first }, newer: null });
 
     expect(mergeVisits(first!, second!)).toBe(true);
     expect(await visits()).toMatchObject([

@@ -8,6 +8,7 @@ import {
   VIDEO_TAIL,
   type Visit,
   type VisitDetail,
+  type VisitNeighbor,
   type VisitSpecies,
 } from '../../shared/utils/visit';
 import type {
@@ -267,19 +268,27 @@ export const findVisits = async (
 };
 
 /** The visits of the same site just before and just after, for a merge. */
-export const neighbours = async ({ id, siteId, startedAt }: { id: number; siteId: number; startedAt: Date }) => {
+export const neighbours = async (
+  { id, siteId, startedAt }: { id: number; siteId: number; startedAt: Date },
+  locale: Locale = DEFAULT_LOCALE,
+): Promise<Pick<VisitDetail, 'older' | 'newer'>> => {
   const db = useDrizzle();
-  const [previous, next] = await Promise.all([
+  const [older, newer] = await Promise.all([
     db.query.visitTable.findFirst({
       where: { siteId, id: { ne: id }, startedAt: { lte: startedAt } },
       orderBy: { startedAt: 'desc' },
-      columns: { id: true },
+      with: visitWith,
     }),
     db.query.visitTable.findFirst({
       where: { siteId, id: { ne: id }, startedAt: { gt: startedAt } },
       orderBy: { startedAt: 'asc' },
-      columns: { id: true },
+      with: visitWith,
     }),
   ]);
-  return { previousId: previous?.id ?? null, nextId: next?.id ?? null };
+  const toNeighbor = (row: VisitRow | undefined): VisitNeighbor | null => {
+    if (!row) return null;
+    const visit = toVisit(row, locale);
+    return { id: visit.id, startedAt: visit.startedAt, species: visit.species, identifying: visit.identifying };
+  };
+  return { older: toNeighbor(older), newer: toNeighbor(newer) };
 };

@@ -45,7 +45,12 @@
               @click="shareOpen = true"
             />
           </UTooltip>
-          <UDropdownMenu :items="menu" :content="{ align: 'end' }">
+          <!-- The species of the visits to merge with are cut short rather than running off a phone's screen. -->
+          <UDropdownMenu
+            :items="menu"
+            :content="{ align: 'end' }"
+            :ui="{ content: 'max-w-[min(22rem,calc(100vw-1rem))]' }"
+          >
             <UButton icon="i-ph-dots-three" color="neutral" variant="ghost" :aria-label="t('visit.moreActions')" />
           </UDropdownMenu>
         </template>
@@ -377,7 +382,6 @@ const dismiss = async () => {
 };
 
 const menu = computed<DropdownMenuItem[][]>(() => {
-  const { previousId, nextId } = visit.value!;
   return [
     [
       {
@@ -397,24 +401,27 @@ const menu = computed<DropdownMenuItem[][]>(() => {
           ]
         : []),
     ],
-    ...(mayEdit.value ? editing(previousId, nextId) : []),
+    ...(mayEdit.value ? editing(visit.value!) : []),
   ];
 });
-const editing = (previousId: number | null, nextId: number | null): DropdownMenuItem[][] => [
+// The visits to merge with, placed and pointed at as in the list: the newer one above. One of another day is not
+// offered: the visit would last overnight.
+const mergeItems = ({ startedAt, newer, older }: VisitDetail): DropdownMenuItem[] =>
   [
-    {
-      label: t('visit.mergePrevious'),
-      icon: 'i-ph-arrow-line-up',
-      disabled: !previousId,
-      onSelect: () => void merge(previousId!, false),
-    },
-    {
-      label: t('visit.mergeNext'),
-      icon: 'i-ph-arrow-line-down',
-      disabled: !nextId,
-      onSelect: () => void merge(nextId!, true),
-    },
-  ],
+    { neighbor: newer, icon: 'i-ph-arrow-line-up', keepCurrent: true },
+    { neighbor: older, icon: 'i-ph-arrow-line-down', keepCurrent: false },
+  ].flatMap(({ neighbor, icon, keepCurrent }) =>
+    neighbor && dayKey(new Date(neighbor.startedAt)) === dayKey(new Date(startedAt))
+      ? {
+          label: t('visit.mergeWith', { time: formatTime(locale.value, neighbor.startedAt) }),
+          description: visitSpeciesLabel(t, formatList, neighbor),
+          icon,
+          onSelect: () => void merge(neighbor.id, keepCurrent),
+        }
+      : [],
+  );
+const editing = (current: VisitDetail): DropdownMenuItem[][] => [
+  mergeItems(current),
   [
     {
       label: t('visit.notABird'),

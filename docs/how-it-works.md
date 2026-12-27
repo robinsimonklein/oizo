@@ -385,8 +385,9 @@ its first bird and the same question in one line under it, with the keyboard: En
 species, `/` opens the palette, → skips, `x` removes ("Not a bird").
 
 From a visit's page: the star makes it a favorite of the account, which no other account sees (`favorite`
-table; visits merged, split or regrouped keep the favorites of each account); the "…" menu merges it with the previous or
-next visit of the same site, or removes it; "Split the visit here" on a selected bird splits the visit right before it. A merged or split
+table; visits merged, split or regrouped keep the favorites of each account); the "…" menu merges it with the
+visit just after or just before it on the same site, named by its time and species and placed as in the list (the newer
+one above; none of another day is offered), or removes it; "Split the visit here" on a selected bird splits the visit right before it. A merged or split
 visit is no longer grouped automatically (`visit.locked_at`). Removed detections stay in the database
 (`detection.dismissed_at`) so that Frigate does not bring them back, and follow retention.
 

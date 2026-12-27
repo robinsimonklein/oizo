@@ -40,7 +40,7 @@ export default defineHandler(async (event): Promise<VisitDetail> => {
     species: summary.species.map(item => ({ ...item, rarity: (item.id && rarity.get(item.id)) || null })),
     weather: weather && { ...weather, time: weather.time.toISOString() },
     sun: placed ? sunMoment(visit.startedAt, latitude, longitude) : null,
-    ...(await neighbours(visit)),
+    ...(await neighbours(visit, locale)),
     ...(await visitVideo(visit)),
     // The video is copied into the application: it no longer depends on Frigate's retention.
     clip: !!visit.clipSavedAt && fileExists(clipPath(visit.id)),

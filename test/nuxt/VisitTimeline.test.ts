@@ -55,8 +55,8 @@ const visit = {
   clip: true,
   recordings: [],
   preRoll: 2,
-  previousId: null,
-  nextId: null,
+  older: null,
+  newer: null,
   detections: [
     detection('a', 1, 0, 20),
     detection('b', 1, 10, 30),
