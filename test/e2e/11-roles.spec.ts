@@ -38,11 +38,32 @@ test('an observer looks without correcting, and follows its role at once', async
   await expect(theirs).toHaveURL(/\/visits\/\d+/);
   await theirs.getByRole('button', { name: text('visit.addFavorite') }).click();
   await expect(theirs.getByRole('button', { name: text('visit.removeFavorite') })).toBeVisible();
-  await expect(theirs.getByRole('button', { name: text('share.visitTitle') })).toBeVisible();
+  await expect(theirs.getByRole('button', { name: text('share.copy') })).toBeVisible();
   await theirs.getByRole('button', { name: text('visit.moreActions') }).click();
   await expect(theirs.getByRole('menuitem', { name: text('visit.saveVideo') })).toBeVisible();
   await expect(theirs.getByRole('menuitem', { name: text('visit.notABird') })).toBeHidden();
   await theirs.keyboard.press('Escape');
+
+  // Shared in one press, the same link each time; it opens without an account, and they revoke it in the settings.
+  const visitPath = new URL(theirs.url()).pathname;
+  const share = async () => {
+    const answer = theirs.waitForResponse(response => response.url().endsWith('/share'));
+    await theirs.getByRole('button', { name: new RegExp(`${text('share.copy')}|${text('share.copied')}`) }).click();
+    return ((await (await answer).json()) as { token: string }).token;
+  };
+  const token = await share();
+  await expect(theirs.getByText(text('share.copied')).first()).toBeVisible();
+  expect(await share()).toBe(token);
+  const visitor = await browser.newContext({ baseURL, storageState: { cookies: [], origins: [] } });
+  const shared = await visitor.newPage();
+  await shared.goto(`/s/${token}`);
+  await expect(shared.locator('video')).toBeVisible();
+  await visitor.close();
+  await theirs.goto('/settings/shares');
+  await theirs.getByRole('button', { name: text('share.revoke') }).click();
+  await expect(theirs.getByRole('button', { name: text('share.revoke') })).toBeHidden();
+  expect((await context.request.get(`/api/public/${token}`)).status()).toBe(404);
+  await theirs.goto(visitPath);
 
   // Not the administrator's favorite.
   const visit = new URL(theirs.url()).pathname;

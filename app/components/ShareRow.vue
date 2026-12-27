@@ -49,7 +49,7 @@
         :aria-label="t('share.open')"
       />
     </UTooltip>
-    <UTooltip v-if="mayRevoke" :text="t('share.revoke')">
+    <UTooltip :text="t('share.revoke')">
       <UButton
         icon="i-ph-link-break"
         color="error"
@@ -73,10 +73,7 @@ const emit = defineEmits<{ revoked: [] }>();
 const t = useTranslate();
 const toast = useToast();
 const { formatShortDay } = useFormat();
-const { shareUrl, copyShare } = useShareLink();
-
-const { user, mayEdit } = useUserSession();
-const mayRevoke = computed(() => mayEdit.value || props.share.createdBy === user.value?.id);
+const { shareUrl, copyShare, sendShare } = useShareLink();
 
 const url = computed(() => shareUrl(props.share));
 // Known in the browser only: the button appears once the page is there.
@@ -86,7 +83,7 @@ onMounted(() => (canSend.value = typeof navigator.share === 'function'));
 const copy = async () => {
   if (await copyShare(props.share)) toast.add({ title: t('share.copied'), color: 'success' });
 };
-const send = () => navigator.share({ url: url.value }).catch(() => {});
+const send = () => void sendShare(props.share);
 
 const revoke = async () => {
   try {

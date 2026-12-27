@@ -19,18 +19,15 @@ export const expiryDate = (expiry: ShareExpiry, now = new Date()) => {
   return days === null ? null : new Date(now.getTime() + days * 86_400_000);
 };
 
-/** What a new link shares, and how. */
-export const shareFormSchema = z
-  .object({
-    visitId: z.number().int().positive().optional(),
-    siteId: z.number().int().positive().optional(),
-    placeLabel: z.string().trim().max(80).optional(),
-    showTimes: z.boolean().default(true),
-    showLive: z.boolean().default(false),
-    expiry: z.enum(SHARE_EXPIRIES).default('never'),
-  })
-  .refine(({ visitId, siteId }) => (visitId === undefined) !== (siteId === undefined));
-export type ShareForm = z.input<typeof shareFormSchema>;
+/** What a new link to a site shows, and for how long. A visit's link has no options. */
+export const siteShareSchema = z.object({
+  siteId: z.number().int().positive(),
+  placeLabel: z.string().trim().max(80).optional(),
+  showTimes: z.boolean().default(true),
+  showLive: z.boolean().default(false),
+  expiry: z.enum(SHARE_EXPIRIES).default('never'),
+});
+export type SiteShareForm = z.input<typeof siteShareSchema>;
 
 /** A shared link, as its owners manage it. */
 export type Share = {
@@ -50,8 +47,6 @@ export type Share = {
   expiresAt: string | null;
   createdAt: string;
   lastViewedAt: string | null;
-  /** The account that created it, if it still exists: an observer only revokes its own. */
-  createdBy: string | null;
   views: number;
   expired: boolean;
 };

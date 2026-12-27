@@ -20,7 +20,6 @@
 </template>
 
 <script setup lang="ts">
-definePageMeta({ auth: 'admin' });
 const t = useTranslate();
 useHead({ title: () => `${t('settings.shares.title')} · Oizo` });
 

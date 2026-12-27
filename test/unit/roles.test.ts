@@ -140,8 +140,8 @@ describe('routes that write', () => {
     'notifications/test.post.ts',
     'onboarding.post.ts',
     'shares/[id].delete.ts',
-    'shares/index.post.ts',
     'visits/[id]/favorite.put.ts',
+    'visits/[id]/share.post.ts',
   ];
   /**
    * Open without an account: the first launch, refused as soon as an account exists, and what the holder of an

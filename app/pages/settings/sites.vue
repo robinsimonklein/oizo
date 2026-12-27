@@ -223,7 +223,8 @@
       <ShareModal
         v-if="sharingSite"
         :open="!!sharingSite"
-        :target="{ siteId: sharingSite.id, name: sharingSite.name }"
+        :site-id="sharingSite.id"
+        :name="sharingSite.name"
         @update:open="value => !value && (sharingSiteId = undefined)"
       />
 

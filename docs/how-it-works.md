@@ -7,7 +7,7 @@ Details of how Oizo works. For installation, see the [README](../README.md).
 Settings lists its sections in three groups for an administrator: what is set up once (sites and cameras, Frigate and
 MQTT, identification, integrations), what is done with the data and who sees it (export, shared links, users), and the
 machine (retention and storage, system, about); then the account's own (notifications, password, passkeys, language,
-appearance).
+appearance). For the other accounts, the shared links are among their own.
 
 Frigate, the MQTT broker, identification thresholds, the gap between two visits and retention are set in Settings
 (administrators) and saved in the database (`setting` table). Default values are in the code; as long as a setting has
@@ -1037,6 +1037,18 @@ Runtime), loaded for each visit then let go, since it takes some 700 MB, on half
 `/api/detections/:id/snapshot.jpg?w=640&f=webp`, and the endpoint resizes with IPX/sharp (`server/utils/image.ts`) from
 the copied original, which stays intact. Served widths: 160, 320, 640, 960, 1280; immutable browser cache. No public
 `/_ipx`: images stay behind the session. An image not copied yet is relayed as is from Frigate.
+
+**Shared links** (`server/utils/share.ts`, `share` table): a random token opens a visit or a site at `/s/:token`, read
+only and without an account, never with the coordinates. A **visit** is shared in one press, without options
+(`useShareLink`, `POST /api/visits/:id/share`): the first press makes its link, the next ones give the same, whoever
+shares it. It shows the time, does not expire, and works for a visit without a species too. On a phone or a tablet the
+system's share sheet opens; with a mouse, or when the sheet is missing or refused, the link is copied: there the button
+(`VisitShareButton`) reads "Copy the link", then "Link copied". Safari only lets
+a page copy during the press, so the clipboard is given the link before the server has answered; if the browser still
+refuses, a message offers to copy it with one more press. A visit's links made when they had options (a place, times
+hidden, an end) keep them: they are never opened further, nor given again. A **site** (administrators) keeps its
+options: a place, the times, the camera's live image, an end. Settings › Shared links lists the links the account may
+revoke: all of them for an administrator, those of the visits for an ornithologist, its own for an observer.
 
 **Link previews**: a shared link's pages are rendered on the server with the tags that messaging apps and social
 networks read (Open Graph, X cards; `app/composables/useSharePreview.ts`, texts in `shared/utils/share.ts`). A visit:
