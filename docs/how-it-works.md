@@ -1128,6 +1128,10 @@ On a phone (below 768 px), the page itself scrolls, between a title bar and a ta
 iOS does neither for a box that scrolls inside the page. The window being one for every page, `page-scroll.client.ts`
 keeps where each list was left. On wider screens, each panel scrolls on its own.
 
+The tab bar floats over the page (`AppTabBar`): translucent, with what passes behind it blurred, and a fade under it. It
+stands `--tab-bar-gap` above the bottom of the screen (`main.css`), where toasts start from too, and keeps its own place
+at the end of the page, so that the last lines are never left behind it.
+
 ## Versions
 
 The version is in `package.json`, shown in Settings > About (`runtimeConfig.public.version`). To release:

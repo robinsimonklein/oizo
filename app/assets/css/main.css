@@ -161,14 +161,20 @@ html {
   min-height: min(100lvh, 100% + env(safe-area-inset-top, 0px));
 }
 
-/* Toasts stay above the home indicator of an app added to the home screen and, below 768 px, above the tab bar
-   (`AppTabBar`: 3.5 rem and its border). */
+/* The tab bar of a phone floats this far above the bottom of the screen (`AppTabBar`): a little into the area of the home
+   indicator, as iOS places its own. */
+:root {
+  --tab-bar-gap: max(0.75rem, calc(env(safe-area-inset-bottom, 0px) - 0.75rem));
+}
+
+/* Toasts stay above the home indicator of an app added to the home screen and, below 768 px, above the tab bar (3.5 rem
+   and its borders). */
 :root {
   --toaster-bottom: env(safe-area-inset-bottom, 0px);
 }
 
 @media (width < 48rem) {
   :root:has([data-tab-bar]) {
-    --toaster-bottom: calc(3.5rem + 1px + env(safe-area-inset-bottom, 0px));
+    --toaster-bottom: calc(3.5rem + 2px + var(--tab-bar-gap));
   }
 }

@@ -53,6 +53,21 @@ test.describe('on an iPhone, in the browser', () => {
     await expect(page.locator('[data-app-navbar]')).toBeInViewport({ ratio: 1 });
     await expect(tabs).toBeInViewport({ ratio: 1 });
 
+    // The tab bar floats over the page, whose end still comes above it.
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    await expect
+      .poll(() =>
+        page.evaluate(() => {
+          const bar = document.querySelector('[data-tab-bar]')!;
+          const ends = [...document.querySelectorAll('a, button')]
+            .filter(element => !bar.contains(element) && element.getClientRects().length)
+            .map(element => element.getBoundingClientRect().bottom);
+          return Math.max(...ends) <= bar.getBoundingClientRect().top;
+        }),
+      )
+      .toBe(true);
+    await page.evaluate(() => window.scrollTo(0, 200));
+
     await click('/settings/about', 'body');
     await expect(page).toHaveURL(/\/settings\/about$/);
     await expect.poll(scrolled).toBe(0);
