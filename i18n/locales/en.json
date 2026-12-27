@@ -448,6 +448,16 @@
     "readMore": "Read more on Wikipedia",
     "atFeeder": "At the feeder",
     "feedingNote": "Never bread or milk.",
+    "habits": {
+      "title": "At your place",
+      "afterSunrise": "after sunrise",
+      "beforeSunrise": "before sunrise",
+      "temperatures": "{min} to {max}",
+      "onArrival": "on arrival",
+      "share": "{count} of {total}",
+      "rain": "visits in the rain",
+      "rainOrSnow": "visits in rain or snow"
+    },
     "favoriteHours": "Favorite hours",
     "monthGridCaption": "Visits by month and hour",
     "gallery": "Gallery",

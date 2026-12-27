@@ -146,6 +146,15 @@ export const formatGap = (locale: Locale, totalMinutes: number) => {
   return `${hours(locale, Math.floor(totalMinutes / 60))}${rest ? ` ${minutes(locale, rest)}` : ''}`;
 };
 
+/** A gap where room is scarce: "40 min", "2h 40m" ("2 h 40"). */
+export const formatShortGap = (locale: Locale, totalMinutes: number) => {
+  if (totalMinutes < 60) return `${totalMinutes}\u00a0min`;
+  const hours = Math.floor(totalMinutes / 60);
+  const rest = totalMinutes % 60;
+  if (locale === 'en') return rest ? `${hours}h\u00a0${rest}m` : `${hours}h`;
+  return `${hours}\u00a0h${rest ? `\u00a0${String(rest).padStart(2, '0')}` : ''}`;
+};
+
 /** How long a machine has been running, from seconds: "12 min", "5 hr", "3 days". */
 export const formatUptime = (locale: Locale, totalSeconds: number) => {
   if (totalSeconds < 3600) return minutes(locale, Math.max(1, Math.round(totalSeconds / 60)));

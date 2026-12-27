@@ -448,6 +448,16 @@
     "readMore": "Leer más en Wikipedia",
     "atFeeder": "En el comedero",
     "feedingNote": "Nunca pan ni leche.",
+    "habits": {
+      "title": "En tu casa",
+      "afterSunrise": "después del amanecer",
+      "beforeSunrise": "antes del amanecer",
+      "temperatures": "{min} a {max}",
+      "onArrival": "a su llegada",
+      "share": "{count} de {total}",
+      "rain": "visitas con lluvia",
+      "rainOrSnow": "visitas con lluvia o nieve"
+    },
     "favoriteHours": "Horas preferidas",
     "monthGridCaption": "Visitas por mes y hora",
     "gallery": "Galería",

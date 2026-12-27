@@ -1,9 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { detectionTable, speciesTable } from '../../server/database/schema';
+import { detectionTable, siteTable, speciesTable, weatherTable } from '../../server/database/schema';
 import { useDrizzle } from '../../server/utils/drizzle';
 import { ingestDetection } from '../../server/utils/ingest';
 import { findSeenSpecies, listSeenSpecies } from '../../server/utils/seen-species';
 import { fetchWikidata, speciesInfo, speciesTraits } from '../../server/utils/species-info';
+import { sunDay } from '../../shared/utils/sun';
 import { DIETS, HABITATS } from '../../shared/utils/species';
 import traits from '../../server/database/traits.json';
 import { seedSpecies } from '../../server/utils/species';
@@ -84,6 +85,37 @@ describe('image épinglée', () => {
 
     expect(listSeenSpecies()[0]?.coverId).toBe('b');
     expect(findSeenSpecies(id)?.pinnedId).toBeNull();
+  });
+});
+
+describe('habitudes', () => {
+  it('ne dit rien sans position ni météo', () => {
+    expect(findSeenSpecies(idOf('Eurasian magpie'))?.habits).toEqual({
+      afterSunrise: null,
+      temperature: null,
+      wet: null,
+    });
+  });
+
+  it('situe la première visite du jour et compte celles sous la pluie', () => {
+    const db = useDrizzle();
+    db.update(siteTable).set({ latitude: 47.9, longitude: 7.2 }).run();
+    const siteId = db.select().from(siteTable).get()!.id;
+    // The hour of the first visit, then the one of a third visit, in the rain.
+    seen('e', 3600, 'Eurasian magpie', 0.9);
+    db.insert(weatherTable)
+      .values([
+        { siteId, time: at(0), temperature: 2, precipitation: 0, snowfall: 0 },
+        { siteId, time: at(3600), temperature: 6, precipitation: 0.4, snowfall: 0 },
+      ])
+      .run();
+
+    const { sunrise } = sunDay(at(0), 47.9, 7.2)!;
+    expect(findSeenSpecies(idOf('Eurasian magpie'))?.habits).toEqual({
+      afterSunrise: Math.round((at(0).getTime() - sunrise.getTime()) / 60_000),
+      temperature: { min: 2, max: 6 },
+      wet: { visits: 1, total: 3, snow: false },
+    });
   });
 });
 

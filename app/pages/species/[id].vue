@@ -69,6 +69,8 @@
 
         <SpeciesRecentVisits :species-id="species.id" :total="species.visits" />
 
+        <SpeciesHabits :habits="species.habits" />
+
         <section class="space-y-2">
           <h3 class="text-highlighted text-sm font-medium">{{ t('species.favoriteHours') }}</h3>
           <MonthHourGrid :grid="monthHourGrid(species.history)" />

@@ -39,6 +39,7 @@ export type SpeciesDetail = SeenSpecies & {
    * when the species came to several placed sites.
    */
   presence: { site: string | null; months: MonthPresence[] } | null;
+  habits: SpeciesHabits;
   /** Its reference recordings (song, call…); empty without any. */
   sounds: SpeciesSound[];
   /** Whether there is a map of where it lives (`SpeciesRange`). */
@@ -73,6 +74,16 @@ export type SpeciesTraits = {
   /** 1 resident, 2 partially migratory, 3 migratory. */
   migration: number | null;
   habitat: string | null;
+};
+
+/** When and in what weather a species comes, from its visits: the tiles of its page. */
+export type SpeciesHabits = {
+  /** Its first visit of the day relative to sunrise, in minutes (median, negative before it); null without a placed site. */
+  afterSunrise: number | null;
+  /** Temperatures on arrival, over the visits whose weather is known. */
+  temperature: { min: number; max: number } | null;
+  /** Visits in rain or snow, out of those whose weather is known; null if none is. */
+  wet: { visits: number; total: number; snow: boolean } | null;
 };
 
 /** Red List categories: the label of each is `species.iucn.<code>`. */

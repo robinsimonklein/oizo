@@ -448,6 +448,16 @@
     "readMore": "Lire la suite sur Wikipédia",
     "atFeeder": "À la mangeoire",
     "feedingNote": "Jamais de pain ni de lait.",
+    "habits": {
+      "title": "Chez toi",
+      "afterSunrise": "après le lever du soleil",
+      "beforeSunrise": "avant le lever du soleil",
+      "temperatures": "{min} à {max}",
+      "onArrival": "à son arrivée",
+      "share": "{count} sur {total}",
+      "rain": "visites sous la pluie",
+      "rainOrSnow": "visites sous la pluie ou la neige"
+    },
     "favoriteHours": "Horaires favoris",
     "monthGridCaption": "Visites par mois et par heure",
     "gallery": "Galerie",

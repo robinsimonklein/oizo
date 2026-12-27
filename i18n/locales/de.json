@@ -448,6 +448,16 @@
     "readMore": "Mehr auf Wikipedia lesen",
     "atFeeder": "An der Futterstelle",
     "feedingNote": "Niemals Brot oder Milch.",
+    "habits": {
+      "title": "Bei dir",
+      "afterSunrise": "nach Sonnenaufgang",
+      "beforeSunrise": "vor Sonnenaufgang",
+      "temperatures": "{min} bis {max}",
+      "onArrival": "bei der Ankunft",
+      "share": "{count} von {total}",
+      "rain": "Besuche bei Regen",
+      "rainOrSnow": "Besuche bei Regen oder Schnee"
+    },
     "favoriteHours": "Lieblingszeiten",
     "monthGridCaption": "Besuche nach Monat und Uhrzeit",
     "gallery": "Galerie",

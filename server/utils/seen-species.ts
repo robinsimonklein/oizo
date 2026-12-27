@@ -1,6 +1,9 @@
 import { and, count, desc, eq, gte, isNotNull, max, min, or, sum } from 'drizzle-orm';
 import { DEFAULT_LOCALE, type Locale } from '../../shared/utils/locale';
-import type { SeenSpecies, SpeciesDetail, SpeciesRarity } from '../../shared/utils/species';
+import type { SeenSpecies, SpeciesDetail, SpeciesHabits, SpeciesRarity } from '../../shared/utils/species';
+import { sunDay } from '../../shared/utils/sun';
+import { precipitationOf } from '../../shared/utils/weather';
+import { weatherAt } from './weather';
 import { getSettings } from './settings';
 import { detectionTable, siteTable, speciesTable, visitSpeciesTable, visitTable } from '../database/schema';
 import { useDrizzle } from './drizzle';
@@ -98,6 +101,53 @@ export const listSeenSpecies = (
 
 const rarityOf = (value?: SpeciesRarity) => (value ? { level: value.level, share: value.share } : null);
 
+const median = (values: number[]) => {
+  if (!values.length) return null;
+  const sorted = [...values].sort((a, b) => a - b);
+  const middle = Math.floor(sorted.length / 2);
+  return sorted.length % 2 ? sorted[middle]! : Math.round((sorted[middle - 1]! + sorted[middle]!) / 2);
+};
+
+/** When a species comes after sunrise, and in what weather. */
+const speciesHabits = (speciesId: number, siteId?: number): SpeciesHabits => {
+  const visits = useDrizzle()
+    .select({
+      siteId: visitTable.siteId,
+      startedAt: visitTable.startedAt,
+      latitude: siteTable.latitude,
+      longitude: siteTable.longitude,
+    })
+    .from(visitSpeciesTable)
+    .innerJoin(visitTable, eq(visitSpeciesTable.visitId, visitTable.id))
+    .innerJoin(siteTable, eq(visitTable.siteId, siteTable.id))
+    .where(
+      and(eq(visitSpeciesTable.speciesId, speciesId), siteId === undefined ? undefined : eq(visitTable.siteId, siteId)),
+    )
+    .orderBy(visitTable.startedAt)
+    .all();
+
+  const firstOfDay = new Map<string, (typeof visits)[number]>();
+  for (const visit of visits) {
+    const key = `${visit.siteId}:${visit.startedAt.toDateString()}`;
+    if (!firstOfDay.has(key)) firstOfDay.set(key, visit);
+  }
+  const gaps = [...firstOfDay.values()].flatMap(({ startedAt, latitude, longitude }) => {
+    const day = latitude === null || longitude === null ? null : sunDay(startedAt, latitude, longitude);
+    return day ? [Math.round((startedAt.getTime() - day.sunrise.getTime()) / 60_000)] : [];
+  });
+
+  const weather = visits.flatMap(visit => weatherAt(visit.siteId, visit.startedAt) ?? []);
+  const temperatures = weather.flatMap(({ temperature }) => temperature ?? []);
+  const falls = weather.map(precipitationOf);
+  return {
+    afterSunrise: median(gaps),
+    temperature: temperatures.length ? { min: Math.min(...temperatures), max: Math.max(...temperatures) } : null,
+    wet: falls.length
+      ? { visits: falls.filter(fall => fall !== 'dry').length, total: falls.length, snow: falls.includes('snow') }
+      : null,
+  };
+};
+
 export const findSeenSpecies = (
   speciesId: number,
   siteId?: number,
@@ -157,6 +207,7 @@ export const findSeenSpecies = (
           months,
         }
       : null,
+    habits: speciesHabits(speciesId, siteId),
     sounds: speciesSounds(species.scientificName, `/api/species/${speciesId}/sounds`),
     hasRange: hasRange(species.scientificName),
   };

@@ -955,6 +955,11 @@ hundred KB or so for a minute) with what places it in the video (where the sound
 more opaque where louder: colors and contrast change without computing anything again. `SPECTROGRAM_VERSION` is bumped
 when the grid is computed differently; it is then drawn again from each kept video. Without `ffmpeg`, no spectrogram.
 
+**Habits at the feeder**: a species' page sums up its visits in three tiles (`SpeciesHabits`): how long after sunrise it
+comes (the median of its first visit of each day), the lowest and highest temperatures on its arrivals, and how many of
+its visits were in rain or snow, out of those whose weather is known. A tile without data (a site with no position, no
+weather) is left out, and the section without any.
+
 **Reference songs and calls**: a species' page plays a few recordings of it (`SpeciesSounds`): its song, a call,
 drumming, an alarm call or a flight call, four at most, one of each. They say how the species sounds in general and are
 marked as made elsewhere, so as not to be taken for what the microphone heard here. Nothing is
