@@ -10,6 +10,7 @@ const expectPlaced = async (dialog: Locator) => {
 
 // Places the site of an open dialog with the (simulated) device position, then saves it.
 const placeHere = async (dialog: Locator) => {
+  await dialog.getByRole('button', { name: text('sites.typeCoordinates') }).click();
   await dialog.getByRole('button', { name: text('sites.useMyPosition') }).click();
   await expectPlaced(dialog);
   await dialog.getByRole('button', { name: text('common.save') }).click();
@@ -29,26 +30,52 @@ test('invites to place the sites until every one has a position', async ({ page,
   await placeHere(dialog);
   await expect(banner).toBeHidden();
 
-  // A new site in the settings, in the same garden as the others.
-  await goto('/settings/sites', { waitUntil: 'hydration' });
-  await page.getByRole('button', { name: text('common.add') }).click();
-  const form = page.getByRole('dialog');
-  await form.getByLabel(text('settings.sites.fieldName')).fill('Balcony');
-  await form.getByRole('button', { name: text('sites.samePlaceAs', { name: '' }).trim() }).click();
-  await expectPlaced(form);
-  await form.getByRole('button', { name: text('common.save') }).click();
-  await expect(form).toBeHidden();
-  await expect(page.getByText('Balcony', { exact: true })).toBeVisible();
+  // A new site in the settings, in the same garden as the others: every camera has its site, so it has none.
+  await goto('/settings', { waitUntil: 'hydration' });
+  await page.getByRole('button', { name: text('settings.sites.add') }).click();
+  const panel = page.getByRole('dialog');
+  await panel.getByLabel(text('settings.sites.fieldName')).fill('Balcony');
+  await panel.getByRole('button', { name: text('common.add') }).click();
+  await expect(panel).toBeHidden();
+  await expect(page).toHaveURL(/\/settings\/sites\/\d+$/);
+  await expect(page.getByRole('link', { name: 'Balcony' })).toBeVisible();
 
   // Its position can be removed, and typed.
-  await page.getByRole('button', { name: text('settings.sites.edit', { name: 'Balcony' }) }).click();
-  await expectPlaced(form);
-  await form.getByRole('button', { name: text('sites.removePosition') }).click();
-  await expect(form.getByLabel(text('sites.latitude'))).toHaveValue('');
-  await form.getByLabel(text('sites.latitude')).fill(POSITION_KEPT.latitude);
-  await form.getByLabel(text('sites.longitude')).fill(POSITION_KEPT.longitude);
-  await form.getByRole('button', { name: text('common.save') }).click();
-  await expect(form).toBeHidden();
+  const location = page.getByRole('button', { name: text('settings.sites.position') });
+  await expect(location).toContainText(text('settings.sites.placed'));
+  await location.click();
+  await panel.getByRole('button', { name: text('sites.typeCoordinates') }).click();
+  await expectPlaced(panel);
+  await panel.getByRole('button', { name: text('sites.removePosition') }).click();
+  await expect(panel.getByLabel(text('sites.latitude'))).toHaveValue('');
+  await panel.getByRole('button', { name: text('common.save') }).click();
+  await expect(panel).toBeHidden();
+  await expect(location).toContainText(text('settings.sites.notPlaced'));
+  await location.click();
+  await panel.getByRole('button', { name: text('sites.typeCoordinates') }).click();
+  await panel.getByLabel(text('sites.latitude')).fill(POSITION_KEPT.latitude);
+  // Half a position is not one.
+  await expect(panel.getByRole('button', { name: text('common.save') })).toBeDisabled();
+  await panel.getByLabel(text('sites.longitude')).fill(POSITION_KEPT.longitude);
+  await panel.getByRole('button', { name: text('common.save') }).click();
+  await expect(panel).toBeHidden();
+
+  // Each setting is saved on its own, and leaves the others as they are.
+  await page.getByRole('switch', { name: text('settings.sites.nightPause') }).click();
+  await page.getByRole('button', { name: text('settings.sites.fieldName') }).click();
+  await panel.getByRole('textbox').fill('Terrace');
+  await panel.getByRole('button', { name: text('common.save') }).click();
+  await expect(panel).toBeHidden();
+  await page.reload();
+  await expect(page.getByRole('link', { name: 'Terrace' })).toBeVisible();
+  await expect(location).toContainText(text('settings.sites.placed'));
+  await expect(page.getByRole('switch', { name: text('settings.sites.nightPause') })).toBeChecked();
+
+  // Without a visit or a camera, it can be deleted.
+  await page.getByRole('button', { name: text('settings.sites.actionsOf', { name: 'Terrace' }) }).click();
+  await page.getByRole('menuitem', { name: text('common.delete') }).click();
+  await panel.getByRole('button', { name: text('common.delete') }).click();
+  await expect(page.getByRole('link', { name: 'Terrace' })).toHaveCount(0);
 
   await goto('/', { waitUntil: 'hydration' });
   await expect(page.getByRole('heading', { name: text('today.latest') })).toBeVisible();

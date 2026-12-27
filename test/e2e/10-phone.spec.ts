@@ -46,6 +46,8 @@ test.describe('on an iPhone, in the browser', () => {
         .first()
         .evaluate((link: HTMLElement) => link.click());
 
+    // The sites come after the page, and push the rest down.
+    await expect(page.locator('a[href^="/settings/sites/"]').first()).toBeVisible();
     await page.evaluate(() => window.scrollTo(0, 200));
     await expect.poll(scrolled).toBe(200);
     await expect(page.locator('[data-app-navbar]')).toBeInViewport({ ratio: 1 });

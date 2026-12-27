@@ -2,7 +2,6 @@ import { count, eq } from 'drizzle-orm';
 import type { Translate } from '../../shared/utils/locale';
 import type { Site } from '../../shared/utils/site';
 import { cameraTable, siteTable, visitTable } from '../database/schema';
-import { clearDaysKnown } from './camera-view';
 import { useDrizzle } from './drizzle';
 import { translator } from './i18n';
 import { nightPauseState } from './night-pause';
@@ -15,7 +14,6 @@ export const listSites = async (t: Translate = translator()): Promise<Site[]> =>
   const stations = siteStations(t);
   const sites = await db.query.siteTable.findMany({ orderBy: { id: 'asc' } });
   const cameras = await db.query.cameraTable.findMany({ orderBy: { id: 'asc' } });
-  const clearDays = clearDaysKnown();
   const visits = new Map(
     db
       .select({ siteId: visitTable.siteId, total: count() })
@@ -39,7 +37,6 @@ export const listSites = async (t: Translate = translator()): Promise<Site[]> =>
       .map(camera => ({
         id: camera.id,
         frigateName: camera.frigateName,
-        clearDays: clearDays.get(camera.id) ?? 0,
         nightPause: nightPauseState(camera),
       })),
     visits: visits.get(id) ?? 0,

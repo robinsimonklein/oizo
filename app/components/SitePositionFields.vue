@@ -29,7 +29,7 @@
     <p v-else class="text-muted text-sm">{{ t('sites.mapUnavailable') }}</p>
     <p v-if="mapUsable && !position" class="text-muted text-sm">{{ t('sites.mapHint') }}</p>
 
-    <div class="flex items-start gap-2">
+    <div v-if="typing || !mapUsable" class="flex items-start gap-2">
       <UFormField :label="t('sites.latitude')" name="latitude" class="grow">
         <UInput v-model="latitude" type="number" step="any" class="w-full" />
       </UFormField>
@@ -38,7 +38,7 @@
       </UFormField>
     </div>
 
-    <div v-if="others[0] || canLocate || position" class="flex flex-wrap items-center gap-2">
+    <div class="flex flex-wrap items-center gap-2">
       <UButton
         v-if="!position && others[0]"
         :label="t('sites.samePlaceAs', { name: others[0].name })"
@@ -67,6 +67,14 @@
         size="sm"
         @click="setPosition(null)"
       />
+      <UButton
+        v-if="mapUsable && !typing"
+        :label="t('sites.typeCoordinates')"
+        color="neutral"
+        variant="ghost"
+        size="sm"
+        @click="typing = true"
+      />
     </div>
 
     <PermissionModal
@@ -83,7 +91,7 @@
 <script setup lang="ts">
 // Position of a site, the same in the wizard, the settings and the dashboard's reminder: a search of the town or
 // the address, a map to point at (`LazySiteMap`, which loads MapLibre only here) and the device's position (https or
-// localhost only) all fill the coordinates, which can also be typed. Optional, and never guessed: the map can start
+// localhost only) all fill the coordinates, which can also be typed, once asked for. Optional, and never guessed: the map can start
 // near the browser's region, but only the user places the pin.
 const latitude = defineModel<string>('latitude', { required: true });
 const longitude = defineModel<string>('longitude', { required: true });
@@ -108,6 +116,8 @@ const moveTo = (value: GeoPoint, bounds: Bounds | null = null) => {
 
 // Offline or without WebGL, the coordinates are all there is.
 const mapUsable = ref(true);
+// Few people know their coordinates: the fields only show on request.
+const typing = ref(false);
 
 // Search of a town or an address, while typing.
 const search = ref('');

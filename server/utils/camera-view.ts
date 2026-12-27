@@ -170,13 +170,3 @@ export const obstructionOf = (camera: { siteId: number; obstructedAt: Date | nul
     cause: probableCause(weatherBetween(from, obstructedAt, siteId)),
   };
 };
-
-/** Clear days known of each camera, by its id. */
-export const clearDaysKnown = () => {
-  const rows = useDrizzle()
-    .select({ cameraId: cameraViewTable.cameraId })
-    .from(cameraViewTable)
-    .where(isNotNull(cameraViewTable.detail))
-    .all();
-  return new Map([...Map.groupBy(rows, row => row.cameraId)].map(([id, days]) => [id, days.length]));
-};

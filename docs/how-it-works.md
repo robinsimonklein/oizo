@@ -4,8 +4,8 @@ Details of how Oizo works. For installation, see the [README](../README.md).
 
 ## Settings
 
-Settings lists its sections in three groups for an administrator: what is set up once (sites and cameras, Frigate and
-MQTT, identification, integrations), what is done with the data and who sees it (export, shared links, users), and the
+Settings lists its sections in four groups for an administrator: the sites, each with its own page, what is set up once
+(Frigate and MQTT, identification, integrations), what is done with the data and who sees it (export, shared links, users), and the
 machine (retention and storage, system, about); then the account's own (notifications, password, passkeys, language,
 appearance). For the other accounts, the shared links are among their own.
 
@@ -37,15 +37,18 @@ the broker account of such an instance read-only as well (`frigate/#`): Oizo the
 Plan a dedicated Mosquitto account for the application (read access to `frigate/#`, and to `oizo/devices/#` for the
 devices of the "System" screen; write access to `frigate/+/detect/set` for the night pause, if you use it).
 
-Sites and cameras: each Frigate camera is put on a site. The site selector filters Today, Visits, Species and Statistics; it
+**Sites**: each Frigate camera is put on a site. A site's page (Settings, then its name) shows the image of its camera and
+one row per setting with its value; each is saved on its own. "Add a site" starts from the Frigate camera that has no
+site yet and, unless told otherwise, puts the new site where the first one is. A site can only be deleted once it has no
+camera and no visit left. The site selector filters Today, Visits, Species and Statistics; it
 only appears from two sites. Settings > About shows the state of each component (Frigate, MQTT, model, database).
 
-**Site position**: a site is placed on a map in the wizard, in Settings › Sites and cameras, and from the reminder that
+**Site position**: a site is placed on a map in the wizard, on the site's page in Settings, and from the reminder that
 Today and Statistics show while a site in view has none (an administrator places it right there, one site after the
 other). The map is MapLibre with [OpenFreeMap](https://openfreemap.org) tiles (free, keyless), loaded only on the
 screens that show it (`LazySiteMap`). A search finds a town or an address ([Photon](https://photon.komoot.io), asked by
 the server: `/api/places`); "Use my position" takes the device's (https or localhost only); "Same place as" copies
-another site's; the coordinates can still be typed. The position is optional and never guessed: without one, the map
+another site's; the coordinates can still be typed, behind "Enter coordinates". The position is optional and never guessed: without one, the map
 starts on the region of the browser's time zone (its city, found by the search), but only the user places the pin.
 Placing it on the map, from the device or by a search keeps 5 decimals (about 1 m), so the pin stays where it was
 dropped. Without WebGL, or when the map's style cannot be loaded (no internet), the coordinates take the map's place.
@@ -464,8 +467,8 @@ color in the chart (gray for those beyond the six colored ones).
 
 ## Seed reserve
 
-Where the camera sees the seeds of a feeder (a hopper's window, a tube, a tray), Oizo can tell when they run out. In
-Settings › Sites and cameras, an administrator traces, with the reserve full, a zone that holds nothing but seeds: four
+Where the camera sees the seeds of a feeder (a hopper's window, a tube, a tray), Oizo can tell when they run out. On
+the site's page in Settings, an administrator traces, with the reserve full, a zone that holds nothing but seeds: four
 corners placed freely, then dragged to follow the reserve in perspective (any shape without a hollow). A camera that does not see them
 has no such zone, and nothing else stands in for it: fewer visits can have many other causes. The site needs a position,
 since the reserve is only read by daylight.
@@ -556,7 +559,7 @@ one updates the figures and adds its point to the charts.
 ## Night pause
 
 Birds sleep at night, but a dark image is noisy: Frigate takes the noise for movement and keeps its processor busy
-looking for birds in it. A site can have its cameras' detection turned off at night (Settings › Sites and cameras, off
+looking for birds in it. A site can have its cameras' detection turned off at night (on its page in Settings, off
 by default), from 45 minutes after sunset to 45 minutes before sunrise, computed every day from the site's position
 (`nightPauseAt()`, `shared/utils/sun.ts`). Nothing is paused without a position, nor around a polar day or night.
 
@@ -600,7 +603,7 @@ fall. In practice nothing is reported during the first days.
 broken image changes nothing. The view is clear again at the first clear reading.
 
 **The reference follows by itself**: each clear day enters it, and leaves it 30 days later. A day obstructed at some
-point is left out. Settings › Sites and cameras shows how many days it holds, and an administrator can have it learned
+point is left out. On the site's page in Settings, under its camera, an administrator can have it learned
 again from nothing, after moving or cleaning the camera for example.
 
 **The probable cause** comes from the site's weather: snow in the 12 hours before, then, over the last 3 hours, rain,
@@ -639,7 +642,7 @@ only count days that are over, with most of their hours known. Within 1 °C, a d
 
 ### Local weather stations
 
-Open-Meteo stays the base for every placed site. A local station linked to a site (Settings › Sites and cameras)
+Open-Meteo stays the base for every placed site. A local station linked to a site (on its page in Settings)
 replaces Open-Meteo's values, field by field, for what it measures: temperature, humidity, rain and wind. Everything
 else (snow, cloud cover, the sky) keeps coming from Open-Meteo, and so does any field the station has no reading for.
 The merge happens when reading: a visit takes the station reading whose period contains its start (and shows "via
