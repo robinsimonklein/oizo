@@ -42,7 +42,8 @@
               color="neutral"
               variant="ghost"
               :aria-label="t('share.visitTitle')"
-              @click="shareOpen = true"
+              :loading="sharing"
+              @click="shareVisit(visit.id)"
             />
           </UTooltip>
           <!-- The species of the visits to merge with are cut short rather than running off a phone's screen. -->
@@ -135,7 +136,6 @@
       </div>
       <LoadingSkeleton v-else kind="visit" :count="2" />
 
-      <ShareModal v-if="visit" v-model:open="shareOpen" :target="{ visitId: visit.id }" />
       <InaturalistModal
         v-if="visit && isAdmin"
         v-model:open="inaturalistOpen"
@@ -305,7 +305,7 @@ const correct = async (speciesId: number) => {
   }
 };
 
-const shareOpen = ref(false);
+const { shareVisit, sharing } = useShareLink();
 // Sending to iNaturalist is the administrator's: observations go out in the name of the account they connected.
 const inaturalistOpen = ref(false);
 const {

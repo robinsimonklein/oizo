@@ -74,6 +74,12 @@ const newer = useNewerRelease();
 
 const inSection = computed(() => route.path.replace(/\/$/, '') !== '/settings');
 
+const sharesRow = computed(() => ({
+  label: t('settings.shares.title'),
+  icon: shareIcon(),
+  to: '/settings/shares',
+}));
+
 const groups = computed<{ key: string; label: string; items: SettingsRow[] }[]>(() => [
   {
     key: 'setup',
@@ -90,7 +96,7 @@ const groups = computed<{ key: string; label: string; items: SettingsRow[] }[]>(
     label: t('settings.groups.data'),
     items: [
       { label: t('settings.export.title'), icon: 'i-ph-download-simple', to: '/settings/export' },
-      { label: t('settings.shares.title'), icon: shareIcon(), to: '/settings/shares' },
+      sharesRow.value,
       { label: t('settings.users.title'), icon: 'i-ph-users', to: '/settings/users' },
     ],
   },
@@ -118,6 +124,8 @@ const account = computed<SettingsRow[]>(() => [
     ? [{ label: t('install.title'), icon: 'i-ph-device-mobile', onSelect: install.install }]
     : []),
   { label: t('settings.notifications.title'), icon: 'i-ph-bell', to: '/settings/notifications' },
+  // Among the data for an administrator, who sees everyone's.
+  ...(isAdmin.value ? [] : [sharesRow.value]),
   { label: t('account.changePassword'), icon: 'i-ph-key', onSelect: () => (passwordOpen.value = true) },
   // Only where this browser can use them.
   ...(passkeys.available.value

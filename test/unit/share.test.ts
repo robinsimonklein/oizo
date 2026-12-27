@@ -4,7 +4,15 @@ import { eq } from 'drizzle-orm';
 import { useStorage } from 'nitro/storage';
 import sharp from 'sharp';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cameraTable, detectionTable, siteTable, speciesTable, visitTable } from '../../server/database/schema';
+import {
+  cameraTable,
+  detectionTable,
+  shareTable,
+  siteTable,
+  speciesTable,
+  userTable,
+  visitTable,
+} from '../../server/database/schema';
 import { resetRecordingShifts } from '../../server/utils/crop';
 import { sharePreviewImage } from '../../server/utils/detection-media';
 import { translator } from '../../server/utils/i18n';
@@ -12,9 +20,11 @@ import { detectionImagePath } from '../../server/utils/media-store';
 import { useDrizzle } from '../../server/utils/drizzle';
 import { ingestDetection } from '../../server/utils/ingest';
 import {
-  createShare,
   deleteShare,
   findActiveShare,
+  findShareById,
+  linkSite,
+  linkVisit,
   listShares,
   prepareSharePreview,
   publicShare,
@@ -40,6 +50,17 @@ const seen = (id: string, from: number, englishName: string | null, camera = 'ma
   identifyAs(id, speciesId(englishName), 0.9);
 };
 
+const ADMIN = { id: 'admin', role: 'admin' };
+
+// A visit's link as they were made when they had options.
+let olds = 0;
+const oldLink = (options: Partial<typeof shareTable.$inferInsert>) =>
+  db()
+    .insert(shareTable)
+    .values({ token: `old-link-${olds++}`.padEnd(32, '_'), visitId: visitOf('a'), createdAt: new Date(), ...options })
+    .returning()
+    .get();
+
 let siteId: number;
 
 beforeEach(() => {
@@ -55,7 +76,7 @@ beforeEach(() => {
 
 describe('lien vers une visite', () => {
   it('s’ouvre avec son jeton, ne montre que sa visite et ses images', async () => {
-    const share = (await createShare({ visitId: visitOf('a') }, null))!;
+    const share = linkVisit(visitOf('a'), null)!;
     expect(share.token).toMatch(/^[\w-]{32}$/);
     const found = (await findActiveShare(share.token))!;
 
@@ -72,7 +93,7 @@ describe('lien vers une visite', () => {
   });
 
   it('sans les heures, ne garde que le jour', async () => {
-    const share = (await createShare({ visitId: visitOf('a'), showTimes: false }, null))!;
+    const share = oldLink({ showTimes: false });
     const page = await publicShare(share, 'fr');
     if (page?.kind !== 'visit') throw new Error('visit expected');
     const day = at(0);
@@ -87,7 +108,7 @@ describe('lien vers une visite', () => {
   it('gives the timeline of the species named, moved to noon with the visit when times are hidden', async () => {
     // An unnamed bird in the same visit: none of it is shown.
     ingestDetection(detection('z', 4, 8));
-    const shown = await publicShare((await createShare({ visitId: visitOf('a') }, null))!, 'fr');
+    const shown = await publicShare(linkVisit(visitOf('a'), null)!, 'fr');
     if (shown?.kind !== 'visit') throw new Error('visit expected');
     expect(shown.visit.timeline).toMatchObject({
       startedAt: at(0).toISOString(),
@@ -95,7 +116,7 @@ describe('lien vers une visite', () => {
       detections: [{ id: 'a', startedAt: at(0).toISOString(), endedAt: at(10).toISOString(), speciesScore: null }],
     });
 
-    const hidden = await publicShare((await createShare({ visitId: visitOf('a'), showTimes: false }, null))!, 'fr');
+    const hidden = await publicShare(oldLink({ showTimes: false }), 'fr');
     if (hidden?.kind !== 'visit') throw new Error('visit expected');
     const { timeline } = hidden.visit;
     expect(timeline.startedAt).toBe(hidden.visit.startedAt);
@@ -109,34 +130,96 @@ describe('lien vers une visite', () => {
     expect(await findActiveShare('x'.repeat(32))).toBeUndefined();
 
     const now = new Date();
-    const expiring = (await createShare({ visitId: visitOf('a'), expiry: 'day' }, null, now))!;
+    const expiring = linkSite({ siteId, expiry: 'day' }, null, now)!;
     expect(expiring.expiresAt).toEqual(expiryDate('day', now));
     expect(await findActiveShare(expiring.token, now)).toBeDefined();
     expect(await findActiveShare(expiring.token, new Date(now.getTime() + 2 * 86_400_000))).toBeUndefined();
 
-    const revoked = (await createShare({ visitId: visitOf('a') }, null))!;
+    const revoked = linkVisit(visitOf('a'), null)!;
     deleteShare(revoked.id);
     expect(await findActiveShare(revoked.token)).toBeUndefined();
   });
 
   it('disparaît avec sa visite', async () => {
-    const share = (await createShare({ visitId: visitOf('a') }, null))!;
+    const share = linkVisit(visitOf('a'), null)!;
     db().update(detectionTable).set({ visitId: null }).where(eq(detectionTable.id, 'a')).run();
     db().delete(visitTable).where(eq(visitTable.id, share.visitId!)).run();
     expect(await findActiveShare(share.token)).toBeUndefined();
   });
 
   it('compte ses vues', async () => {
-    const share = (await createShare({ visitId: visitOf('a') }, null))!;
+    const share = linkVisit(visitOf('a'), null)!;
     recordShareView(share);
     recordShareView(share);
-    expect((await listShares({ visitId: share.visitId! }, 'fr'))[0]).toMatchObject({ views: 2, kind: 'visit' });
+    expect((await listShares(ADMIN))[0]).toMatchObject({ views: 2, kind: 'visit' });
+  });
+});
+
+describe('the one link of a visit', () => {
+  it('is the same each time, whoever shares it, and shows the time without an end', () => {
+    const first = linkVisit(visitOf('a'), null)!;
+    expect(first).toMatchObject({ showTimes: true, placeLabel: null, expiresAt: null, showLive: false });
+    expect(linkVisit(visitOf('a'), null)!.token).toBe(first.token);
+    expect(linkVisit(visitOf('b'), null)!.token).not.toBe(first.token);
+    expect(linkVisit(9999, null)).toBeUndefined();
+  });
+
+  it('is never one made with options, which stays as it was', async () => {
+    const old = [
+      oldLink({ placeLabel: 'Lyon' }),
+      oldLink({ showTimes: false }),
+      oldLink({ expiresAt: new Date(Date.now() + 86_400_000) }),
+      oldLink({ expiresAt: new Date(0) }),
+    ];
+    const link = linkVisit(visitOf('a'), null)!;
+    expect(old.map(share => share.token)).not.toContain(link.token);
+    for (const share of old) expect(await findShareById(share.id)).toEqual(share);
+    expect(await findActiveShare(old[3]!.token)).toBeUndefined();
+  });
+
+  it('is made again once revoked, at another address', () => {
+    const first = linkVisit(visitOf('a'), null)!;
+    deleteShare(first.id);
+    expect(linkVisit(visitOf('a'), null)!.token).not.toBe(first.token);
+  });
+
+  it('opens a visit without a species: it was shared on purpose', async () => {
+    const page = await publicShare(linkVisit(visitOf('c'), null)!, 'en');
+    expect(page).toMatchObject({ kind: 'visit', visit: { species: [], timeline: { detections: [] } } });
+  });
+});
+
+describe('who revokes a link', () => {
+  it('lists to each account the links it may revoke', async () => {
+    db()
+      .insert(userTable)
+      .values({
+        id: 'watcher',
+        name: 'watcher',
+        email: 'watcher@oizo.invalid',
+        role: 'observer',
+        emailVerified: false,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      })
+      .run();
+    const own = linkVisit(visitOf('a'), 'watcher')!;
+    const other = linkVisit(visitOf('b'), null)!;
+    const site = linkSite({ siteId }, null)!;
+    const ids = async (user: { id: string; role: string }, only?: number) =>
+      (await listShares(user, only)).map(share => share.id).sort();
+
+    expect(await ids(ADMIN)).toEqual([own.id, other.id, site.id].sort());
+    expect(await ids(ADMIN, siteId)).toEqual([site.id]);
+    expect(await ids({ id: 'someone', role: 'user' })).toEqual([own.id, other.id].sort());
+    expect(await ids({ id: 'watcher', role: 'observer' })).toEqual([own.id]);
+    db().delete(userTable).where(eq(userTable.id, 'watcher')).run();
   });
 });
 
 describe('lien vers un site', () => {
   it('montre ses espèces et ses visites identifiées, rien des autres sites', async () => {
-    const share = (await createShare({ siteId, placeLabel: ' Lyon ', showLive: true }, null))!;
+    const share = linkSite({ siteId, placeLabel: ' Lyon ', showLive: true }, null)!;
     expect(share.placeLabel).toBe('Lyon');
 
     const page = await publicShare(share, 'fr');
@@ -154,14 +237,8 @@ describe('lien vers un site', () => {
     expect(await shareDetection(share, 'd')).toBeUndefined();
   });
 
-  it('n’accepte pas une visite et un site à la fois, ni une cible absente', async () => {
-    await expect(createShare({ siteId, visitId: visitOf('a') }, null)).rejects.toThrow();
-    expect(await createShare({ siteId: 9999 }, null)).toBeUndefined();
-  });
-
-  it('n’active l’image en direct que pour un site', async () => {
-    const share = (await createShare({ visitId: visitOf('a'), showLive: true }, null))!;
-    expect(share.showLive).toBe(false);
+  it('refuses a site that does not exist', () => {
+    expect(linkSite({ siteId: 9999 }, null)).toBeUndefined();
   });
 });
 
@@ -171,7 +248,7 @@ describe('link preview', () => {
   const siteName = () => db().select().from(siteTable).where(eq(siteTable.id, siteId)).get()!.name;
 
   it('says who came to a visit, then when, where and for how long', async () => {
-    const page = await publicShare((await createShare({ visitId: visitOf('a'), placeLabel: 'Lyon' }, null))!, 'fr');
+    const page = await publicShare(oldLink({ placeLabel: 'Lyon' }), 'fr');
     if (page?.kind !== 'visit') throw new Error('visit expected');
 
     const preview = visitPreview('fr', translator('fr'), page, NOW);
@@ -185,7 +262,7 @@ describe('link preview', () => {
 
   it('places the visit by the sun rather than by an hour, and gives its weather', async () => {
     db().update(siteTable).set({ latitude: 45.76, longitude: 4.84 }).where(eq(siteTable.id, siteId)).run();
-    const page = await publicShare((await createShare({ visitId: visitOf('a') }, null))!, 'en');
+    const page = await publicShare(linkVisit(visitOf('a'), null)!, 'en');
     if (page?.kind !== 'visit') throw new Error('visit expected');
     expect(page.visit.sun).not.toBeNull();
 
@@ -198,20 +275,20 @@ describe('link preview', () => {
     expect(description).not.toMatch(/\d:\d\d/);
 
     // Without times, nor the sun: only the day.
-    const hidden = await publicShare((await createShare({ visitId: visitOf('a'), showTimes: false }, null))!, 'en');
+    const hidden = await publicShare(oldLink({ showTimes: false }), 'en');
     if (hidden?.kind !== 'visit') throw new Error('visit expected');
     expect(visitPreview('en', translator('en'), hidden, NOW).description).toMatch(/^Tuesday 8 December · /);
   });
 
   it('says a visit is still going on', async () => {
-    const page = await publicShare((await createShare({ visitId: visitOf('a') }, null))!, 'en');
+    const page = await publicShare(linkVisit(visitOf('a'), null)!, 'en');
     if (page?.kind !== 'visit') throw new Error('visit expected');
     const visit = { ...page.visit, inProgress: true, duration: null, endedAt: null };
     expect(visitPreview('en', translator('en'), { ...page, visit }, NOW).description).toContain(' · Visit in progress');
   });
 
   it('sums up a site: what and where, since when, the species seen most, its live image', async () => {
-    const page = await publicShare((await createShare({ siteId, placeLabel: 'Lyon' }, null))!, 'en');
+    const page = await publicShare(linkSite({ siteId, placeLabel: 'Lyon' }, null)!, 'en');
     if (page?.kind !== 'site') throw new Error('site expected');
 
     const preview = sitePreview('en', translator('en'), { ...page, site: { ...page.site, live: true } }, NOW);
@@ -307,7 +384,7 @@ describe('image of a link preview', () => {
   });
 
   it('is made as soon as the link is created', async () => {
-    await prepareSharePreview((await createShare({ visitId: visitOf('a') }, null))!);
+    await prepareSharePreview(linkVisit(visitOf('a'), null)!);
     expect(await useStorage('cache').hasItem('images:previews:a.jpg')).toBe(true);
   });
 });

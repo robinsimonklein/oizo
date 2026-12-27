@@ -1,6 +1,5 @@
 import { defineHandler } from 'nitro/h3';
-import { ADMIN_ROLE, canEdit } from '../../../shared/utils/account';
-import { deleteShare, findShareById } from '../../utils/share';
+import { deleteShare, findShareById, mayRevoke } from '../../utils/share';
 
 /** Revokes a link: its address stops working at once. A site's link is for administrators; observers only revoke their own. */
 export default defineHandler(async event => {
@@ -8,10 +7,8 @@ export default defineHandler(async event => {
 
   const share = await findShareById(await routeId(event));
   if (!share) throw httpError(event, 404, 'errors.shareNotFound');
-  if (share.siteId !== null && session.user.role !== ADMIN_ROLE) throw httpError(event, 403, 'errors.adminOnly');
-
-  if (!canEdit(session.user.role) && share.createdBy !== session.user.id)
-    throw httpError(event, 403, 'errors.observerReadOnly');
+  if (!mayRevoke(session.user, share))
+    throw httpError(event, 403, share.siteId === null ? 'errors.observerReadOnly' : 'errors.adminOnly');
 
   deleteShare(share.id);
   return { ok: true };

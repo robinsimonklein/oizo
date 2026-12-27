@@ -1,5 +1,6 @@
 import { randomBytes } from 'node:crypto';
-import { count, eq, min, sql } from 'drizzle-orm';
+import { and, count, eq, isNull, min, sql } from 'drizzle-orm';
+import { ADMIN_ROLE, canEdit } from '../../shared/utils/account';
 import { DEFAULT_LOCALE, type Locale } from '../../shared/utils/locale';
 import {
   expiryDate,
@@ -8,13 +9,13 @@ import {
   type PublicVisit,
   type PublicVisitDetail,
   type Share,
-  type ShareForm,
-  shareFormSchema,
+  type SiteShareForm,
+  siteShareSchema,
   previewImageId,
 } from '../../shared/utils/share';
 import { sunMoment } from '../../shared/utils/sun';
 import type { Visit } from '../../shared/utils/visit';
-import { shareTable, visitTable } from '../database/schema';
+import { shareTable, siteTable, visitTable } from '../database/schema';
 import { sharePreviewImage } from './detection-media';
 import { useDrizzle } from './drizzle';
 import { clipPath, fileExists } from './media-store';
@@ -35,48 +36,79 @@ export const newShareToken = () => randomBytes(24).toString('base64url');
 const isExpired = (share: Pick<ShareRow, 'expiresAt'>, now = new Date()) =>
   share.expiresAt !== null && share.expiresAt <= now;
 
-/** Creates a link. Returns `undefined` when what it would share does not exist. */
-export const createShare = async (form: ShareForm, userId: string | null, now = new Date()) => {
-  const { visitId, siteId, placeLabel, showTimes, showLive, expiry } = shareFormSchema.parse(form);
-  const db = useDrizzle();
-  const found = visitId
-    ? await db.query.visitTable.findFirst({ where: { id: visitId }, columns: { id: true } })
-    : await db.query.siteTable.findFirst({ where: { id: siteId! }, columns: { id: true } });
-  if (!found) return;
-
-  return db
+const insertShare = (values: Omit<typeof shareTable.$inferInsert, 'token'>) =>
+  useDrizzle()
     .insert(shareTable)
-    .values({
-      token: newShareToken(),
-      visitId: visitId ?? null,
-      siteId: siteId ?? null,
-      placeLabel: placeLabel || null,
-      showTimes,
-      // The live image only exists for a site.
-      showLive: !!siteId && showLive,
-      expiresAt: expiryDate(expiry, now),
-      createdBy: userId,
-      createdAt: now,
-    })
+    .values({ ...values, token: newShareToken() })
     .returning()
     .get();
+
+/**
+ * The link of a visit, the same one each time it is shared, whoever shares it. Returns `undefined` when the visit does
+ * not exist. Links used to have options: one with a place, without times or with an end stays as it was made, and is
+ * never the one given here.
+ */
+export const linkVisit = (visitId: number, userId: string | null, now = new Date()) => {
+  const db = useDrizzle();
+  const existing = db
+    .select()
+    .from(shareTable)
+    .where(
+      and(
+        eq(shareTable.visitId, visitId),
+        eq(shareTable.showTimes, true),
+        isNull(shareTable.placeLabel),
+        isNull(shareTable.expiresAt),
+      ),
+    )
+    .orderBy(shareTable.id)
+    .get();
+  if (existing) return existing;
+
+  if (!db.select({ id: visitTable.id }).from(visitTable).where(eq(visitTable.id, visitId)).get()) return;
+  return insertShare({ visitId, createdBy: userId, createdAt: now });
 };
 
-/** The links, most recent first: all of them, or those of a visit or a site. */
+/** Creates a link to a site. Returns `undefined` when the site does not exist. */
+export const linkSite = (form: SiteShareForm, userId: string | null, now = new Date()) => {
+  const { siteId, placeLabel, showTimes, showLive, expiry } = siteShareSchema.parse(form);
+  if (!useDrizzle().select({ id: siteTable.id }).from(siteTable).where(eq(siteTable.id, siteId)).get()) return;
+  return insertShare({
+    siteId,
+    placeLabel: placeLabel || null,
+    showTimes,
+    showLive,
+    expiresAt: expiryDate(expiry, now),
+    createdBy: userId,
+    createdAt: now,
+  });
+};
+
+/**
+ * May this account revoke the link? A site's link is for administrators, a visit's for those who may correct it;
+ * observers only revoke their own.
+ */
+export const mayRevoke = (
+  user: { id: string; role?: string | null },
+  share: Pick<ShareRow, 'siteId' | 'createdBy'>,
+): boolean => {
+  if (user.role === ADMIN_ROLE) return true;
+  return share.siteId === null && (canEdit(user.role) || share.createdBy === user.id);
+};
+
+/** The links an account may revoke, most recent first: all of them, or those of a site. */
 export const listShares = async (
-  filter: { visitId?: number; siteId?: number } = {},
+  user: Parameters<typeof mayRevoke>[0],
+  siteId?: number,
   locale: Locale = DEFAULT_LOCALE,
   now = new Date(),
 ): Promise<Share[]> => {
-  const where = {
-    ...(filter.visitId && { visitId: filter.visitId }),
-    ...(filter.siteId && { siteId: filter.siteId }),
-  };
-  const rows = await useDrizzle().query.shareTable.findMany({
-    ...(Object.keys(where).length && { where }),
+  const found = await useDrizzle().query.shareTable.findMany({
+    ...(siteId && { where: { siteId } }),
     orderBy: { createdAt: 'desc' },
     with: { site: true, visit: { with: { species: { with: { species: true } }, site: true } } },
   });
+  const rows = found.filter(row => mayRevoke(user, row));
 
   return rows.map(row => ({
     id: row.id,
@@ -84,7 +116,6 @@ export const listShares = async (
     kind: row.visitId !== null ? 'visit' : 'site',
     visitId: row.visitId,
     siteId: row.siteId,
-    createdBy: row.createdBy,
     target: row.visit
       ? `${row.visit.species.map(item => speciesName(item.species, locale)).join(', ') || '?'} · ${row.visit.site.name}`
       : (row.site?.name ?? ''),

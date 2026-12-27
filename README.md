@@ -46,8 +46,8 @@ actually enjoy. Self-hosted, private, one Docker container.
 - 🩺 **Keep an eye on the machines.** Processor, memory, storage and temperature of the server, of Frigate's machine
   and of the device holding the camera, as live charts with a week of history
   ([how to add a device](examples/device-agent/README.md)).
-- 🔗 **Share without an account.** A read-only link to a visit or a whole site, for friends or a local nature group:
-  no exact position, times of day optional, an expiry if you want one, revoked in one tap.
+- 🔗 **Share without an account.** A visit in one tap, or a whole site, for friends or a local nature group: a read-only
+  link, never with the exact position, revoked when you want. A site's can hide the times of day and expire.
 - 🔬 **Contribute to science.** Hand your checked birds to [iNaturalist](https://www.inaturalist.org): send one species
   of a visit at a time, with its photo and a blurred position by default, or export a whole period as one observation
   per species, day and site, whose photos carry their date, place and species for iNaturalist's uploader.
