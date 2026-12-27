@@ -34,6 +34,10 @@
   --species-5: #b9a3d6;
   --species-6: #e39aae;
   --species-other: #c3ccc0;
+  /* Where a species is by season, next to the primary color for all year: apart for color-blind eyes too. */
+  --range-summer: #e07b39;
+  --range-winter: #5a9be0;
+  --range-passage: #ecca4e;
   /* The sun on its course, deeper near the horizon, and the light of the sky at dawn and dusk. */
   --sun: #efb23e;
   --sun-low: #ec8a45;
@@ -61,6 +65,9 @@
   --ui-text-dimmed: #5f6e64;
   --ui-text-inverted: #0b100d;
   --ui-warning: #f6b89a;
+  --range-summer: #c9562c;
+  --range-winter: #3b78c9;
+  --range-passage: #c79a1e;
   --sky-night: #233770;
   --sky-blue: #285a94;
   --sky-rose: #a4466f;

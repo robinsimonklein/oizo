@@ -145,6 +145,13 @@
 
         <SpeciesSounds v-if="species.sounds.length" :sounds="species.sounds" />
 
+        <LazySpeciesRangeMap
+          v-if="species.hasRange"
+          :key="species.id"
+          :species-id="species.id"
+          :species="species.name"
+        />
+
         <section v-if="species.gallery.length" class="space-y-2">
           <h3 class="text-highlighted text-sm font-medium">{{ t('species.gallery') }}</h3>
           <ul class="grid grid-cols-4 gap-1.5">
