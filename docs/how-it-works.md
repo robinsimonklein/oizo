@@ -745,9 +745,12 @@ gap) and queues a notification for each subscribed account that chose that type:
   visit is neither a new species, nor rare, nor the first of the season;
 - **Visits to review**: at least 5 waiting, once a day;
 - **Seeds running out**: the reserve of a feeder is low, then empty, once each until it is filled (see Seed reserve);
-- **Health** (administrators): MQTT cut, Frigate unreachable, or a silent camera, for more than 10 minutes, one
-  alert per outage. A camera is silent when it is attached to a site and enabled in Frigate's configuration, but
+- **Health** (administrators): MQTT cut, Frigate unreachable, a silent camera, or a camera no longer analyzed, for
+  more than 10 minutes, one alert per outage. A camera is silent when it is attached to a site and enabled in Frigate's configuration, but
   Frigate receives no frame from its stream (`camera_fps` at 0 in `/api/stats`, checked every 5 minutes with Frigate).
+  It is no longer analyzed when its frames arrive but the detection goes through less than 5% of them (`process_fps`):
+  the live view works, no bird is detected, and restarting Frigate is the way out. Detection turned off in Frigate is
+  a choice, not an outage.
   While Frigate itself is unreachable, its own alert covers the cameras. A view blurred or hidden (see "Obstructed
   view") is announced too, at most once a day per camera, and waits for the end of the quiet hours.
 

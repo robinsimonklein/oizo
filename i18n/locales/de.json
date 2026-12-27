@@ -253,7 +253,7 @@
       },
       "health": {
         "label": "Systemzustand",
-        "description": "Stumme oder verdeckte Kamera, Frigate oder MQTT ausgefallen (Administratoren)."
+        "description": "Stumme oder verdeckte Kamera, blockierte Erkennung, Frigate oder MQTT ausgefallen (Administratoren)."
       }
     },
     "seasons": {
@@ -300,6 +300,11 @@
         "title": "Kamera „{camera}“ stumm",
         "body": "Seit {time} empfängt Frigate keine Bilder mehr von ihr: {site} wird nicht mehr beobachtet.",
         "bodySingle": "Seit {time} empfängt Frigate keine Bilder mehr von ihr: Nichts wird mehr beobachtet."
+      },
+      "cameraStalled": {
+        "title": "Erkennung bei „{camera}“ blockiert",
+        "body": "Frigate empfängt ihre Bilder, wertet sie aber seit {time} nicht mehr aus: Vögel an {site} werden nicht mehr erkannt. Starte Frigate neu.",
+        "bodySingle": "Frigate empfängt ihre Bilder, wertet sie aber seit {time} nicht mehr aus: Vögel werden nicht mehr erkannt. Starte Frigate neu."
       },
       "seedsLow": {
         "title": "Zeit zum Nachfüllen",
