@@ -36,6 +36,9 @@ vi.mock('web-push', () => ({
   },
 }));
 
+// A model is installed: the birds without a species are about to get one.
+vi.mock('../../server/utils/classifier', () => ({ hasModel: () => true, classifyBird: vi.fn() }));
+
 const db = () => useDrizzle();
 const idOf = (englishName: string) =>
   db().select().from(speciesTable).where(eq(speciesTable.englishName, englishName)).get()!.id;
@@ -621,5 +624,99 @@ describe('every visit', () => {
     await dispatchPending(NOW);
     expect(sent).toEqual([]);
     expect(db().select().from(notificationTable).get()?.sentAt).toEqual(NOW);
+  });
+
+  const named = (id: number, name: string, score = 0.9) =>
+    db()
+      .insert(visitSpeciesTable)
+      .values({ visitId: id, speciesId: idOf(name), birds: 1, detections: 1, score, reviewed: false })
+      .run();
+  const unnamed = (hoursAgo: number, rest: Partial<typeof visitTable.$inferInsert> = {}) =>
+    db()
+      .insert(visitTable)
+      .values({ siteId, startedAt: ago(hoursAgo), endedAt: new Date(ago(hoursAgo).getTime() + 10_000), ...rest })
+      .returning()
+      .get();
+
+  it('drops a visit that waits in the queue once it turns out to be special', async () => {
+    curious(['visit', 'new_species']);
+    // Seen before: a mere visit, that holds the next ones for ten minutes.
+    visit('European robin', 24);
+    visit('European robin', 0.3);
+    await run(NOW);
+    const waiting = unnamed(0.2);
+    expect(await run(at(1))).toBe(0);
+    named(waiting.id, 'Eurasian magpie');
+    await run(at(2));
+    await run(at(15));
+    expect(told().map(({ title }) => title)).toEqual(['Rougegorge familier', 'Pie bavarde']);
+  });
+
+  it('waits for the birds to be identified, five minutes at most', async () => {
+    curious(['visit', 'new_species']);
+    const cameraId = db()
+      .insert(cameraTable)
+      .values({ siteId, frigateName: 'mangeoire', createdAt: NOW })
+      .returning()
+      .get().id;
+    const waiting = unnamed(0.05);
+    const bird = { cameraId, visitId: waiting.id, startedAt: waiting.startedAt, endedAt: waiting.endedAt };
+    db()
+      .insert(detectionTable)
+      .values({ ...bird, id: 'slow', hasSnapshot: true, hasClip: true })
+      .run();
+    expect(await run(NOW)).toBe(0);
+    db()
+      .update(detectionTable)
+      .set({ identifiedAt: at(1) })
+      .where(eq(detectionTable.id, 'slow'))
+      .run();
+    named(waiting.id, 'Eurasian magpie');
+    await run(at(1));
+    await run(at(12));
+    expect(told()).toMatchObject([{ title: 'Pie bavarde', body: expect.stringContaining('Nouvelle espèce') }]);
+
+    // Never identified (no model, Frigate unreachable): announced all the same.
+    const stuck = unnamed(0.05);
+    db()
+      .insert(detectionTable)
+      .values({ ...bird, id: 'stuck', visitId: stuck.id, hasSnapshot: true, hasClip: true })
+      .run();
+    expect(await run(at(3))).toBe(0);
+    expect(await run(at(7))).toBe(1);
+  });
+
+  it('announces a species of a visit once, even when an older visit comes in afterwards', async () => {
+    curious(['new_species', 'back', 'season_first', 'rare']);
+    visit('Eurasian magpie', 0.3);
+    await run(NOW);
+    // Frigate's history caught up: the magpie had come twenty days before.
+    visit('Eurasian magpie', 24 * 20);
+    await run(at(1));
+    expect(told()).toMatchObject([{ body: expect.stringContaining('Nouvelle espèce') }]);
+  });
+
+  it('does not announce the second half of a visit split by hand', async () => {
+    curious();
+    visit('European robin', 0.3);
+    await run(NOW);
+    unnamed(0.29, { lockedAt: at(1) });
+    await run(at(12));
+    expect(told()).toHaveLength(1);
+  });
+
+  it('follows the automatic gap of the site to tell that a visit is over', async () => {
+    curious();
+    db().update(siteTable).set({ visitGapSeconds: 300 }).where(eq(siteTable.id, siteId)).run();
+    saveSettings({ visitGapMode: 'auto', visitGapSeconds: 60 });
+    try {
+      // Ended 170 seconds ago.
+      visit('European robin', 0.05);
+      expect(await run(NOW)).toBe(0);
+      expect(await run(at(3))).toBe(1);
+    } finally {
+      resetSettingsCache();
+      db().delete(settingTable).run();
+    }
   });
 });

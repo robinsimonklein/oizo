@@ -86,6 +86,8 @@ export const enqueue = (
       if (!receivesType(draft.type, user.role)) continue;
       // A visit already announced for what makes it special is not announced again as a mere visit.
       if (draft.type === 'visit' && isAnnounced(user.id, draft.url)) continue;
+      // Nor is a species of a visit announced for a second reason (an older visit came in meanwhile).
+      if (isSpeciesAnnounced(user.id, draft)) continue;
       // The unique key avoids sending again an event already announced to this account.
       const { title, body } = draft.render(isLocale(user.locale) ? user.locale : DEFAULT_LOCALE, timezone);
       const result = db
@@ -118,6 +120,21 @@ const isAnnounced = (userId: string, url: string) =>
     )
     .limit(1)
     .get();
+
+/** The site and species a species' notification is about, from its key (`type:site:species…`). */
+const SPECIES_KEY = /^(?:new_species|season_first|back|rare):(\d+:\d+)(?::|$)/;
+
+/** True when the account was told about this species of this visit already, whatever the reason given. */
+const isSpeciesAnnounced = (userId: string, { key, url }: NotificationDraft) => {
+  const subject = SPECIES_KEY.exec(key)?.[1];
+  if (!subject) return false;
+  return useDrizzle()
+    .select({ key: notificationTable.key })
+    .from(notificationTable)
+    .where(and(eq(notificationTable.userId, userId), eq(notificationTable.url, url)))
+    .all()
+    .some(row => SPECIES_KEY.exec(row.key)?.[1] === subject);
+};
 
 /** True when the account was told about visits a moment ago: the next ones wait, to be grouped. */
 const isVisitHeld = (userId: string, now: Date) =>
@@ -182,7 +199,14 @@ export const dispatchPending = async (now: Date) => {
 
     const ids: number[] = [];
     const parcels = due.filter(row => row.type !== 'visit').map(parcelOf);
-    const visits = due.filter(row => row.type === 'visit');
+    // A visit that turned out to be special while it waited is announced as such only.
+    const [superseded, visits] = [true, false].map(announced =>
+      due.filter(row => row.type === 'visit' && isAnnounced(userId, row.url) === announced),
+    ) as [typeof due, typeof due];
+    if (superseded.length) {
+      const old = superseded.map(row => row.id);
+      db.delete(notificationTable).where(inArray(notificationTable.id, old)).run();
+    }
     if (visits.length && !isVisitHeld(userId, now)) {
       const last = visits.at(-1)!;
       const text = groupedVisitsText(

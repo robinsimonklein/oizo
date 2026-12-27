@@ -792,7 +792,8 @@ gap) and queues a notification for each subscribed account that chose that type:
   (`server/utils/evening-summary.ts`);
 - **Every visit** (off by default): each visit once settled, whatever its species, named when it is certain. At most one
   message every 10 minutes: the visits settled meanwhile are grouped ("3 visits", with their species). A visit
-  announced by another type is not announced again;
+  announced by another type is not announced again, and leaves the queue if it was still waiting. A visit whose birds
+  are being identified waits for their names, up to 5 minutes, and one merged or split by hand is left out;
 - **New species**: never seen on the site;
 - **Rare here**: rare in the sector at that time of year (see the suggested species), back after 7 days or more;
 - **First of the season**: back after 30 days or more, at the start of a meteorological season (depending on the
@@ -810,7 +811,8 @@ gap) and queues a notification for each subscribed account that chose that type:
   While Frigate itself is unreachable, its own alert covers the cameras. A view blurred or hidden (see "Obstructed
   view") is announced too, at most once a day per camera, and waits for the end of the quiet hours.
 
-Anti-spam: a unique key per account and per event (`notification.key`), quiet hours per account (10 pm to 7 am by
+Anti-spam: a unique key per account and per event (`notification.key`), one reason at most per species of a visit (an
+older visit that comes in late does not turn a new species into one that is back), quiet hours per account (10 pm to 7 am by
 default, only outages get through), and beyond 3 pending notifications a single grouped message goes out ("4
 updates": the first three titles, then how many more).
 

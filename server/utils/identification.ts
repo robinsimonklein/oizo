@@ -113,7 +113,7 @@ const seedIfEmpty = () => {
 
 /** Identifies finished detections that have not been yet, from their snapshot cropped on the bird. */
 // Detections that wait for a species: the identification queue.
-const waitingForIdentification = and(
+export const waitingForIdentification = and(
   isNull(detectionTable.identifiedAt),
   isNull(detectionTable.dismissedAt),
   isNotNull(detectionTable.endedAt),

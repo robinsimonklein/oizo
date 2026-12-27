@@ -18,16 +18,26 @@ import {
   visitTable,
 } from '../database/schema';
 import { useDrizzle } from './drizzle';
+import { hasModel } from './classifier';
 import { translator } from './i18n';
+import { waitingForIdentification } from './identification';
 import { visitRarity } from './seasonal-rarity';
 import { getSettings } from './settings';
 import { speciesName } from './species';
+import { visitGapOf } from './visit-gap';
 
 const DAY = 24 * 3600 * 1000;
 /** A rare species coming back after less than this time does not deserve a new message. */
 const RARE_REPEAT_DAYS = 7;
 /** Older visits no longer trigger anything: the application may have been stopped. */
 const LOOKBACK = 3 * 3600 * 1000;
+
+/** Margin after a visit's gap before it counts as over. */
+const SETTLED_MARGIN = 30 * 1000;
+
+/** The visits of a site that ended before this are over: no bird has been seen for the site's visit gap. */
+const settledBefore = (site: typeof siteTable.$inferSelect, now: Date) =>
+  new Date(now.getTime() - visitGapOf(site) - SETTLED_MARGIN);
 
 /** What a notification says, in the language of each recipient. */
 export type NotificationText = { title: string; body: string };
@@ -110,8 +120,7 @@ const trusted = (sureScore: number) =>
  */
 export const visitDrafts = (now: Date): NotificationDraft[] => {
   const db = useDrizzle();
-  const { sureSpeciesScore, visitGapSeconds } = getSettings();
-  const settled = new Date(now.getTime() - (visitGapSeconds + 30) * 1000);
+  const { sureSpeciesScore } = getSettings();
 
   const candidates = db
     .select({ visit: visitTable, species: speciesTable, site: siteTable })
@@ -122,12 +131,13 @@ export const visitDrafts = (now: Date): NotificationDraft[] => {
     .where(
       and(
         isNotNull(visitTable.endedAt),
-        lte(visitTable.endedAt, settled),
+        lte(visitTable.endedAt, now),
         gte(visitTable.endedAt, new Date(now.getTime() - LOOKBACK)),
         trusted(sureSpeciesScore),
       ),
     )
-    .all();
+    .all()
+    .filter(({ visit, site }) => visit.endedAt! <= settledBefore(site, now));
 
   const drafts: NotificationDraft[] = [];
   const claimed = new Set<string>();
@@ -264,6 +274,9 @@ const VISIT_LOOKBACK = 30 * 60 * 1000;
 /** Species named in a message about several visits; the others are counted. */
 const VISIT_NAMED = 4;
 
+/** How long a visit that is over waits for its birds to be identified: named, it may be special. */
+const IDENTIFICATION_WAIT = 5 * 60 * 1000;
+
 const visitKey = (id: number) => `visit:${id}`;
 
 /** The names of a visit's species the model is sure of, or set by hand. */
@@ -286,16 +299,39 @@ const namesOf = (visitIds: number[]) => {
   };
 };
 
-/** Every recent, settled visit, for the accounts that want them all. */
+/** True while a bird of the visit waits for its species. */
+const isBeingIdentified = (visitId: number) =>
+  !!useDrizzle()
+    .select({ id: detectionTable.id })
+    .from(detectionTable)
+    .where(and(eq(detectionTable.visitId, visitId), waitingForIdentification))
+    .limit(1)
+    .get();
+
+/**
+ * Every recent, settled visit, for the accounts that want them all. One merged or split by hand is left out: it was
+ * announced before, and someone has it on screen.
+ */
 export const everyVisitDrafts = (now: Date): NotificationDraft[] => {
-  const settled = now.getTime() - (getSettings().visitGapSeconds + 30) * 1000;
-  const visits = useDrizzle()
+  const db = useDrizzle();
+  const visits = db
     .select({ visit: visitTable, site: siteTable })
     .from(visitTable)
     .innerJoin(siteTable, eq(visitTable.siteId, siteTable.id))
-    .where(and(lte(visitTable.endedAt, new Date(settled)), gte(visitTable.endedAt, new Date(settled - VISIT_LOOKBACK))))
+    .where(
+      and(
+        isNull(visitTable.lockedAt),
+        lte(visitTable.endedAt, now),
+        gte(visitTable.endedAt, new Date(now.getTime() - LOOKBACK)),
+      ),
+    )
     .orderBy(visitTable.startedAt)
-    .all();
+    .all()
+    .filter(({ visit, site }) => {
+      const since = settledBefore(site, now).getTime() - visit.endedAt!.getTime();
+      if (since < 0 || since > VISIT_LOOKBACK) return false;
+      return since >= IDENTIFICATION_WAIT || !hasModel() || !isBeingIdentified(visit.id);
+    });
   const single = isSingleSite();
 
   return visits.map(({ visit, site }) => ({
