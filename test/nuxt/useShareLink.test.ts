@@ -79,10 +79,12 @@ it('opens the share sheet on a phone, and says nothing when it is closed', async
 });
 
 it('copies the link with a mouse, even where a share sheet exists', async () => {
-  await shareWith('fine');
+  const link = await shareWith('fine');
   expect(sheet).not.toHaveBeenCalled();
   expect(written).toEqual([URL_SHARED]);
-  expect(toast).toHaveBeenCalledOnce();
+  // The button says it itself.
+  expect(link.copied.value).toBe(true);
+  expect(toast).not.toHaveBeenCalled();
 });
 
 it('copies the link when the phone refuses the share sheet or has none', async () => {

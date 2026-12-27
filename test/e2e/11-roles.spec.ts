@@ -38,7 +38,7 @@ test('an observer looks without correcting, and follows its role at once', async
   await expect(theirs).toHaveURL(/\/visits\/\d+/);
   await theirs.getByRole('button', { name: text('visit.addFavorite') }).click();
   await expect(theirs.getByRole('button', { name: text('visit.removeFavorite') })).toBeVisible();
-  await expect(theirs.getByRole('button', { name: text('share.visitTitle') })).toBeVisible();
+  await expect(theirs.getByRole('button', { name: text('share.copy') })).toBeVisible();
   await theirs.getByRole('button', { name: text('visit.moreActions') }).click();
   await expect(theirs.getByRole('menuitem', { name: text('visit.saveVideo') })).toBeVisible();
   await expect(theirs.getByRole('menuitem', { name: text('visit.notABird') })).toBeHidden();
@@ -48,7 +48,7 @@ test('an observer looks without correcting, and follows its role at once', async
   const visitPath = new URL(theirs.url()).pathname;
   const share = async () => {
     const answer = theirs.waitForResponse(response => response.url().endsWith('/share'));
-    await theirs.getByRole('button', { name: text('share.visitTitle') }).click();
+    await theirs.getByRole('button', { name: new RegExp(`${text('share.copy')}|${text('share.copied')}`) }).click();
     return ((await (await answer).json()) as { token: string }).token;
   };
   const token = await share();

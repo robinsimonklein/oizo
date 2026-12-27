@@ -36,16 +36,7 @@
             :aria-pressed="visit.favorite"
             @click="toggleFavorite"
           />
-          <UTooltip :text="t('share.action')">
-            <UButton
-              :icon="shareIcon()"
-              color="neutral"
-              variant="ghost"
-              :aria-label="t('share.visitTitle')"
-              :loading="sharing"
-              @click="shareVisit(visit.id)"
-            />
-          </UTooltip>
+          <VisitShareButton :key="visit.id" :visit-id="visit.id" />
           <!-- The species of the visits to merge with are cut short rather than running off a phone's screen. -->
           <UDropdownMenu
             :items="menu"
@@ -305,7 +296,6 @@ const correct = async (speciesId: number) => {
   }
 };
 
-const { shareVisit, sharing } = useShareLink();
 // Sending to iNaturalist is the administrator's: observations go out in the name of the account they connected.
 const inaturalistOpen = ref(false);
 const {

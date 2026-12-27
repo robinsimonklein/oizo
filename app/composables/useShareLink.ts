@@ -43,7 +43,14 @@ export const useShareLink = () => {
     }
   };
 
-  const copied = () => toast.add({ title: t('share.copied'), color: 'success' });
+  /** Whether the device is pressed with a finger: it shares through the system, a mouse copies. */
+  const touch = useMediaQuery('(pointer: coarse)');
+  /** For a moment after a copy: the button says so itself where it offered to copy, a message elsewhere. */
+  const copied = refAutoReset(false, 2_500);
+  const sayCopied = () => {
+    if (touch.value) toast.add({ title: t('share.copied'), color: 'success' });
+    else copied.value = true;
+  };
 
   /** Opens the system's share sheet; `false` when the browser has none or refuses. */
   const sendShare = async (share: Link) => {
@@ -67,13 +74,12 @@ export const useShareLink = () => {
     sharing.value = true;
     try {
       const made = $fetch<Link>(`/api/visits/${visitId}/share`, { method: 'POST' });
-      const touch = window.matchMedia('(pointer: coarse)').matches;
-      const copying = touch ? undefined : copyShare(made);
+      const copying = touch.value ? undefined : copyShare(made);
       const share = await made;
       // The sheet stays open as long as wanted: the button does not wait for it.
       sharing.value = false;
-      if (touch && (await sendShare(share))) return;
-      if (await (copying ?? copyShare(share))) copied();
+      if (touch.value && (await sendShare(share))) return;
+      if (await (copying ?? copyShare(share))) sayCopied();
       // The browser no longer takes it as an answer to the press: one more is needed.
       else
         toast.add({
@@ -84,7 +90,7 @@ export const useShareLink = () => {
               label: t('share.copy'),
               color: 'neutral',
               variant: 'outline',
-              onClick: () => void copyShare(share).then(done => done && copied()),
+              onClick: () => void copyShare(share).then(done => done && sayCopied()),
             },
           ],
         });
@@ -96,5 +102,5 @@ export const useShareLink = () => {
     }
   };
 
-  return { shareUrl, copyShare, sendShare, shareVisit, sharing };
+  return { shareUrl, copyShare, sendShare, shareVisit, sharing, touch, copied };
 };

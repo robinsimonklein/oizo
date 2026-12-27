@@ -1038,7 +1038,8 @@ the copied original, which stays intact. Served widths: 160, 320, 640, 960, 1280
 only and without an account, never with the coordinates. A **visit** is shared in one press, without options
 (`useShareLink`, `POST /api/visits/:id/share`): the first press makes its link, the next ones give the same, whoever
 shares it. It shows the time, does not expire, and works for a visit without a species too. On a phone or a tablet the
-system's share sheet opens; with a mouse, or when the sheet is missing or refused, the link is copied. Safari only lets
+system's share sheet opens; with a mouse, or when the sheet is missing or refused, the link is copied: there the button
+(`VisitShareButton`) reads "Copy the link", then "Link copied". Safari only lets
 a page copy during the press, so the clipboard is given the link before the server has answered; if the browser still
 refuses, a message offers to copy it with one more press. A visit's links made when they had options (a place, times
 hidden, an end) keep them: they are never opened further, nor given again. A **site** (administrators) keeps its
