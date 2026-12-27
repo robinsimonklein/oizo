@@ -18,6 +18,8 @@ export const siteSchema = (t: Translate) =>
     // Optional site position: it is used to know the species of the region.
     latitude: z.number().min(-90).max(90).nullable().default(null),
     longitude: z.number().min(-180).max(180).nullable().default(null),
+    // Turn Frigate's detection off at night. Left out, it does not change.
+    nightPause: z.boolean().optional(),
   });
 
 export type SiteFields = z.infer<ReturnType<typeof siteSchema>>;
@@ -67,10 +69,14 @@ export const parsePosition = (latitude: string, longitude: string): GeoPoint | n
   return lat === null || lon === null ? null : { latitude: lat, longitude: lon };
 };
 
+/** Detection paused for the night, or asked to be and still on: Frigate did not follow. */
+export type NightPauseState = 'paused' | 'refused';
+
 export type Site = SiteFields & {
   id: number;
+  nightPause: boolean;
   /** `clearDays`: days its clear view was learned from (`shared/utils/camera-view.ts`). */
-  cameras: { id: number; frigateName: string; clearDays: number }[];
+  cameras: { id: number; frigateName: string; clearDays: number; nightPause: NightPauseState | null }[];
   visits: number;
   /** Local species list obtained from GBIF, otherwise every species of the model. */
   speciesFetchedAt: string | null;

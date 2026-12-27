@@ -306,6 +306,11 @@
         "body": "Frigate receives its images but has stopped analyzing them since {time}: birds at {site} are no longer detected. Restart Frigate.",
         "bodySingle": "Frigate receives its images but has stopped analyzing them since {time}: birds are no longer detected. Restart Frigate."
       },
+      "detectionNotResumed": {
+        "title": "Detection still paused on “{camera}”",
+        "body": "The night pause is over, but Frigate has not turned detection back on since {time}: birds at {site} are not detected. Turn detection on in Frigate.",
+        "bodySingle": "The night pause is over, but Frigate has not turned detection back on since {time}: birds are not detected. Turn detection on in Frigate."
+      },
       "seedsLow": {
         "title": "Time to refill the seeds",
         "body": "At this pace, the reserve at {site} will be empty within a day.",
@@ -879,7 +884,13 @@
       "relearn": "Learn the clear view again",
       "relearnOf": "Learn the clear view of {name} again",
       "relearnHint": "Oizo learns by itself what a clear view looks like, and updates it every day. Start again after moving or cleaning the camera, or if the view is said to be blurred when it is not. Until a few days have been learned, a blurred view is not reported.",
-      "relearnStarted": "The clear view is being learned again."
+      "relearnStarted": "The clear view is being learned again.",
+      "nightPause": "Pause detection at night",
+      "nightPauseHint": "Frigate stops looking for birds from 45 minutes after sunset to 45 minutes before sunrise, which rests its processor. The live view and recordings go on. Anything else Frigate detects on these cameras is paused too.",
+      "nightPauseNext": "Next pause: {from} to {until}.",
+      "nightPauseUnplaced": "Place the site on the map to know when the sun rises and sets.",
+      "nightPausePaused": "Detection paused for the night",
+      "nightPauseRefused": "Frigate does not pause detection: Oizo’s MQTT account must be allowed to write to Frigate’s topics."
     },
     "notifications": {
       "title": "Notifications",

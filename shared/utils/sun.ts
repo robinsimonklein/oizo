@@ -81,6 +81,36 @@ export const isDaylight = (at: Date, latitude: number, longitude: number) => {
 
 const MINUTE = 60 * 1000;
 
+/** Time left to the birds before sunrise and after sunset, when the detection is paused at night. */
+const NIGHT_PAUSE_MARGIN = 45 * MINUTE;
+
+/**
+ * The night pause in progress at `at`, or the next one: from 45 minutes after sunset to 45 minutes before sunrise. `null`
+ * around a polar day or night, or when the night is shorter than its margins: nothing is paused then.
+ */
+export const nightPauseAt = (at: Date, latitude: number, longitude: number) => {
+  // From two days before: the day of the server's time zone may not be that of the site.
+  const days = [-2, -1, 0, 1, 2].map(offset => {
+    const date = new Date(at);
+    date.setDate(date.getDate() + offset);
+    return sunDay(date, latitude, longitude);
+  });
+  for (const [index, day] of days.entries()) {
+    const next = days[index + 1];
+    if (!day || !next) continue;
+    const from = new Date(day.sunset.getTime() + NIGHT_PAUSE_MARGIN);
+    const until = new Date(next.sunrise.getTime() - NIGHT_PAUSE_MARGIN);
+    if (from < until && at < until) return { from, until };
+  }
+  return null;
+};
+
+/** Whether the detection is to be paused at `at`, on a site that asks for it. */
+export const isNightPause = (at: Date, latitude: number, longitude: number) => {
+  const pause = nightPauseAt(at, latitude, longitude);
+  return !!pause && at >= pause.from;
+};
+
 /** A moment relative to the sun: "25 min after sunrise", "1 h 10 before sunset". */
 export type SunMoment = {
   phase: 'day' | 'night';

@@ -84,6 +84,13 @@
                       : t('settings.sites.clearViewUnplaced')
                   }}
                 </p>
+                <p v-if="camera.nightPause === 'paused'" class="text-muted flex items-center gap-1.5 text-sm">
+                  <UIcon name="i-ph-moon" class="size-4 shrink-0" />
+                  {{ t('settings.sites.nightPausePaused') }}
+                </p>
+                <p v-else-if="camera.nightPause === 'refused'" class="text-warning text-sm">
+                  {{ t('settings.sites.nightPauseRefused') }}
+                </p>
               </div>
               <UButton
                 v-if="camera.id && camera.placed"
@@ -147,6 +154,24 @@
                 :others="otherPlaced"
               />
             </fieldset>
+            <UFormField name="nightPause">
+              <USwitch
+                v-model="editing.nightPause"
+                :label="t('settings.sites.nightPause')"
+                :description="t('settings.sites.nightPauseHint')"
+              />
+              <template #help>
+                <p v-if="editing.nightPause && !editingPosition">{{ t('settings.sites.nightPauseUnplaced') }}</p>
+                <p v-else-if="editing.nightPause && nextPause">
+                  {{
+                    t('settings.sites.nightPauseNext', {
+                      from: formatTime(locale, nextPause.from),
+                      until: formatTime(locale, nextPause.until),
+                    })
+                  }}
+                </p>
+              </template>
+            </UFormField>
             <UFormField
               :label="t('settings.sites.weatherStation')"
               :description="t('settings.sites.weatherStationHint')"
@@ -218,6 +243,7 @@ import { z } from 'zod';
 
 definePageMeta({ auth: 'admin' });
 const t = useTranslate();
+const { locale } = useI18n();
 useHead({ title: () => `${t('settings.sites.title')} · Oizo` });
 
 const toast = useToast();
@@ -280,13 +306,20 @@ const editing = reactive<{
   type: SiteType;
   latitude: string;
   longitude: string;
+  nightPause: boolean;
   station: string;
 }>({
   name: '',
   type: 'feeder',
   latitude: '',
   longitude: '',
+  nightPause: false,
   station: OPEN_METEO,
+});
+const editingPosition = computed(() => parsePosition(String(editing.latitude), String(editing.longitude)));
+const nextPause = computed(() => {
+  const position = editingPosition.value;
+  return position && nightPauseAt(new Date(), position.latitude, position.longitude);
 });
 
 // The stations of the connected services, asked when the form opens.
@@ -337,9 +370,18 @@ const edit = (site?: Site) => {
           type: site.type,
           latitude: site.latitude?.toString() ?? '',
           longitude: site.longitude?.toString() ?? '',
+          nightPause: site.nightPause,
           station: site.weatherStation ? stationKey(site.weatherStation) : OPEN_METEO,
         }
-      : { id: undefined, name: '', type: 'feeder', latitude: '', longitude: '', station: OPEN_METEO },
+      : {
+          id: undefined,
+          name: '',
+          type: 'feeder',
+          latitude: '',
+          longitude: '',
+          nightPause: false,
+          station: OPEN_METEO,
+        },
   );
   editOpen.value = true;
   void loadStations();
@@ -354,11 +396,17 @@ const validatePosition = () => {
 };
 
 const saveSite = async () => {
-  const { id, name, type } = editing;
+  const { id, name, type, nightPause } = editing;
   try {
     const saved = await $fetch<{ id: number; speciesError: string | null }>(id ? `/api/sites/${id}` : '/api/sites', {
       method: id ? 'PUT' : 'POST',
-      body: { name, type, latitude: coordinate(editing.latitude), longitude: coordinate(editing.longitude) },
+      body: {
+        name,
+        type,
+        latitude: coordinate(editing.latitude),
+        longitude: coordinate(editing.longitude),
+        nightPause,
+      },
     });
     const before = editingSite.value?.weatherStation;
     if (editing.station !== (before ? stationKey(before) : OPEN_METEO)) {

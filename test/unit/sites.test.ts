@@ -25,6 +25,7 @@ describe('sites et caméras', () => {
         visits: 1,
         latitude: null,
         longitude: null,
+        nightPause: false,
         speciesFetchedAt: null,
         allowedSpecies: expect.any(Number),
         weatherStation: null,
