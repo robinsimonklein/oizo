@@ -818,6 +818,16 @@ older visit that comes in late does not turn a new species into one that is back
 default, only outages get through), and beyond 3 pending notifications a single grouped message goes out ("4
 updates": the first three titles, then how many more).
 
+**What a tap opens.** The page the notification is about: the visit, the list for several visits, "To review" for the
+reminder, Today for the summary and grouped messages, About for an outage. On Android and Windows, the service worker
+moves the open window there, or opens one. An iPhone does not always tell the service worker about a tap (never when
+Oizo was opened from its icon, [WebKit bug 268797](https://bugs.webkit.org/show_bug.cgi?id=268797)): Apple devices are
+therefore sent a [declarative](https://webkit.org/blog/16535/meet-declarative-web-push/) message, whose address the
+system opens itself (iOS 18.4 or later). It takes a whole URL, so each device registers the application's address with
+its subscription (`push_subscription.origin`, else `OIZO_AUTH_URL`). What remains, reported to WebKit: after hours in
+the background, iOS may bring Oizo back on the page it was on. A visit merged or removed since then says so, with a way
+to the list.
+
 **First screens of an account** (`/onboarding`): after signing in for the first time (and after the wizard, `/welcome`,
 for the administrator of a new instance), each account goes once (`user.onboarded_at`) through what this browser can do,
 one thing per screen: install Oizo (see below), enable the notifications (the switches of the two types above, and the

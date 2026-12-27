@@ -1,6 +1,7 @@
 import * as webpush from 'web-push';
 import { eq } from 'drizzle-orm';
-import { isPushEndpoint } from '../../shared/utils/notification';
+import { useRuntimeConfig } from 'nitro/runtime-config';
+import { isApplePush, isPushEndpoint } from '../../shared/utils/notification';
 import { pushSubscriptionTable, settingTable } from '../database/schema';
 import { useDrizzle } from './drizzle';
 import { decryptSecret, encryptSecret, isEncrypted } from './secrets';
@@ -53,6 +54,20 @@ export const resetVapidCache = () => {
 /** What the service worker shows. `image`, relative to the application, is ignored where unsupported (iOS). */
 export type PushMessage = { title: string; body: string; url: string; tag?: string; image?: string };
 
+/**
+ * The message as Apple devices get it, a declarative one (iOS 18.4 and later): the system shows it and opens its
+ * address itself. An iPhone does not tell the service worker about a tap when Oizo was opened from its icon (WebKit
+ * bug 268797): the application then only came back on the page it was on. The plain members stay for the service worker
+ * of older systems. WebKit only takes a whole URL, so without the application's address the message stays plain.
+ */
+const declarative = (message: PushMessage, origin: string | null) => {
+  const base = origin || String(useRuntimeConfig().authUrl ?? '');
+  if (!URL.canParse(message.url, base)) return message;
+  const { title, body, tag } = message;
+  const navigate = new URL(message.url, base).href;
+  return { ...message, web_push: 8030, notification: { title, body, navigate, ...(tag ? { tag } : {}) } };
+};
+
 /** Sends a message to all of an account's devices. True if at least one received it. A vanished device is forgotten. */
 export const sendPush = async (userId: string, message: PushMessage) => {
   // A read-only instance may share its Frigate with the real one: it must not notify anybody.
@@ -62,7 +77,6 @@ export const sendPush = async (userId: string, message: PushMessage) => {
   if (!subscriptions.length) return false;
 
   const { publicKey, privateKey } = getVapid();
-  const payload = JSON.stringify(message);
   let delivered = false;
 
   await Promise.all(
@@ -75,7 +89,8 @@ export const sendPush = async (userId: string, message: PushMessage) => {
       try {
         await webpush.sendNotification(
           { endpoint: subscription.endpoint, keys: { p256dh: subscription.p256dh, auth: subscription.auth } },
-          payload,
+          // Elsewhere, the service worker shows it: it adds the photo.
+          JSON.stringify(isApplePush(subscription.endpoint) ? declarative(message, subscription.origin) : message),
           // Apple requires a reachable subject; the address is only used by the push service.
           {
             vapidDetails: { subject: getSettings().pushContact, publicKey, privateKey },

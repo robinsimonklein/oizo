@@ -74,6 +74,9 @@ export const isPushEndpoint = (endpoint: string) => {
   return PUSH_HOSTS.includes(host) || PUSH_HOST_SUFFIXES.some(suffix => host.endsWith(suffix));
 };
 
+/** True for the address of Apple's push service (Safari, and the applications installed from it). */
+export const isApplePush = (endpoint: string) => new URL(endpoint).hostname.toLowerCase().endsWith('.push.apple.com');
+
 export const subscriptionSchema = z.object({
   endpoint: z.string().max(2048).refine(isPushEndpoint, 'Unknown push service'),
   keys: z.object({ p256dh: z.string().min(1).max(256), auth: z.string().min(1).max(256) }),

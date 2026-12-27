@@ -68,7 +68,11 @@ const user = (id: string, role: string | null = null) =>
     .values({ id, name: id, email: `${id}@oizo.test`, emailVerified: false, role, createdAt: NOW, updatedAt: NOW })
     .run();
 
-const subscribe = (userId: string, endpoint = `https://fcm.googleapis.com/fcm/send/${userId}`) => {
+const subscribe = (
+  userId: string,
+  endpoint = `https://fcm.googleapis.com/fcm/send/${userId}`,
+  origin: string | null = null,
+) => {
   const sessionId = `session-${userId}-${endpoint.length}-${Math.random()}`;
   db()
     .insert(sessionTable)
@@ -76,7 +80,7 @@ const subscribe = (userId: string, endpoint = `https://fcm.googleapis.com/fcm/se
     .run();
   db()
     .insert(pushSubscriptionTable)
-    .values({ userId, sessionId, endpoint, p256dh: 'p', auth: 'a', createdAt: NOW })
+    .values({ userId, sessionId, endpoint, p256dh: 'p', auth: 'a', origin, createdAt: NOW })
     .run();
   return sessionId;
 };
@@ -485,6 +489,34 @@ describe('envoi', () => {
     expect(sent.map(({ endpoint }) => endpoint)).toEqual(['https://fcm.googleapis.com/fcm/send/alice']);
     expect(sent[0]!.options.timeout).toBe(PUSH_TIMEOUT_MS);
     expect(db().select().from(pushSubscriptionTable).all()).toHaveLength(1);
+  });
+
+  it('lets an Apple device open the page of the notification itself', async () => {
+    user('alice');
+    subscribe('alice', 'https://web.push.apple.com/alice', 'https://oizo.test');
+    subscribe('alice');
+    enqueue([draft('a')], NOW);
+    await dispatchPending(NOW);
+    const [apple, other] = ['apple', 'fcm'].map(name =>
+      JSON.parse(sent.find(({ endpoint }) => endpoint.includes(name))!.payload),
+    );
+    expect(apple).toMatchObject({
+      web_push: 8030,
+      notification: { title: 'Titre a', navigate: 'https://oizo.test/visits/1' },
+      // For the service worker of an older iOS.
+      title: 'Titre a',
+      url: '/visits/1',
+    });
+    // Its service worker shows it, with the photo.
+    expect(other).not.toHaveProperty('web_push');
+  });
+
+  it('keeps the message plain for an Apple device whose address is not known yet', async () => {
+    user('alice');
+    subscribe('alice', 'https://web.push.apple.com/alice');
+    enqueue([draft('a')], NOW);
+    await dispatchPending(NOW);
+    expect(JSON.parse(sent[0]!.payload)).not.toHaveProperty('web_push');
   });
 
   it('oublie un appareil disparu et garde la notification en attente', async () => {

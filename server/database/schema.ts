@@ -579,6 +579,9 @@ export const pushSubscriptionTable = snakeCase.table(
     p256dh: text().notNull(),
     auth: text().notNull(),
     createdAt: integer({ mode: 'timestamp_ms' }).notNull(),
+    // The application's address on this device: what a notification opens on an Apple device has to be a whole URL
+    // (`declarative`, `server/utils/push.ts`). Empty until a device registered by an older version opens Oizo again.
+    origin: text(),
   },
   t => [index('push_subscription_user_id_idx').on(t.userId), index('push_subscription_session_id_idx').on(t.sessionId)],
 );

@@ -50,7 +50,15 @@
     </template>
 
     <template #body>
-      <UAlert v-if="error" color="error" variant="subtle" :title="t('visit.loadFailed')" />
+      <!-- Merged, regrouped or removed since the notification or the link that leads here. -->
+      <UEmpty
+        v-if="error?.status === 404"
+        icon="i-ph-bird"
+        :title="t('visit.gone')"
+        :description="t('visit.goneHint')"
+        :actions="[{ label: t('visit.goneAction'), to: '/visits', color: 'neutral', variant: 'subtle' }]"
+      />
+      <UAlert v-else-if="error" color="error" variant="subtle" :title="t('visit.loadFailed')" />
 
       <div v-else-if="visit" class="mx-auto w-full max-w-3xl space-y-7">
         <!-- When and where above, as the day on the today page; then who came. -->

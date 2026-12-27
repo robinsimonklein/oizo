@@ -84,14 +84,19 @@ self.addEventListener('push', event => {
   );
 });
 
+// Apple devices from iOS 18.4 on do not come here: they open the address themselves (`server/utils/push.ts`).
 self.addEventListener('notificationclick', event => {
   event.notification.close();
   const url = new URL(event.notification.data?.url || '/', self.location.origin).href;
   event.waitUntil(
-    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(windows => {
-      const open = windows.find(client => client.url.startsWith(self.location.origin));
-      if (open) return open.focus().then(client => client.navigate(url));
+    (async () => {
+      const [open] = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+      try {
+        if (open) return await (await open.focus()).navigate(url);
+      } catch {
+        // A window this worker does not control cannot be moved to another page: a new one opens.
+      }
       return self.clients.openWindow(url);
-    }),
+    })(),
   );
 });

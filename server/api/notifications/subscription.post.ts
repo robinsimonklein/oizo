@@ -11,7 +11,9 @@ export default defineHandler(async event => {
   const parsed = await readValidatedBody(event, subscriptionSchema);
 
   const { endpoint, keys } = parsed;
-  const set = { userId: user.id, sessionId: session.id, p256dh: keys.p256dh, auth: keys.auth };
+  // Checked by the API's middleware: it is one of this application's addresses.
+  const origin = event.req.headers.get('origin');
+  const set = { userId: user.id, sessionId: session.id, p256dh: keys.p256dh, auth: keys.auth, origin };
   useDrizzle()
     .insert(pushSubscriptionTable)
     .values({ ...set, endpoint, createdAt: new Date() })
