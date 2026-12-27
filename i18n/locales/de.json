@@ -460,10 +460,17 @@
         "other": "Aufnahme"
       }
     },
+    "range": {
+      "title": "Verbreitung",
+      "about": "Wo die Art lebt, alle Jahreszeiten zusammen.",
+      "map": "Verbreitungskarte: {species}",
+      "unavailable": "Diese Karte kann im Moment nicht geladen werden.",
+      "source": "Von iNaturalist anhand seiner Beobachtungen geschätzt"
+    },
     "seeVisit": "Besuch ansehen",
     "unpin": "Nicht mehr als Bild verwenden",
     "pin": "Als Bild verwenden",
-    "sources": "Quellen: Wikipedia (CC BY-SA), Wikidata und die IUCN-Rote-Liste für Beschreibung und Status; AVONET (Tobias et al. 2022, CC BY 4.0) für Gewicht, Flügel, Ernährung und Zug; GBIF für das Vorkommen in der Gegend. Gesang und Rufe: Ausschnitte aus Aufnahmen von xeno-canto (über Wikimedia Commons) und iNaturalist, gekürzt und in der Lautstärke angeglichen.",
+    "sources": "Quellen: Wikipedia (CC BY-SA), Wikidata und die IUCN-Rote-Liste für Beschreibung und Status; AVONET (Tobias et al. 2022, CC BY 4.0) für Gewicht, Flügel, Ernährung und Zug; GBIF für das Vorkommen in der Gegend. Gesang und Rufe: Ausschnitte aus Aufnahmen von xeno-canto (über Wikimedia Commons) und iNaturalist, gekürzt und in der Lautstärke angeglichen. Verbreitung: iNaturalist Open Range Map Dataset (CC BY 4.0), vereinfacht; Landflächen von Natural Earth.",
     "recentVisits": "Letzte Besuche",
     "seeAllVisits": "Alle ansehen | Alle {count} ansehen",
     "withOthers": "mit {species}",

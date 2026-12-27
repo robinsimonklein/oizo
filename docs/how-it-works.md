@@ -345,6 +345,24 @@ answers right away that it is still downloading (503) and the page asks for it a
 meanwhile. Held until the download, they would take all the connections a browser opens to a server, and the species
 picked would wait behind them. Without access to Commons, the icon stays.
 
+**Where a species lives** is a map on its page (`SpeciesRangeMap`), after its songs and calls. The ranges are those of
+the [iNaturalist Open Range Map Dataset](https://www.inaturalist.org) (CC BY 4.0), which a model estimates from its
+observations: unlike a map of the observations themselves, it is not a map of where the observers are. They are free to
+reuse and need no key, unlike those of BirdLife and eBird, but have limits the page states: all seasons are together
+(no breeding or wintering areas), and it is an estimate, less sure where few people observe.
+`scripts/species-ranges.mjs` lists the species that have one in `server/database/ranges.json` (some fifteen do not: no
+map then); a species iNaturalist holds for the same as another gets none, its range would be too wide.
+
+The page asks for the map when it comes into view (`/api/species/:id/range`). The server downloads the range the first
+time (a few hundred KB, a failure not retried for a minute), so iNaturalist's storage sees the server's address and a
+species, never the browser nor a site's position. It leaves out the specks a model puts far from the rest (under 1 % of
+the range, over 1,500 km away), smooths the outline and keeps what is left (some 10 KB) in the cache folder
+(`species-ranges/`); `RANGE_VERSION` is bumped when it is drawn differently. The page draws it in the interface's color
+over the land (`app/assets/world-land.json`, from Natural Earth by `scripts/world-land.mjs`): no tiles, no map service.
+A wide range is given with the seas it spans: only the land is colored, except for a species of the sea or the coasts.
+The view is framed on the range, never closer than a continent. The projection is Equal Earth
+(`server/utils/world-map.ts`), whose areas compare.
+
 What waits is counted next to "Visits" in the navigation, in the side column as on the phone's tab bar
 (`/api/visits/review-count`, for the selected site, asked again as visits change), and a visit or a species to review
 is marked by a question mark, never by a dot: dots are the species' colors. The bar over a visit's page says when it

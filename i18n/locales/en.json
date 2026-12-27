@@ -460,10 +460,17 @@
         "other": "Recording"
       }
     },
+    "range": {
+      "title": "Range",
+      "about": "Where the species lives, all seasons together.",
+      "map": "Map of where the species lives: {species}",
+      "unavailable": "This map cannot be loaded for now.",
+      "source": "Estimated by iNaturalist from its observations"
+    },
     "seeVisit": "See the visit",
     "unpin": "Stop using as the image",
     "pin": "Use as the image",
-    "sources": "Sources: Wikipedia (CC BY-SA), Wikidata and the IUCN Red List for the description and status; AVONET (Tobias et al. 2022, CC BY 4.0) for mass, wing, diet and migration; GBIF for the presence in the area. Songs and calls: excerpts of recordings from xeno-canto (via Wikimedia Commons) and iNaturalist, shortened and brought to a similar volume.",
+    "sources": "Sources: Wikipedia (CC BY-SA), Wikidata and the IUCN Red List for the description and status; AVONET (Tobias et al. 2022, CC BY 4.0) for mass, wing, diet and migration; GBIF for the presence in the area. Songs and calls: excerpts of recordings from xeno-canto (via Wikimedia Commons) and iNaturalist, shortened and brought to a similar volume. Range: iNaturalist Open Range Map Dataset (CC BY 4.0), simplified; land from Natural Earth.",
     "recentVisits": "Recent visits",
     "seeAllVisits": "See all | See all {count}",
     "withOthers": "with {species}",

@@ -460,10 +460,17 @@
         "other": "Enregistrement"
       }
     },
+    "range": {
+      "title": "Répartition",
+      "about": "Là où vit l’espèce, toutes saisons confondues.",
+      "map": "Carte de répartition : {species}",
+      "unavailable": "Impossible de charger cette carte pour le moment.",
+      "source": "Estimée par iNaturalist d’après ses observations"
+    },
     "seeVisit": "Voir la visite",
     "unpin": "Ne plus utiliser comme image",
     "pin": "Utiliser comme image",
-    "sources": "Sources : Wikipédia (CC BY-SA), Wikidata et la Liste rouge de l’UICN pour la description et le statut ; AVONET (Tobias et al. 2022, CC BY 4.0) pour la masse, l’aile, le régime et la migration ; GBIF pour la présence dans le secteur. Chants et cris : extraits d’enregistrements de xeno-canto (via Wikimedia Commons) et d’iNaturalist, raccourcis et ramenés à un volume proche.",
+    "sources": "Sources : Wikipédia (CC BY-SA), Wikidata et la Liste rouge de l’UICN pour la description et le statut ; AVONET (Tobias et al. 2022, CC BY 4.0) pour la masse, l’aile, le régime et la migration ; GBIF pour la présence dans le secteur. Chants et cris : extraits d’enregistrements de xeno-canto (via Wikimedia Commons) et d’iNaturalist, raccourcis et ramenés à un volume proche. Répartition : iNaturalist Open Range Map Dataset (CC BY 4.0), simplifiée ; terres de Natural Earth.",
     "recentVisits": "Visites récentes",
     "seeAllVisits": "Tout voir | Tout voir ({count})",
     "withOthers": "avec {species}",
