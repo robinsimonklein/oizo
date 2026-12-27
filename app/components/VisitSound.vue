@@ -3,15 +3,20 @@
     The visit's sound, under its video: its spectrogram, laid out along the same time as the player's bar, the songs
     standing out of the feeder's noise. Nothing for a visit without sound (an old one, a camera without a microphone).
   -->
-  <section v-if="spectrogram" class="border-default bg-elevated/40 rounded-lg border px-3 pt-1.5 pb-2.5">
+  <section
+    v-if="spectrogram"
+    class="border-default bg-elevated/40 rounded-lg border px-3 pt-1.5"
+    :class="open ? 'pb-2.5' : 'pb-1.5'"
+  >
     <header class="flex items-center gap-2 text-sm">
       <UIcon name="i-ph-waveform" class="text-muted size-4" />
       <h3 class="text-highlighted font-medium">{{ t('sound.title') }}</h3>
       <span v-if="!open && heard.length" class="text-muted truncate text-xs">
         {{ t('sound.heardList', { species: heard.map(item => item.name).join(', ') }) }}
       </span>
+      <!-- Pulled into the padding of its own edge, so that its caret lines up with the spectrogram's edge. -->
       <UButton
-        class="ms-auto"
+        class="ms-auto -me-2 shrink-0"
         :label="t(open ? 'sound.hide' : 'sound.show')"
         :trailing-icon="open ? 'i-ph-caret-up' : 'i-ph-caret-down'"
         color="neutral"
@@ -117,16 +122,15 @@ const heard = computed(() => data.value?.heard ?? []);
 const trial = computed(() => data.value?.trial ?? null);
 const { locale } = useI18n();
 const decimal = (value: number) => new Intl.NumberFormat(locale.value, { maximumFractionDigits: 2 }).format(value);
-// Open when a bird was heard or the sound would change a suggestion, folded otherwise; open as long as the sound model has not listened (or is not
-// installed), since nothing then says there was nothing to hear. Unfolded or folded by hand, until the next visit.
+// Folded, unless the sound heard a species that is also seen on the video: then it helped tell that bird. Unfolded or
+// folded by hand, until the next visit.
 const toggled = ref<boolean>();
 watch(
   () => props.base,
   () => (toggled.value = undefined),
 );
 const open = computed({
-  get: () =>
-    toggled.value ?? (data.value?.listened ? heard.value.length > 0 || Boolean(trial.value?.changes.length) : true),
+  get: () => toggled.value ?? heard.value.some(item => item.seen),
   set: value => (toggled.value = value),
 });
 // A moment of the video, as the player writes it (0:07).

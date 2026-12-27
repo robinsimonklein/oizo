@@ -21,6 +21,8 @@ export type HeardSpecies = {
   /** Its name in the language of the request, and its scientific one. */
   name: string;
   scientificName: string;
+  /** Whether the species is also one of the visit's, as seen on the video (identified, corrected or confirmed). */
+  seen: boolean;
   /** The model's best score for it during the visit (0 to 1; not a probability). */
   score: number;
   /** The moments it was heard, merged when they follow each other. */

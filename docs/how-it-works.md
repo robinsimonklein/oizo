@@ -942,10 +942,10 @@ refuses it all the same, the video plays muted rather than not at all, and the s
 started, the video keeps the sound as it was left. The video saved from a visit keeps its sound as it is.
 
 **Spectrogram**: under the video of a finished visit whose video has sound, its spectrogram (`VisitSound`), laid out
-along the same time as the player's bar: a press or a drag moves the video there, a line follows it. It is open when a
-bird was heard (see "Birds heard" below) and folded otherwise, folded then showing the names heard; while the sound
-model has not listened to the visit (or is not installed), it is open. A press folds or unfolds it, until the next
-visit. Nothing is shown for a video without sound
+along the same time as the player's bar: a press or a drag moves the video there, a line follows it. It is folded,
+showing the names heard (see "Birds heard" below), unless a species heard is also one of the visit's, as seen on the
+video (identified, corrected or confirmed: `seen` in the answer), the sound having then helped tell that bird. A press
+folds or unfolds it, until the next visit. Nothing is shown for a video without sound
 (an old visit, a camera without a microphone). The page asks `GET /api/visits/:id/sound` (or its shared link's
 `/api/public/:token/visits/:id/sound`), and the server draws it the first time (`server/utils/spectrogram.ts`): `ffmpeg`
 takes the sound out of the copied video (or out of Frigate's cut while it is not copied), brought to 24 kHz mono; a

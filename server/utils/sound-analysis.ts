@@ -3,7 +3,14 @@ import { consola } from 'consola';
 import classes from '../database/classes/sound.json';
 import type { HeardSpecies } from '../../shared/utils/sound';
 import type { Locale } from '../../shared/utils/locale';
-import { cameraTable, detectionTable, speciesTable, visitSoundTable, visitTable } from '../database/schema';
+import {
+  cameraTable,
+  detectionTable,
+  speciesTable,
+  visitSoundTable,
+  visitSpeciesTable,
+  visitTable,
+} from '../database/schema';
 import { useDrizzle } from './drizzle';
 import { MAX_ATTEMPTS } from './identification';
 import { MAX_MEDIA_ATTEMPTS } from './media-copy';
@@ -295,6 +302,14 @@ export const heardSpecies = (visit: { id: number; siteId: number }, locale: Loca
     .orderBy(visitSoundTable.start)
     .all();
   const allowed = allowedSpecies(visit.siteId);
+  const seen = new Set(
+    useDrizzle()
+      .select({ speciesId: visitSpeciesTable.speciesId })
+      .from(visitSpeciesTable)
+      .where(eq(visitSpeciesTable.visitId, visit.id))
+      .all()
+      .map(row => row.speciesId),
+  );
 
   const bySpecies = new Map<number, HeardSpecies>();
   for (const { start, end, score, species } of rows) {
@@ -305,6 +320,7 @@ export const heardSpecies = (visit: { id: number; siteId: number }, locale: Loca
         speciesId: species.id,
         name: speciesName(species, locale),
         scientificName: species.scientificName ?? '',
+        seen: seen.has(species.id),
         score: 0,
         moments: [],
       };

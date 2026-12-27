@@ -8,6 +8,7 @@ import {
   siteTable,
   speciesTable,
   visitSoundTable,
+  visitSpeciesTable,
   visitTable,
 } from '../../server/database/schema';
 import { useDrizzle } from '../../server/utils/drizzle';
@@ -123,6 +124,7 @@ describe('birds heard during a visit', () => {
         speciesId: speciesId('Great tit'),
         name: 'Mésange charbonnière',
         scientificName: 'Parus major',
+        seen: false,
         score: expect.closeTo(0.9, 5),
         moments: [
           { start: 1.5, end: 6 },
@@ -130,6 +132,20 @@ describe('birds heard during a visit', () => {
         ],
       },
       expect.objectContaining({ name: 'Rougegorge familier', moments: [{ start: 20, end: 23 }] }),
+    ]);
+  });
+
+  it('says which species heard are also seen on the video', () => {
+    heard('Great tit', 3, 0.9);
+    heard('European robin', 20, 0.5);
+    db()
+      .insert(visitSpeciesTable)
+      .values({ visitId, speciesId: speciesId('Great tit'), birds: 1, detections: 1, reviewed: false })
+      .run();
+
+    expect(heardSpecies({ id: visitId, siteId }, 'en').map(({ name, seen }) => ({ name, seen }))).toEqual([
+      { name: 'Great tit', seen: true },
+      { name: 'European robin', seen: false },
     ]);
   });
 
