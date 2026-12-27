@@ -75,22 +75,6 @@ export type SpeciesTraits = {
   habitat: string | null;
 };
 
-/** The species' behavior at home, from its visits. */
-export type SpeciesHabits = {
-  /** Median arrival relative to sunrise, in minutes; null without a placed site. */
-  afterSunrise: number | null;
-  /** Birds at the same time: on average and at most. */
-  averageBirds: number;
-  maxBirds: number;
-  /** First and last visit of the current season (ISO dates), null if none. */
-  seasonFirst: string | null;
-  seasonLast: string | null;
-  /** Temperature on arrival, over visits whose weather is known. */
-  temperature: { min: number; max: number; average: number } | null;
-  /** Share of visits (with weather) made in rain or snow. */
-  wetShare: number | null;
-};
-
 /** Red List categories: the label of each is `species.iucn.<code>`. */
 /** Badge colors of the levels shown: a common species gets no badge. */
 export const RARITY_COLORS: Record<RarityLevel, 'neutral' | 'warning' | 'error'> = {
@@ -149,7 +133,6 @@ export const DIETS: Record<string, string> = {
 export type SpeciesExtras = {
   info: SpeciesInfo | null;
   traits: SpeciesTraits | null;
-  habits: SpeciesHabits;
   photo: SpeciesPhoto | null;
 };
 

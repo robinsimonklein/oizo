@@ -446,7 +446,6 @@
     "enlargePhoto": "Ampliar la foto: {species}",
     "photoSource": "Wikimedia Commons",
     "readMore": "Leer más en Wikipedia",
-    "athome": "En tu casa",
     "atFeeder": "En el comedero",
     "feedingNote": "Nunca pan ni leche.",
     "favoriteHours": "Horas preferidas",
@@ -505,14 +504,6 @@
       "wing": "Ala plegada",
       "diet": "Dieta",
       "habitat": "Hábitat"
-    },
-    "habits": {
-      "firstOfDay": "Normalmente es la primera visita del día {when}.",
-      "together": "Hasta {max} a la vez, {average} de media.",
-      "oneDay": "Vista un solo día esta temporada, {day}.",
-      "season": "Esta temporada: primera visita {first}, última {last}.",
-      "temperature": "Viene entre {min} y {max} ({average} de media){wet}.",
-      "wet": ", {share} de las visitas con lluvia o nieve"
     },
     "about": "Acerca de"
   },

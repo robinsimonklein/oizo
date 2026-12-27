@@ -1,10 +1,6 @@
 import { and, count, desc, eq, gte, isNotNull, max, min, or, sum } from 'drizzle-orm';
 import { DEFAULT_LOCALE, type Locale } from '../../shared/utils/locale';
-import { periodStart } from '../../shared/utils/stats';
-import type { SeenSpecies, SpeciesDetail, SpeciesHabits, SpeciesRarity } from '../../shared/utils/species';
-import { sunDay } from '../../shared/utils/sun';
-import { precipitationOf } from '../../shared/utils/weather';
-import { weatherAt } from './weather';
+import type { SeenSpecies, SpeciesDetail, SpeciesRarity } from '../../shared/utils/species';
 import { getSettings } from './settings';
 import { detectionTable, siteTable, speciesTable, visitSpeciesTable, visitTable } from '../database/schema';
 import { useDrizzle } from './drizzle';
@@ -163,57 +159,5 @@ export const findSeenSpecies = (
       : null,
     sounds: speciesSounds(species.scientificName, `/api/species/${speciesId}/sounds`),
     hasRange: hasRange(species.scientificName),
-  };
-};
-
-const median = (values: number[]) => {
-  const sorted = [...values].sort((a, b) => a - b);
-  if (!sorted.length) return null;
-  const middle = Math.floor(sorted.length / 2);
-  return sorted.length % 2 ? sorted[middle]! : Math.round((sorted[middle - 1]! + sorted[middle]!) / 2);
-};
-
-/** A species' habits at home: time relative to the sun, group size, season, weather. */
-export const speciesHabits = async (speciesId: number, siteId?: number, now = new Date()): Promise<SpeciesHabits> => {
-  const visits = await useDrizzle().query.visitTable.findMany({
-    where: { species: { speciesId }, ...(siteId && { siteId }) },
-    orderBy: { startedAt: 'asc' },
-    with: { site: true, species: { where: { speciesId } } },
-  });
-
-  // The first pass of each day, relative to sunrise.
-  const firstOfDay = new Map<string, (typeof visits)[number]>();
-  for (const visit of visits) {
-    const key = `${visit.siteId}:${visit.startedAt.toDateString()}`;
-    if (!firstOfDay.has(key)) firstOfDay.set(key, visit);
-  }
-  const gaps = [...firstOfDay.values()].flatMap(({ site, startedAt }) => {
-    if (site.latitude === null || site.longitude === null) return [];
-    const day = sunDay(startedAt, site.latitude, site.longitude);
-    return day ? [Math.round((startedAt.getTime() - day.sunrise.getTime()) / 60_000)] : [];
-  });
-
-  const birds = visits.map(visit => visit.species[0]?.birds ?? 0);
-  const season = visits.filter(visit => visit.startedAt >= periodStart('season', now));
-  const weather = visits.flatMap(visit => {
-    const hour = weatherAt(visit.siteId, visit.startedAt);
-    return hour ? [hour] : [];
-  });
-  const temperatures = weather.flatMap(hour => (hour.temperature === null ? [] : [hour.temperature]));
-
-  return {
-    afterSunrise: median(gaps),
-    averageBirds: birds.length ? birds.reduce((sum, value) => sum + value, 0) / birds.length : 0,
-    maxBirds: Math.max(0, ...birds),
-    seasonFirst: season[0]?.startedAt.toISOString() ?? null,
-    seasonLast: season.at(-1)?.startedAt.toISOString() ?? null,
-    temperature: temperatures.length
-      ? {
-          min: Math.min(...temperatures),
-          max: Math.max(...temperatures),
-          average: temperatures.reduce((sum, value) => sum + value, 0) / temperatures.length,
-        }
-      : null,
-    wetShare: weather.length ? weather.filter(hour => precipitationOf(hour) !== 'dry').length / weather.length : null,
   };
 };

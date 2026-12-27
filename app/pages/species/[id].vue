@@ -69,25 +69,6 @@
 
         <SpeciesRecentVisits :species-id="species.id" :total="species.visits" />
 
-        <section v-if="habits.length" class="space-y-2">
-          <h3 class="text-highlighted text-sm font-medium">{{ t('species.athome') }}</h3>
-          <ul class="text-default space-y-2 text-sm">
-            <li v-for="habit in habits" :key="habit.icon" class="flex items-start gap-2.5">
-              <UIcon :name="habit.icon" class="text-muted mt-0.5 size-4 shrink-0" />
-              <span v-if="habit.season">
-                <i18n-t v-if="habit.season.single" keypath="species.habits.oneDay" scope="global" tag="span">
-                  <template #day><DayLabel :at="habit.season.first" sentence /></template>
-                </i18n-t>
-                <i18n-t v-else keypath="species.habits.season" scope="global" tag="span">
-                  <template #first><DayLabel :at="habit.season.first" sentence /></template>
-                  <template #last><DayLabel :at="habit.season.last" sentence /></template>
-                </i18n-t>
-              </span>
-              <template v-else>{{ habit.text }}</template>
-            </li>
-          </ul>
-        </section>
-
         <section class="space-y-2">
           <h3 class="text-highlighted text-sm font-medium">{{ t('species.favoriteHours') }}</h3>
           <MonthHourGrid :grid="monthHourGrid(species.history)" />
@@ -196,16 +177,7 @@
 
 <script setup lang="ts">
 const t = useTranslate();
-const {
-  formatPresence,
-  formatNumber,
-  formatLength,
-  formatMass,
-  formatPercent,
-  formatTemperature,
-  lowercase,
-  sunriseGapLabel,
-} = useFormat();
+const { formatPresence, formatLength, formatMass } = useFormat();
 const route = useRoute();
 const id = computed(() => ('id' in route.params ? route.params.id : ''));
 
@@ -220,7 +192,6 @@ const {
 });
 // Loaded separately: the first open queries Wikidata and Wikipedia.
 const { data: extras, pending: extrasPending } = useFetch<SpeciesExtras>(() => `/api/species/${id.value}/info`, {
-  query: { site },
   server: false,
 });
 
@@ -253,50 +224,6 @@ const landmarks = computed(() => {
     diet.value && { label: t('species.landmarks.diet'), value: diet.value.label },
     habitat && { label: t('species.landmarks.habitat'), value: t(`species.habitat.${habitat}`) },
   ].filter(item => !!item) as { label: string; value: string }[];
-});
-
-const habits = computed(() => {
-  const value = extras.value?.habits;
-  if (!value) return [];
-  const lines: { icon: string; text?: string; season?: { first: string; last: string; single: boolean } }[] = [];
-  if (value.afterSunrise !== null) {
-    const when = lowercase(sunriseGapLabel(value.afterSunrise));
-    lines.push({ icon: 'i-ph-sun-horizon', text: t('species.habits.firstOfDay', { when }) });
-  }
-  if (value.maxBirds > 1) {
-    lines.push({
-      icon: 'i-ph-users',
-      text: t('species.habits.together', { max: value.maxBirds, average: formatNumber(value.averageBirds, 1) }),
-    });
-  }
-  if (value.seasonFirst && value.seasonLast) {
-    lines.push({
-      icon: 'i-ph-calendar-blank',
-      season: {
-        first: value.seasonFirst,
-        last: value.seasonLast,
-        // The day in the browser's time zone.
-        single: new Date(value.seasonFirst).toDateString() === new Date(value.seasonLast).toDateString(),
-      },
-    });
-  }
-  if (value.temperature) {
-    const { min, max, average } = value.temperature;
-    const wet =
-      value.wetShare !== null && value.wetShare > 0
-        ? t('species.habits.wet', { share: formatPercent(value.wetShare) })
-        : '';
-    lines.push({
-      icon: 'i-ph-thermometer',
-      text: t('species.habits.temperature', {
-        min: formatTemperature(min),
-        max: formatTemperature(max),
-        average: formatTemperature(average),
-        wet,
-      }),
-    });
-  }
-  return lines;
 });
 
 const { mayEdit } = useUserSession();

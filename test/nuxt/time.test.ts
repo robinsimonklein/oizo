@@ -20,10 +20,9 @@ describe('dates et heures', () => {
     expect(day.text()).toBe('8 Dec');
   });
 
-  it('écrit la date d’un jour passé, en titre ou en phrase', async () => {
+  it('écrit la date d’un jour passé', async () => {
     const at = '2020-03-02T10:00:00.000Z';
     expect((await mountSuspended(DayLabel, { props: { at } })).text()).toBe('Monday 2 March');
-    expect((await mountSuspended(DayLabel, { props: { at, sentence: true } })).text()).toBe('on Monday 2 March');
   });
 
   it('dit aujourd’hui une fois le navigateur monté', async () => {

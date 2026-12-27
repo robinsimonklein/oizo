@@ -446,7 +446,6 @@
     "enlargePhoto": "Foto vergrößern: {species}",
     "photoSource": "Wikimedia Commons",
     "readMore": "Mehr auf Wikipedia lesen",
-    "athome": "Bei dir",
     "atFeeder": "An der Futterstelle",
     "feedingNote": "Niemals Brot oder Milch.",
     "favoriteHours": "Lieblingszeiten",
@@ -505,14 +504,6 @@
       "wing": "Flügellänge",
       "diet": "Ernährung",
       "habitat": "Lebensraum"
-    },
-    "habits": {
-      "firstOfDay": "Meist der erste Besuch des Tages: {when}.",
-      "together": "Bis zu {max} gleichzeitig, durchschnittlich {average}.",
-      "oneDay": "In dieser Saison nur an einem Tag gesehen, {day}.",
-      "season": "Diese Saison: erster Besuch {first}, letzter {last}.",
-      "temperature": "Kommt bei {min} bis {max} ({average} im Durchschnitt){wet}.",
-      "wet": ", {share} der Besuche bei Regen oder Schnee"
     },
     "about": "Über die Art"
   },

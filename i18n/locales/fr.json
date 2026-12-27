@@ -446,7 +446,6 @@
     "enlargePhoto": "Agrandir la photo : {species}",
     "photoSource": "Wikimedia Commons",
     "readMore": "Lire la suite sur Wikipédia",
-    "athome": "Chez toi",
     "atFeeder": "À la mangeoire",
     "feedingNote": "Jamais de pain ni de lait.",
     "favoriteHours": "Horaires favoris",
@@ -505,14 +504,6 @@
       "wing": "Aile pliée",
       "diet": "Régime",
       "habitat": "Milieu"
-    },
-    "habits": {
-      "firstOfDay": "Premier passage de la journée en général {when}.",
-      "together": "Jusqu’à {max} en même temps, {average} en moyenne.",
-      "oneDay": "Vue une seule journée cette saison, {day}.",
-      "season": "Cette saison : première visite {first}, dernière {last}.",
-      "temperature": "Vient entre {min} et {max} ({average} en moyenne){wet}.",
-      "wet": ", {share} des visites sous la pluie ou la neige"
     },
     "about": "À propos"
   },

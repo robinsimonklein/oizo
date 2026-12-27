@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { detectionTable, speciesTable } from '../../server/database/schema';
 import { useDrizzle } from '../../server/utils/drizzle';
 import { ingestDetection } from '../../server/utils/ingest';
-import { findSeenSpecies, listSeenSpecies, speciesHabits } from '../../server/utils/seen-species';
+import { findSeenSpecies, listSeenSpecies } from '../../server/utils/seen-species';
 import { fetchWikidata, speciesInfo, speciesTraits } from '../../server/utils/species-info';
 import { DIETS, HABITATS } from '../../shared/utils/species';
 import traits from '../../server/database/traits.json';
@@ -84,18 +84,6 @@ describe('image épinglée', () => {
 
     expect(listSeenSpecies()[0]?.coverId).toBe('b');
     expect(findSeenSpecies(id)?.pinnedId).toBeNull();
-  });
-});
-
-describe('habitudes', () => {
-  it('compte les oiseaux et situe la saison', async () => {
-    const habits = await speciesHabits(idOf('Eurasian magpie'), undefined, at(1000));
-
-    expect(habits).toMatchObject({ maxBirds: 1, averageBirds: 1, seasonFirst: at(0).toISOString() });
-    expect(habits.seasonLast).toBe(at(500).toISOString());
-    // No placed site, no weather.
-    expect(habits.afterSunrise).toBeNull();
-    expect(habits.temperature).toBeNull();
   });
 });
 

@@ -446,7 +446,6 @@
     "enlargePhoto": "Enlarge the photo of {species}",
     "photoSource": "Wikimedia Commons",
     "readMore": "Read more on Wikipedia",
-    "athome": "At your place",
     "atFeeder": "At the feeder",
     "feedingNote": "Never bread or milk.",
     "favoriteHours": "Favorite hours",
@@ -505,14 +504,6 @@
       "wing": "Folded wing",
       "diet": "Diet",
       "habitat": "Habitat"
-    },
-    "habits": {
-      "firstOfDay": "Usually the first visit of the day {when}.",
-      "together": "Up to {max} at the same time, {average} on average.",
-      "oneDay": "Seen on a single day this season, {day}.",
-      "season": "This season: first visit {first}, last {last}.",
-      "temperature": "Comes between {min} and {max} ({average} on average){wet}.",
-      "wet": ", {share} of visits in rain or snow"
     },
     "about": "About"
   },
