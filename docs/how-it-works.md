@@ -130,7 +130,7 @@ play and full screen. The page heads the video with when and where the visit too
 course when it began, drawn as on the today page; arrows in its bar go to the visit above or below in the list, as it
 is filtered. The visits list goes day by day, each with its visits per hour, and says the hour or more without any bird
 between two visits. It lists the latest 100 and goes on as its end is reached ("Older visits"), 100 at a time
-(`/api/visits?limit=…`, up to 1,000); the calendar button goes back to a day (`?day=2026-12-08`, the browser's day),
+(`/api/visits?limit=…`, up to 1,000); the calendar button (`DayPicker`: Nuxt UI's calendar, in a sheet on a phone) goes back to a day (`?day=2026-12-08`, the browser's day),
 from which the list starts (`before`), and which a day of the statistics leads to.
 On an iPhone, full screen is the system's own video player. Closing it, or coming back to the home screen app after a
 while, makes the page refresh its touch handling (`useNativeFullscreen`), since WebKit can otherwise leave a home screen

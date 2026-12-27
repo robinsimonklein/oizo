@@ -22,10 +22,30 @@
             </div>
             <div v-if="period === 'custom'" class="grid max-w-md grid-cols-2 gap-3">
               <UFormField :label="t('export.from')">
-                <UInput v-model="custom.from" type="date" :max="custom.to || today" class="w-full" />
+                <DayPicker v-model="custom.from" :title="t('export.from')" :max="custom.to || today">
+                  <UButton
+                    :label="dayLabel(custom.from)"
+                    :aria-label="`${t('export.from')} ${dayLabel(custom.from)}`"
+                    trailing-icon="i-ph-calendar-blank"
+                    color="neutral"
+                    variant="outline"
+                    class="w-full justify-between"
+                    data-export-from
+                  />
+                </DayPicker>
               </UFormField>
               <UFormField :label="t('export.to')">
-                <UInput v-model="custom.to" type="date" :min="custom.from" :max="today" class="w-full" />
+                <DayPicker v-model="custom.to" :title="t('export.to')" :min="custom.from" :max="today">
+                  <UButton
+                    :label="dayLabel(custom.to)"
+                    :aria-label="`${t('export.to')} ${dayLabel(custom.to)}`"
+                    trailing-icon="i-ph-calendar-blank"
+                    color="neutral"
+                    variant="outline"
+                    class="w-full justify-between"
+                    data-export-to
+                  />
+                </DayPicker>
               </UFormField>
             </div>
           </div>
@@ -146,7 +166,7 @@
 <script setup lang="ts">
 definePageMeta({ auth: 'admin' });
 const t = useTranslate();
-const { formatPercent } = useFormat();
+const { formatDate, formatPercent } = useFormat();
 useHead({ title: () => `${t('settings.export.title')} · Oizo` });
 
 const { data: sites } = useSites();
@@ -164,6 +184,7 @@ const DAY = 86_400_000;
 const tz = ref('');
 const today = ref('');
 const custom = reactive({ from: '', to: '' });
+const dayLabel = (day: string) => (day ? formatDate(`${day}T00:00`, { weekday: false }) : '');
 const daysAgo = (days: number) => localParts(new Date(Date.now() - days * DAY), tz.value).day;
 onMounted(() => {
   tz.value = Intl.DateTimeFormat().resolvedOptions().timeZone;

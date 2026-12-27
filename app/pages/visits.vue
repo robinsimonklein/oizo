@@ -10,20 +10,20 @@
         <div class="flex shrink-0 items-center gap-2">
           <UTabs v-model="filter" :items="filters" :content="false" size="sm" class="min-w-0 grow" />
           <!-- Back to a day of the notebook: the list then starts at its last visit. -->
-          <UPopover v-model:open="dayOpen" :content="{ align: 'end' }">
+          <DayPicker
+            :model-value="until"
+            :title="t('visits.goToDay')"
+            :max="today"
+            align="end"
+            @update:model-value="goToDay"
+          >
             <UButton
               icon="i-ph-calendar-blank"
               color="neutral"
               :variant="until ? 'subtle' : 'ghost'"
               :aria-label="t('visits.goToDay')"
             />
-            <template #content>
-              <label class="flex flex-col gap-1.5 p-3 text-sm font-medium">
-                {{ t('visits.goToDay') }}
-                <UInput type="date" :model-value="until ?? ''" :max="today" data-day @update:model-value="goToDay" />
-              </label>
-            </template>
-          </UPopover>
+          </DayPicker>
         </div>
         <div v-if="speciesId || until" class="flex flex-wrap gap-2">
           <UButton
@@ -149,12 +149,10 @@ const before = computed(() => {
   return next.toISOString();
 });
 const today = computed(() => dayKey(new Date()));
-const dayOpen = ref(false);
 /** The route's parameters without one of them: what closing a filter leads to. */
 const without = (key: string) => Object.fromEntries(Object.entries(route.query).filter(([name]) => name !== key));
-const goToDay = (value: string | number | null | undefined) => {
-  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return;
-  dayOpen.value = false;
+const goToDay = (value: string | undefined) => {
+  if (!value) return;
   // Today is where the list starts anyway.
   navigateTo({ path: '/visits', query: value >= today.value ? without('day') : { ...without('day'), day: value } });
 };

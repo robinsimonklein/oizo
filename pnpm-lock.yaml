@@ -19,6 +19,9 @@ importers:
       '@iconify-json/meteocons':
         specifier: ^1.2.5
         version: 1.2.5
+      '@internationalized/date':
+        specifier: ^3.12.4
+        version: 3.12.4
       '@intlify/core-base':
         specifier: ^11.4.27
         version: 11.4.27
@@ -27,7 +30,7 @@ importers:
         version: 2.2.1(@nuxt/schema@4.7.1)(@types/node@26.6.11)(confbox@0.3.2)(dotenv@18.0.10)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(oxc-parser@0.159.0)(rolldown@1.3.4)(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.3.4)(rollup@4.70.0)(vite@8.4.1))(unstorage@2.0.0-beta.0)
       '@nuxt/ui':
         specifier: 4.13.1
-        version: 4.13.1(bff27b5bc66ff4d3372f2a2cda9ea4bf)
+        version: 4.13.1(8c7b04985ff3418e04db4b2fc2d15325)
       '@nuxtjs/i18n':
         specifier: ^10.8.0
         version: 10.8.0(@nuxt/schema@4.7.1)(@oxc-project/types@0.160.0)(dotenv@18.0.10)(esbuild@0.28.2)(giget@3.3.1)(jiti@2.7.0)(rolldown@1.3.4)(rollup@4.70.0)(supports-color@10.2.2)(vite@8.4.1)(vue@3.5.47(typescript@6.0.3))
@@ -8620,11 +8623,10 @@ snapshots:
       - vite
       - webpack
 
-  '@nuxt/ui@4.13.1(bff27b5bc66ff4d3372f2a2cda9ea4bf)':
+  '@nuxt/ui@4.13.1(8c7b04985ff3418e04db4b2fc2d15325)':
     dependencies:
       '@floating-ui/dom': 1.8.0
       '@iconify/vue': 5.0.6(vue@3.5.47(typescript@6.0.3))
-      '@internationalized/date': 3.12.4
       '@internationalized/number': 3.6.10
       '@nuxt/fonts': 1.2.2(@babel/parser@7.29.17)(@devframes/agentic@1.4.0)(@nuxt/schema@4.7.1)(cac@7.1.1)(confbox@0.3.2)(db0@0.3.4(drizzle-orm@1.0.0-rc.5(valibot@1.6.0(typescript@6.0.3))(zod@4.6.7)))(dotenv@18.0.10)(esbuild@0.28.2)(giget@3.3.1)(jiti@2.7.0)(lightningcss@1.33.0)(magic-string@1.4.5)(mlly@1.8.2)(ocache@0.3.2)(oxc-parser@0.159.0)(postcss@8.5.34)(rolldown@1.3.4)(rollup@4.70.0)(srvx@1.0.8)(vite@8.4.1)
       '@nuxt/icon': 2.6.5(@nuxt/schema@4.7.1)(confbox@0.3.2)(dotenv@18.0.10)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.5)(nitro@3.0.261103-rc)(nitropack@2.14.0(acorn@8.19.0)(bare-buffer@3.7.4)(drizzle-orm@1.0.0-rc.5(valibot@1.6.0(typescript@6.0.3))(zod@4.6.7))(oxc-parser@0.159.0)(rolldown@1.3.4)(srvx@1.0.8)(supports-color@10.2.2)(vite@8.4.1))(oxc-parser@0.159.0)(rolldown@1.3.4)(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.3.4)(rollup@4.70.0)(vite@8.4.1))(vite@8.4.1)(vue@3.5.47(typescript@6.0.3))
@@ -8689,6 +8691,7 @@ snapshots:
       vaul-vue: 0.4.1(reka-ui@2.11.0(vue@3.5.47(typescript@6.0.3)))(vue@3.5.47(typescript@6.0.3))
       vue-component-type-helpers: 3.4.1
     optionalDependencies:
+      '@internationalized/date': 3.12.4
       '@tanstack/charts': 1.5.1(vue@3.5.47(typescript@6.0.3))
       valibot: 1.6.0(typescript@6.0.3)
       vue-router: 5.6.1(@vue/compiler-sfc@3.5.47)(esbuild@0.28.2)(rolldown@1.3.4)(rollup@4.70.0)(vite@8.4.1)(vue@3.5.47(typescript@6.0.3))
