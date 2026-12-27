@@ -253,7 +253,7 @@
       },
       "health": {
         "label": "System health",
-        "description": "Silent or obstructed camera, Frigate or MQTT down (administrators)."
+        "description": "Silent or obstructed camera, stuck detection, Frigate or MQTT down (administrators)."
       }
     },
     "seasons": {
@@ -300,6 +300,11 @@
         "title": "Camera “{camera}” is silent",
         "body": "Frigate has received no image from it since {time}: {site} is not being watched.",
         "bodySingle": "Frigate has received no image from it since {time}: nothing is being watched."
+      },
+      "cameraStalled": {
+        "title": "Detection stuck on “{camera}”",
+        "body": "Frigate receives its images but has stopped analyzing them since {time}: birds at {site} are no longer detected. Restart Frigate.",
+        "bodySingle": "Frigate receives its images but has stopped analyzing them since {time}: birds are no longer detected. Restart Frigate."
       },
       "seedsLow": {
         "title": "Time to refill the seeds",

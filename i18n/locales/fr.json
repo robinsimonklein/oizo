@@ -253,7 +253,7 @@
       },
       "health": {
         "label": "Santé du système",
-        "description": "Caméra silencieuse ou obstruée, Frigate ou MQTT coupé (administrateurs)."
+        "description": "Caméra silencieuse ou obstruée, détection bloquée, Frigate ou MQTT coupé (administrateurs)."
       }
     },
     "seasons": {
@@ -300,6 +300,11 @@
         "title": "Caméra « {camera} » muette",
         "body": "Frigate ne reçoit plus ses images depuis {time} : plus rien n’est suivi sur {site}.",
         "bodySingle": "Frigate ne reçoit plus ses images depuis {time} : plus rien n’est suivi."
+      },
+      "cameraStalled": {
+        "title": "Détection bloquée sur « {camera} »",
+        "body": "Frigate reçoit ses images mais ne les analyse plus depuis {time} : les oiseaux ne sont plus détectés sur {site}. Redémarrez Frigate.",
+        "bodySingle": "Frigate reçoit ses images mais ne les analyse plus depuis {time} : les oiseaux ne sont plus détectés. Redémarrez Frigate."
       },
       "seedsLow": {
         "title": "Pensez à remettre des graines",

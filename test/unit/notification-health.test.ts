@@ -11,7 +11,13 @@ const START = new Date('2026-12-09T14:00:00Z');
 const at = (minutes: number) => new Date(START.getTime() + minutes * 60 * 1000);
 
 // Frigate as the tests describe it: reachable or not, its enabled cameras and the frames each one receives.
-let frigate: { up: boolean; enabled: string[]; fps: Record<string, number>; statsOk: boolean };
+let frigate: {
+  up: boolean;
+  enabled: string[];
+  fps: Record<string, number>;
+  statsOk: boolean;
+  stats: Record<string, object>;
+};
 
 const json = (body: unknown) => new Response(JSON.stringify(body), { headers: { 'content-type': 'application/json' } });
 
@@ -29,7 +35,9 @@ const stubFrigate = () =>
     if (path === '/api/stats') {
       if (!frigate.statsOk) return new Response('error', { status: 500 });
       return json({
-        cameras: Object.fromEntries(Object.entries(frigate.fps).map(([name, fps]) => [name, { camera_fps: fps }])),
+        cameras: Object.fromEntries(
+          Object.entries(frigate.fps).map(([name, fps]) => [name, { camera_fps: fps, ...frigate.stats[name] }]),
+        ),
         service: { version: '0.18.0' },
       });
     }
@@ -58,7 +66,7 @@ beforeEach(() => {
   resetHealth();
   previousUrl = getSettings().frigateUrl;
   saveSettings({ frigateUrl: FRIGATE });
-  frigate = { up: true, enabled: ['jardin', 'balcon'], fps: { jardin: 5, balcon: 5 }, statsOk: true };
+  frigate = { up: true, enabled: ['jardin', 'balcon'], fps: { jardin: 5, balcon: 5 }, statsOk: true, stats: {} };
   stubFrigate();
   camera('jardin', 'Garden feeder');
   camera('balcon', 'Balcony');
@@ -132,5 +140,40 @@ describe('caméra silencieuse', () => {
     frigate.statsOk = false;
     await titles(5);
     expect((await titles(10)).map(draft => draft.title)).toEqual(['Camera “jardin” is silent']);
+  });
+});
+
+describe('détection bloquée', () => {
+  it('alerte quand les images arrivent sans être analysées', async () => {
+    // The figures of a real Frigate whose detector was stuck.
+    frigate.fps.jardin = 6.1;
+    frigate.stats.jardin = { process_fps: 0.1, skipped_fps: 6, detection_enabled: true };
+    expect(await titles(0)).toEqual([]);
+    expect(await titles(10)).toEqual([
+      {
+        key: `health:stalled:jardin:${START.toISOString()}`,
+        title: 'Detection stuck on “jardin”',
+        body: 'Frigate receives its images but has stopped analyzing them since 2:00 PM: birds at Garden feeder are no longer detected. Restart Frigate.',
+      },
+    ]);
+  });
+
+  it('laisse passer un détecteur seulement chargé, et la détection coupée exprès', async () => {
+    frigate.stats.jardin = { process_fps: 0.8, detection_enabled: true };
+    frigate.stats.balcon = { process_fps: 0, detection_enabled: false };
+    await titles(0);
+    expect(await titles(10)).toEqual([]);
+  });
+
+  it('repart de zéro quand l’analyse reprend, ou quand la caméra devient silencieuse', async () => {
+    frigate.stats.jardin = { process_fps: 0 };
+    await titles(0);
+    frigate.stats.jardin = { process_fps: 5 };
+    expect(await titles(5)).toEqual([]);
+    frigate.stats.jardin = { process_fps: 0 };
+    expect(await titles(10)).toEqual([]);
+    frigate.fps.jardin = 0;
+    expect(await titles(20)).toEqual([]);
+    expect((await titles(30)).map(draft => draft.title)).toEqual(['Camera “jardin” is silent']);
   });
 });

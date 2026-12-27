@@ -253,7 +253,7 @@
       },
       "health": {
         "label": "Estado del sistema",
-        "description": "Cámara silenciosa u obstruida, Frigate o MQTT caídos (administradores)."
+        "description": "Cámara silenciosa u obstruida, detección bloqueada, Frigate o MQTT caídos (administradores)."
       }
     },
     "seasons": {
@@ -300,6 +300,11 @@
         "title": "Cámara «{camera}» sin imagen",
         "body": "Frigate no recibe sus imágenes desde las {time}: {site} ya no se vigila.",
         "bodySingle": "Frigate no recibe sus imágenes desde las {time}: ya no se vigila nada."
+      },
+      "cameraStalled": {
+        "title": "Detección bloqueada en «{camera}»",
+        "body": "Frigate recibe sus imágenes pero no las analiza desde las {time}: ya no se detectan aves en {site}. Reinicia Frigate.",
+        "bodySingle": "Frigate recibe sus imágenes pero no las analiza desde las {time}: ya no se detectan aves. Reinicia Frigate."
       },
       "seedsLow": {
         "title": "Es hora de reponer las semillas",

@@ -183,17 +183,38 @@ export const fetchRecordings = async (
     .sort((a, b) => a.start - b.start);
 };
 
-// `GET /api/stats`, reduced to the frames each camera receives per second.
+// `GET /api/stats`, reduced to what each camera receives and what the detection makes of it.
 const frigateStatsSchema = z.object({
-  cameras: z.record(z.string(), z.object({ camera_fps: z.number() }).loose()),
+  cameras: z.record(
+    z.string(),
+    z
+      .object({
+        camera_fps: z.number(),
+        process_fps: z.number().nullish(),
+        detection_enabled: z.union([z.boolean(), z.number()]).nullish(),
+      })
+      .loose(),
+  ),
 });
 
-/** Frames per second each camera receives from its stream, as Frigate counts them. Throws if Frigate does not answer. */
-export const fetchCameraFps = async (frigateUrl: string): Promise<Map<string, number>> => {
+export type CameraRates = {
+  /** Frames per second received from the stream. */
+  received: number;
+  /** Frames per second the detection goes through; `null` when it is turned off, or not given. */
+  analyzed: number | null;
+};
+
+/** What Frigate receives and analyzes of each camera, as it counts it. Throws if Frigate does not answer. */
+export const fetchCameraRates = async (frigateUrl: string): Promise<Map<string, CameraRates>> => {
   const response = await fetch(frigateEndpoint(frigateUrl, 'api/stats'), { signal: AbortSignal.timeout(10_000) });
   if (!response.ok) throw new Error(`Frigate answered ${response.status}`);
   const stats = frigateStatsSchema.parse(await response.json());
-  return new Map(Object.entries(stats.cameras).map(([name, camera]) => [name, camera.camera_fps]));
+  return new Map(
+    Object.entries(stats.cameras).map(([name, camera]) => {
+      const detects = camera.detection_enabled !== false && camera.detection_enabled !== 0;
+      return [name, { received: camera.camera_fps, analyzed: detects ? (camera.process_fps ?? null) : null }];
+    }),
+  );
 };
 
 // `GET /api/config`, reduced to what each camera's recordings are written with.
