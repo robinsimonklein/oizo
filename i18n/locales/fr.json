@@ -306,6 +306,11 @@
         "body": "Frigate reçoit ses images mais ne les analyse plus depuis {time} : les oiseaux ne sont plus détectés sur {site}. Redémarrez Frigate.",
         "bodySingle": "Frigate reçoit ses images mais ne les analyse plus depuis {time} : les oiseaux ne sont plus détectés. Redémarrez Frigate."
       },
+      "detectionNotResumed": {
+        "title": "Détection toujours en pause sur « {camera} »",
+        "body": "La pause de nuit est finie, mais Frigate n’a pas relancé la détection depuis {time} : les oiseaux ne sont pas détectés sur {site}. Réactivez la détection dans Frigate.",
+        "bodySingle": "La pause de nuit est finie, mais Frigate n’a pas relancé la détection depuis {time} : les oiseaux ne sont pas détectés. Réactivez la détection dans Frigate."
+      },
       "seedsLow": {
         "title": "Pensez à remettre des graines",
         "body": "À ce rythme, la réserve de {site} sera vide d’ici un jour.",
@@ -862,7 +867,13 @@
       "relearn": "Réapprendre la vue nette",
       "relearnOf": "Réapprendre la vue nette de {name}",
       "relearnHint": "Oizo apprend seul à quoi ressemble une vue nette, et la met à jour chaque jour. Recommencez après avoir déplacé ou nettoyé la caméra, ou si la vue est dite floue alors qu’elle ne l’est pas. Tant que quelques jours n’ont pas été appris, une vue floue n’est pas signalée.",
-      "relearnStarted": "La vue nette est en cours de réapprentissage."
+      "relearnStarted": "La vue nette est en cours de réapprentissage.",
+      "nightPause": "Mettre la détection en pause la nuit",
+      "nightPauseHint": "Frigate ne cherche plus d’oiseaux de 45 minutes après le coucher du soleil à 45 minutes avant son lever, ce qui repose son processeur. Le direct et les enregistrements continuent. Tout ce que Frigate détecte d’autre sur ces caméras est aussi en pause.",
+      "nightPauseNext": "Prochaine pause : de {from} à {until}.",
+      "nightPauseUnplaced": "Placez le site sur la carte pour connaître le lever et le coucher du soleil.",
+      "nightPausePaused": "Détection en pause pour la nuit",
+      "nightPauseRefused": "Frigate ne met pas la détection en pause : le compte MQTT d’Oizo doit pouvoir écrire sur les topics de Frigate."
     },
     "notifications": {
       "title": "Notifications",

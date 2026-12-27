@@ -6,6 +6,7 @@ import { getSettings } from './settings';
 import { brokerStatus } from './mqtt';
 import { checkFrigate, fetchCameraRates, type CameraRates } from './frigate';
 import { translator } from './i18n';
+import { camerasToResume } from './night-pause';
 import { clock, isSingleSite, siteVariant, type NotificationDraft } from './notification-rules';
 
 /** An outage is only reported after this delay, so as not to alert on a restart or a brief cut. */
@@ -127,7 +128,7 @@ const obstructionDrafts = (): NotificationDraft[] => {
   });
 };
 
-/** Current outages: MQTT broker cut, Frigate unreachable, camera silent, no longer analyzed or obstructed. */
+/** Current outages: MQTT broker cut, Frigate unreachable, camera silent, no longer analyzed, not back from its night pause or obstructed. */
 export const checkHealth = async (now: Date): Promise<NotificationDraft[]> => {
   const { mqttUrl, frigateUrl } = getSettings();
   const drafts: (NotificationDraft | null)[] = [];
@@ -161,6 +162,17 @@ export const checkHealth = async (now: Date): Promise<NotificationDraft[]> => {
   const single = cameraFaults.size > 0 && isSingleSite();
   for (const [name, { camera, site, key }] of cameraFaults) {
     drafts.push(track(name, true, now, { key, params: { camera, site }, single }));
+  }
+
+  // A night pause that does not end: nothing else would tell, since a detection turned off is not an outage. While
+  // Frigate is unreachable, its own alert says it.
+  const toResume = frigateDown ? [] : camerasToResume(now);
+  for (const name of since.keys()) {
+    if (name.startsWith('resume:') && !toResume.some(({ camera }) => name === `resume:${camera}`)) since.delete(name);
+  }
+  for (const { camera, site } of toResume) {
+    const message = { key: 'detectionNotResumed', params: { camera, site }, single: isSingleSite() };
+    drafts.push(track(`resume:${camera}`, true, now, message));
   }
 
   if (frigateUrl) drafts.push(...obstructionDrafts());

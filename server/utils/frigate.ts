@@ -202,6 +202,8 @@ export type CameraRates = {
   received: number;
   /** Frames per second the detection goes through; `null` when it is turned off, or not given. */
   analyzed: number | null;
+  /** Whether the detection is turned on; `null` when not given. */
+  detects: boolean | null;
 };
 
 /** What Frigate receives and analyzes of each camera, as it counts it. Throws if Frigate does not answer. */
@@ -211,8 +213,9 @@ export const fetchCameraRates = async (frigateUrl: string): Promise<Map<string, 
   const stats = frigateStatsSchema.parse(await response.json());
   return new Map(
     Object.entries(stats.cameras).map(([name, camera]) => {
-      const detects = camera.detection_enabled !== false && camera.detection_enabled !== 0;
-      return [name, { received: camera.camera_fps, analyzed: detects ? (camera.process_fps ?? null) : null }];
+      const detects = camera.detection_enabled == null ? null : !!camera.detection_enabled;
+      const analyzed = detects === false ? null : (camera.process_fps ?? null);
+      return [name, { received: camera.camera_fps, analyzed, detects }];
     }),
   );
 };

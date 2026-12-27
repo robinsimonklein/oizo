@@ -32,10 +32,10 @@ administrator. The role is read again on each request, and the account's open ta
 notification is sent, while detections are still received, identified and shown. It lets a test or staging instance
 share the real Frigate and broker without polluting them. `OIZO_FRIGATE_READ_ONLY=true` forces it on whatever the saved
 setting, and the switch is then locked. A "Read-only" badge appears at the top of every page while it is active. Keep
-the broker account of such an instance read-only as well (`frigate/#`), since Oizo never publishes to it.
+the broker account of such an instance read-only as well (`frigate/#`): Oizo then never publishes to it.
 
 Plan a dedicated Mosquitto account for the application (read access to `frigate/#`, and to `oizo/devices/#` for the
-devices of the "System" screen).
+devices of the "System" screen; write access to `frigate/+/detect/set` for the night pause, if you use it).
 
 Sites and cameras: each Frigate camera is put on a site. The site selector filters Today, Visits, Species and Statistics; it
 only appears from two sites. Settings > About shows the state of each component (Frigate, MQTT, model, database).
@@ -522,6 +522,31 @@ get a chart each (see `examples/device-agent/README.md`). A device that has not 
 if it reports again). The screen follows the reports live, over server-sent events (`GET /api/devices/events`): each
 one updates the figures and adds its point to the charts.
 
+## Night pause
+
+Birds sleep at night, but a dark image is noisy: Frigate takes the noise for movement and keeps its processor busy
+looking for birds in it. A site can have its cameras' detection turned off at night (Settings › Sites and cameras, off
+by default), from 45 minutes after sunset to 45 minutes before sunrise, computed every day from the site's position
+(`nightPauseAt()`, `shared/utils/sun.ts`). Nothing is paused without a position, nor around a polar day or night.
+
+The order goes through the broker (`frigate/<camera>/detect/set`, `OFF` then `ON`): the live view, motion and
+recordings go on. Everything else Frigate detects on the camera is paused with the birds.
+
+**Back in the morning**: Frigate remembers a detection turned off, even across its own restarts, so Oizo makes sure of
+it (`server/utils/night-pause.ts`):
+
+- every minute, and as soon as it starts, the `night-pause` task compares what the time asks for with what Frigate says
+  (`detection_enabled` in `/api/stats`), and gives the order again until Frigate has followed it;
+- a pause is only asked on a connection of its own that left the broker a last will: if Oizo stops, crashes or loses the
+  network, the broker turns the detection back on within about a minute and a half. It is paused again when Oizo is
+  back, if it is still night;
+- if the detection is still off 10 minutes after the end of the pause, administrators are notified.
+
+Oizo only turns on what it turned off (`camera.detection_paused_at`): a detection already off at dusk is left as it is.
+Turned on by hand during the night, it is paused again within a minute: turn the option off instead. When Frigate does
+not follow (the broker account may not write to its topics), the camera says so in the settings and goes on detecting.
+Nothing is sent in read-only mode.
+
 ## Obstructed view
 
 Condensation, raindrops, frost, snow or dirt in front of a lens blur the image or hide part of it: Frigate still
@@ -745,12 +770,12 @@ gap) and queues a notification for each subscribed account that chose that type:
   visit is neither a new species, nor rare, nor the first of the season;
 - **Visits to review**: at least 5 waiting, once a day;
 - **Seeds running out**: the reserve of a feeder is low, then empty, once each until it is filled (see Seed reserve);
-- **Health** (administrators): MQTT cut, Frigate unreachable, a silent camera, or a camera no longer analyzed, for
+- **Health** (administrators): MQTT cut, Frigate unreachable, a silent camera, a camera no longer analyzed or not back from its night pause, for
   more than 10 minutes, one alert per outage. A camera is silent when it is attached to a site and enabled in Frigate's configuration, but
   Frigate receives no frame from its stream (`camera_fps` at 0 in `/api/stats`, checked every 5 minutes with Frigate).
   It is no longer analyzed when its frames arrive but the detection goes through less than 5% of them (`process_fps`):
   the live view works, no bird is detected, and restarting Frigate is the way out. Detection turned off in Frigate is
-  a choice, not an outage.
+  a choice, not an outage, unless Oizo turned it off for the night and it is not back 10 minutes after the pause.
   While Frigate itself is unreachable, its own alert covers the cameras. A view blurred or hidden (see "Obstructed
   view") is announced too, at most once a day per camera, and waits for the end of the quiet hours.
 

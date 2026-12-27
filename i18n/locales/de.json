@@ -306,6 +306,11 @@
         "body": "Frigate empfängt ihre Bilder, wertet sie aber seit {time} nicht mehr aus: Vögel an {site} werden nicht mehr erkannt. Starte Frigate neu.",
         "bodySingle": "Frigate empfängt ihre Bilder, wertet sie aber seit {time} nicht mehr aus: Vögel werden nicht mehr erkannt. Starte Frigate neu."
       },
+      "detectionNotResumed": {
+        "title": "Erkennung bei „{camera}“ noch pausiert",
+        "body": "Die Nachtpause ist vorbei, aber Frigate hat die Erkennung seit {time} nicht wieder eingeschaltet: Vögel an {site} werden nicht erkannt. Schalte die Erkennung in Frigate ein.",
+        "bodySingle": "Die Nachtpause ist vorbei, aber Frigate hat die Erkennung seit {time} nicht wieder eingeschaltet: Vögel werden nicht erkannt. Schalte die Erkennung in Frigate ein."
+      },
       "seedsLow": {
         "title": "Zeit zum Nachfüllen",
         "body": "Bei diesem Tempo ist der Vorrat an der Stelle {site} innerhalb eines Tages leer.",
@@ -862,7 +867,13 @@
       "relearn": "Klare Sicht neu lernen",
       "relearnOf": "Klare Sicht von {name} neu lernen",
       "relearnHint": "Oizo lernt von selbst, wie eine klare Sicht aussieht, und aktualisiert sie täglich. Beginne neu, nachdem du die Kamera bewegt oder gereinigt hast, oder wenn die Sicht fälschlich als unscharf gemeldet wird. Bis einige Tage gelernt sind, wird eine unscharfe Sicht nicht gemeldet.",
-      "relearnStarted": "Die klare Sicht wird neu gelernt."
+      "relearnStarted": "Die klare Sicht wird neu gelernt.",
+      "nightPause": "Erkennung nachts pausieren",
+      "nightPauseHint": "Frigate sucht von 45 Minuten nach Sonnenuntergang bis 45 Minuten vor Sonnenaufgang nicht nach Vögeln, was den Prozessor entlastet. Livebild und Aufnahmen laufen weiter. Auch alles andere, was Frigate auf diesen Kameras erkennt, pausiert.",
+      "nightPauseNext": "Nächste Pause: {from} bis {until}.",
+      "nightPauseUnplaced": "Platziere den Standort auf der Karte, um Sonnenauf- und -untergang zu kennen.",
+      "nightPausePaused": "Erkennung für die Nacht pausiert",
+      "nightPauseRefused": "Frigate pausiert die Erkennung nicht: Das MQTT-Konto von Oizo muss in die Topics von Frigate schreiben dürfen."
     },
     "notifications": {
       "title": "Benachrichtigungen",

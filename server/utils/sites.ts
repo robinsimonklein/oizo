@@ -5,6 +5,7 @@ import { cameraTable, siteTable, visitTable } from '../database/schema';
 import { clearDaysKnown } from './camera-view';
 import { useDrizzle } from './drizzle';
 import { translator } from './i18n';
+import { nightPauseState } from './night-pause';
 import { listSiteSpecies } from './site-species';
 import { siteStations } from './weather-stations';
 
@@ -24,17 +25,23 @@ export const listSites = async (t: Translate = translator()): Promise<Site[]> =>
       .map(({ siteId, total }) => [siteId, total]),
   );
 
-  return sites.map(({ id, name, type, latitude, longitude, speciesFetchedAt }) => ({
+  return sites.map(({ id, name, type, latitude, longitude, speciesFetchedAt, nightPause }) => ({
     id,
     name,
     type,
     latitude,
     longitude,
+    nightPause,
     speciesFetchedAt: speciesFetchedAt?.toISOString() ?? null,
     allowedSpecies: listSiteSpecies(id).filter(item => item.allowed).length,
     cameras: cameras
       .filter(camera => camera.siteId === id)
-      .map(({ id, frigateName }) => ({ id, frigateName, clearDays: clearDays.get(id) ?? 0 })),
+      .map(camera => ({
+        id: camera.id,
+        frigateName: camera.frigateName,
+        clearDays: clearDays.get(camera.id) ?? 0,
+        nightPause: nightPauseState(camera),
+      })),
     visits: visits.get(id) ?? 0,
     weatherStation: stations.get(id) ?? null,
   }));

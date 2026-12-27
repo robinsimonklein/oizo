@@ -165,6 +165,8 @@ export const siteTable = snakeCase.table('site', {
   // Bird observations in GBIF around the site for each month, January first: what a species' own counts are measured
   // against to say how common it is at a time of year. Empty until GBIF has answered.
   monthTotals: text({ mode: 'json' }).$type<number[]>(),
+  // Frigate's detection is turned off at night on its cameras (`server/utils/night-pause.ts`).
+  nightPause: integer({ mode: 'boolean' }).notNull().default(false),
 });
 
 // The species that can be seen on a site: observed nearby according to GBIF, or chosen by hand.
@@ -292,6 +294,8 @@ export const cameraTable = snakeCase.table(
     // Since when something has hidden or blurred its view (`server/utils/camera-view.ts`). Empty: the view is clear, or
     // not known yet.
     obstructedAt: integer({ mode: 'timestamp_ms' }),
+    // Since when Oizo has turned its detection off for the night. Empty: it did not, whoever else may have.
+    detectionPausedAt: integer({ mode: 'timestamp_ms' }),
   },
   t => [index('camera_site_id_idx').on(t.siteId)],
 );
