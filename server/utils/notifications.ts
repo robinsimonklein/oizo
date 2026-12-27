@@ -17,7 +17,9 @@ import { translator } from './i18n';
 import { eveningSummaryDraft } from './evening-summary';
 import {
   everyVisitDrafts,
+  groupedSpeciesText,
   groupedVisitsText,
+  isMistaken,
   reviewDraft,
   visitDrafts,
   type NotificationDraft,
@@ -88,6 +90,7 @@ export const enqueue = (
       if (draft.type === 'visit' && isAnnounced(user.id, draft.url)) continue;
       // Nor is a species of a visit announced for a second reason (an older visit came in meanwhile).
       if (isSpeciesAnnounced(user.id, draft)) continue;
+      if (draft.type === 'new_species') forgetMistake(user.id, draft, now);
       // The unique key avoids sending again an event already announced to this account.
       const { title, body } = draft.render(isLocale(user.locale) ? user.locale : DEFAULT_LOCALE, timezone);
       const result = db
@@ -134,6 +137,25 @@ const isSpeciesAnnounced = (userId: string, { key, url }: NotificationDraft) => 
     .where(and(eq(notificationTable.userId, userId), eq(notificationTable.url, url)))
     .all()
     .some(row => SPECIES_KEY.exec(row.key)?.[1] === subject);
+};
+
+/** Frees the key of a species announced as new by mistake, so that its real first visit is announced. */
+const forgetMistake = (userId: string, { key, startedAt }: NotificationDraft, now: Date) => {
+  const db = useDrizzle();
+  const announced = db
+    .select()
+    .from(notificationTable)
+    .where(and(eq(notificationTable.userId, userId), eq(notificationTable.key, key)))
+    .get();
+  if (!announced || !startedAt || !isMistaken(announced, startedAt, now)) return;
+  const row = eq(notificationTable.id, announced.id);
+  // Sent, it stays in the log under another key; still waiting, it has nothing true to say.
+  if (announced.sentAt)
+    db.update(notificationTable)
+      .set({ key: `${key}:mistaken:${announced.id}` })
+      .where(row)
+      .run();
+  else db.delete(notificationTable).where(row).run();
 };
 
 /** True when the account was told about visits a moment ago: the next ones wait, to be grouped. */
@@ -198,7 +220,18 @@ export const dispatchPending = async (now: Date) => {
     });
 
     const ids: number[] = [];
-    const parcels = due.filter(row => row.type !== 'visit').map(parcelOf);
+    const parcels: Parcel[] = [];
+    // The new species first: those of one visit make one message.
+    for (const [url, rows] of Map.groupBy(
+      due.filter(row => row.type === 'new_species'),
+      row => row.url,
+    )) {
+      const keys = rows.map(row => row.key);
+      const text = rows.length > 1 && groupedSpeciesText(url, keys, language, preference.timezone);
+      if (text) parcels.push({ ids: rows.map(row => row.id), message: { ...parcelOf(rows[0]!).message, ...text } });
+      else parcels.push(...rows.map(parcelOf));
+    }
+    parcels.push(...due.filter(row => row.type !== 'visit' && row.type !== 'new_species').map(parcelOf));
     // A visit that turned out to be special while it waited is announced as such only.
     const [superseded, visits] = [true, false].map(announced =>
       due.filter(row => row.type === 'visit' && isAnnounced(userId, row.url) === announced),

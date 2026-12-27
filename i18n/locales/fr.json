@@ -266,7 +266,11 @@
         "body": "Nouvelle espèce sur {site} ! Première visite à {time}.",
         "bodySingle": "Nouvelle espèce ! Première visite à {time}.",
         "bodyRare": "Nouvelle espèce sur {site}, rare dans le secteur : à vérifier. Visite à {time}.",
-        "bodyRareSingle": "Nouvelle espèce, rare dans le secteur : à vérifier. Visite à {time}."
+        "bodyRareSingle": "Nouvelle espèce, rare dans le secteur : à vérifier. Visite à {time}.",
+        "groupedTitle": "{count} nouvelles espèces",
+        "grouped": "{species} sur {site} à {time}.",
+        "groupedSingle": "{species} à {time}.",
+        "groupedRare": "Rare dans le secteur, à vérifier : {species}."
       },
       "rare": {
         "body": "Rare dans le secteur, visite sur {site} à {time} : vérifiez la vidéo.",

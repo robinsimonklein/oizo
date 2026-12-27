@@ -266,7 +266,11 @@
         "body": "New species at {site}! First visit at {time}.",
         "bodySingle": "New species! First visit at {time}.",
         "bodyRare": "New species at {site}, rare in the area: worth checking. Visit at {time}.",
-        "bodyRareSingle": "New species, rare in the area: worth checking. Visit at {time}."
+        "bodyRareSingle": "New species, rare in the area: worth checking. Visit at {time}.",
+        "groupedTitle": "{count} new species",
+        "grouped": "{species} at {site} at {time}.",
+        "groupedSingle": "{species} at {time}.",
+        "groupedRare": "Rare in the area, worth checking: {species}."
       },
       "rare": {
         "body": "Rare in the area, visit at {site} at {time}: check the video.",

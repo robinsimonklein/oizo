@@ -719,4 +719,125 @@ describe('every visit', () => {
       db().delete(settingTable).run();
     }
   });
+
+  it('announces the new species of one visit together', async () => {
+    curious(['visit', 'new_species']);
+    db()
+      .insert(siteSpeciesTable)
+      .values([
+        { siteId, speciesId: idOf('European robin'), occurrences: 900 },
+        { siteId, speciesId: idOf('Eurasian blue tit'), occurrences: 900 },
+        { siteId, speciesId: idOf('Eurasian magpie'), occurrences: 3 },
+      ])
+      .run();
+    const party = visit('European robin', 0.3);
+    named(party.id, 'Eurasian blue tit');
+    named(party.id, 'Eurasian magpie');
+    expect(await run(NOW)).toBe(3);
+    await run(at(12));
+    expect(told()).toEqual([
+      expect.objectContaining({
+        title: '3 nouvelles espèces',
+        body: 'Rougegorge familier, Mésange bleue et Pie bavarde sur Mangeoire à 13:42. Rare dans le secteur, à vérifier : Pie bavarde.',
+        url: `/visits/${party.id}`,
+      }),
+    ]);
+  });
+
+  it('keeps the new species of two visits apart', async () => {
+    curious(['new_species']);
+    visit('European robin', 0.3);
+    visit('Eurasian blue tit', 0.2);
+    await run(NOW);
+    expect(told().map(({ title }) => title)).toEqual(['Rougegorge familier', 'Mésange bleue']);
+  });
+
+  it('waits for every bird of a visit before announcing its new species', async () => {
+    curious(['new_species']);
+    const party = visit('European robin', 0.05);
+    const cameraId = db()
+      .insert(cameraTable)
+      .values({ siteId, frigateName: 'mangeoire', createdAt: NOW })
+      .returning()
+      .get().id;
+    db()
+      .insert(detectionTable)
+      .values({
+        id: 'slow',
+        cameraId,
+        visitId: party.id,
+        startedAt: party.startedAt,
+        endedAt: party.endedAt,
+        hasSnapshot: true,
+        hasClip: true,
+      })
+      .run();
+    expect(await run(NOW)).toBe(0);
+    db()
+      .update(detectionTable)
+      .set({ identifiedAt: at(1) })
+      .where(eq(detectionTable.id, 'slow'))
+      .run();
+    named(party.id, 'Eurasian blue tit');
+    await run(at(1));
+    expect(told()).toMatchObject([{ title: '2 nouvelles espèces' }]);
+  });
+
+  describe('a species announced by mistake', () => {
+    const magpies = () => told().filter(({ title }) => title === 'Pie bavarde');
+    const correct = (id: number) =>
+      db()
+        .update(visitSpeciesTable)
+        .set({ speciesId: idOf('European robin'), reviewed: true })
+        .where(eq(visitSpeciesTable.visitId, id))
+        .run();
+
+    it('is announced again when it really comes, once', async () => {
+      curious(['new_species']);
+      const mistaken = visit('Eurasian magpie', 0.3);
+      await run(NOW);
+      correct(mistaken.id);
+      await run(at(1));
+      expect(magpies()).toHaveLength(1);
+      const real = visit('Eurasian magpie', -1);
+      await run(at(65));
+      await run(at(66));
+      expect(magpies()).toHaveLength(2);
+      expect(magpies()[1]).toMatchObject({ url: `/visits/${real.id}` });
+      visit('Eurasian magpie', -2);
+      await run(at(125));
+      expect(magpies()).toHaveLength(2);
+    });
+
+    it('is announced again when the mistaken visit was not a bird', async () => {
+      curious(['new_species']);
+      const mistaken = visit('Eurasian magpie', 0.3);
+      await run(NOW);
+      db().delete(visitTable).where(eq(visitTable.id, mistaken.id)).run();
+      visit('Eurasian magpie', -1);
+      await run(at(65));
+      expect(magpies()).toHaveLength(2);
+    });
+
+    it('is not, when the visit only changed identifier or was purged', async () => {
+      curious(['new_species']);
+      const first = visit('Eurasian magpie', 0.3);
+      await run(NOW);
+      db().delete(visitTable).where(eq(visitTable.id, first.id)).run();
+      visit('Eurasian magpie', 0.3);
+      await run(at(1));
+      expect(magpies()).toHaveLength(1);
+
+      db().delete(visitTable).run();
+      saveSettings({ retentionDays: 7 });
+      try {
+        visit('Eurasian magpie', -24 * 8);
+        await run(at(60 * 24 * 8 + 5));
+        expect(magpies()).toHaveLength(1);
+      } finally {
+        db().delete(settingTable).run();
+        resetSettingsCache();
+      }
+    });
+  });
 });

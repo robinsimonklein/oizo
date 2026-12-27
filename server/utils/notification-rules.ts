@@ -48,6 +48,8 @@ export type NotificationDraft = {
   url: string;
   /** A photo of the event, relative to the application: shown where the device can (not on iOS). */
   image?: string;
+  /** When the visit announced started. */
+  startedAt?: Date;
   /** The text in the recipient's language, with times in their time zone (the server's if unknown). */
   render: (_locale: Locale, _timeZone?: string) => NotificationText;
 };
@@ -115,6 +117,42 @@ const trusted = (sureScore: number) =>
   or(eq(visitSpeciesTable.reviewed, true), gte(visitSpeciesTable.score, sureScore));
 
 /**
+ * Rare: rare in the sector at this time of year (out of its season included), or, without GBIF's months, absent from
+ * the local list or rarely observed; never a species chosen by hand.
+ */
+const isRareAt = (siteId: number, speciesId: number, date: Date) => {
+  const db = useDrizzle();
+  const listed = db
+    .select()
+    .from(siteSpeciesTable)
+    .where(and(eq(siteSpeciesTable.siteId, siteId), eq(siteSpeciesTable.speciesId, speciesId)))
+    .get();
+  if (listed?.choice === 'include') return false;
+  const seasonal = visitRarity(siteId, date, [speciesId]).get(speciesId);
+  if (seasonal) return seasonal.level === 'rare';
+  const hasList = db.select().from(siteSpeciesTable).where(eq(siteSpeciesTable.siteId, siteId)).limit(1).get();
+  return !!hasList && (listed?.occurrences ?? 0) < RARE_OCCURRENCES;
+};
+
+/** How long a visit that is over waits for its birds to be identified: all named, they make one notification. */
+const IDENTIFICATION_WAIT = 5 * 60 * 1000;
+
+/** True while a bird of the visit waits for its species. */
+const isBeingIdentified = (visitId: number) =>
+  !!useDrizzle()
+    .select({ id: detectionTable.id })
+    .from(detectionTable)
+    .where(and(eq(detectionTable.visitId, visitId), waitingForIdentification))
+    .limit(1)
+    .get();
+
+/** True when a visit can be announced: it is over, and its birds have their species or waited long enough for it. */
+const isReady = (visit: typeof visitTable.$inferSelect, site: typeof siteTable.$inferSelect, now: Date) => {
+  const since = settledBefore(site, now).getTime() - visit.endedAt!.getTime();
+  return since >= 0 && (since >= IDENTIFICATION_WAIT || !hasModel() || !isBeingIdentified(visit.id));
+};
+
+/**
  * The notifications that recent, settled visits deserve: no more detections will change them. Each
  * event has a stable key, which avoids notifying it twice even if the visit is recomputed.
  */
@@ -137,7 +175,7 @@ export const visitDrafts = (now: Date): NotificationDraft[] => {
       ),
     )
     .all()
-    .filter(({ visit, site }) => visit.endedAt! <= settledBefore(site, now));
+    .filter(({ visit, site }) => isReady(visit, site, now));
 
   const drafts: NotificationDraft[] = [];
   const claimed = new Set<string>();
@@ -161,18 +199,7 @@ export const visitDrafts = (now: Date): NotificationDraft[] => {
       .all()
       .reduce<number | null>((latest, row) => Math.max(latest ?? 0, (row.endedAt ?? row.startedAt).getTime()), null);
 
-    const listed = db
-      .select()
-      .from(siteSpeciesTable)
-      .where(and(eq(siteSpeciesTable.siteId, site.id), eq(siteSpeciesTable.speciesId, species.id)))
-      .get();
-    const hasList = db.select().from(siteSpeciesTable).where(eq(siteSpeciesTable.siteId, site.id)).limit(1).get();
-    // Rare: rare in the sector at this time of year (out of its season included), or, without GBIF's months, absent
-    // from the local list or rarely observed; never a species chosen by hand.
-    const seasonal = visitRarity(site.id, visit.startedAt, [species.id]).get(species.id);
-    const isRare =
-      listed?.choice !== 'include' &&
-      (seasonal ? seasonal.level === 'rare' : !!hasList && (listed?.occurrences ?? 0) < RARE_OCCURRENCES);
+    const isRare = isRareAt(site.id, species.id, visit.startedAt);
 
     const url = `/visits/${visit.id}`;
     const where = site.name;
@@ -185,6 +212,7 @@ export const visitDrafts = (now: Date): NotificationDraft[] => {
         type: 'new_species',
         key: `new_species:${site.id}:${species.id}`,
         url,
+        startedAt: visit.startedAt,
         render: (locale, timeZone) => {
           const t = translator(locale);
           return {
@@ -274,9 +302,6 @@ const VISIT_LOOKBACK = 30 * 60 * 1000;
 /** Species named in a message about several visits; the others are counted. */
 const VISIT_NAMED = 4;
 
-/** How long a visit that is over waits for its birds to be identified: named, it may be special. */
-const IDENTIFICATION_WAIT = 5 * 60 * 1000;
-
 const visitKey = (id: number) => `visit:${id}`;
 
 /** The names of a visit's species the model is sure of, or set by hand. */
@@ -299,15 +324,6 @@ const namesOf = (visitIds: number[]) => {
   };
 };
 
-/** True while a bird of the visit waits for its species. */
-const isBeingIdentified = (visitId: number) =>
-  !!useDrizzle()
-    .select({ id: detectionTable.id })
-    .from(detectionTable)
-    .where(and(eq(detectionTable.visitId, visitId), waitingForIdentification))
-    .limit(1)
-    .get();
-
 /**
  * Every recent, settled visit, for the accounts that want them all. One merged or split by hand is left out: it was
  * announced before, and someone has it on screen.
@@ -329,8 +345,7 @@ export const everyVisitDrafts = (now: Date): NotificationDraft[] => {
     .all()
     .filter(({ visit, site }) => {
       const since = settledBefore(site, now).getTime() - visit.endedAt!.getTime();
-      if (since < 0 || since > VISIT_LOOKBACK) return false;
-      return since >= IDENTIFICATION_WAIT || !hasModel() || !isBeingIdentified(visit.id);
+      return since <= VISIT_LOOKBACK && isReady(visit, site, now);
     });
   const single = isSingleSite();
 
@@ -370,6 +385,70 @@ export const groupedVisitsText = (keys: string[], locale: Locale, timeZone?: str
       time: clock(visits[0]!.startedAt, locale, timeZone),
     }),
   };
+};
+
+/** The visit a notification opens, from its address. */
+const visitIdOf = (url: string) => Number(url.split('/').at(-1));
+/** The species a notification is about, from its key (`type:site:species…`). */
+const speciesIdOf = (key: string) => Number(key.split(':')[2]);
+
+/** One text for the new species of a visit, from their notifications. Null when the visit is gone. */
+export const groupedSpeciesText = (
+  url: string,
+  keys: string[],
+  locale: Locale,
+  timeZone?: string,
+): NotificationText | null => {
+  const db = useDrizzle();
+  const found = db
+    .select({ visit: visitTable, site: siteTable })
+    .from(visitTable)
+    .innerJoin(siteTable, eq(visitTable.siteId, siteTable.id))
+    .where(eq(visitTable.id, visitIdOf(url)))
+    .get();
+  if (!found) return null;
+  const { visit, site } = found;
+  const rows = db
+    .select()
+    .from(speciesTable)
+    .where(inArray(speciesTable.id, keys.map(speciesIdOf)))
+    .all();
+  const species = keys.flatMap(key => rows.find(row => row.id === speciesIdOf(key)) ?? []);
+  const list = (items: typeof species) =>
+    new Intl.ListFormat(locale, { type: 'conjunction' }).format(items.map(item => speciesName(item, locale)));
+
+  const t = translator(locale);
+  const body = t(siteVariant('notifications.messages.newSpecies.grouped', isSingleSite()), {
+    species: list(species),
+    site: site.name,
+    time: clock(visit.startedAt, locale, timeZone),
+  });
+  const rare = species.filter(item => isRareAt(site.id, item.id, visit.startedAt));
+  return {
+    title: t('notifications.messages.newSpecies.groupedTitle', { count: species.length }),
+    body: rare.length ? `${body} ${t('notifications.messages.newSpecies.groupedRare', { species: list(rare) })}` : body,
+  };
+};
+
+/**
+ * True when a species was announced as new by mistake: the visit announced no longer has it (corrected since), or is
+ * gone other than by the retention. `startedAt` is the start of the visit that is now the first one of the species: up
+ * to the announcement, it is the same visit that changed identifier.
+ */
+export const isMistaken = (announced: { key: string; url: string; createdAt: Date }, startedAt: Date, now: Date) => {
+  if (startedAt <= announced.createdAt) return false;
+  const db = useDrizzle();
+  const visitId = visitIdOf(announced.url);
+  if (db.select({ id: visitTable.id }).from(visitTable).where(eq(visitTable.id, visitId)).get()) {
+    return !db
+      .select({ id: visitSpeciesTable.speciesId })
+      .from(visitSpeciesTable)
+      .where(and(eq(visitSpeciesTable.visitId, visitId), eq(visitSpeciesTable.speciesId, speciesIdOf(announced.key))))
+      .get();
+  }
+  const { retentionDays } = getSettings();
+  // A day of margin: a visit is announced after it ended.
+  return !retentionDays || now.getTime() - announced.createdAt.getTime() < (retentionDays - 1) * DAY;
 };
 
 /** Species named in the reminder of visits to review; the others are counted. */

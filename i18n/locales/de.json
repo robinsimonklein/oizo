@@ -266,7 +266,11 @@
         "body": "Neue Art bei {site}! Erster Besuch um {time}.",
         "bodySingle": "Neue Art! Erster Besuch um {time}.",
         "bodyRare": "Neue Art bei {site}, selten in der Gegend: bitte prüfen. Besuch um {time}.",
-        "bodyRareSingle": "Neue Art, selten in der Gegend: bitte prüfen. Besuch um {time}."
+        "bodyRareSingle": "Neue Art, selten in der Gegend: bitte prüfen. Besuch um {time}.",
+        "groupedTitle": "{count} neue Arten",
+        "grouped": "{species} bei {site} um {time}.",
+        "groupedSingle": "{species} um {time}.",
+        "groupedRare": "Selten in der Gegend, bitte prüfen: {species}."
       },
       "rare": {
         "body": "Selten in der Gegend, Besuch bei {site} um {time}: bitte das Video prüfen.",

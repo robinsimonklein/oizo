@@ -794,7 +794,9 @@ gap) and queues a notification for each subscribed account that chose that type:
   message every 10 minutes: the visits settled meanwhile are grouped ("3 visits", with their species). A visit
   announced by another type is not announced again, and leaves the queue if it was still waiting. A visit whose birds
   are being identified waits for their names, up to 5 minutes, and one merged or split by hand is left out;
-- **New species**: never seen on the site;
+- **New species**: never seen on the site. Those of one visit make one message ("3 new species", with their names and
+  the rare ones to check), which also waits up to 5 minutes for all its birds to be identified. A species announced by
+  mistake, corrected since, is announced again when it really comes;
 - **Rare here**: rare in the sector at that time of year (see the suggested species), back after 7 days or more;
 - **First of the season**: back after 30 days or more, at the start of a meteorological season (depending on the
   site's hemisphere);
