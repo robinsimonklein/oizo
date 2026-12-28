@@ -54,7 +54,7 @@ const track = (
   return {
     type: 'health',
     key: `health:${name}:${new Date(start).toISOString()}`,
-    url: '/settings/about',
+    url: '/settings/system',
     render: (locale, timeZone) => {
       const t = translator(locale);
       // When the outage started, in the recipient's time zone.

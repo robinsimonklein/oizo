@@ -10,9 +10,17 @@ export type BrokerStatus = {
 };
 
 /** Where the data lives, and what the database expects from these folders without finding it there. */
-export type StorageStatus = { data: string; database: string; media: string; cache: string; problems: string[] };
+export type StorageStatus = {
+  data: string;
+  database: string;
+  media: string;
+  cache: string;
+  problems: string[];
+  /** The model that identified past birds is no longer in the cache folder: what may have happened. */
+  modelLost: string | null;
+};
 
-/** The application's state, for the "About and diagnostics" screen. */
+/** The application's state, for the "System" screen. */
 export type AppStatus = {
   /** Empty as long as Frigate is not configured. */
   frigate: FrigateCheck | null;

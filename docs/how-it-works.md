@@ -41,7 +41,7 @@ devices of the "System" screen; write access to `frigate/+/detect/set` for the n
 one row per setting with its value; each is saved on its own. "Add a site" starts from the Frigate camera that has no
 site yet and, unless told otherwise, puts the new site where the first one is. A site can only be deleted once it has no
 camera and no visit left. The site selector filters Today, Visits, Species and Statistics; it
-only appears from two sites. Settings > About shows the state of each component (Frigate, MQTT, model, database).
+only appears from two sites. The "System" screen says whether every component works (Frigate, MQTT, model, storage).
 
 **Site position**: a site is placed on a map in the wizard, on the site's page in Settings, and from the reminder that
 Today and Statistics show while a site in view has none (an administrator places it right there, one site after the
@@ -518,7 +518,7 @@ does not, each line leading to the page that says more: a device that no longer 
 storage from 92 % or a memory from 95 % (`deviceProblems` in `app/utils/device-health.ts`), a camera that gives no
 image, a folder that cannot be used, the jobs whose last run failed (on one line). Frigate and the MQTT broker come
 first (`connectionProblems` in `app/utils/connections.ts`), and "not configured" is told from "unreachable", which
-gives the reason. Without Frigate, its machine and its cameras are not listed as well: only the cause is said. The
+gives the reason; then a missing model. Without Frigate, its machine and its cameras are not listed as well: only the cause is said. The
 state is read again every minute while the screen is open, and as soon as the broker's changes. A busy processor is never
 a problem: it is what it is there for. Before these limits, a figure that gets close turns orange on its card.
 
@@ -527,7 +527,9 @@ over the last hour, 24 hours or 7 days, only what helps: the machine's processor
 memory and temperature; the storage only over a week, since it barely moves in a day; the identification queue
 (detections waiting for a species, which grows when the classifier or Frigate falls behind); the detectors' inference
 time and the graphics or neural processors' load (one series each); the frames per second of every camera on one chart.
-Under them, the figures that are not curves: version, uptime, storage, reconnections.
+Under them, the figures that are not curves: version, uptime, storage, reconnections; for Oizo's own machine, the visits
+kept since the first one, and where the database, the media and the cache are. Settings > About only has the version and
+the credits.
 
 | Device                          | How it is read                                             | What it gives                                                                                                                     |
 | ------------------------------- | ---------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
@@ -764,7 +766,7 @@ move the files from the old folder to the new one yourself (the database, or `me
 `cache/models/`), then start again. Otherwise the application starts from an empty folder: with a new database, there
 are no more visits or accounts; with an empty media or cache folder, the old images, videos and the model are missing.
 At startup, it writes this to the logs (a new database, images or the model not found while the database mentions
-them), and Settings > About and diagnostics > Storage shows the paths and the gap.
+them), the "System" screen says it too, and the page of Oizo's own machine there shows the paths.
 
 ## Export
 

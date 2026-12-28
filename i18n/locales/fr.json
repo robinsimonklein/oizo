@@ -817,29 +817,12 @@
       "media": "Médias"
     },
     "about": {
-      "title": "À propos et diagnostics",
+      "title": "À propos",
       "positive": "Positif !",
-      "pageTitle": "À propos",
       "update": "Mise à jour",
       "newVersion": "La version {version} est disponible.",
       "releaseNotes": "Notes de version",
-      "loadFailed": "Impossible de lire l’état de l’application.",
-      "credits": "Oizo identifie les oiseaux détectés par Frigate avec le modèle Birder (Apache 2.0) et reconnaît les oiseaux entendus avec BirdNET+ (Apache 2.0). Noms d’espèces : {ioc} 15.2 (CC BY 3.0). Météo : {openMeteo} (CC BY 4.0).",
-      "notConfigured": "Pas configuré.",
-      "unknownVersion": "inconnue",
-      "frigateOk": "Version {version}, caméras : {cameras}.",
-      "broker": {
-        "connected": "Connecté.",
-        "connecting": "Connexion en cours…",
-        "off": "Pas configuré."
-      },
-      "pending": "{count} détection en attente d’identification. | {count} détections en attente d’identification.",
-      "modelMissing": "Absent : à télécharger dans Réglages > Identification et visites. D’ici là, les oiseaux ne sont pas identifiés.",
-      "storage": "Stockage",
-      "paths": "Base : {database}. Médias : {media}. Cache : {cache}.",
-      "database": "Base de données",
-      "databaseSince": "{size}, {visits} depuis le {date}",
-      "databaseSize": "{size}, {visits}."
+      "credits": "Oizo identifie les oiseaux détectés par Frigate avec le modèle Birder (Apache 2.0) et reconnaît les oiseaux entendus avec BirdNET+ (Apache 2.0). Noms d’espèces : {ioc} 15.2 (CC BY 3.0). Météo : {openMeteo} (CC BY 4.0)."
     },
     "users": {
       "title": "Utilisateurs",
@@ -1183,7 +1166,13 @@
     "historyAria": "{metric} de {device} au fil du temps",
     "forget": "Oublier cet appareil",
     "addDevice": "Surveiller une autre machine",
-    "addDeviceHint": "Un appareil qui porte une caméra, ou la machine de Frigate pour la température de son processeur, apparaît ici dès qu’il publie ses mesures sur le broker MQTT, sur {topic}. Un script prêt à l’emploi se trouve dans le dossier examples/device-agent du dépôt."
+    "addDeviceHint": "Un appareil qui porte une caméra, ou la machine de Frigate pour la température de son processeur, apparaît ici dès qu’il publie ses mesures sur le broker MQTT, sur {topic}. Un script prêt à l’emploi se trouve dans le dossier examples/device-agent du dépôt.",
+    "visitsSince": "{visits} depuis le {date}",
+    "path": {
+      "database": "Fichier de la base",
+      "media": "Dossier des médias",
+      "cache": "Dossier du cache"
+    }
   },
   "review": {
     "confirm": "C’est bien ça",

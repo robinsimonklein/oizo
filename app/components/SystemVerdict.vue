@@ -66,6 +66,16 @@ const problems = computed((): Problem[] => [
     detail: id === 'frigateOff' || id === 'brokerOff' ? t(`system.problem.${id}Hint`) : error,
     to: '/settings/frigate',
   })),
+  ...(status.value && !status.value.model.present
+    ? [
+        {
+          key: 'model',
+          label: t('settings.identification.noModel'),
+          detail: status.value.storage.modelLost ?? undefined,
+          to: '/settings/identification',
+        },
+      ]
+    : []),
   ...props.devices.flatMap(device =>
     deviceProblems(device)
       .filter(({ id }) => !(id === 'offline' && device.kind === 'frigate' && withoutFrigate.value))
@@ -90,7 +100,11 @@ const problems = computed((): Problem[] => [
       label: t('system.problem.camera', { name: camera.site }),
       to: `/settings/sites/${camera.siteId}`,
     })),
-  ...(status.value?.storage.problems ?? []).map(label => ({ key: label, label, to: '/settings/about' })),
+  ...(status.value?.storage.problems ?? []).map(label => ({
+    key: label,
+    label,
+    to: '/settings/system/devices/oizo',
+  })),
   // On one line: when Frigate stops, half of them fail.
   ...(failedJobs.value.length
     ? [

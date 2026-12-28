@@ -47,7 +47,12 @@
         <dl v-if="facts.length" class="divide-default border-default divide-y rounded-lg border text-sm">
           <div v-for="fact in facts" :key="fact.label" class="flex justify-between gap-4 px-3.5 py-2.5">
             <dt class="text-muted min-w-0 break-words">{{ fact.label }}</dt>
-            <dd class="shrink-0 tabular-nums" :class="fact.class ?? 'text-default'">{{ fact.value }}</dd>
+            <dd
+              class="text-end tabular-nums"
+              :class="[fact.class ?? 'text-default', fact.path ? 'min-w-0 break-all' : 'shrink-0']"
+            >
+              {{ fact.value }}
+            </dd>
           </div>
         </dl>
       </div>
@@ -59,7 +64,7 @@
 definePageMeta({ auth: 'admin' });
 const t = useTranslate();
 const route = useRoute();
-const { intlLocale, formatBytes, formatPercent, formatUptime } = useFormat();
+const { intlLocale, formatBytes, formatNumber, formatPercent, formatShortDay, formatUptime } = useFormat();
 
 const id = String(route.params.id);
 const { devices, error } = useDevices();
@@ -107,9 +112,16 @@ const detail = (chart: DeviceChart) => {
   return bytes && usage(bytes);
 };
 
+// Oizo's own machine: what it keeps, and where.
+const { data: appStatus } = useFetch<AppStatus>('/api/status', {
+  key: 'status',
+  server: false,
+  immediate: id === 'oizo',
+});
+
 const facts = computed(() => {
   const { version, uptime, own, volumes = [], disk, diskBytes, cameras = [] } = report.value;
-  const rows: { label: string; value: string; class?: string }[] = [];
+  const rows: { label: string; value: string; class?: string; path?: boolean }[] = [];
 
   if (version) rows.push({ label: t('system.version'), value: version });
   if (uptime !== undefined) rows.push({ label: t('system.uptime'), value: formatUptime(uptime) });
@@ -146,6 +158,19 @@ const facts = computed(() => {
       { label: t('settings.storage.database'), value: formatBytes(own.database) },
       { label: t('settings.storage.media'), value: formatBytes(own.media) },
     );
+  }
+
+  if (device.value?.kind === 'oizo' && appStatus.value) {
+    const { database, storage } = appStatus.value;
+    const visits = formatNumber(database.visits);
+    rows.push({
+      label: t('nav.visits'),
+      value: database.oldestVisit
+        ? t('system.visitsSince', { visits, date: formatShortDay(database.oldestVisit) })
+        : visits,
+    });
+    for (const folder of ['database', 'media', 'cache'] as const)
+      rows.push({ label: t(`system.path.${folder}`), value: storage[folder], path: true });
   }
 
   // The frame rate and the detectors have their charts; a camera that had to reconnect is worth a line.

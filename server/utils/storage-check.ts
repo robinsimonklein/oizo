@@ -45,17 +45,14 @@ export const checkStorage = (t: Translate = translator()): StorageStatus => {
     problems.push(t('storage.missingClips', { missing: missingClips, sample: clips.length, dir: mediaDir() }));
   }
 
-  if (
+  const lost =
     !hasModel() &&
-    db
+    !!db
       .select({ id: detectionTable.id })
       .from(detectionTable)
       .where(isNotNull(detectionTable.identifiedAt))
       .limit(1)
-      .get()
-  ) {
-    problems.push(t('storage.missingModel', { dir: cacheDir() }));
-  }
+      .get();
 
   return {
     data: dataDir(),
@@ -63,5 +60,6 @@ export const checkStorage = (t: Translate = translator()): StorageStatus => {
     media: mediaDir(),
     cache: cacheDir(),
     problems,
+    modelLost: lost ? t('storage.missingModel', { dir: cacheDir() }) : null,
   };
 };

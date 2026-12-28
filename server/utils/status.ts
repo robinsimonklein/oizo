@@ -22,7 +22,7 @@ const fileSize = (path: string) => {
   }
 };
 
-/** The application's state for the "About and diagnostics" screen. */
+/** The application's state for the "System" screen. */
 export const appStatus = async (t: Translate = translator()): Promise<AppStatus> => {
   const db = useDrizzle();
   const { frigateUrl } = getSettings();

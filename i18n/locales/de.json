@@ -817,29 +817,12 @@
       "media": "Medien"
     },
     "about": {
-      "title": "Info und Diagnose",
+      "title": "Info",
       "positive": "Positiv!",
-      "pageTitle": "Info",
       "update": "Update",
       "newVersion": "Version {version} ist verfügbar.",
       "releaseNotes": "Versionshinweise",
-      "loadFailed": "Der Zustand der Anwendung konnte nicht gelesen werden.",
-      "credits": "Oizo bestimmt die von Frigate erkannten Vögel mit dem Modell Birder (Apache 2.0) und erkennt gehörte Vögel mit BirdNET+ (Apache 2.0). Artnamen: {ioc} 15.2 (CC BY 3.0). Wetter: {openMeteo} (CC BY 4.0).",
-      "notConfigured": "Nicht eingerichtet.",
-      "unknownVersion": "unbekannt",
-      "frigateOk": "Version {version}, Kameras: {cameras}.",
-      "broker": {
-        "connected": "Verbunden.",
-        "connecting": "Verbindung wird hergestellt …",
-        "off": "Nicht eingerichtet."
-      },
-      "pending": "{count} Erkennung wartet auf die Bestimmung. | {count} Erkennungen warten auf die Bestimmung.",
-      "modelMissing": "Fehlt: Lade es unter Einstellungen > Bestimmung und Besuche herunter. Bis dahin werden Vögel nicht bestimmt.",
-      "storage": "Speicher",
-      "paths": "Datenbank: {database}. Medien: {media}. Cache: {cache}.",
-      "database": "Datenbank",
-      "databaseSince": "{size}, {visits} seit {date}",
-      "databaseSize": "{size}, {visits}."
+      "credits": "Oizo bestimmt die von Frigate erkannten Vögel mit dem Modell Birder (Apache 2.0) und erkennt gehörte Vögel mit BirdNET+ (Apache 2.0). Artnamen: {ioc} 15.2 (CC BY 3.0). Wetter: {openMeteo} (CC BY 4.0)."
     },
     "users": {
       "title": "Benutzer",
@@ -1183,7 +1166,13 @@
     "historyAria": "{metric} von {device} im Zeitverlauf",
     "forget": "Dieses Gerät vergessen",
     "addDevice": "Einen weiteren Rechner überwachen",
-    "addDeviceHint": "Ein Gerät mit einer Kamera, oder der Rechner von Frigate für die Temperatur seines Prozessors, erscheint hier, sobald es seine Messungen auf dem MQTT-Broker unter {topic} veröffentlicht. Ein fertiges Skript liegt im Ordner examples/device-agent des Repositorys."
+    "addDeviceHint": "Ein Gerät mit einer Kamera, oder der Rechner von Frigate für die Temperatur seines Prozessors, erscheint hier, sobald es seine Messungen auf dem MQTT-Broker unter {topic} veröffentlicht. Ein fertiges Skript liegt im Ordner examples/device-agent des Repositorys.",
+    "visitsSince": "{visits} seit {date}",
+    "path": {
+      "database": "Datenbankdatei",
+      "media": "Medienordner",
+      "cache": "Cache-Ordner"
+    }
   },
   "review": {
     "confirm": "Stimmt",
