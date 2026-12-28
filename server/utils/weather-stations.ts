@@ -1,7 +1,7 @@
-import { and, eq, gte, inArray, lt, max, min } from 'drizzle-orm';
-import type { SiteWeatherStation, WeatherStationChoice } from '../../shared/utils/integrations';
+import { and, desc, eq, gte, inArray, lt, max, min } from 'drizzle-orm';
+import type { SiteWeatherStation, StationSummary, WeatherStationChoice } from '../../shared/utils/integrations';
 import type { Translate } from '../../shared/utils/locale';
-import { visitTable, weatherStationReadingTable, weatherStationTable } from '../database/schema';
+import { siteTable, visitTable, weatherStationReadingTable, weatherStationTable } from '../database/schema';
 import { useDrizzle } from './drizzle';
 import { TranslatedError } from './i18n';
 import { storedError, storedErrorMessage } from './integrations/store';
@@ -52,6 +52,42 @@ export const siteStations = (t: Translate) =>
       .all()
       .map(row => [row.siteId, toSiteStation(row, t)]),
   );
+
+/** The stations of a service linked to sites, each with its latest reading, for the service's page in the settings. */
+export const stationSummaries = (provider: string, t: Translate): StationSummary[] => {
+  const db = useDrizzle();
+  return db
+    .select({ station: weatherStationTable, siteName: siteTable.name })
+    .from(weatherStationTable)
+    .innerJoin(siteTable, eq(siteTable.id, weatherStationTable.siteId))
+    .where(eq(weatherStationTable.provider, provider))
+    .orderBy(siteTable.name)
+    .all()
+    .map(({ station, siteName }) => {
+      const latest = db
+        .select()
+        .from(weatherStationReadingTable)
+        .where(eq(weatherStationReadingTable.stationId, station.id))
+        .orderBy(desc(weatherStationReadingTable.time))
+        .limit(1)
+        .get();
+      return {
+        siteId: station.siteId,
+        siteName,
+        name: station.name,
+        lastError: storedErrorMessage(station.lastError, t),
+        reading: latest
+          ? {
+              at: latest.time.toISOString(),
+              temperature: latest.temperature,
+              humidity: latest.humidity,
+              precipitation: latest.precipitation,
+              windSpeed: latest.windSpeed,
+            }
+          : null,
+      };
+    });
+};
 
 const stationOf = (siteId: number) =>
   useDrizzle().select().from(weatherStationTable).where(eq(weatherStationTable.siteId, siteId)).get();

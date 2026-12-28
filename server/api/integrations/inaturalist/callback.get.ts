@@ -6,14 +6,14 @@ import { connectInaturalist } from '../../../utils/integrations/inaturalist';
 const text = z.string().optional().catch(undefined);
 const querySchema = z.object({ code: text, state: text, error: text });
 
-/** Back from iNaturalist: the outcome is shown on the Integrations page. */
+/** Back from iNaturalist: the outcome is shown on the service's page. */
 export default defineHandler(async event => {
   await requireAdmin(event);
   try {
     await connectInaturalist(await getValidatedQuery(event, querySchema));
-    return redirect('/settings/integrations?inaturalist=connected');
+    return redirect('/settings/integrations/inaturalist?outcome=connected');
   } catch (failure) {
     const message = errorMessage(failure, translatorFor(event));
-    return redirect(`/settings/integrations?inaturalist=error&message=${encodeURIComponent(message)}`);
+    return redirect(`/settings/integrations/inaturalist?outcome=error&message=${encodeURIComponent(message)}`);
   }
 });

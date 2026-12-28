@@ -1,9 +1,11 @@
 import { getRequestURL, type H3Event } from 'nitro/h3';
 import { useRuntimeConfig } from 'nitro/runtime-config';
 import type { Integrations } from '../../../shared/utils/integrations';
-import { translatorFor } from '../i18n';
+import { sentObservations } from '../inaturalist-observation';
+import { requestLocale, translatorFor } from '../i18n';
+import { stationSummaries } from '../weather-stations';
 import { inaturalistStatus } from './inaturalist';
-import { netatmoStatus } from './netatmo';
+import { NETATMO, netatmoStatus } from './netatmo';
 
 /**
  * The address Oizo is reached at: `OIZO_AUTH_URL` when set, otherwise that of the request (behind a proxy, from its
@@ -22,6 +24,12 @@ export const inaturalistRedirectUri = (event: H3Event) =>
 
 /** Every integration of the settings' Integrations tab. */
 export const integrationsStatus = (event: H3Event): Integrations => ({
-  netatmo: netatmoStatus(translatorFor(event), netatmoRedirectUri(event)),
-  inaturalist: inaturalistStatus(translatorFor(event), inaturalistRedirectUri(event)),
+  netatmo: {
+    ...netatmoStatus(translatorFor(event), netatmoRedirectUri(event)),
+    stations: stationSummaries(NETATMO, translatorFor(event)),
+  },
+  inaturalist: {
+    ...inaturalistStatus(translatorFor(event), inaturalistRedirectUri(event)),
+    observations: sentObservations(requestLocale(event)),
+  },
 });

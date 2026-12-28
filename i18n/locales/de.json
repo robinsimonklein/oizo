@@ -1315,10 +1315,18 @@
     "description": "Die Vögel an der Futterstelle"
   },
   "integrations": {
-    "connected": "Verbunden",
+    "connectedServices": "Verbunden",
+    "discover": "Zu entdecken",
+    "application": "{service}-Anwendung",
+    "applicationHint": "Zugangsdaten und Weiterleitungsadresse",
+    "steps": {
+      "redirect": "Weiterleitungsadresse kopieren",
+      "create": "Anwendung bei {service} erstellen",
+      "createHint": "Gib ihr einen Namen, zum Beispiel Oizo, und füge die Weiterleitungsadresse ein.",
+      "credentials": "Die beiden Codes einfügen"
+    },
     "netatmo": {
       "description": "Temperatur, Luftfeuchtigkeit, Regen und Wind von deiner eigenen Station.",
-      "steps": "Lege auf dev.netatmo.com eine App mit dieser Weiterleitungs-URI an und füge dann ihre Zugangsdaten ein.",
       "clientId": "Client-ID",
       "clientSecret": "Client-Secret",
       "unchanged": "Unverändert",
@@ -1331,13 +1339,12 @@
       "connectedSince": "Verbunden seit {date}",
       "done": "Netatmo ist verbunden.",
       "failed": "Netatmo konnte nicht verbunden werden",
-      "setup": "Einrichtung",
       "openDeveloper": "dev.netatmo.com öffnen",
-      "stations": "Wähle die Station jeder Stelle in ihren Einstellungen."
+      "stationsTitle": "Deine Stellen",
+      "noStation": "Wetter der Region (Open-Meteo)"
     },
     "inaturalist": {
       "description": "Senden Sie die Vögel, die Sie geprüft haben, einzeln als Beobachtungen.",
-      "steps": "Erstellen Sie auf iNaturalist eine Anwendung mit dieser Redirect-URI und fügen Sie dann ihre Zugangsdaten ein.",
       "requirement": "iNaturalist lässt nur etablierte Konten eine Anwendung erstellen: mindestens zwei Monate alt, mit Bestimmungen aus letzter Zeit.",
       "clientId": "Anwendungs-ID",
       "clientSecret": "Secret",
@@ -1352,16 +1359,16 @@
       "connectedSince": "Verbunden seit {date}",
       "done": "iNaturalist ist verbunden.",
       "failed": "iNaturalist konnte nicht verbunden werden",
-      "setup": "Einrichtung",
       "openDeveloper": "iNaturalist öffnen",
       "geoprivacy": "Position der Beobachtungen",
       "geoprivacyHint": "Eine Futterstelle steht bei Ihnen zu Hause: Verschleiert zeigt iNaturalist die Beobachtung irgendwo im Umkreis von etwa 20 km.",
       "geoprivacyObscured": "Verschleiert",
       "geoprivacyOpen": "Genau",
       "geoprivacyPrivate": "Verborgen",
-      "geoprivacySaved": "Gespeichert."
-    },
-    "connect": "Verbinden"
+      "geoprivacySaved": "Gespeichert.",
+      "sent": "Noch keine Beobachtung gesendet | 1 Beobachtung gesendet | {count} Beobachtungen gesendet",
+      "howToSend": "Über das Menü eines Besuchs, sobald du den Vogel geprüft hast."
+    }
   },
   "inaturalist": {
     "action": "An iNaturalist senden",

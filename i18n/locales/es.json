@@ -1315,10 +1315,18 @@
     "description": "Las aves del comedero"
   },
   "integrations": {
-    "connected": "Conectado",
+    "connectedServices": "Conectados",
+    "discover": "Por descubrir",
+    "application": "Aplicación de {service}",
+    "applicationHint": "Códigos y dirección de redirección",
+    "steps": {
+      "redirect": "Copiar la dirección de redirección",
+      "create": "Crear la aplicación en {service}",
+      "createHint": "Ponle un nombre, por ejemplo Oizo, y pega la dirección de redirección.",
+      "credentials": "Pegar sus dos códigos"
+    },
     "netatmo": {
       "description": "Temperatura, humedad, lluvia y viento de tu propia estación.",
-      "steps": "Crea una aplicación en dev.netatmo.com con esta URI de redirección y pega aquí sus credenciales.",
       "clientId": "Client ID",
       "clientSecret": "Client secret",
       "unchanged": "Sin cambios",
@@ -1331,13 +1339,12 @@
       "connectedSince": "Conectado desde el {date}",
       "done": "Netatmo está conectado.",
       "failed": "No se pudo conectar Netatmo",
-      "setup": "Configuración",
       "openDeveloper": "Abrir dev.netatmo.com",
-      "stations": "Elige la estación de cada lugar en sus ajustes."
+      "stationsTitle": "Tus lugares",
+      "noStation": "Tiempo de la región (Open-Meteo)"
     },
     "inaturalist": {
       "description": "Envía las aves que has comprobado como observaciones, de una en una.",
-      "steps": "Crea una aplicación en iNaturalist con esta URI de redirección y pega sus credenciales.",
       "requirement": "iNaturalist solo deja crear una aplicación a las cuentas asentadas: al menos dos meses de antigüedad, con identificaciones recientes.",
       "clientId": "Identificador de la aplicación",
       "clientSecret": "Secreto",
@@ -1352,16 +1359,16 @@
       "connectedSince": "Conectado desde el {date}",
       "done": "iNaturalist está conectado.",
       "failed": "No se pudo conectar iNaturalist",
-      "setup": "Configuración",
       "openDeveloper": "Abrir iNaturalist",
       "geoprivacy": "Posición de las observaciones",
       "geoprivacyHint": "Un comedero está en tu casa: difuminada, iNaturalist muestra la observación en algún punto en un radio de unos 20 km.",
       "geoprivacyObscured": "Difuminada",
       "geoprivacyOpen": "Exacta",
       "geoprivacyPrivate": "Oculta",
-      "geoprivacySaved": "Guardado."
-    },
-    "connect": "Conectar"
+      "geoprivacySaved": "Guardado.",
+      "sent": "Ninguna observación enviada | 1 observación enviada | {count} observaciones enviadas",
+      "howToSend": "Desde el menú de una visita, una vez comprobada el ave."
+    }
   },
   "inaturalist": {
     "action": "Enviar a iNaturalist",

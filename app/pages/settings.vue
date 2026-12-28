@@ -101,7 +101,12 @@ const groups = computed<{ key: string; label: string; items: SettingsRow[] }[]>(
     items: [
       { label: t('settings.frigate.title'), icon: 'i-ph-plug', to: '/settings/frigate' },
       { label: t('settings.identification.title'), icon: 'i-ph-binoculars', to: '/settings/identification' },
-      { label: t('settings.integrations.title'), icon: 'i-ph-puzzle-piece', to: '/settings/integrations' },
+      {
+        label: t('settings.integrations.title'),
+        icon: 'i-ph-puzzle-piece',
+        to: '/settings/integrations',
+        active: route.path.startsWith('/settings/integrations'),
+      },
     ],
   },
   {

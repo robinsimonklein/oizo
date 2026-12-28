@@ -1315,10 +1315,18 @@
     "description": "The birds of the feeder"
   },
   "integrations": {
-    "connected": "Connected",
+    "connectedServices": "Connected",
+    "discover": "To discover",
+    "application": "{service} application",
+    "applicationHint": "Credentials and redirect address",
+    "steps": {
+      "redirect": "Copy the redirect address",
+      "create": "Create the application at {service}",
+      "createHint": "Give it a name, such as Oizo, and paste the redirect address.",
+      "credentials": "Paste its two codes"
+    },
     "netatmo": {
       "description": "Temperature, humidity, rain and wind from your own station.",
-      "steps": "Create an app on dev.netatmo.com with this redirect URI, then paste its credentials.",
       "clientId": "Client ID",
       "clientSecret": "Client secret",
       "unchanged": "Unchanged",
@@ -1331,13 +1339,12 @@
       "connectedSince": "Connected since {date}",
       "done": "Netatmo is connected.",
       "failed": "Netatmo could not be connected",
-      "setup": "Setup",
       "openDeveloper": "Open dev.netatmo.com",
-      "stations": "Choose each site’s station in its settings."
+      "stationsTitle": "Your sites",
+      "noStation": "Weather of the region (Open-Meteo)"
     },
     "inaturalist": {
       "description": "Send the birds you have checked as observations, one at a time.",
-      "steps": "Create an application on iNaturalist with this redirect URI, then paste its credentials.",
       "requirement": "iNaturalist only lets accounts of some standing create an application: at least two months old, with recent identifications.",
       "clientId": "Application ID",
       "clientSecret": "Secret",
@@ -1352,16 +1359,16 @@
       "connectedSince": "Connected since {date}",
       "done": "iNaturalist is connected.",
       "failed": "iNaturalist could not be connected",
-      "setup": "Setup",
       "openDeveloper": "Open iNaturalist",
       "geoprivacy": "Position of the observations",
       "geoprivacyHint": "A feeder is at home: blurred, iNaturalist shows the observation somewhere within about 20 km.",
       "geoprivacyObscured": "Blurred",
       "geoprivacyOpen": "Exact",
       "geoprivacyPrivate": "Hidden",
-      "geoprivacySaved": "Saved."
-    },
-    "connect": "Connect"
+      "geoprivacySaved": "Saved.",
+      "sent": "No observation sent yet | 1 observation sent | {count} observations sent",
+      "howToSend": "From a visit’s menu, once you have checked the bird."
+    }
   },
   "inaturalist": {
     "action": "Send to iNaturalist",

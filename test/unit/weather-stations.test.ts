@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { siteTable, weatherStationTable, weatherTable } from '../../server/database/schema';
+import { siteTable, weatherStationReadingTable, weatherStationTable, weatherTable } from '../../server/database/schema';
 import { useDrizzle } from '../../server/utils/drizzle';
 import { translator } from '../../server/utils/i18n';
 import {
@@ -18,7 +18,7 @@ import {
   parseStations,
   stationsDataSchema,
 } from '../../server/utils/weather-sources/netatmo';
-import { linkStation, refreshStation, siteStations } from '../../server/utils/weather-stations';
+import { linkStation, refreshStation, siteStations, stationSummaries } from '../../server/utils/weather-stations';
 import { mergeWeather, weatherAt, weatherBetween } from '../../server/utils/weather';
 import { emptyDatabase } from '../helpers';
 
@@ -377,5 +377,50 @@ describe('station and Open-Meteo together', () => {
 
     await linkStation(site.id, null);
     expect(siteStations(translator('en')).size).toBe(0);
+  });
+});
+
+describe('what the settings show of the stations', () => {
+  it('gives the latest reading of each site, and only for the service asked', () => {
+    const site = newSite();
+    const station = useDrizzle()
+      .insert(weatherStationTable)
+      .values({
+        siteId: site.id,
+        provider: 'netatmo',
+        externalId: 'a',
+        config: {},
+        name: 'Terrasse',
+        createdAt: new Date(),
+      })
+      .returning()
+      .get();
+    expect(stationSummaries('netatmo', translator('en'))).toMatchObject([{ siteId: site.id, reading: null }]);
+
+    const readings = [
+      { time: new Date(10 * MINUTE), temperature: 3 },
+      { time: new Date(40 * MINUTE), temperature: 0, humidity: 81 },
+    ];
+    for (const reading of readings)
+      useDrizzle()
+        .insert(weatherStationReadingTable)
+        .values({ stationId: station.id, ...reading })
+        .run();
+    expect(stationSummaries('netatmo', translator('en'))).toEqual([
+      {
+        siteId: site.id,
+        siteName: 'Mangeoire',
+        name: 'Terrasse',
+        lastError: null,
+        reading: {
+          at: new Date(40 * MINUTE).toISOString(),
+          temperature: 0,
+          humidity: 81,
+          precipitation: null,
+          windSpeed: null,
+        },
+      },
+    ]);
+    expect(stationSummaries('other', translator('en'))).toEqual([]);
   });
 });

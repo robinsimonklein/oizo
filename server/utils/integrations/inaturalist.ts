@@ -65,7 +65,7 @@ export const inaturalistAccount = () => {
 };
 
 /** What the settings show: never the secret nor the tokens. */
-export const inaturalistStatus = (t: Translate, redirectUri: string): InaturalistStatus => {
+export const inaturalistStatus = (t: Translate, redirectUri: string): Omit<InaturalistStatus, 'observations'> => {
   const { config, connectedAt, lastError } = read();
   return {
     clientId: config.clientId ?? '',

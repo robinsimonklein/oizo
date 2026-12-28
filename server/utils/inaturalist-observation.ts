@@ -1,5 +1,5 @@
 import { readFile } from 'node:fs/promises';
-import { eq, inArray } from 'drizzle-orm';
+import { count, desc, eq, inArray } from 'drizzle-orm';
 import type { H3Event } from 'nitro/h3';
 import {
   inaturalistBlocker,
@@ -8,7 +8,9 @@ import {
   inaturalistUrl,
   observationBody,
 } from '../../shared/utils/inaturalist';
-import { inaturalistObservationTable } from '../database/schema';
+import type { SentObservation } from '../../shared/utils/integrations';
+import type { Locale } from '../../shared/utils/locale';
+import { inaturalistObservationTable, speciesTable } from '../database/schema';
 import { cropToBox, fetchBirdImage } from './crop';
 import { useDrizzle } from './drizzle';
 import { httpError, requestLocale, TranslatedError } from './i18n';
@@ -22,6 +24,7 @@ import {
 import { cutInaturalistSound, inaturalistSoundClip, removeInaturalistSounds } from './inaturalist-sound';
 import { detectionImagePath, fileExists } from './media-store';
 import { getSettings } from './settings';
+import { nameColumn } from './species';
 import { toVisit, visitWith } from './visit';
 
 // Sending a species of a visit to iNaturalist. Always asked by a person, one species at a time, and only once that
@@ -41,6 +44,34 @@ const sentOf = (detectionIds: string[]) => {
     .from(inaturalistObservationTable)
     .where(inArray(inaturalistObservationTable.detectionId, detectionIds))
     .all();
+};
+
+// How many of the latest observations the settings show.
+const LATEST = 3;
+
+/** What was sent from here, for iNaturalist's page in the settings. */
+export const sentObservations = (locale: Locale): { total: number; latest: SentObservation[] } => {
+  const db = useDrizzle();
+  const latest = db
+    .select({
+      observationId: inaturalistObservationTable.observationId,
+      detectionId: inaturalistObservationTable.detectionId,
+      sentAt: inaturalistObservationTable.sentAt,
+      name: nameColumn(locale),
+    })
+    .from(inaturalistObservationTable)
+    .innerJoin(speciesTable, eq(speciesTable.id, inaturalistObservationTable.speciesId))
+    .orderBy(desc(inaturalistObservationTable.sentAt))
+    .limit(LATEST)
+    .all();
+  return {
+    total: db.select({ total: count() }).from(inaturalistObservationTable).get()?.total ?? 0,
+    latest: latest.map(({ sentAt, ...row }) => ({
+      ...row,
+      url: inaturalistUrl(row.observationId),
+      sentAt: sentAt.toISOString(),
+    })),
+  };
 };
 
 /**

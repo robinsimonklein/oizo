@@ -682,8 +682,9 @@ Netatmo"), the stats take the hour's mean (total for rain).
 
 Each station brand is an adapter in `server/utils/weather-sources/` (fields it measures, period of a reading, listing
 and fetching readings), declared in `index.ts`; the connection to its service lives in Settings › Integrations
-(`server/utils/integrations/`): one row per service, with its state or its last error, and a panel (`IntegrationModal`)
-with the steps to connect it, its account once connected, and the reason when a connection fails. The `weather-stations` task fetches new readings every 10 minutes into
+(`server/utils/integrations/`): the connected services then the others, each with a page of its own (`integrations/[provider].vue`). It has the three
+steps to connect it (`IntegrationSteps`), and the reason when a connection fails; once connected, what the service gives
+now (the latest reading of each site's station, or the latest observations sent) and its settings. The `weather-stations` task fetches new readings every 10 minutes into
 `weather_station_reading`; a new station catches up on the site's visits (92 days at most). A failing station keeps
 its last error (shown in the settings) and never stops Open-Meteo.
 
