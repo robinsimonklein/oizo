@@ -9,7 +9,7 @@ import { mediaUsage } from './media-store';
 import { hasModel, modelPath } from './classifier';
 import { useDrizzle } from './drizzle';
 import { checkFrigate } from './frigate';
-import { MAX_ATTEMPTS } from './identification';
+import { PATIENCE } from './retries';
 import { brokerStatus } from './mqtt';
 import { translator } from './i18n';
 import { getSettings } from './settings';
@@ -33,7 +33,7 @@ export const appStatus = async (t: Translate = translator()): Promise<AppStatus>
     and(
       isNull(detectionTable.identifiedAt),
       isNotNull(detectionTable.endedAt),
-      lt(detectionTable.identificationAttempts, MAX_ATTEMPTS),
+      lt(detectionTable.identificationAttempts, PATIENCE),
     ),
   );
   const oldest = db

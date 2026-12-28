@@ -6,13 +6,21 @@
         <li
           v-for="job in failing"
           :key="job.name"
-          class="border-error/40 bg-error/5 flex gap-3 rounded-lg border p-3.5"
+          class="flex gap-3 rounded-lg border p-3.5"
+          :class="job.last?.error ? 'border-error/40 bg-error/5' : 'border-warning/40 bg-warning/5'"
         >
-          <UIcon name="i-ph-warning-circle" class="text-error mt-0.5 size-5 shrink-0" />
+          <UIcon
+            name="i-ph-warning-circle"
+            class="mt-0.5 size-5 shrink-0"
+            :class="job.last?.error ? 'text-error' : 'text-warning'"
+          />
           <div class="min-w-0 grow space-y-1">
             <p class="text-highlighted text-[0.9375rem] font-medium">{{ t(`jobs.name.${job.name}`) }}</p>
-            <p class="text-error text-sm wrap-anywhere">{{ job.last?.error }}</p>
-            <p class="text-muted text-sm">
+            <p v-if="job.last?.error" class="text-error text-sm wrap-anywhere">{{ job.last.error }}</p>
+            <p v-if="job.abandoned" class="text-default text-sm">
+              {{ t('jobs.abandoned', { count: job.abandoned }) }}
+            </p>
+            <p v-if="job.last?.error" class="text-muted text-sm">
               {{ t(`jobs.impact.${job.name}`) }}
               <i18n-t v-if="job.next" keypath="jobs.next" tag="span" scope="global">
                 <template #time><TimeOfDay :at="job.next" /></template>
@@ -39,6 +47,9 @@
             <span class="min-w-0 grow">
               <span class="text-highlighted block text-[0.9375rem] font-medium">{{ t(`jobs.name.${job.name}`) }}</span>
               <span class="text-muted block text-[0.8125rem]">{{ t(`jobs.about.${job.name}`) }}</span>
+              <span v-if="job.retrying" class="text-default block text-[0.8125rem]">
+                {{ t('jobs.retrying', { count: job.retrying }) }}
+              </span>
               <span v-if="job.name === 'identify' && state.queue" class="text-default block text-[0.8125rem]">
                 {{ t('jobs.waiting', { count: state.queue }) }}
               </span>
@@ -114,8 +125,9 @@ const { formatNumber, intlLocale } = useFormat();
 
 const unused = computed(() => props.state.jobs.filter(job => job.needs));
 // Until its new run has ended, a job that failed stays where its button was pressed.
-const failing = computed(() => props.state.jobs.filter(job => !job.needs && job.last?.error));
-const fine = computed(() => props.state.jobs.filter(job => !job.needs && !job.last?.error));
+const isToFix = (job: JobStatus) => !!job.last?.error || job.abandoned > 0;
+const failing = computed(() => props.state.jobs.filter(job => !job.needs && isToFix(job)));
+const fine = computed(() => props.state.jobs.filter(job => !job.needs && !isToFix(job)));
 
 const unfolded = ref<JobName>();
 const runnable = (job: JobStatus) => RUNNABLE_JOBS.includes(job.name);

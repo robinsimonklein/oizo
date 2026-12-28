@@ -1,4 +1,4 @@
-import { and, asc, count, eq, isNotNull, isNull, lt, sql } from 'drizzle-orm';
+import { and, asc, count, eq, isNotNull, isNull, lt } from 'drizzle-orm';
 import { consola } from 'consola';
 import { cameraTable, detectionTable, speciesTable } from '../database/schema';
 import { classifyBird } from './classifier';
@@ -13,8 +13,8 @@ import { writeSubLabel } from './sub-label';
 import { regroupVisits } from './visits';
 import { TranslatedError } from './i18n';
 import { reportFailure } from './jobs';
+import { isDue, PATIENCE, retryAt } from './retries';
 
-export const MAX_ATTEMPTS = 3;
 const BATCH = 200;
 
 const logger = consola.withTag('identify');
@@ -113,21 +113,23 @@ const seedIfEmpty = () => {
   if (!useDrizzle().select().from(speciesTable).limit(1).get()) seedSpecies();
 };
 
-/** Identifies finished detections that have not been yet, from their snapshot cropped on the bird. */
-// Detections that wait for a species: the identification queue.
-export const waitingForIdentification = and(
+// Finished detections without a species yet, that nobody named by hand.
+const unidentified = and(
   isNull(detectionTable.identifiedAt),
   isNull(detectionTable.dismissedAt),
   isNotNull(detectionTable.endedAt),
+  isNull(detectionTable.reviewedAt),
   eq(detectionTable.hasSnapshot, true),
-  lt(detectionTable.identificationAttempts, MAX_ATTEMPTS),
 );
+/** Detections whose species is awaited: the identification queue, without those that keep failing. */
+export const waitingForIdentification = and(unidentified, lt(detectionTable.identificationAttempts, PATIENCE));
 
 /** How many detections wait to be identified. */
 export const identificationQueue = () =>
   useDrizzle().select({ total: count() }).from(detectionTable).where(waitingForIdentification).get()?.total ?? 0;
 
-export const identifyPending = async () => {
+/** Identifies finished detections that have not been yet, from their snapshot cropped on the bird. */
+export const identifyPending = async (now = Date.now()) => {
   const { frigateUrl } = getSettings();
   if (!frigateUrl) return 0;
 
@@ -137,7 +139,7 @@ export const identifyPending = async () => {
   const pending = db
     .select()
     .from(detectionTable)
-    .where(waitingForIdentification)
+    .where(and(unidentified, isDue(detectionTable.identificationAttempts, detectionTable.identificationRetryAt, now)))
     .orderBy(asc(detectionTable.startedAt))
     .limit(BATCH)
     .all();
@@ -153,10 +155,11 @@ export const identifyPending = async () => {
   let done = 0;
   for (const detection of pending) {
     const fail = (error: unknown) => {
+      const attempts = detection.identificationAttempts + 1;
       reportFailure(error);
       logger.warn(`Identification failed: ${error instanceof Error ? error.message : error}`);
       db.update(detectionTable)
-        .set({ identificationAttempts: sql`${detectionTable.identificationAttempts} + 1` })
+        .set({ identificationAttempts: attempts, identificationRetryAt: retryAt(attempts, now) })
         .where(eq(detectionTable.id, detection.id))
         .run();
       // After its last attempt, the detection no longer waits for its species: its visit says so.

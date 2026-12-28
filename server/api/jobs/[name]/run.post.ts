@@ -6,9 +6,10 @@ import { RUNNABLE_JOBS } from '../../../../shared/utils/job';
 import { backfillDetections } from '../../../utils/backfill';
 import { jobNeeds } from '../../../utils/job-needs';
 import { isJobFailing, isJobRunning, trackJob } from '../../../utils/jobs';
+import { giveAnotherTry, pendingRetries } from '../../../utils/retries';
 
 const paramsSchema = z.object({ name: z.enum(RUNNABLE_JOBS) });
-/** `retry`: asked because the last run failed. */
+/** `retry`: asked because the last run failed, or gave something up. */
 const bodySchema = z.object({ retry: z.boolean() });
 
 /**
@@ -24,7 +25,10 @@ export default defineHandler(async event => {
   const { name } = await getValidatedRouterParams(event, paramsSchema);
 
   const { retry } = await readValidatedBody(event, bodySchema);
-  if (isJobRunning(name) || jobNeeds()[name] || (retry && !isJobFailing(name))) return { started: false };
+  const outdated = retry && !isJobFailing(name) && !pendingRetries(name).abandoned;
+  if (isJobRunning(name) || jobNeeds()[name] || outdated) return { started: false };
+  // What failed does not wait for its time either.
+  giveAnotherTry(name);
 
   const { frigateUrl } = getSettings();
   const run =

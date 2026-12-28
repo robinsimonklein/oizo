@@ -82,7 +82,9 @@ opened in the real one before the account is created.
 
 The server subscribes to `frigate/events` on the configured broker, and reconnects when the setting changes. With
 Frigate's address, history is re-read on every connection from the last known detection: nothing is lost while the
-application is stopped, as long as Frigate keeps the event. An unknown camera creates its site.
+application is stopped, as long as Frigate keeps the event. An unknown camera creates its site. When Frigate does not
+answer at that time, the catch-up keeps where it had to start from (`backfillFrom` in `setting`) until it succeeds,
+whatever arrives in the meantime.
 
 Detections are grouped into visits: a visit is a moment of activity on a site, whatever the species. It starts with a
 bird and lasts as long as no bird has been missing for longer than the site's gap; several species at the feeder
@@ -549,9 +551,17 @@ station: `jobNeeds`). A job that goes through several things (sites, birds, came
 
 A job can be started without waiting for its turn (`POST /api/jobs/<name>/run`). It looks for its work again and never
 replays a past run, so birds deleted or images gone from Frigate meanwhile are left alone. As the page may be out of
-date, nothing is started when the job is already running, has nothing to do, or went well since the failure to try again.
-Two jobs cannot be started by hand (`RUNNABLE_JOBS`): the purge, which deletes, and the notifications. All of this is
-kept in memory, so it starts empty after a restart.
+date, nothing is started when the job is already running, has nothing to do, or went well since the failure to try
+again. What failed is tried at once, given up or not (below). Two jobs cannot be started by hand (`RUNNABLE_JOBS`): the
+purge, which deletes, and the notifications. All of this is kept in memory, so it starts empty after a restart.
+
+**Failures of one bird or one visit** (`server/utils/retries.ts`): a species, a copy or a listening that fails is tried
+again after 1 minute, 10 minutes, 2 hours, then a day, and given up after the fifth try. Frigate being unreachable does
+not count as a try. After the third, nothing waits for it any more (the visit's review, its notification, its sound).
+The page of the background jobs counts what is to be tried again and what was given up, which starting the job by hand
+gives another chance. That leaves alone what was removed, named by hand or copied since, what Frigate no longer has, the
+videos past their retention, and what is more than 30 days old. One video that cannot be read does not hold back the
+listening of the others.
 
 **The agent** is anything that publishes a JSON message on `oizo/devices/<id>`, on the broker Oizo already listens to:
 `examples/device-agent/` has a shell script that does it every minute, an installer that sets it up as a systemd

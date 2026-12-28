@@ -1544,7 +1544,9 @@
       "monitor": "Der Zustand der Rechner ist nicht mehr aktuell.",
       "visit-gap": "Der Abstand zwischen Besuchen behält seinen bisherigen Wert.",
       "purge": "Alte Daten belegen weiterhin Platz."
-    }
+    },
+    "abandoned": "{count} Fehler nach mehreren Versuchen aufgegeben | {count} Fehler nach mehreren Versuchen aufgegeben",
+    "retrying": "{count} Fehler wird automatisch erneut versucht | {count} Fehler werden automatisch erneut versucht"
   },
   "export": {
     "description": {

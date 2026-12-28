@@ -1544,7 +1544,9 @@
       "monitor": "El estado de las máquinas ya no está actualizado.",
       "visit-gap": "El intervalo entre visitas conserva su valor anterior.",
       "purge": "Los datos antiguos siguen ocupando espacio."
-    }
+    },
+    "abandoned": "{count} error abandonado tras varios intentos | {count} errores abandonados tras varios intentos",
+    "retrying": "{count} error se reintentará automáticamente | {count} errores se reintentarán automáticamente"
   },
   "export": {
     "description": {

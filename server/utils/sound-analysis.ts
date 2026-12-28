@@ -12,8 +12,6 @@ import {
   visitTable,
 } from '../database/schema';
 import { useDrizzle } from './drizzle';
-import { MAX_ATTEMPTS } from './identification';
-import { MAX_MEDIA_ATTEMPTS } from './media-copy';
 import { getSettings } from './settings';
 import { allowedSpecies } from './site-species';
 import { hasSoundModel, scoreWindows, SOUND_MODEL, withSoundModel } from './sound-model';
@@ -21,6 +19,7 @@ import { speciesName } from './species';
 import { readSound, withVisitVideo } from './spectrogram';
 import { TranslatedError } from './i18n';
 import { reportFailure } from './jobs';
+import { isDue, PATIENCE, retryAt } from './retries';
 
 const logger = consola.withTag('sound');
 
@@ -149,16 +148,20 @@ type PendingVisit = {
  * video could not be had this time (Frigate unreachable): the visit waits for the next run.
  */
 export const analyzeVisitSound = async (visit: PendingVisit) => {
-  let gone = false;
+  let refused = 0;
   const heard = await withVisitVideo(
     visit,
     async path => {
       const sound = await readSound(path, SOUND_MODEL.sampleRate);
       return sound ? listen(sound.samples, sound.offset, visit.candidates) : [];
     },
-    () => (gone = true),
+    status => (refused = status),
   );
-  if (heard === undefined && !gone) return false;
+  if (heard === undefined) {
+    // Frigate starting again behind its proxy, or not configured: nothing against this visit.
+    if ([502, 503, 504].includes(refused) || !getSettings().frigateUrl) return false;
+    if (refused && refused !== 404) throw new Error(`Frigate answered ${refused}`);
+  }
 
   const db = useDrizzle();
   const ids = new Map(
@@ -176,7 +179,13 @@ export const analyzeVisitSound = async (visit: PendingVisit) => {
     tx.delete(visitSoundTable).where(eq(visitSoundTable.visitId, visit.id)).run();
     if (rows.length) tx.insert(visitSoundTable).values(rows).run();
     tx.update(visitTable)
-      .set({ soundStartedAt: visit.startedAt, soundEndedAt: visit.endedAt, soundModel: LISTENED_WITH })
+      .set({
+        soundStartedAt: visit.startedAt,
+        soundEndedAt: visit.endedAt,
+        soundModel: LISTENED_WITH,
+        soundAttempts: 0,
+        soundRetryAt: null,
+      })
       .where(eq(visitTable.id, visit.id))
       .run();
   });
@@ -189,14 +198,20 @@ export const analyzeVisitSound = async (visit: PendingVisit) => {
  * a visit waits for its copy, so as not to ask Frigate twice, unless the copy gave up. A visit also waits for its birds
  * to be identified: their candidates are what the listening keeps, however faint.
  */
-const pendingVisits = (now: number): PendingVisit[] => {
+const pendingVisits = (now: number): (PendingVisit & { soundAttempts: number })[] => {
   const { saveClips } = getSettings();
   const db = useDrizzle();
   const visits = db
-    .select({ id: visitTable.id, startedAt: visitTable.startedAt, endedAt: visitTable.endedAt })
+    .select({
+      id: visitTable.id,
+      startedAt: visitTable.startedAt,
+      endedAt: visitTable.endedAt,
+      soundAttempts: visitTable.soundAttempts,
+    })
     .from(visitTable)
     .where(
       and(
+        isDue(visitTable.soundAttempts, visitTable.soundRetryAt, now),
         isNotNull(visitTable.endedAt),
         lt(visitTable.endedAt, new Date(now - SETTLE)),
         or(
@@ -215,14 +230,14 @@ const pendingVisits = (now: number): PendingVisit[] => {
                 isNull(detectionTable.identifiedAt),
                 isNull(detectionTable.dismissedAt),
                 eq(detectionTable.hasSnapshot, true),
-                lt(detectionTable.identificationAttempts, MAX_ATTEMPTS),
+                lt(detectionTable.identificationAttempts, PATIENCE),
               ),
             ),
         ),
         saveClips
           ? or(
               and(eq(visitTable.clipStartedAt, visitTable.startedAt), eq(visitTable.clipEndedAt, visitTable.endedAt)),
-              gte(visitTable.clipAttempts, MAX_MEDIA_ATTEMPTS),
+              gte(visitTable.clipAttempts, PATIENCE),
             )
           : undefined,
       ),
@@ -272,15 +287,31 @@ export const analyzePendingSounds = async (now = Date.now()) => {
   for (const visit of pendingVisits(now)) {
     if (Date.now() - start > RUN_BUDGET) break;
     try {
-      if (!(await analyzeVisitSound(visit))) break;
+      if (!(await analyzeVisitSound(visit))) {
+        reportFailure(new TranslatedError('jobs.reason.noAnswer', { name: 'Frigate' }));
+        break;
+      }
       done++;
     } catch (error) {
-      const missing = (error as { code?: string }).code === 'ENOENT';
-      reportFailure(missing ? new TranslatedError('jobs.reason.ffmpeg') : error);
-      if (missing) logger.warn('ffmpeg is not installed: the sound of visits is not listened to');
-      else
-        logger.warn(`Could not listen to the visit's sound (visit ${visit.id}): ${(error as Error).message ?? error}`);
-      break;
+      // Not this visit's fault, the next ones would fail as well: they all wait, without counting a try.
+      if ((error as { code?: string }).code === 'ENOENT') {
+        reportFailure(new TranslatedError('jobs.reason.ffmpeg'));
+        logger.warn('ffmpeg is not installed: the sound of visits is not listened to');
+        break;
+      }
+      if ((error as Error).message === 'fetch failed') {
+        reportFailure(new TranslatedError('jobs.reason.noAnswer', { name: 'Frigate' }));
+        break;
+      }
+      // One video that cannot be read does not hold back the others.
+      reportFailure(error);
+      logger.warn(`Could not listen to the visit's sound (visit ${visit.id}): ${(error as Error).message ?? error}`);
+      const attempts = visit.soundAttempts + 1;
+      useDrizzle()
+        .update(visitTable)
+        .set({ soundAttempts: attempts, soundRetryAt: retryAt(attempts, now) })
+        .where(eq(visitTable.id, visit.id))
+        .run();
     }
   }
   return done;

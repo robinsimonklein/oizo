@@ -5,11 +5,12 @@ import { classifyBird } from '../../server/utils/classifier';
 import { eq } from 'drizzle-orm';
 import { resetRecordingShifts } from '../../server/utils/crop';
 import { useDrizzle } from '../../server/utils/drizzle';
-import { identifyPending } from '../../server/utils/identification';
+import { identificationQueue, identifyPending } from '../../server/utils/identification';
 import { ingestDetection } from '../../server/utils/ingest';
+import { giveAnotherTry, pendingRetries } from '../../server/utils/retries';
 import type { Prediction } from '../../server/utils/prediction';
 import { resetSettingsCache, saveSettings } from '../../server/utils/settings';
-import { detection, emptyDatabase, englishOf, visits } from '../helpers';
+import { at, detection, emptyDatabase, englishOf, visits } from '../helpers';
 
 vi.mock('../../server/utils/classifier', () => ({ classifyBird: vi.fn() }));
 
@@ -389,14 +390,44 @@ describe('identification', () => {
     expect(stored()[0]).toMatchObject({ identifiedAt: null, identificationAttempts: 0 });
   });
 
-  it('s’arrête après trois échecs', async () => {
+  it('tries again later and later, then gives up until asked again', async () => {
     ingestDetection(detection('a', 0, 10));
     snapshotStatus = 500;
+    const minutes = (count: number) => T0 + count * 60_000;
+    const T0 = at(100).getTime();
 
-    for (let i = 0; i < 4; i++) await identifyPending();
+    await identifyPending(minutes(0));
+    // Not before a minute, then ten more.
+    await identifyPending(minutes(0.5));
+    expect(stored()[0]!.identificationAttempts).toBe(1);
+    await identifyPending(minutes(1));
+    await identifyPending(minutes(5));
+    expect(stored()[0]!.identificationAttempts).toBe(2);
+    expect(pendingRetries('identify', at(100).getTime())).toEqual({ retrying: 1, abandoned: 0 });
+    await identifyPending(minutes(11));
+    // Its visit no longer waits for it, though it is still tried.
+    expect(identificationQueue()).toBe(0);
+    await identifyPending(minutes(131));
+    await identifyPending(minutes(131 + 24 * 60));
+    expect(pendingRetries('identify', at(100).getTime())).toEqual({ retrying: 0, abandoned: 1 });
+    await identifyPending(minutes(100_000));
+    expect(stored()[0]!.identificationAttempts).toBe(5);
 
-    // Three attempts, each reading the event (for its box) then its image.
-    expect(fakeFrigate).toHaveBeenCalledTimes(6);
-    expect(stored()[0]!.identificationAttempts).toBe(3);
+    snapshotStatus = 200;
+    predict('a', 'Pie bavarde', 0.9);
+    giveAnotherTry('identify', at(100).getTime());
+    expect(await identifyPending()).toBe(1);
+    expect(pendingRetries('identify', at(100).getTime())).toEqual({ retrying: 0, abandoned: 0 });
+  });
+
+  it('does not try again a bird removed or named by hand since', async () => {
+    ingestDetection(detection('a', 0, 10));
+    snapshotStatus = 500;
+    await identifyPending();
+    useDrizzle().update(detectionTable).set({ dismissedAt: new Date() }).run();
+
+    expect(pendingRetries('identify', at(100).getTime())).toEqual({ retrying: 0, abandoned: 0 });
+    giveAnotherTry('identify', at(100).getTime());
+    expect(stored()[0]!.identificationAttempts).toBe(1);
   });
 });
