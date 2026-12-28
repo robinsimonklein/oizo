@@ -64,10 +64,10 @@ test('an observer looks without correcting, and follows its role at once', async
   await expect(theirs.getByRole('button', { name: text('share.revoke') })).toBeHidden();
   expect((await context.request.get(`/api/public/${token}`)).status()).toBe(404);
 
-  // The version and the credits are for everyone, at the end of the settings, where their former page leads too; a new
-  // version and the state of the server are not.
-  await theirs.goto('/settings/about');
-  await expect(theirs).toHaveURL(/\/settings$/);
+  // The version and the credits are for everyone; a new version and the state of the server are not.
+  await theirs.goto('/settings');
+  await theirs.getByRole('link', { name: text('settings.about.title') }).click();
+  await expect(theirs).toHaveURL(/\/settings\/about$/);
   await expect(theirs.getByRole('link', { name: 'Open-Meteo' })).toBeVisible();
   for (const path of ['/api/release', '/api/status'])
     expect((await context.request.get(path)).status(), path).toBe(403);

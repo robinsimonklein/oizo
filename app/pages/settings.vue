@@ -46,6 +46,8 @@
           </SettingsRows>
         </section>
 
+        <UNavigationMenu :items="about" orientation="vertical" class="max-md:hidden" />
+
         <!-- Signing out stands apart, last and in red: it is not a setting. On phones, a card of its own. -->
         <UButton
           :label="t('account.signOut')"
@@ -56,7 +58,11 @@
           @click="signOut"
         />
 
-        <AboutOizo />
+        <!-- On a phone, read right there; in the column of a large screen, a page like the others (above). -->
+        <section class="space-y-1 px-2.5 pt-4 md:hidden">
+          <h2 class="text-muted text-xs font-medium">{{ t('settings.about.title') }}</h2>
+          <AboutOizo />
+        </section>
       </template>
     </UDashboardPanel>
 
@@ -142,6 +148,18 @@ const account = computed<SettingsRow[]>(() => [
   ...(passkeys.available.value
     ? [{ label: t('settings.passkeys.title'), icon: 'i-ph-fingerprint', to: '/settings/passkeys' }]
     : []),
+]);
+
+const newer = useNewerRelease();
+const about = computed(() => [
+  {
+    label: t('settings.about.title'),
+    icon: 'i-ph-info',
+    to: '/settings/about',
+    badge: newer.value
+      ? { label: t('settings.about.update'), color: 'primary' as const, variant: 'subtle' as const }
+      : undefined,
+  },
 ]);
 
 const choices = computed(() => [

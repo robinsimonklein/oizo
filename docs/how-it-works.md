@@ -8,7 +8,8 @@ Settings lists its sections in four groups for an administrator: the sites, each
 (Frigate and MQTT, identification, integrations), what is done with the data and who sees it (export, shared links, users), and the
 machine (retention and storage, system); then the account's own (notifications, password, passkeys, language,
 appearance). For the other accounts, the shared links are among their own.
-At the very end, for everyone, the version and the credits (`AboutOizo`).
+The version and the credits (`AboutOizo`) are for everyone: written at the end of the list on a phone, a page of its own
+("About") from 768 px, where the list is a menu beside the open section.
 
 Frigate, the MQTT broker, identification thresholds, the gap between two visits and retention are set in Settings
 (administrators) and saved in the database (`setting` table). Default values are in the code; as long as a setting has
@@ -1169,12 +1170,12 @@ at the end of the page, so that the last lines are never left behind it.
 
 ## Versions
 
-The version is in `package.json`, shown at the end of the settings (`runtimeConfig.public.version`). To release:
+The version is in `package.json`, shown in Settings, under "About" (`runtimeConfig.public.version`). To release:
 `npm version <patch|minor|major> --no-git-tag-version`, commit, then tag `vX.Y.Z`; the tag triggers the Docker image
 build on GHCR.
 
-**New version available** (`server/utils/release.ts`, `GET /api/release`, administrators only): the end of the
-settings names the version and links to its release notes. When an administrator opens the settings, the
+**New version available** (`server/utils/release.ts`, `GET /api/release`, administrators only): "About" in the
+settings names the version and links to its release notes, and its entry in the menu has an "Update" badge. When an administrator opens the settings, the
 server asks GitHub for the latest release, at most every 6 hours (1 hour after a failure), and compares it with its own
 version: nothing about the instance is sent, not even that version. Without an answer, nothing is shown. Oizo only says
 so: updating is pulling the new image (see the [README](../README.md#updating)).
