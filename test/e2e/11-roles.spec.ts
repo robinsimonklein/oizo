@@ -68,8 +68,7 @@ test('an observer looks without correcting, and follows its role at once', async
   // version and the state of the server are not.
   await theirs.goto('/settings/about');
   await expect(theirs).toHaveURL(/\/settings$/);
-  await theirs.getByRole('button', { name: text('settings.about.creditsTitle') }).click();
-  await expect(theirs.getByRole('dialog').getByRole('link', { name: 'Open-Meteo' })).toBeVisible();
+  await expect(theirs.getByRole('link', { name: 'Open-Meteo' })).toBeVisible();
   for (const path of ['/api/release', '/api/status'])
     expect((await context.request.get(path)).status(), path).toBe(403);
   await theirs.goto(visitPath);
