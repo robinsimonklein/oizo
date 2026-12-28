@@ -46,6 +46,8 @@
           </SettingsRows>
         </section>
 
+        <UNavigationMenu :items="about" orientation="vertical" class="max-md:hidden" />
+
         <!-- Signing out stands apart, last and in red: it is not a setting. On phones, a card of its own. -->
         <UButton
           :label="t('account.signOut')"
@@ -55,6 +57,12 @@
           class="max-md:border-default max-md:bg-default w-full max-md:h-12 max-md:justify-center max-md:rounded-lg max-md:border max-md:text-[0.9375rem] md:px-2.5"
           @click="signOut"
         />
+
+        <!-- On a phone, read right there; in the column of a large screen, a page like the others (above). -->
+        <section class="space-y-1 px-2.5 pt-4 md:hidden">
+          <h2 class="text-muted text-xs font-medium">{{ t('settings.about.title') }}</h2>
+          <AboutOizo />
+        </section>
       </template>
     </UDashboardPanel>
 
@@ -73,7 +81,6 @@ const { user, isAdmin, signOut } = useUserSession();
 const passwordOpen = usePasswordModal();
 const passkeys = usePasskeys();
 const install = useInstall();
-const newer = useNewerRelease();
 
 const inSection = computed(() => route.path.replace(/\/$/, '') !== '/settings');
 
@@ -129,14 +136,6 @@ const groups = computed<{ key: string; label: string; items: SettingsRow[] }[]>(
         to: '/settings/system',
         active: route.path.startsWith('/settings/system'),
       },
-      {
-        label: t('settings.about.title'),
-        icon: 'i-ph-info',
-        to: '/settings/about',
-        badge: newer.value
-          ? { label: t('settings.about.update'), color: 'primary' as const, variant: 'subtle' as const }
-          : undefined,
-      },
     ],
   },
 ]);
@@ -154,6 +153,18 @@ const account = computed<SettingsRow[]>(() => [
   ...(passkeys.available.value
     ? [{ label: t('settings.passkeys.title'), icon: 'i-ph-fingerprint', to: '/settings/passkeys' }]
     : []),
+]);
+
+const newer = useNewerRelease();
+const about = computed(() => [
+  {
+    label: t('settings.about.title'),
+    icon: 'i-ph-info',
+    to: '/settings/about',
+    badge: newer.value
+      ? { label: t('settings.about.update'), color: 'primary' as const, variant: 'subtle' as const }
+      : undefined,
+  },
 ]);
 
 const choices = computed(() => [

@@ -6,8 +6,10 @@ Details of how Oizo works. For installation, see the [README](../README.md).
 
 Settings lists its sections in four groups for an administrator: the sites, each with its own page, what is set up once
 (Frigate and MQTT, identification, integrations), what is done with the data and who sees it (export, shared links, users), and the
-machine (retention and storage, system, about); then the account's own (notifications, password, passkeys, language,
+machine (retention and storage, system); then the account's own (notifications, password, passkeys, language,
 appearance). For the other accounts, the shared links are among their own.
+The version and the credits (`AboutOizo`) are for everyone: written at the end of the list on a phone, a page of its own
+("About") from 768 px, where the list is a menu beside the open section.
 
 Frigate, the MQTT broker, identification thresholds, the gap between two visits and retention are set in Settings
 (administrators) and saved in the database (`setting` table). Default values are in the code; as long as a setting has
@@ -41,7 +43,7 @@ devices of the "System" screen; write access to `frigate/+/detect/set` for the n
 one row per setting with its value; each is saved on its own. "Add a site" starts from the Frigate camera that has no
 site yet and, unless told otherwise, puts the new site where the first one is. A site can only be deleted once it has no
 camera and no visit left. The site selector filters Today, Visits, Species and Statistics; it
-only appears from two sites. Settings > About shows the state of each component (Frigate, MQTT, model, database).
+only appears from two sites. The "System" screen says whether every component works (Frigate, MQTT, model, storage).
 
 **Site position**: a site is placed on a map in the wizard, on the site's page in Settings, and from the reminder that
 Today and Statistics show while a site in view has none (an administrator places it right there, one site after the
@@ -518,7 +520,7 @@ does not, each line leading to the page that says more: a device that no longer 
 storage from 92 % or a memory from 95 % (`deviceProblems` in `app/utils/device-health.ts`), a camera that gives no
 image, a folder that cannot be used, the jobs whose last run failed (on one line). Frigate and the MQTT broker come
 first (`connectionProblems` in `app/utils/connections.ts`), and "not configured" is told from "unreachable", which
-gives the reason. Without Frigate, its machine and its cameras are not listed as well: only the cause is said. The
+gives the reason; then a missing model. Without Frigate, its machine and its cameras are not listed as well: only the cause is said. The
 state is read again every minute while the screen is open, and as soon as the broker's changes. A busy processor is never
 a problem: it is what it is there for. Before these limits, a figure that gets close turns orange on its card.
 
@@ -527,7 +529,8 @@ over the last hour, 24 hours or 7 days, only what helps: the machine's processor
 memory and temperature; the storage only over a week, since it barely moves in a day; the identification queue
 (detections waiting for a species, which grows when the classifier or Frigate falls behind); the detectors' inference
 time and the graphics or neural processors' load (one series each); the frames per second of every camera on one chart.
-Under them, the figures that are not curves: version, uptime, storage, reconnections.
+Under them, the figures that are not curves: version, uptime, storage, reconnections; for Oizo's own machine, the visits
+kept since the first one, and where the database, the media and the cache are.
 
 | Device                          | How it is read                                             | What it gives                                                                                                                     |
 | ------------------------------- | ---------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
@@ -766,7 +769,7 @@ move the files from the old folder to the new one yourself (the database, or `me
 `cache/models/`), then start again. Otherwise the application starts from an empty folder: with a new database, there
 are no more visits or accounts; with an empty media or cache folder, the old images, videos and the model are missing.
 At startup, it writes this to the logs (a new database, images or the model not found while the database mentions
-them), and Settings > About and diagnostics > Storage shows the paths and the gap.
+them), the "System" screen says it too, and the page of Oizo's own machine there shows the paths.
 
 ## Export
 
@@ -856,7 +859,7 @@ default, only outages get through), and beyond 3 pending notifications a single 
 updates": the first three titles, then how many more).
 
 **What a tap opens.** The page the notification is about: the visit, the list for several visits, "To review" for the
-reminder, Today for the summary and grouped messages, About for an outage. On Android and Windows, the service worker
+reminder, Today for the summary and grouped messages, System for an outage. On Android and Windows, the service worker
 moves the open window there, or opens one. An iPhone does not always tell the service worker about a tap (never when
 Oizo was opened from its icon, [WebKit bug 268797](https://bugs.webkit.org/show_bug.cgi?id=268797)): Apple devices are
 therefore sent a [declarative](https://webkit.org/blog/16535/meet-declarative-web-push/) message, whose address the
@@ -1169,12 +1172,12 @@ at the end of the page, so that the last lines are never left behind it.
 
 ## Versions
 
-The version is in `package.json`, shown in Settings > About (`runtimeConfig.public.version`). To release:
+The version is in `package.json`, shown in Settings, under "About" (`runtimeConfig.public.version`). To release:
 `npm version <patch|minor|major> --no-git-tag-version`, commit, then tag `vX.Y.Z`; the tag triggers the Docker image
 build on GHCR.
 
-**New version available** (`server/utils/release.ts`, `GET /api/release`, administrators only): Settings puts an "Update"
-badge on About, which names the version and links to its release notes. When an administrator opens the settings, the
+**New version available** (`server/utils/release.ts`, `GET /api/release`, administrators only): "About" in the
+settings names the version and links to its release notes, and its entry in the menu has an "Update" badge. When an administrator opens the settings, the
 server asks GitHub for the latest release, at most every 6 hours (1 hour after a failure), and compares it with its own
 version: nothing about the instance is sent, not even that version. Without an answer, nothing is shown. Oizo only says
 so: updating is pulling the new image (see the [README](../README.md#updating)).

@@ -1,6 +1,6 @@
 /**
- * The version of the application published since the one that runs, if any. Shared by the list of the settings and the
- * About page; administrators only, who are the ones to update the instance.
+ * The version of the application published since the one that runs, if any. Shown at the end of the
+ * settings; administrators only, who are the ones to update the instance.
  */
 export const useNewerRelease = () => {
   const { isAdmin } = useUserSession();

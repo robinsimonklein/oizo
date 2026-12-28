@@ -817,29 +817,12 @@
       "media": "Medios"
     },
     "about": {
-      "title": "Acerca de y diagnóstico",
+      "title": "Acerca de",
       "positive": "¡Positivo!",
-      "pageTitle": "Acerca de",
-      "update": "Actualización",
       "newVersion": "La versión {version} está disponible.",
       "releaseNotes": "Notas de la versión",
-      "loadFailed": "No se ha podido leer el estado de la aplicación.",
       "credits": "Oizo identifica las aves detectadas por Frigate con el modelo Birder (Apache 2.0) y reconoce las aves oídas con BirdNET+ (Apache 2.0). Nombres de especies: {ioc} 15.2 (CC BY 3.0). Tiempo: {openMeteo} (CC BY 4.0).",
-      "notConfigured": "Sin configurar.",
-      "unknownVersion": "desconocida",
-      "frigateOk": "Versión {version}, cámaras: {cameras}.",
-      "broker": {
-        "connected": "Conectado.",
-        "connecting": "Conectando…",
-        "off": "Sin configurar."
-      },
-      "pending": "{count} detección a la espera de identificación. | {count} detecciones a la espera de identificación.",
-      "modelMissing": "Falta: descárgalo en Ajustes > Identificación y visitas. Hasta entonces, las aves no se identifican.",
-      "storage": "Almacenamiento",
-      "paths": "Base de datos: {database}. Medios: {media}. Caché: {cache}.",
-      "database": "Base de datos",
-      "databaseSince": "{size}, {visits} desde el {date}",
-      "databaseSize": "{size}, {visits}."
+      "update": "Actualización"
     },
     "users": {
       "title": "Usuarios",
@@ -1182,7 +1165,13 @@
     "historyAria": "{metric} de {device} a lo largo del tiempo",
     "forget": "Olvidar este dispositivo",
     "addDevice": "Vigilar otra máquina",
-    "addDeviceHint": "Un dispositivo que lleva una cámara, o la máquina de Frigate para la temperatura de su procesador, aparece aquí en cuanto publica sus mediciones en el broker MQTT, en {topic}. Hay un script listo para usar en la carpeta examples/device-agent del repositorio."
+    "addDeviceHint": "Un dispositivo que lleva una cámara, o la máquina de Frigate para la temperatura de su procesador, aparece aquí en cuanto publica sus mediciones en el broker MQTT, en {topic}. Hay un script listo para usar en la carpeta examples/device-agent del repositorio.",
+    "visitsSince": "{visits} desde el {date}",
+    "path": {
+      "database": "Archivo de la base de datos",
+      "media": "Carpeta de medios",
+      "cache": "Carpeta de la caché"
+    }
   },
   "review": {
     "confirm": "Correcto",

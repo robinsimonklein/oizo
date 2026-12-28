@@ -817,29 +817,12 @@
       "media": "Media"
     },
     "about": {
-      "title": "About and diagnostics",
+      "title": "About",
       "positive": "Positive!",
-      "pageTitle": "About",
-      "update": "Update",
       "newVersion": "Version {version} is available.",
       "releaseNotes": "Release notes",
-      "loadFailed": "Could not read the application’s state.",
       "credits": "Oizo identifies the birds detected by Frigate with the Birder model (Apache 2.0) and recognizes the birds heard with BirdNET+ (Apache 2.0). Species names: {ioc} 15.2 (CC BY 3.0). Weather: {openMeteo} (CC BY 4.0).",
-      "notConfigured": "Not configured.",
-      "unknownVersion": "unknown",
-      "frigateOk": "Version {version}, cameras: {cameras}.",
-      "broker": {
-        "connected": "Connected.",
-        "connecting": "Connecting…",
-        "off": "Not configured."
-      },
-      "pending": "{count} detection waiting to be identified. | {count} detections waiting to be identified.",
-      "modelMissing": "Missing: download it in Settings > Identification and visits. Until then, birds are not identified.",
-      "storage": "Storage",
-      "paths": "Database: {database}. Media: {media}. Cache: {cache}.",
-      "database": "Database",
-      "databaseSince": "{size}, {visits} since {date}",
-      "databaseSize": "{size}, {visits}."
+      "update": "Update"
     },
     "users": {
       "title": "Users",
@@ -1182,7 +1165,13 @@
     "historyAria": "{metric} of {device} over time",
     "forget": "Forget this device",
     "addDevice": "Watch another machine",
-    "addDeviceHint": "A device that holds a camera, or Frigate’s machine for its processor temperature, shows up here once it publishes its measurements on the MQTT broker, on {topic}. A ready-made script is in the examples/device-agent folder of the repository."
+    "addDeviceHint": "A device that holds a camera, or Frigate’s machine for its processor temperature, shows up here once it publishes its measurements on the MQTT broker, on {topic}. A ready-made script is in the examples/device-agent folder of the repository.",
+    "visitsSince": "{visits} since {date}",
+    "path": {
+      "database": "Database file",
+      "media": "Media folder",
+      "cache": "Cache folder"
+    }
   },
   "review": {
     "confirm": "That’s right",

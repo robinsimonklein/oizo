@@ -208,7 +208,7 @@ option, not part of this plan.
 - **Settings and wizard**: adding an agent (the code to give it); per camera: a name, an RTSP URL (the password in it
   is a secret, never sent back to the browser), an optional sub stream, a test that shows one frame, the sensitivity, a
   mask drawn on the frame, the site; per agent: its hardware choices and retention.
-- **Health**: each agent's state in Settings > About and in the banner (offline since, version, engine, clock offset,
+- **Health**: each agent's state in Settings > System and in the banner (offline since, version, engine, clock offset,
   disk), and a notification to administrators when an agent has been offline for 10 minutes.
 - Every text in the four languages, and `docs/how-it-works.md` updated in the same change as each phase.
 

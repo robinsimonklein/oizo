@@ -68,8 +68,8 @@ test.describe('on an iPhone, in the browser', () => {
       .toBe(true);
     await page.evaluate(() => window.scrollTo(0, 200));
 
-    await click('/settings/about', 'body');
-    await expect(page).toHaveURL(/\/settings\/about$/);
+    await click('/settings/storage', 'body');
+    await expect(page).toHaveURL(/\/settings\/storage$/);
     await expect.poll(scrolled).toBe(0);
     await click('/settings', '[data-app-navbar]');
     await expect(page).toHaveURL(/\/settings$/);

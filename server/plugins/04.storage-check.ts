@@ -9,6 +9,6 @@ export default definePlugin(() => {
   if (import.meta.dev || import.meta.prerender) return;
 
   // The folders themselves are listed in the startup banner (`05.banner.ts`).
-  const { problems } = checkStorage();
-  for (const problem of problems) logger.warn(problem);
+  const { problems, modelLost } = checkStorage();
+  for (const problem of [...problems, ...(modelLost ? [modelLost] : [])]) logger.warn(problem);
 });

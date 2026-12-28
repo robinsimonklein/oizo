@@ -63,6 +63,14 @@ test('an observer looks without correcting, and follows its role at once', async
   await theirs.getByRole('button', { name: text('share.revoke') }).click();
   await expect(theirs.getByRole('button', { name: text('share.revoke') })).toBeHidden();
   expect((await context.request.get(`/api/public/${token}`)).status()).toBe(404);
+
+  // The version and the credits are for everyone; a new version and the state of the server are not.
+  await theirs.goto('/settings');
+  await theirs.getByRole('link', { name: text('settings.about.title') }).click();
+  await expect(theirs).toHaveURL(/\/settings\/about$/);
+  await expect(theirs.getByRole('link', { name: 'Open-Meteo' })).toBeVisible();
+  for (const path of ['/api/release', '/api/status'])
+    expect((await context.request.get(path)).status(), path).toBe(403);
   await theirs.goto(visitPath);
 
   // Not the administrator's favorite.

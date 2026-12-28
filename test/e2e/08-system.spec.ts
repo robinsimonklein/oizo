@@ -79,3 +79,20 @@ test('says that Frigate no longer answers, rather than that everything works', a
   await expect(page.getByRole('heading', { name: 'Frigate', level: 2 })).toBeVisible();
   await expect(problem).toHaveCount(0);
 });
+
+test('says that birds are not recognized without a model', async ({ page, goto }) => {
+  await page.route('**/api/status', async route => {
+    const response = await route.fetch();
+    const status = await response.json();
+    await route.fulfill({ response, json: { ...status, model: { ...status.model, present: false } } });
+  });
+  await goto('/settings/system', { waitUntil: 'hydration' });
+  await page.getByRole('link', { name: text('settings.identification.noModel') }).click();
+  await expect(page).toHaveURL(/\/settings\/identification$/);
+});
+
+test('says where the data is on the page of its own machine', async ({ page, goto }) => {
+  await goto('/settings/system/devices/oizo', { waitUntil: 'hydration' });
+  await expect(page.getByText(text('system.path.database'))).toBeVisible();
+  await expect(page.getByText(/\.sqlite$/)).toBeVisible();
+});

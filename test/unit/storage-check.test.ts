@@ -23,4 +23,13 @@ describe('diagnostic du stockage', () => {
     expect(problems[0]).toContain('OIZO_MEDIA_DIR');
     expect(problems[0]).toContain(media);
   });
+
+  it('says apart that the model that identified past birds is gone', () => {
+    expect(checkStorage().modelLost).toBeNull();
+    useDrizzle().update(detectionTable).set({ identifiedAt: new Date() }).run();
+
+    const { problems, modelLost, cache } = checkStorage();
+    expect(problems).toEqual([]);
+    expect(modelLost).toContain(cache);
+  });
 });
