@@ -9,6 +9,7 @@ import { camerasChanged } from './events';
 import { frigateEndpoint } from './frigate';
 import { getSettings } from './settings';
 import { weatherBetween } from './weather';
+import { reportFailure } from './jobs';
 
 const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
@@ -122,7 +123,6 @@ export const watchCameraViews = async (now = new Date()) => {
 
   let read = 0;
   let changed = false;
-  const failures: string[] = [];
   for (const { id, frigateName, obstructedAt, latitude, longitude } of cameras) {
     if (latitude === null || longitude === null) {
       // No longer watched: what was said of its view would stay forever.
@@ -140,12 +140,10 @@ export const watchCameraViews = async (now = new Date()) => {
       changed = recordView(id, longitude, detail, now) || changed;
       read++;
     } catch (error) {
-      failures.push(`${frigateName}: ${error instanceof Error ? error.message : error}`);
+      reportFailure(error, frigateName);
     }
   }
   if (changed) camerasChanged();
-  // Once the other cameras are read: the "System" screen shows why.
-  if (failures.length) throw new Error(failures.join(', '));
   return read;
 };
 

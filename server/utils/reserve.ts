@@ -20,6 +20,7 @@ import { frigateEndpoint } from './frigate';
 import { translator } from './i18n';
 import { isSingleSite, type NotificationDraft, siteVariant } from './notification-rules';
 import { getSettings } from './settings';
+import { reportFailure } from './jobs';
 
 const HOUR = 3600 * 1000;
 const DAY = 24 * HOUR;
@@ -154,7 +155,6 @@ export const watchReserves = async (now = new Date()) => {
 
   let read = 0;
   let changed = false;
-  const failures: string[] = [];
   for (const { reserve, frigateName, obstructedAt, latitude, longitude } of reserves) {
     if (latitude === null || longitude === null) continue;
     const { cameraId } = reserve;
@@ -179,12 +179,10 @@ export const watchReserves = async (now = new Date()) => {
       if (still) readings.set(cameraId, { hour, views: [...open.views, view] });
       read++;
     } catch (error) {
-      failures.push(`${frigateName}: ${error instanceof Error ? error.message : error}`);
+      reportFailure(error, frigateName);
     }
   }
   if (changed) camerasChanged();
-  // Once the other reserves are read: the "System" screen shows why.
-  if (failures.length) throw new Error(failures.join(', '));
   return read;
 };
 

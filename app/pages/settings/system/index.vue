@@ -13,7 +13,8 @@
           <DeviceCard v-for="device in devices" :key="device.id" :device="device" />
 
           <SystemCard v-if="jobs" to="/settings/system/jobs" icon="i-ph-clock" :title="t('jobs.title')">
-            <template v-if="jobs.queue">{{ t('jobs.waiting', { count: jobs.queue }) }}</template>
+            <span v-if="failing" class="text-warning">{{ t('jobs.failing', { count: failing }) }}</span>
+            <template v-else-if="jobs.queue">{{ t('jobs.waiting', { count: jobs.queue }) }}</template>
             <i18n-t v-else-if="lastRun" keypath="jobs.lastRun" scope="global" tag="span">
               <template #time><TimeOfDay :at="lastRun" /></template>
             </i18n-t>
@@ -54,6 +55,7 @@ const hasAgent = computed(() => devices.value?.some(device => device.kind === 'a
 const helpOpen = ref(false);
 const topic = `${DEVICE_TOPIC}/<id>`;
 
+const failing = computed(() => jobs.value?.jobs.filter(job => !job.needs && job.last?.error).length ?? 0);
 // ISO dates sort as text.
 const lastRun = computed(() =>
   jobs.value?.jobs

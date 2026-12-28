@@ -6,6 +6,7 @@ import { climateNormalTable, siteTable, visitTable, weatherTable } from '../data
 import { refreshSiteNormals } from './climate-normal';
 import { useDrizzle } from './drizzle';
 import { stationReadings } from './weather-stations';
+import { reportFailure } from './jobs';
 
 // Open-Meteo: free and keyless for non-commercial use (https://open-meteo.com/en/terms). The forecast API
 // also keeps the last 92 days, which is enough to catch up on the visits of a site just placed.
@@ -126,6 +127,7 @@ export const refreshWeather = async () => {
     try {
       hours += await refreshSiteWeather(site);
     } catch (error) {
+      reportFailure(error, site.name);
       console.warn(`[weather] ${site.name}: ${(error as Error).message}`);
     }
   }

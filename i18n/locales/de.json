@@ -1118,7 +1118,7 @@
       "disk": "{name}: Speicherplatz fast voll ({value})",
       "memory": "{name}: Arbeitsspeicher fast voll ({value})",
       "camera": "{name}: kein Bild von der Kamera",
-      "job": "Letzte Ausführung fehlgeschlagen: {name}"
+      "jobs": "Fehlgeschlagene Aufgabe: {names} | Fehlgeschlagene Aufgaben: {names}"
     },
     "kind": {
       "oizo": "Server von Oizo",
@@ -1484,6 +1484,66 @@
       "visit-gap": "Automatischer Abstand zwischen Besuchen",
       "purge": "Löschen alter Daten",
       "sound": "Anhören des Tons der Besuche"
+    },
+    "failing": "{count} fehlgeschlagen | {count} fehlgeschlagen",
+    "unused": "Nicht genutzt",
+    "run": "Jetzt ausführen",
+    "frequency": "Häufigkeit",
+    "last": "Letzte Ausführung",
+    "lastFailure": "Letzter Fehler",
+    "every": {
+      "minutes": "Jede Minute | Alle {count} Minuten",
+      "hour": "Jede Stunde",
+      "night": "Jede Nacht",
+      "connection": "Bei jeder Verbindung mit dem MQTT-Broker"
+    },
+    "reason": {
+      "answered": "{name} hat mit einem Fehler geantwortet ({status})",
+      "noAnswer": "{name} antwortet nicht",
+      "unreachable": "keine Antwort",
+      "timeout": "Zeitüberschreitung bei der Antwort",
+      "ffmpeg": "ffmpeg ist nicht installiert"
+    },
+    "needs": {
+      "frigate": "Es fehlt die Adresse von Frigate, unter Einstellungen > Frigate und MQTT.",
+      "model": "Es fehlt das Bestimmungsmodell, unter Einstellungen > Bestimmung und Besuche herunterzuladen.",
+      "soundModel": "Es fehlt das Tonmodell, unter Einstellungen > Bestimmung und Besuche herunterzuladen.",
+      "position": "Es fehlt der Standort einer Stelle, auf ihrer Seite festzulegen.",
+      "station": "Keine Wetterstation ist mit einer Stelle verknüpft.",
+      "reserve": "Kein Futtervorrat wird verfolgt."
+    },
+    "about": {
+      "identify": "Erkennt die Art jedes erfassten Vogels anhand seines Bildes.",
+      "media": "Kopiert die Bilder und Videos von Frigate in Oizo, damit sie bleiben, wenn Frigate sie löscht.",
+      "sound": "Erkennt die Vögel, die in den Videos der Besuche zu hören sind.",
+      "backfill": "Holt die Vögel nach, die Frigate gesehen hat, während Oizo gestoppt oder getrennt war.",
+      "weather": "Liest das Wetter jeder Stelle, passend zu den Besuchen.",
+      "weather-stations": "Liest die Messwerte deiner Wetterstation.",
+      "reserve": "Schätzt, wie viel Futter noch in den Futterstellen ist.",
+      "camera-view": "Erkennt Beschlag, Schnee oder Schmutz vor den Kameras.",
+      "notify": "Sendet die Benachrichtigungen an alle, die sie aktiviert haben.",
+      "monitor": "Liest den Zustand der Rechner auf der Seite System.",
+      "visit-gap": "Passt die Zeit ohne Vogel, die zwei Besuche trennt, anhand der letzten Tage an.",
+      "purge": "Löscht Besuche und Videos, die älter als die gewählte Aufbewahrungsdauer sind."
+    },
+    "toFix": "Zu beheben",
+    "fine": "Alles in Ordnung",
+    "retry": "Jetzt erneut versuchen",
+    "next": "Nächster Versuch um {time}.",
+    "outdated": "Nichts zu wiederholen: Diese Aufgabe läuft bereits oder war inzwischen erfolgreich.",
+    "impact": {
+      "identify": "Die letzten Vögel haben noch keine Art.",
+      "media": "Die letzten Bilder oder Videos sind noch nicht in Oizo gesichert.",
+      "sound": "Die letzten Besuche wurden noch nicht angehört.",
+      "backfill": "Vögel, die während eines Ausfalls gesehen wurden, können fehlen.",
+      "notify": "Einige Benachrichtigungen wurden nicht gesendet.",
+      "weather": "Das Wetter der letzten Besuche kann fehlen.",
+      "weather-stations": "Die Besuche nutzen solange das Wetter von Open-Meteo.",
+      "reserve": "Der angezeigte Futterstand ist nicht mehr aktuell.",
+      "camera-view": "Eine verdeckte Sicht kann unbemerkt bleiben.",
+      "monitor": "Der Zustand der Rechner ist nicht mehr aktuell.",
+      "visit-gap": "Der Abstand zwischen Besuchen behält seinen bisherigen Wert.",
+      "purge": "Alte Daten belegen weiterhin Platz."
     }
   },
   "export": {

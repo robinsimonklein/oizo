@@ -10,6 +10,8 @@ import { cropScore } from './photo-score';
 import { getSettings } from './settings';
 import { currentPreRoll } from './pre-roll';
 import { recordingsBetween } from './visit';
+import { TranslatedError } from './i18n';
+import { reportFailure } from './jobs';
 
 const logger = consola.withTag('media');
 
@@ -51,7 +53,10 @@ export const copyDetectionImages = async (frigateUrl: string) => {
     let outcome: 'saved' | 'gone' | 'failed' | 'offline' = 'saved';
     const frame = await detectionFrame(frigateUrl, detection);
     // Frigate unreachable: we will resume on the next run, without counting an attempt.
-    if (frame === undefined) break;
+    if (frame === undefined) {
+      reportFailure(new TranslatedError('jobs.reason.noAnswer', { name: 'Frigate' }));
+      break;
+    }
 
     for (const image of DETECTION_IMAGES) {
       const path = detectionImagePath(detection.id, image);
@@ -79,6 +84,7 @@ export const copyDetectionImages = async (frigateUrl: string) => {
         if (!response.ok) throw new Error(`Frigate answered ${response.status}`);
         await saveResponse(response, path);
       } catch (error) {
+        reportFailure(error);
         logger.warn(`Could not copy (${detection.id}): ${error instanceof Error ? error.message : error}`);
         outcome = 'failed';
         break;
@@ -86,7 +92,10 @@ export const copyDetectionImages = async (frigateUrl: string) => {
     }
 
     // Frigate unreachable: we will resume on the next run, without counting an attempt.
-    if (outcome === 'offline') break;
+    if (outcome === 'offline') {
+      reportFailure(new TranslatedError('jobs.reason.noAnswer', { name: 'Frigate' }));
+      break;
+    }
     db.update(detectionTable)
       .set(
         outcome === 'saved'
@@ -155,7 +164,10 @@ export const copyVisitClips = async (frigateUrl: string, now = Date.now()) => {
       `api/${encodeURIComponent(camera.name)}/start/${start}/end/${end}/clip.mp4`,
       5 * 60_000,
     );
-    if (!response) break;
+    if (!response) {
+      reportFailure(new TranslatedError('jobs.reason.noAnswer', { name: 'Frigate' }));
+      break;
+    }
 
     try {
       if (!response.ok) throw new Error(`Frigate answered ${response.status}`);
@@ -165,6 +177,7 @@ export const copyVisitClips = async (frigateUrl: string, now = Date.now()) => {
       if (response.status === 404) {
         db.update(visitTable).set({ clipAttempts: MAX_MEDIA_ATTEMPTS }).where(eq(visitTable.id, visit.id)).run();
       } else {
+        reportFailure(error);
         logger.warn(`Could not copy the video (visit ${visit.id}): ${error instanceof Error ? error.message : error}`);
         bump();
       }

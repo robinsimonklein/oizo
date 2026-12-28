@@ -6,6 +6,7 @@ import { pushSubscriptionTable, settingTable } from '../database/schema';
 import { useDrizzle } from './drizzle';
 import { decryptSecret, encryptSecret, isEncrypted } from './secrets';
 import { getSettings, isFrigateReadOnly } from './settings';
+import { reportFailure } from './jobs';
 
 type Vapid = { publicKey: string; privateKey: string };
 
@@ -104,6 +105,8 @@ export const sendPush = async (userId: string, message: PushMessage) => {
         // 404 and 410: the subscription no longer exists (app uninstalled, permission removed).
         if (status === 404 || status === 410) {
           db.delete(pushSubscriptionTable).where(eq(pushSubscriptionTable.id, subscription.id)).run();
+        } else {
+          reportFailure(error, new URL(subscription.endpoint).host);
         }
       }
     }),

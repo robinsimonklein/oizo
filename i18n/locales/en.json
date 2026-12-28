@@ -1118,7 +1118,7 @@
       "disk": "{name}: storage almost full ({value})",
       "memory": "{name}: memory almost full ({value})",
       "camera": "{name}: no image received from the camera",
-      "job": "Last run failed: {name}"
+      "jobs": "Failing job: {names} | Failing jobs: {names}"
     },
     "kind": {
       "oizo": "Server running Oizo",
@@ -1484,6 +1484,66 @@
       "visit-gap": "Automatic gap between visits",
       "purge": "Removing old data",
       "sound": "Listening to the visits' sound"
+    },
+    "failing": "{count} failing | {count} failing",
+    "unused": "Not used",
+    "run": "Run now",
+    "frequency": "Frequency",
+    "last": "Last run",
+    "lastFailure": "Last failure",
+    "every": {
+      "minutes": "Every minute | Every {count} minutes",
+      "hour": "Every hour",
+      "night": "Every night",
+      "connection": "On each connection to the MQTT broker"
+    },
+    "reason": {
+      "answered": "{name} answered with an error ({status})",
+      "noAnswer": "{name} does not answer",
+      "unreachable": "no answer",
+      "timeout": "took too long to answer",
+      "ffmpeg": "ffmpeg is not installed"
+    },
+    "needs": {
+      "frigate": "It waits for Frigate’s address, in Settings > Frigate and MQTT.",
+      "model": "It waits for the identification model, to download in Settings > Identification and visits.",
+      "soundModel": "It waits for the sound model, to download in Settings > Identification and visits.",
+      "position": "It waits for the position of a site, to place on the site’s page.",
+      "station": "No weather station is linked to a site.",
+      "reserve": "No seed reserve is followed."
+    },
+    "about": {
+      "identify": "Recognizes the species of each detected bird, from its image.",
+      "media": "Copies Frigate’s images and videos into Oizo, to keep them once Frigate deletes them.",
+      "sound": "Recognizes the birds heard in the videos of the visits.",
+      "backfill": "Fetches the birds Frigate saw while Oizo was stopped or disconnected.",
+      "weather": "Reads the weather of each site, to go with the visits.",
+      "weather-stations": "Reads the measurements of your weather station.",
+      "reserve": "Estimates how many seeds are left in the feeders.",
+      "camera-view": "Spots condensation, snow or dirt in front of the cameras.",
+      "notify": "Sends the notifications to those who turned them on.",
+      "monitor": "Reads the state of the machines shown on the System page.",
+      "visit-gap": "Adjusts the time without birds that separates two visits, from the last days.",
+      "purge": "Deletes the visits and videos older than the retention you chose."
+    },
+    "toFix": "Needs attention",
+    "fine": "All good",
+    "retry": "Try again now",
+    "next": "Next try at {time}.",
+    "outdated": "Nothing to try again: this job is already running or has gone well since.",
+    "impact": {
+      "identify": "The latest birds have no species yet.",
+      "media": "The latest images or videos are not kept in Oizo yet.",
+      "sound": "The latest visits have not been listened to yet.",
+      "backfill": "Birds seen during an outage may be missing.",
+      "notify": "Some notifications were not sent.",
+      "weather": "The weather of the latest visits may be missing.",
+      "weather-stations": "Visits use Open-Meteo’s weather in the meantime.",
+      "reserve": "The seed level shown is no longer up to date.",
+      "camera-view": "A blocked view may go unnoticed.",
+      "monitor": "The state of the machines is no longer up to date.",
+      "visit-gap": "The gap between visits keeps its previous value.",
+      "purge": "Old data still takes up space."
     }
   },
   "export": {

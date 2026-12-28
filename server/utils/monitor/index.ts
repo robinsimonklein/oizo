@@ -4,6 +4,7 @@ import { recordReport } from '../devices';
 import { getSettings } from '../settings';
 import { fetchFrigateStats } from './frigate';
 import { hostReport } from './host';
+import { reportFailure } from '../jobs';
 
 const logger = consola.withTag('monitor');
 
@@ -30,6 +31,7 @@ export const sampleDevices = async (now = new Date()) => {
     return 2;
   } catch (error) {
     camerasUnreachable();
+    reportFailure(error, 'Frigate');
     // Its device keeps its last report, and shows as offline by itself.
     if (!frigateDown)
       logger.warn(`Could not read Frigate's statistics: ${error instanceof Error ? error.message : error}`);

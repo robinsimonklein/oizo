@@ -28,7 +28,7 @@
 const props = defineProps<{ devices: Device[]; jobs: JobsState | undefined }>();
 
 const t = useTranslate();
-const { formatPercent, formatTemperature } = useFormat();
+const { formatList, formatPercent, formatTemperature } = useFormat();
 const cameras = useCameras();
 const {
   data: status,
@@ -39,6 +39,10 @@ useEvents(['status'], () => refresh());
 
 // Nothing is said to work before everything has been read.
 const complete = computed(() => !!props.jobs && !!status.value && !statusError.value);
+
+const failedJobs = computed(() =>
+  (props.jobs?.jobs ?? []).filter(job => !job.needs && job.last?.error).map(job => t(`jobs.name.${job.name}`)),
+);
 
 const problems = computed(() => [
   ...props.devices.flatMap(device =>
@@ -67,12 +71,15 @@ const problems = computed(() => [
     ? [{ key: 'broker', label: t('broker.unreachable'), to: '/settings/frigate' }]
     : []),
   ...(status.value?.storage.problems ?? []).map(label => ({ key: label, label, to: '/settings/about' })),
-  ...(props.jobs?.jobs ?? [])
-    .filter(job => job.last?.error)
-    .map(job => ({
-      key: `job|${job.name}`,
-      label: t('system.problem.job', { name: t(`jobs.name.${job.name}`) }),
-      to: '/settings/system/jobs',
-    })),
+  // On one line: when Frigate stops, half of them fail.
+  ...(failedJobs.value.length
+    ? [
+        {
+          key: 'jobs',
+          label: t('system.problem.jobs', { count: failedJobs.value.length, names: formatList(failedJobs.value) }),
+          to: '/settings/system/jobs',
+        },
+      ]
+    : []),
 ]);
 </script>
