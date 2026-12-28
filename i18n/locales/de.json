@@ -1110,19 +1110,28 @@
   },
   "system": {
     "loadFailed": "Die Geräte konnten nicht geladen werden.",
+    "allGood": "Alles funktioniert",
+    "problems": "Bitte prüfen",
+    "problem": {
+      "offline": "{name} antwortet nicht mehr",
+      "temperature": "{name} wird heiß: {value}",
+      "disk": "{name}: Speicherplatz fast voll ({value})",
+      "memory": "{name}: Arbeitsspeicher fast voll ({value})",
+      "camera": "{name}: kein Bild von der Kamera",
+      "job": "Letzte Ausführung fehlgeschlagen: {name}"
+    },
     "kind": {
       "oizo": "Server von Oizo",
       "frigate": "Rechner von Frigate",
       "agent": "Gerät"
     },
-    "online": "Online",
     "offline": "Offline",
     "lastReport": "letzte Meldung {time}",
     "noMeasure": "Noch keine Messung.",
     "metric": {
       "cpu": "Prozessor",
       "ownCpu": "Oizo selbst",
-      "memory": "Arbeitsspeicher",
+      "memory": "RAM",
       "temperature": "Temperatur",
       "disk": "Speicherplatz",
       "queue": "Warteschlange der Bestimmung",
@@ -1457,6 +1466,7 @@
   },
   "jobs": {
     "title": "Hintergrundaufgaben",
+    "lastRun": "Letzte Ausführung um {time}",
     "running": "Läuft",
     "notYet": "Noch nicht ausgeführt",
     "waiting": "{count} Vogel wartet | {count} Vögel warten",

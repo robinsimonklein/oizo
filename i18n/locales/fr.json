@@ -1110,12 +1110,21 @@
   },
   "system": {
     "loadFailed": "Impossible de charger les appareils.",
+    "allGood": "Tout fonctionne",
+    "problems": "À vérifier",
+    "problem": {
+      "offline": "{name} ne répond plus",
+      "temperature": "{name} chauffe : {value}",
+      "disk": "{name} : stockage presque plein ({value})",
+      "memory": "{name} : mémoire presque pleine ({value})",
+      "camera": "{name} : aucune image reçue de la caméra",
+      "job": "Dernière exécution en échec : {name}"
+    },
     "kind": {
       "oizo": "Serveur d’Oizo",
       "frigate": "Machine de Frigate",
       "agent": "Appareil"
     },
-    "online": "En ligne",
     "offline": "Hors ligne",
     "lastReport": "dernier relevé {time}",
     "noMeasure": "Aucune mesure pour l’instant.",
@@ -1457,6 +1466,7 @@
   },
   "jobs": {
     "title": "Tâches de fond",
+    "lastRun": "Dernière exécution à {time}",
     "running": "En cours",
     "notYet": "Pas encore exécutée",
     "waiting": "{count} oiseau en attente | {count} oiseaux en attente",

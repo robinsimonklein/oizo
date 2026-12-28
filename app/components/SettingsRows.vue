@@ -35,6 +35,8 @@ export interface SettingsRow {
   /** What the section has to say, at the end of its row. */
   badge?: Pick<BadgeProps, 'label' | 'color' | 'variant'>;
   to?: string;
+  /** Set when the row stays selected on the pages under its own. */
+  active?: boolean;
   onSelect?: () => void;
 }
 

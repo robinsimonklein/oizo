@@ -118,7 +118,12 @@ const groups = computed<{ key: string; label: string; items: SettingsRow[] }[]>(
     label: t('settings.groups.server'),
     items: [
       { label: t('settings.storage.title'), icon: 'i-ph-hard-drives', to: '/settings/storage' },
-      { label: t('nav.system'), icon: 'i-ph-pulse', to: '/settings/system' },
+      {
+        label: t('nav.system'),
+        icon: 'i-ph-pulse',
+        to: '/settings/system',
+        active: route.path.startsWith('/settings/system'),
+      },
       {
         label: t('settings.about.title'),
         icon: 'i-ph-info',

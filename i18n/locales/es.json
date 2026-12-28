@@ -1110,12 +1110,21 @@
   },
   "system": {
     "loadFailed": "No se pudieron cargar los dispositivos.",
+    "allGood": "Todo funciona",
+    "problems": "Por revisar",
+    "problem": {
+      "offline": "{name} ya no responde",
+      "temperature": "{name} se calienta: {value}",
+      "disk": "{name}: almacenamiento casi lleno ({value})",
+      "memory": "{name}: memoria casi llena ({value})",
+      "camera": "{name}: no se recibe imagen de la cámara",
+      "job": "Última ejecución fallida: {name}"
+    },
     "kind": {
       "oizo": "Servidor de Oizo",
       "frigate": "Máquina de Frigate",
       "agent": "Dispositivo"
     },
-    "online": "En línea",
     "offline": "Sin conexión",
     "lastReport": "último informe {time}",
     "noMeasure": "Todavía no hay mediciones.",
@@ -1457,6 +1466,7 @@
   },
   "jobs": {
     "title": "Tareas en segundo plano",
+    "lastRun": "Última ejecución a las {time}",
     "running": "En curso",
     "notYet": "Aún sin ejecutar",
     "waiting": "{count} ave en espera | {count} aves en espera",

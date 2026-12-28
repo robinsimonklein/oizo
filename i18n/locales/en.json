@@ -1110,12 +1110,21 @@
   },
   "system": {
     "loadFailed": "Could not load the devices.",
+    "allGood": "Everything is working",
+    "problems": "Needs your attention",
+    "problem": {
+      "offline": "{name} no longer responds",
+      "temperature": "{name} is running hot: {value}",
+      "disk": "{name}: storage almost full ({value})",
+      "memory": "{name}: memory almost full ({value})",
+      "camera": "{name}: no image received from the camera",
+      "job": "Last run failed: {name}"
+    },
     "kind": {
       "oizo": "Server running Oizo",
       "frigate": "Machine running Frigate",
       "agent": "Device"
     },
-    "online": "Online",
     "offline": "Offline",
     "lastReport": "last report {time}",
     "noMeasure": "No measurement yet.",
@@ -1457,6 +1466,7 @@
   },
   "jobs": {
     "title": "Background jobs",
+    "lastRun": "Last run at {time}",
     "running": "Running",
     "notYet": "Not run yet",
     "waiting": "{count} bird waiting | {count} birds waiting",

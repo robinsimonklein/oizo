@@ -15,7 +15,7 @@ export type DeviceChart = {
   unit: ChartUnit;
   /** Percentage from which the latest value turns to a warning, then to an error. */
   tone?: [warning: number, error: number];
-  /** A slow measure: a gauge now, and a chart only over a week. */
+  /** A slow measure: a figure, and a chart only over a week. */
   slow?: boolean;
 };
 
@@ -30,6 +30,12 @@ export const DEVICE_CHARTS: DeviceChart[] = [
   { id: 'gpu', names: ['gpu'], unit: 'percent' },
   { id: 'fps', names: ['fps'], unit: 'fps' },
 ];
+
+/** Whether a value of a chart's first measure is one to watch, or already too much. */
+export const levelOf = ({ tone }: DeviceChart, value: number) => {
+  if (!tone || value < tone[0]) return undefined;
+  return value < tone[1] ? 'warning' : 'error';
+};
 
 /** The charts a set of measures calls for: the usual ones that have data, then one per custom measure. */
 export const chartsFor = (names: Iterable<string>): DeviceChart[] => {
