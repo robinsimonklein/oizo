@@ -19,6 +19,8 @@ import { allowedSpecies } from './site-species';
 import { hasSoundModel, scoreWindows, SOUND_MODEL, withSoundModel } from './sound-model';
 import { speciesName } from './species';
 import { readSound, withVisitVideo } from './spectrogram';
+import { TranslatedError } from './i18n';
+import { reportFailure } from './jobs';
 
 const logger = consola.withTag('sound');
 
@@ -274,6 +276,7 @@ export const analyzePendingSounds = async (now = Date.now()) => {
       done++;
     } catch (error) {
       const missing = (error as { code?: string }).code === 'ENOENT';
+      reportFailure(missing ? new TranslatedError('jobs.reason.ffmpeg') : error);
       if (missing) logger.warn('ffmpeg is not installed: the sound of visits is not listened to');
       else
         logger.warn(`Could not listen to the visit's sound (visit ${visit.id}): ${(error as Error).message ?? error}`);

@@ -1,16 +1,15 @@
 <template>
   <section class="min-w-0 space-y-1">
     <header class="flex items-baseline justify-between gap-3">
-      <h3 class="text-muted text-sm">{{ title }}</h3>
+      <h2 class="text-muted text-sm">{{ title }}</h2>
       <p v-if="now !== undefined" class="min-w-0 truncate text-sm tabular-nums">
         <span v-if="detail" class="text-muted">{{ detail }} · </span>
         <span class="text-base font-semibold" :class="tone">{{ format(now) }}</span>
       </p>
     </header>
 
-    <UProgress v-if="gauge && now !== undefined" :model-value="now" :max="100" size="sm" :color="color" />
-    <USkeleton v-if="plotted && status === 'loading'" class="h-28" />
-    <template v-else-if="plotted && measured.length">
+    <USkeleton v-if="status === 'loading'" class="h-28" />
+    <template v-else-if="measured.length">
       <!-- An area has nothing to draw for a point alone: the first one is a dot. -->
       <UChart
         :type="measured.length < 2 ? 'line' : 'area'"
@@ -30,7 +29,7 @@
         <span>{{ rows.at(-1)?.label }}</span>
       </p>
     </template>
-    <p v-else-if="plotted" class="text-dimmed flex h-28 items-center text-xs">
+    <p v-else class="text-dimmed flex h-28 items-center text-xs">
       {{ t(status === 'failed' ? 'system.historyFailed' : 'system.noMeasure') }}
     </p>
   </section>
@@ -70,17 +69,9 @@ const nameOf = (name: string) => (name.startsWith('custom:') ? name.slice(7) : t
 const title = computed(() => nameOf(props.chart.names[0]!));
 
 const tone = computed(() => {
-  const limits = props.chart.tone;
-  if (!limits || props.now === undefined || props.now < limits[0]) return 'text-highlighted';
-  return props.now < limits[1] ? 'text-warning' : 'text-error';
+  const level = props.now === undefined ? undefined : levelOf(props.chart, props.now);
+  return level ? { warning: 'text-warning', error: 'text-error' }[level] : 'text-highlighted';
 });
-const color = computed(() =>
-  tone.value === 'text-error' ? 'error' : tone.value === 'text-warning' ? 'warning' : 'primary',
-);
-
-// A slow measure is a gauge, and only over a week does it have a chart.
-const gauge = computed(() => !!props.chart.slow);
-const plotted = computed(() => !props.chart.slow || props.hours > 24);
 
 // A series per measure, and per instance of it: the legend names the camera or the detector, not the measure.
 const keyOf = (name: string, instance: string) => `${name}|${instance}`;

@@ -3,9 +3,13 @@ import { camerasUnreachable, forgetCameras, isCameraOnline, recordCameras } from
 import { JOBS_WINDOW_MS, onAppEvent } from '../../server/utils/events';
 import { IDENTIFY_DELAY_MS, identifySoon } from '../../server/utils/identify-soon';
 import { ingestDetection } from '../../server/utils/ingest';
-import { isJobRunning, jobStatuses, resetJobs, trackJob } from '../../server/utils/jobs';
+import { jobNeeds } from '../../server/utils/job-needs';
+import { isJobRunning, jobStatuses, nextRun, reportFailure, resetJobs, trackJob } from '../../server/utils/jobs';
+import { siteTable } from '../../server/database/schema';
+import { useDrizzle } from '../../server/utils/drizzle';
 import { purgeOldVisits } from '../../server/utils/retention';
 import { resetSettingsCache, saveSettings } from '../../server/utils/settings';
+import { refreshWeather } from '../../server/utils/weather';
 import type { AppEvent } from '../../shared/utils/events';
 import { at, detection, emptyDatabase } from '../helpers';
 
@@ -53,6 +57,76 @@ describe('jobs', () => {
     ).rejects.toThrow('No answer');
 
     expect(statusOf('weather')).toMatchObject({ running: false, last: { error: 'No answer' } });
+  });
+
+  it('counts as failed a run of which a part failed, with each reason once, and lets it go on', async () => {
+    const result = await trackJob('weather', async () => {
+      reportFailure(new Error('Open-Meteo answered 503'), 'Garden');
+      await Promise.resolve();
+      reportFailure(new Error('Open-Meteo answered 503'), 'Garden');
+      reportFailure(new TypeError('fetch failed'), 'Balcony');
+      return 3;
+    });
+    expect(result).toBe(3);
+    expect(statusOf('weather')?.last?.error).toBe(
+      'Garden: Open-Meteo answered with an error (503) · Balcony: no answer',
+    );
+  });
+
+  it('remembers the last failure once the job goes well again', async () => {
+    await trackJob('weather', () => reportFailure(new Error('No answer')));
+    await trackJob('weather', () => 1);
+    expect(statusOf('weather')).toMatchObject({ last: { error: null }, lastFailure: { error: 'No answer' } });
+  });
+
+  it('keeps apart the failures of two jobs that run together, and those outside of a job', async () => {
+    const { promise, resolve } = Promise.withResolvers<number>();
+    const weather = trackJob('weather', async () => {
+      await promise;
+      reportFailure(new Error('No weather'));
+    });
+    const media = trackJob('media', () => promise);
+    reportFailure(new Error('Nobody listens'));
+    resolve(1);
+    await Promise.all([weather, media]);
+
+    expect(statusOf('weather')?.last?.error).toBe('No weather');
+    expect(statusOf('media')?.last?.error).toBeNull();
+  });
+
+  it('fails when the weather of a site cannot be read', async () => {
+    useDrizzle()
+      .insert(siteTable)
+      .values({ name: 'Garden', type: 'feeder', latitude: 48, longitude: 2, createdAt: new Date() })
+      .run();
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => new Response(null, { status: 503 })),
+    );
+    await trackJob('weather', () => refreshWeather());
+    vi.unstubAllGlobals();
+    expect(statusOf('weather')?.last?.error).toBe('Garden: Open-Meteo answered with an error (503)');
+  });
+
+  it('says when the clock starts a job next', () => {
+    const next = (name: Parameters<typeof nextRun>[0], hour: number, minute: number) => {
+      const date = new Date(nextRun(name, new Date(2026, 0, 10, hour, minute, 30))!);
+      return [date.getDate(), date.getHours(), date.getMinutes()];
+    };
+    expect(next('identify', 18, 20)).toEqual([10, 18, 21]);
+    expect(next('weather', 18, 20)).toEqual([10, 18, 30]);
+    expect(next('weather', 23, 50)).toEqual([11, 0, 0]);
+    expect(next('reserve', 18, 1)).toEqual([10, 18, 2]);
+    expect(next('visit-gap', 18, 7)).toEqual([10, 19, 7]);
+    expect(next('purge', 3, 0)).toEqual([10, 4, 15]);
+    expect(next('purge', 18, 0)).toEqual([11, 4, 15]);
+    expect(nextRun('backfill')).toBeNull();
+  });
+
+  it('says what a job lacks to have anything to do', () => {
+    saveSettings({ frigateUrl: '' });
+    expect(jobNeeds()).toMatchObject({ media: 'frigate', weather: 'position', 'weather-stations': 'station' });
+    expect(jobNeeds().monitor).toBeUndefined();
   });
 
   it('never runs a job twice at once', async () => {

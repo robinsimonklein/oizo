@@ -1110,12 +1110,21 @@
   },
   "system": {
     "loadFailed": "Impossible de charger les appareils.",
+    "allGood": "Tout fonctionne",
+    "problems": "À vérifier",
+    "problem": {
+      "offline": "{name} ne répond plus",
+      "temperature": "{name} chauffe : {value}",
+      "disk": "{name} : stockage presque plein ({value})",
+      "memory": "{name} : mémoire presque pleine ({value})",
+      "camera": "{name} : aucune image reçue de la caméra",
+      "jobs": "Tâche en échec : {names} | Tâches en échec : {names}"
+    },
     "kind": {
       "oizo": "Serveur d’Oizo",
       "frigate": "Machine de Frigate",
       "agent": "Appareil"
     },
-    "online": "En ligne",
     "offline": "Hors ligne",
     "lastReport": "dernier relevé {time}",
     "noMeasure": "Aucune mesure pour l’instant.",
@@ -1457,6 +1466,7 @@
   },
   "jobs": {
     "title": "Tâches de fond",
+    "lastRun": "Dernière exécution à {time}",
     "running": "En cours",
     "notYet": "Pas encore exécutée",
     "waiting": "{count} oiseau en attente | {count} oiseaux en attente",
@@ -1474,6 +1484,66 @@
       "visit-gap": "Écart automatique entre les visites",
       "purge": "Suppression des anciennes données",
       "sound": "Écoute du son des visites"
+    },
+    "failing": "{count} en échec | {count} en échec",
+    "unused": "Pas utilisées",
+    "run": "Lancer maintenant",
+    "frequency": "Fréquence",
+    "last": "Dernière exécution",
+    "lastFailure": "Dernier échec",
+    "every": {
+      "minutes": "Toutes les minutes | Toutes les {count} minutes",
+      "hour": "Toutes les heures",
+      "night": "Chaque nuit",
+      "connection": "À chaque connexion au broker MQTT"
+    },
+    "reason": {
+      "answered": "{name} a répondu par une erreur ({status})",
+      "noAnswer": "{name} ne répond pas",
+      "unreachable": "pas de réponse",
+      "timeout": "délai de réponse dépassé",
+      "ffmpeg": "ffmpeg n’est pas installé"
+    },
+    "needs": {
+      "frigate": "Elle attend l’adresse de Frigate, dans Réglages > Frigate et MQTT.",
+      "model": "Elle attend le modèle d’identification, à télécharger dans Réglages > Identification et visites.",
+      "soundModel": "Elle attend le modèle de son, à télécharger dans Réglages > Identification et visites.",
+      "position": "Elle attend la position d’un site, à placer sur la page du site.",
+      "station": "Aucune station météo n’est liée à un site.",
+      "reserve": "Aucune réserve de graines n’est suivie."
+    },
+    "about": {
+      "identify": "Reconnaît l’espèce de chaque oiseau détecté, à partir de son image.",
+      "media": "Copie les images et les vidéos de Frigate dans Oizo, pour les garder quand Frigate les efface.",
+      "sound": "Reconnaît les oiseaux entendus dans les vidéos des visites.",
+      "backfill": "Récupère les oiseaux que Frigate a vus pendant qu’Oizo était arrêté ou déconnecté.",
+      "weather": "Relève la météo de chaque site, pour l’associer aux visites.",
+      "weather-stations": "Relève les mesures de votre station météo.",
+      "reserve": "Estime ce qu’il reste de graines dans les mangeoires.",
+      "camera-view": "Repère la buée, la neige ou la saleté devant les caméras.",
+      "notify": "Envoie les notifications à ceux qui les ont activées.",
+      "monitor": "Relève l’état des machines affichées sur la page Système.",
+      "visit-gap": "Ajuste le temps sans oiseau qui sépare deux visites, d’après les derniers jours.",
+      "purge": "Efface les visites et les vidéos plus anciennes que la durée de conservation choisie."
+    },
+    "toFix": "À régler",
+    "fine": "Tout va bien",
+    "retry": "Relancer maintenant",
+    "next": "Prochain essai à {time}.",
+    "outdated": "Rien à relancer : cette tâche est déjà repartie ou a réussi entre-temps.",
+    "impact": {
+      "identify": "Les derniers oiseaux n’ont pas encore d’espèce.",
+      "media": "Les dernières images ou vidéos ne sont pas encore gardées dans Oizo.",
+      "sound": "Les dernières visites n’ont pas encore été écoutées.",
+      "backfill": "Des oiseaux vus pendant une coupure peuvent manquer.",
+      "notify": "Des notifications ne sont pas parties.",
+      "weather": "La météo des dernières visites peut manquer.",
+      "weather-stations": "Les visites utilisent la météo d’Open-Meteo en attendant.",
+      "reserve": "Le niveau de graines affiché n’est plus à jour.",
+      "camera-view": "Une vue bouchée peut passer inaperçue.",
+      "monitor": "L’état des machines n’est plus à jour.",
+      "visit-gap": "L’écart entre les visites garde sa valeur précédente.",
+      "purge": "Les anciennes données prennent encore de la place."
     }
   },
   "export": {

@@ -6,6 +6,7 @@ import { useDrizzle } from './drizzle';
 import { TranslatedError } from './i18n';
 import { storedError, storedErrorMessage } from './integrations/store';
 import { WEATHER_SOURCES, weatherSource } from './weather-sources';
+import { reportFailure } from './jobs';
 
 // Local weather stations linked to sites: their readings are fetched every 10 minutes and replace Open-Meteo's
 // values for the fields they measure (see `weather.ts`).
@@ -157,6 +158,7 @@ export const refreshStations = async () => {
     try {
       readings += await refreshStation(station);
     } catch (error) {
+      reportFailure(error, station.name);
       console.warn(`[weather-station] ${station.name}: ${(error as Error).message}`);
     }
   }

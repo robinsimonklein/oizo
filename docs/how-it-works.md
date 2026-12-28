@@ -507,13 +507,22 @@ covering the seeds with the hopper's bare back from the same images, and was fol
 
 ## System
 
-The "System" screen (administrators) shows the machines an installation runs on: processor, memory, storage and
-temperature, each as a chart over the last hour, 24 hours or 7 days, with the latest value. A device is one machine,
-and gives what it has: a measurement it does not report is simply not shown. Only what helps is plotted: the machine's
-processor (with Oizo's own share on top of it), memory and temperature; the storage as a gauge, and as a chart only over
-a week, since it barely moves in a day; the identification queue (detections waiting for a species, which grows when
-the classifier or Frigate falls behind); the detectors' inference time and the graphics or neural processors' load (one
-series each); the frames per second of every camera on one chart. Reconnections and uptime are figures, not curves.
+The "System" screen (administrators) first says whether everything works, then shows one card per machine the
+installation runs on, with its processor, memory, temperature and storage now. The detail is one tap away: a machine's
+page (`/settings/system/devices/<id>`) has its charts, and the background jobs have theirs (`/settings/system/jobs`).
+
+"Everything is working" (`SystemVerdict`) is only said once everything has been read. Otherwise the screen lists what
+does not, each line leading to the page that says more: a device that no longer reports, a temperature from 80 °C, a
+storage from 92 % or a memory from 95 % (`deviceProblems` in `app/utils/device-health.ts`), a camera that gives no
+image, an unreachable broker, a folder that cannot be used, the jobs whose last run failed (on one line). A busy processor is never a
+problem: it is what it is there for. Before these limits, a figure that gets close turns orange on its card.
+
+A device is one machine, and gives what it has: a measurement it does not report is simply not shown. Its page plots,
+over the last hour, 24 hours or 7 days, only what helps: the machine's processor (with Oizo's own share on top of it),
+memory and temperature; the storage only over a week, since it barely moves in a day; the identification queue
+(detections waiting for a species, which grows when the classifier or Frigate falls behind); the detectors' inference
+time and the graphics or neural processors' load (one series each); the frames per second of every camera on one chart.
+Under them, the figures that are not curves: version, uptime, storage, reconnections.
 
 | Device                          | How it is read                                             | What it gives                                                                                                                     |
 | ------------------------------- | ---------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
@@ -531,10 +540,18 @@ Limits to know:
 - A camera that cannot run a script (an off-the-shelf IP camera) only shows through Frigate: its frames per second,
   and how many times Frigate had to connect to it again over the last hour.
 
-The screen also lists what the application does by itself (`trackJob` in `server/utils/jobs.ts`): identification, with
-how many birds wait, copies of images and videos, catching up on Frigate's history, notifications, the cameras' view, weather, purge. For
-each: whether it is running, when its last run ended and how long it took, or why it failed. This is kept in memory, so
-it starts empty after a restart.
+The page of the background jobs lists what the application does by itself (`trackJob` in `server/utils/jobs.ts`). The
+jobs whose last run failed come first, with the reason, what it changes for the visits and the time of the next try.
+Then those that go well, each with what it is for; one unfolds to say how often it runs, how long its last run took and
+its last failure since the start. Last, those that lack something to have anything to do (a model, a site's position, a
+station: `jobNeeds`). A job that goes through several things (sites, birds, cameras) goes on when one fails, and calls
+`reportFailure`: the run then counts as failed, with the reason, rather than passing for a success.
+
+A job can be started without waiting for its turn (`POST /api/jobs/<name>/run`). It looks for its work again and never
+replays a past run, so birds deleted or images gone from Frigate meanwhile are left alone. As the page may be out of
+date, nothing is started when the job is already running, has nothing to do, or went well since the failure to try again.
+Two jobs cannot be started by hand (`RUNNABLE_JOBS`): the purge, which deletes, and the notifications. All of this is
+kept in memory, so it starts empty after a restart.
 
 **The agent** is anything that publishes a JSON message on `oizo/devices/<id>`, on the broker Oizo already listens to:
 `examples/device-agent/` has a shell script that does it every minute, an installer that sets it up as a systemd
@@ -556,7 +573,7 @@ less than 3 minutes (a restart), which is closed. The history is in the database
 get a chart each (see `examples/device-agent/README.md`). A device that has not reported for
 3 minutes is shown offline, with its last values; an agent's device that is gone can then be forgotten (it comes back
 if it reports again). The screen follows the reports live, over server-sent events (`GET /api/devices/events`): each
-one updates the figures and adds its point to the charts.
+one updates the figures and adds its point to the charts (`useDevices`, `useDeviceHistory`).
 
 ## Night pause
 

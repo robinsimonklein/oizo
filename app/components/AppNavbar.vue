@@ -15,7 +15,7 @@
         color="neutral"
         variant="ghost"
         :aria-label="t('common.back')"
-        :class="backUntil === 'detail' ? 'detail:hidden' : 'md:hidden'"
+        :class="{ detail: 'detail:hidden', md: 'md:hidden', always: '' }[backUntil]"
       />
     </template>
 
@@ -33,11 +33,12 @@
 <script setup lang="ts">
 const t = useTranslate();
 
-defineProps<{
+const { backUntil = 'md' } = defineProps<{
   title: string;
   /** Page to go back to, shown while the previous page is not visible alongside. */
   back?: string;
-  backUntil?: 'md' | 'detail';
+  /** `always`: the previous page is never alongside. */
+  backUntil?: 'md' | 'detail' | 'always';
   /** Shows the site selector. */
   site?: boolean;
 }>();

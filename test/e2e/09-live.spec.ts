@@ -36,14 +36,24 @@ test('says when a camera goes silent, and when it comes back', async ({ page, go
 
 test('lists what the application does by itself', async ({ page, goto }) => {
   test.setTimeout(2 * 60_000);
-  await goto('/settings/system', { waitUntil: 'hydration' });
-  const jobs = page.locator('section').filter({ has: page.getByRole('heading', { name: text('jobs.title') }) });
-  const monitor = jobs.locator('li').filter({ hasText: text('jobs.name.monitor') });
-  await expect(monitor).toContainText(/\d{1,2}:\d{2}.* s$/, { timeout: 80_000 });
+  await goto('/settings/system/jobs', { waitUntil: 'hydration' });
+  const monitor = page.locator('li').filter({ hasText: text('jobs.name.monitor') });
+  await expect(monitor).toContainText(/\d{1,2}:\d{2}/, { timeout: 80_000 });
 
   // The next run shows by itself. By its exact time: the time shown has no seconds, and a build for the tests
   // (`E2E_FAST_TASKS=1`) runs the task several times a minute.
   const time = monitor.locator('time');
   const shown = await time.getAttribute('datetime');
   await expect(time).not.toHaveAttribute('datetime', shown!, { timeout: 80_000 });
+
+  // The gap between visits is computed every hour: started by hand, it does not wait.
+  const gap = page.locator('li').filter({ hasText: text('jobs.name.visit-gap') });
+  await gap.getByRole('button').click();
+  const before = Date.now();
+  await gap.getByRole('button', { name: text('jobs.run') }).click();
+  await expect
+    .poll(async () => Date.parse((await gap.locator('time').first().getAttribute('datetime')) ?? '') >= before - 1000, {
+      timeout: 20_000,
+    })
+    .toBe(true);
 });

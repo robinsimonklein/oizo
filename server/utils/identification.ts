@@ -11,6 +11,8 @@ import { allowedSpecies } from './site-species';
 import { seedSpecies, subLabelName } from './species';
 import { writeSubLabel } from './sub-label';
 import { regroupVisits } from './visits';
+import { TranslatedError } from './i18n';
+import { reportFailure } from './jobs';
 
 export const MAX_ATTEMPTS = 3;
 const BATCH = 200;
@@ -151,6 +153,7 @@ export const identifyPending = async () => {
   let done = 0;
   for (const detection of pending) {
     const fail = (error: unknown) => {
+      reportFailure(error);
       logger.warn(`Identification failed: ${error instanceof Error ? error.message : error}`);
       db.update(detectionTable)
         .set({ identificationAttempts: sql`${detectionTable.identificationAttempts} + 1` })
@@ -162,7 +165,10 @@ export const identifyPending = async () => {
 
     const outcome = await recognize(frigateUrl, detection, historyOf);
     // Frigate unreachable: we will resume on the next run, without counting an attempt.
-    if (outcome.status === 'offline') break;
+    if (outcome.status === 'offline') {
+      reportFailure(new TranslatedError('jobs.reason.noAnswer', { name: 'Frigate' }));
+      break;
+    }
     if (outcome.status === 'failed') {
       fail(outcome.error);
       continue;

@@ -141,6 +141,7 @@ export default defineNuxtConfig({
     features: { websocket: true },
     // Identification queue, emptied every minute. A build for the end-to-end tests (`E2E_FAST_TASKS=1`) runs these
     // every 5 seconds instead (croner's seconds field), so that the tests do not wait for the next minute.
+    // How often each runs is also said by `JOB_MINUTES` (`shared/utils/job.ts`), for the page that lists them.
     scheduledTasks: {
       [process.env.E2E_FAST_TASKS ? '*/5 * * * * *' : '* * * * *']: [
         'identify',
