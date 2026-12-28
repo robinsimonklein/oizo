@@ -1,5 +1,11 @@
 <template>
-  <ResponsiveModal v-model:open="open" :title="INTEGRATION_NAMES[provider]" :description="text('description')">
+  <ResponsiveModal v-model:open="open" :title="INTEGRATION_NAMES[provider]">
+    <template #description>
+      <span class="flex items-center gap-3">
+        <img :src="INTEGRATION_LOGOS[provider]" alt="" class="size-8 shrink-0 object-contain" />
+        {{ text('description') }}
+      </span>
+    </template>
     <template #body>
       <div class="space-y-5">
         <UAlert

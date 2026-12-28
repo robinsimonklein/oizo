@@ -9,6 +9,12 @@ export const INTEGRATION_NAMES: Record<IntegrationProvider, string> = {
   inaturalist: 'iNaturalist',
 };
 
+/** Their square logos, in `public/`. */
+export const INTEGRATION_LOGOS: Record<IntegrationProvider, string> = {
+  netatmo: '/integrations/netatmo.svg',
+  inaturalist: '/integrations/inaturalist.png',
+};
+
 /** The Netatmo connection, as the settings see it: never the secret nor the tokens. */
 export type NetatmoStatus = {
   clientId: string;

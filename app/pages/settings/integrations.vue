@@ -11,7 +11,7 @@
           <SettingRow
             v-for="row in rows"
             :key="row.provider"
-            :icon="row.icon"
+            :logo="INTEGRATION_LOGOS[row.provider]"
             :label="INTEGRATION_NAMES[row.provider]"
             :value="t(row.status.connected ? 'integrations.connected' : 'integrations.connect')"
             :hint="row.status.lastError ?? row.account ?? t(`integrations.${row.provider}.description`)"
@@ -50,8 +50,8 @@ const update = (next: Integrations) => (integrations.value = next);
 const rows = computed(() => {
   const { netatmo, inaturalist } = integrations.value!;
   return [
-    { provider: 'netatmo' as const, icon: 'i-ph-cloud-sun', status: netatmo, account: null },
-    { provider: 'inaturalist' as const, icon: 'i-ph-binoculars', status: inaturalist, account: inaturalist.login },
+    { provider: 'netatmo' as const, status: netatmo, account: null },
+    { provider: 'inaturalist' as const, status: inaturalist, account: inaturalist.login },
   ];
 });
 

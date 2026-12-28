@@ -12,7 +12,8 @@
       "
       @click="!$slots.default && emit('open')"
     >
-      <UIcon v-if="icon" :name="icon" class="text-muted size-5.5 shrink-0" />
+      <img v-if="logo" :src="logo" alt="" class="size-7 shrink-0 object-contain" />
+      <UIcon v-else-if="icon" :name="icon" class="text-muted size-5.5 shrink-0" />
       <span class="min-w-0 grow">
         <span class="text-highlighted block font-medium">{{ label }}</span>
         <span v-if="hint" class="block text-[0.8125rem]" :class="warning ? 'text-warning' : 'text-muted'">
@@ -31,6 +32,8 @@
 defineProps<{
   label: string;
   icon?: string;
+  /** Address of a service's logo, instead of the icon. */
+  logo?: string;
   value?: string;
   /** A line under the label: what the value does not say, or what is wrong (`warning`). */
   hint?: string;
