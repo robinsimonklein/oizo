@@ -13,7 +13,7 @@
     </p>
     <VisitThumbnails :covers="visit.species.map(item => item.coverId)" :fallback="visit.coverId" :base="base" />
     <div class="min-w-0 grow">
-      <p class="text-highlighted truncate text-sm font-medium">
+      <p class="text-highlighted line-clamp-2 text-sm font-medium">
         <VisitSpeciesNames :species="visit.species" :identifying="visit.identifying ?? false" />
         <UIcon
           v-if="visit.favorite"
@@ -22,11 +22,14 @@
           :aria-label="t('visits.favorite')"
         />
       </p>
-      <p class="text-muted truncate text-sm">
-        {{ t('visit.birdCount', { count: birds }) }}<template v-if="site"> · {{ visit.site }}</template>
-      </p>
+      <!-- Its state on this line: the names keep the whole width. -->
+      <div class="flex items-center justify-between gap-2">
+        <p class="text-muted truncate text-sm">
+          {{ t('visit.birdCount', { count: birds }) }}<template v-if="site"> · {{ visit.site }}</template>
+        </p>
+        <VisitState :visit="visit" class="shrink-0" />
+      </div>
     </div>
-    <VisitState :visit="visit" class="shrink-0" />
   </ULink>
 </template>
 
