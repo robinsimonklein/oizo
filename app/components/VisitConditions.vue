@@ -34,6 +34,7 @@
         </p>
       </template>
     </div>
+    <slot name="credit" />
   </section>
 </template>
 

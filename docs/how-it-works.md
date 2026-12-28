@@ -1100,6 +1100,11 @@ hidden, an end) keep them: they are never opened further, nor given again. A **s
 options: a place, the times, the camera's live image, an end. Settings › Shared links lists the links the account may
 revoke: all of them for an administrator, those of the visits for an ornithologist, its own for an observer.
 
+A shared visit lists its birds (`VisitTimeline`) with or without a video. On a phone, a shared site shows its six most
+seen species, the others behind "See all", so that the latest visits stay close. Read outside the application, these
+pages carry the credits that their data's licenses ask for (`SourceCredit`): Open-Meteo next to the weather, the IOC
+World Bird List in the footer.
+
 **Link previews**: a shared link's pages are rendered on the server with the tags that messaging apps and social
 networks read (Open Graph, X cards; `app/composables/useSharePreview.ts`, texts in `shared/utils/share.ts`). A visit:
 its species as the title, then its day and where the sun was (not an hour: the server would write it in its own time

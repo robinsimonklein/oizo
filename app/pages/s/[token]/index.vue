@@ -49,7 +49,11 @@
     <section v-if="page.site.species.length" class="space-y-3">
       <h2 class="text-highlighted text-sm font-medium">{{ t('public.seenSpecies') }}</h2>
       <ul class="grid grid-cols-[repeat(auto-fill,minmax(6rem,1fr))] gap-x-4 gap-y-6">
-        <li v-for="species in page.site.species" :key="species.id">
+        <li
+          v-for="(species, index) in page.site.species"
+          :key="species.id"
+          :class="{ 'max-md:hidden': index >= PHONE_SPECIES && !allSpecies }"
+        >
           <SpeciesPortrait
             :id="species.id"
             :name="species.name"
@@ -61,6 +65,16 @@
           </SpeciesPortrait>
         </li>
       </ul>
+      <UButton
+        v-if="page.site.species.length > PHONE_SPECIES && !allSpecies"
+        :label="t('public.seeAllSpecies', { count: page.site.species.length })"
+        trailing-icon="i-ph-caret-down"
+        color="neutral"
+        variant="link"
+        size="sm"
+        class="px-0 md:hidden"
+        @click="allSpecies = true"
+      />
     </section>
 
     <!-- The latest visits day by day, as on the visits page of the application. -->
@@ -123,6 +137,10 @@ const figures = computed(() => {
     { label: t('public.since'), value: totals.firstVisitAt ? formatShortDay(totals.firstVisitAt) : undefined },
   ];
 });
+
+// On a phone, the species seen most first, the others one press away: the latest visits are not pushed far down.
+const PHONE_SPECIES = 6;
+const allSpecies = ref(false);
 
 // The latest visits day by day, with how many species each day saw among them, and, where the link shows times, the
 // hour or more without any bird before a visit.

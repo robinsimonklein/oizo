@@ -41,9 +41,12 @@
       @scrub="seconds => player?.scrub(seconds)"
     />
 
-    <!-- Who was there when, as on the visit's own page, without anything to change. -->
+    <!--
+      Who was there when, as on the visit's own page, without anything to change. Without a video too: the bars then
+      follow the visit's own times.
+    -->
     <VisitTimeline
-      v-if="visit.video && visit.timeline.detections.length"
+      v-if="visit.timeline.detections.length"
       v-model:selected="selected"
       :visit="visit.timeline"
       :playback="playback"
@@ -54,7 +57,18 @@
       @scrub="seconds => player?.scrub(seconds)"
     />
 
-    <VisitConditions :weather="visit.weather" :sun="visit.sun" :at="visit.startedAt" />
+    <VisitConditions :weather="visit.weather" :sun="visit.sun" :at="visit.startedAt">
+      <!-- Asked by Open-Meteo wherever its data are displayed: here, the page has readers outside the application. -->
+      <template v-if="visit.weather" #credit>
+        <SourceCredit
+          keypath="public.weatherCredit"
+          name="Open-Meteo"
+          url="https://open-meteo.com"
+          license="CC BY 4.0"
+          license-url="https://creativecommons.org/licenses/by/4.0"
+        />
+      </template>
+    </VisitConditions>
   </article>
 </template>
 
