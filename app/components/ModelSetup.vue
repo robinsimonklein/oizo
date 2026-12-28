@@ -1,80 +1,74 @@
 <template>
   <div class="space-y-3">
-    <p class="text-muted text-sm">{{ t('model.description') }}</p>
+    <UTabs
+      v-if="state"
+      v-model="region"
+      :items="regions"
+      :content="false"
+      :aria-label="t('model.regions')"
+      class="w-full"
+    />
+    <p v-if="state" class="text-muted text-sm">
+      {{ t(`model.region.${region}.description`) }}
+      <template v-if="state.recommended === region">{{ t('model.recommended') }}</template>
+    </p>
 
     <URadioGroup
-      v-for="region in regions"
-      :key="region"
-      :model-value="state?.selected"
+      v-if="state"
+      :model-value="state.selected"
       :items="items.filter(item => item.region === region)"
-      variant="card"
+      :aria-label="t('settings.identification.model')"
+      variant="table"
       value-key="model"
-      :ui="{ item: 'has-data-[state=checked]:border-primary has-data-[state=checked]:bg-transparent' }"
       @update:model-value="choose"
     >
-      <template #legend>
-        <span class="flex flex-wrap items-center gap-2">
-          <span class="text-highlighted font-medium">{{ t(`model.region.${region}.name`) }}</span>
-          <UBadge v-if="state?.recommended === region" :label="t('model.recommended')" size="sm" variant="subtle" />
-        </span>
-        <span class="text-muted mt-1 mb-2 block text-sm font-normal">{{
-          t(`model.region.${region}.description`)
-        }}</span>
-      </template>
-      <template #description="{ item }">
-        <div class="space-y-2">
-          <p>{{ t(`model.tier.${item.tier}.description`) }}</p>
-          <p class="text-muted text-xs">
-            <span class="tabular-nums">{{ formatBytes(item.size) }}</span> · {{ item.name }}
-          </p>
-          <div class="flex flex-wrap items-center gap-2" @click.stop>
-            <UBadge
-              v-if="item.upToDate"
-              :label="t('model.upToDate')"
-              icon="i-ph-check"
-              color="success"
-              variant="subtle"
-            />
-            <UBadge
-              v-else-if="item.installed"
-              :label="installedLabel(item.installed)"
-              color="warning"
-              variant="subtle"
-            />
-            <UBadge v-else :label="t('model.notInstalled')" color="neutral" variant="subtle" />
+      <template #label="{ item }">
+        <span class="flex min-h-7 items-center justify-between gap-3">
+          <span class="text-highlighted">{{ t(`model.tier.${item.tier}.name`) }}</span>
+          <span class="flex shrink-0 items-center gap-1" @click.stop>
+            <span v-if="item.upToDate" class="text-muted text-sm font-normal">{{ t('model.upToDate') }}</span>
             <UButton
-              v-if="!item.upToDate && state?.download.status !== 'downloading'"
-              :label="item.installed ? t('model.update') : t('model.download')"
+              v-else-if="state.download.status !== 'downloading'"
+              :label="item.installed ? t('model.update') : formatBytes(item.size)"
+              :aria-label="t(item.installed ? 'model.updateNamed' : 'model.downloadNamed', { name: nameOf(item) })"
               icon="i-ph-download-simple"
-              size="xs"
+              size="sm"
               color="neutral"
               variant="outline"
               @click="start(item.model)"
             />
             <UButton
-              v-if="item.removable && state?.download.status !== 'downloading'"
-              :label="t('model.uninstall')"
+              v-if="item.removable && state.download.status !== 'downloading'"
               icon="i-ph-trash"
-              size="xs"
+              size="sm"
               color="error"
               variant="ghost"
+              :aria-label="t('model.uninstallNamed', { name: nameOf(item) })"
               @click="removing = item.model"
             />
-          </div>
-          <div v-if="state?.download.status === 'downloading' && state.download.model === item.model" class="space-y-1">
-            <UProgress :model-value="progress" :max="100" />
-            <p class="text-muted text-xs tabular-nums">
-              {{
-                t('model.progress', {
-                  received: formatBytes(state.download.received),
-                  total: formatBytes(state.download.total),
-                })
-              }}
-            </p>
-          </div>
-        </div>
+          </span>
+        </span>
       </template>
-      <template #label="{ item }">{{ t(`model.tier.${item.tier}.name`) }}</template>
+      <template #description="{ item }">
+        <span class="block">{{ t(`model.tier.${item.tier}.description`) }}</span>
+        <span v-if="item.installed && !item.upToDate" class="text-warning block">
+          {{ installedLabel(item.installed) }}
+        </span>
+        <span
+          v-if="state.download.status === 'downloading' && state.download.model === item.model"
+          class="mt-2 block space-y-1"
+        >
+          <UProgress :model-value="progress" :max="100" />
+          <span class="block text-xs tabular-nums">
+            {{
+              t('model.progress', {
+                received: formatBytes(state.download.received),
+                total: formatBytes(state.download.total),
+              })
+            }}
+          </span>
+        </span>
+      </template>
     </URadioGroup>
 
     <ConfirmModal
@@ -94,44 +88,34 @@
       :description="state.download.error"
     />
 
-    <UCollapsible v-if="manual" class="space-y-2">
-      <UButton
-        :label="t('model.importFile')"
-        color="neutral"
-        variant="link"
-        class="px-0"
-        trailing-icon="i-ph-caret-down"
-      />
-      <template #content>
-        <div class="flex items-center gap-2">
-          <UFileUpload
-            v-model="file"
-            accept=".onnx"
-            :label="t('model.chooseModel')"
-            layout="list"
-            :interactive="false"
-            class="grow"
-          >
-            <template #actions="{ open }">
-              <UButton
-                :label="t('model.chooseFile')"
-                icon="i-ph-file-arrow-up"
-                color="neutral"
-                variant="outline"
-                @click="open()"
-              />
-            </template>
-          </UFileUpload>
-          <UButton
-            :label="t('model.import')"
-            icon="i-ph-upload-simple"
-            :disabled="!file"
-            :loading="uploading"
-            @click="upload"
-          />
+    <!-- The file takes the place of the chosen model, whichever region is shown. -->
+    <div v-if="manual && chosen" class="border-default space-y-3 border-t pt-4">
+      <div class="flex items-center justify-between gap-3">
+        <div class="min-w-0 text-sm">
+          <p class="text-highlighted font-medium">{{ t('model.importFile') }}</p>
+          <p class="text-muted">{{ t('model.importHint', { name: nameOf(chosen) }) }}</p>
         </div>
-      </template>
-    </UCollapsible>
+        <UButton
+          :label="t('model.chooseFile')"
+          :loading="uploading"
+          color="neutral"
+          variant="outline"
+          class="shrink-0"
+          @click="input?.click()"
+        />
+      </div>
+      <input ref="input" type="file" accept=".onnx" class="hidden" @change="pick" />
+      <div v-if="file" class="flex items-center justify-between gap-3 text-sm">
+        <span class="min-w-0 truncate">{{ file.name }}</span>
+        <UButton
+          :label="t('model.import')"
+          icon="i-ph-upload-simple"
+          class="shrink-0"
+          :loading="uploading"
+          @click="upload"
+        />
+      </div>
+    </div>
   </div>
 </template>
 
@@ -151,10 +135,19 @@ const { save } = useAppSettings();
 const items = computed(() =>
   (state.value?.models ?? []).map(model => ({ ...model, model: model.id, disabled: !model.installed })),
 );
-// One group of models per region, the one recommended for the sites first.
-const regions = computed(() => {
-  const recommended = state.value?.recommended;
-  return state.value ? [...MODEL_REGIONS].sort((a, b) => Number(b === recommended) - Number(a === recommended)) : [];
+const chosen = computed(() => state.value?.models.find(model => model.id === state.value?.selected));
+const nameOf = (model: { region: ModelRegion; tier: ModelTier }) =>
+  `${t(`model.tier.${model.tier}.name`)} (${t(`model.region.${model.region}.name`)})`;
+
+// One region at a time: the chosen model's; on a new installation, the one recommended for the sites.
+const regions = computed(() => MODEL_REGIONS.map(value => ({ label: t(`model.region.${value}.name`), value })));
+const picked = ref<ModelRegion>();
+const region = computed<ModelRegion>({
+  get: () =>
+    picked.value ??
+    (chosen.value?.installed ? chosen.value.region : (state.value?.recommended ?? chosen.value?.region)) ??
+    'europe',
+  set: value => (picked.value = value),
 });
 const installedLabel = (version: string) => t(version === MODEL_IMPORTED ? 'model.imported' : 'model.newVersion');
 
@@ -204,7 +197,10 @@ const start = async (id: ModelId) => {
 };
 
 const removing = ref<ModelId>();
-const removingName = computed(() => state.value?.models.find(model => model.id === removing.value)?.name ?? '');
+const removingName = computed(() => {
+  const model = state.value?.models.find(({ id }) => id === removing.value);
+  return model ? nameOf(model) : '';
+});
 const uninstall = async () => {
   const model = removing.value;
   if (!model) return;
@@ -220,7 +216,14 @@ const uninstall = async () => {
   }
 };
 
+const input = useTemplateRef<HTMLInputElement>('input');
 const file = ref<File | null>(null);
+const pick = (event: Event) => {
+  const field = event.target as HTMLInputElement;
+  file.value = field.files?.[0] ?? null;
+  // The same file can be chosen again.
+  field.value = '';
+};
 const uploading = ref(false);
 const upload = async () => {
   if (!file.value) return;

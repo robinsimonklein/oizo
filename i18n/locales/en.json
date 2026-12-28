@@ -764,23 +764,18 @@
     "identification": {
       "title": "Identification and visits",
       "model": "Identification model",
-      "minScore": "Minimum confidence: {value}",
-      "minScoreHint": "Below this, the visit stays as “Unknown species”.",
-      "sureScore": "Sure confidence: {value}",
-      "sureScoreHint": "Below this, the species is suggested as “to review”. Above, it can open its own visit.",
       "gap": "Gap between two visits",
       "gapHint": "Beyond this absence, a returning bird opens a new visit.",
-      "note": "These settings apply to upcoming detections and to the visits they touch. Past visits change only when you regroup the history below.",
-      "automaticGap": "Adjust the gap automatically",
-      "automaticGapHint": "Every hour, each site gets its own gap, computed from the pauses between its birds over the last 30 days: the boundary between the short pauses within a visit and the long ones between visits.",
+      "note": "Past visits only change if you regroup the history, in the advanced settings.",
+      "automaticGap": "Automatic gap",
+      "automaticGapHint": "Computed every hour for each site, from the pauses between its birds.",
       "notComputed": "Not enough detections yet",
       "fallbackGap": "Gap when none can be computed",
       "fallbackGapHint": "Used by a site while it has too few detections, or no clear boundary.",
       "sameSpecies": "A bird of the species that left last may come back after up to {factor} times the gap without opening a new visit.",
       "regroupTitle": "Regroup the history",
-      "regroupHint": "Replays the saved rules over every past visit and shows what would change before applying anything. Visits merged or split by hand stay as they are.",
+      "regroupHint": "See what the current settings would change, before applying anything.",
       "compare": "Compare",
-      "saveFirst": "Save the settings first: the comparison uses the saved ones.",
       "regroupSummary": "{before} visits now, {after} after regrouping, {unchanged} unchanged.",
       "regroupLocked": "{count} visit merged or split by hand is kept. | {count} visits merged or split by hand are kept.",
       "noVisit": "no visit",
@@ -789,7 +784,24 @@
       "apply": "Regroup the history",
       "regrouped": "History regrouped",
       "regroupFailed": "The history could not be regrouped",
-      "sound": "Birds heard"
+      "sound": "Birds heard",
+      "ready": "Ready to recognize birds",
+      "noModel": "No model: birds are not recognized",
+      "modelRow": "Model",
+      "installed": "Installed",
+      "separate": "Telling visits apart",
+      "automatic": "Automatic",
+      "manual": "Manual",
+      "gapAfter": "After {duration} without a bird",
+      "gapPerSite": "A gap for each site",
+      "advanced": "Advanced settings",
+      "advancedHint": "Confidence, history",
+      "confidence": "When a species is certain",
+      "confidenceHint": "What falls in between is suggested, to review.",
+      "recognized": "Recognized",
+      "below": "below {value}",
+      "between": "{from} to {to}",
+      "from": "from {value}"
     },
     "storage": {
       "title": "Retention and storage",
@@ -983,18 +995,19 @@
     }
   },
   "model": {
-    "description": "Choose the model that identifies birds from Frigate’s images.",
     "region": {
       "europe": {
         "name": "Europe",
-        "description": "707 species of Europe and the Mediterranean. The most accurate for gardens there."
+        "description": "707 species of Europe and the Mediterranean. The most accurate for gardens there.",
+        "summary": "Europe, 707 species"
       },
       "world": {
         "name": "World",
-        "description": "1,486 bird species from every continent, the most observed on iNaturalist. Less complete in the tropics."
+        "description": "1,486 bird species from every continent, the most observed on iNaturalist. Less complete in the tropics.",
+        "summary": "World, 1,486 species"
       }
     },
-    "recommended": "Recommended for your sites",
+    "recommended": "Recommended for your sites.",
     "tier": {
       "light": {
         "name": "Light",
@@ -1022,13 +1035,17 @@
     "download": "Download the model",
     "progress": "{received} of {total}",
     "downloadFailed": "The download failed.",
-    "importFile": "Or import a model file (.onnx)",
-    "chooseModel": "Choose an .onnx file",
+    "importFile": "Import a model",
     "chooseFile": "Choose the file",
     "import": "Import",
     "installed": "Model installed: waiting birds will be identified.",
     "importedToast": "Model imported: waiting birds will be identified.",
-    "importFailed": "The import failed."
+    "importFailed": "The import failed.",
+    "regions": "Region of the models",
+    "importHint": "An .onnx file, in place of {name}.",
+    "downloadNamed": "Download {name}",
+    "updateNamed": "Update {name}",
+    "uninstallNamed": "Uninstall {name}"
   },
   "today": {
     "unconfigured": "Frigate is not linked to Oizo yet.",

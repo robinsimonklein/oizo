@@ -764,23 +764,18 @@
     "identification": {
       "title": "Identificación y visitas",
       "model": "Modelo de identificación",
-      "minScore": "Confianza mínima: {value}",
-      "minScoreHint": "Por debajo, la visita se queda como «Especie desconocida».",
-      "sureScore": "Confianza segura: {value}",
-      "sureScoreHint": "Por debajo, la especie se propone «por revisar». Por encima, puede abrir su propia visita.",
       "gap": "Intervalo entre dos visitas",
       "gapHint": "Pasada esta ausencia, un ave que regresa abre una nueva visita.",
-      "note": "Estos ajustes se aplican a las próximas detecciones y a las visitas que afectan. Las visitas pasadas solo cambian si reagrupas el historial más abajo.",
-      "automaticGap": "Ajustar el intervalo automáticamente",
-      "automaticGapHint": "Cada hora, cada sitio recibe su propio intervalo, calculado a partir de las pausas entre sus aves de los últimos 30 días: la frontera entre las pausas cortas dentro de una visita y las largas entre dos visitas.",
+      "note": "Las visitas pasadas solo cambian si reagrupas el historial, en los ajustes avanzados.",
+      "automaticGap": "Intervalo automático",
+      "automaticGapHint": "Calculado cada hora para cada sitio, según las pausas entre sus aves.",
       "notComputed": "Aún no hay suficientes detecciones",
       "fallbackGap": "Intervalo cuando no se puede calcular ninguno",
       "fallbackGapHint": "Lo usa un sitio mientras tenga muy pocas detecciones o ninguna frontera clara.",
       "sameSpecies": "Un ave de la especie que se fue la última puede volver hasta {factor} veces el intervalo después sin abrir una nueva visita.",
       "regroupTitle": "Reagrupar el historial",
-      "regroupHint": "Vuelve a aplicar las reglas guardadas a todas las visitas pasadas y muestra lo que cambiaría antes de aplicar nada. Las visitas fusionadas o divididas a mano se quedan como están.",
+      "regroupHint": "Mira lo que cambiarían los ajustes actuales, antes de aplicar nada.",
       "compare": "Comparar",
-      "saveFirst": "Guarda primero los ajustes: la comparación usa los guardados.",
       "regroupSummary": "{before} visitas ahora, {after} tras reagrupar, {unchanged} sin cambios.",
       "regroupLocked": "Se conserva {count} visita fusionada o dividida a mano. | Se conservan {count} visitas fusionadas o divididas a mano.",
       "noVisit": "ninguna visita",
@@ -789,7 +784,24 @@
       "apply": "Reagrupar el historial",
       "regrouped": "Historial reagrupado",
       "regroupFailed": "No se pudo reagrupar el historial",
-      "sound": "Aves oídas"
+      "sound": "Aves oídas",
+      "ready": "Listo para reconocer las aves",
+      "noModel": "Sin modelo: las aves no se reconocen",
+      "modelRow": "Modelo",
+      "installed": "Instalado",
+      "separate": "Separar las visitas",
+      "automatic": "Automático",
+      "manual": "Manual",
+      "gapAfter": "Tras {duration} sin aves",
+      "gapPerSite": "Un intervalo para cada sitio",
+      "advanced": "Ajustes avanzados",
+      "advancedHint": "Confianza, historial",
+      "confidence": "A partir de cuándo la especie es segura",
+      "confidenceHint": "Entre ambos, se propone para revisar.",
+      "recognized": "Reconocida",
+      "below": "menos de {value}",
+      "between": "{from} a {to}",
+      "from": "desde {value}"
     },
     "storage": {
       "title": "Retención y almacenamiento",
@@ -983,18 +995,19 @@
     }
   },
   "model": {
-    "description": "Elige el modelo que identifica las aves a partir de las imágenes de Frigate.",
     "region": {
       "europe": {
         "name": "Europa",
-        "description": "707 especies de Europa y del Mediterráneo. Los más precisos para los jardines de allí."
+        "description": "707 especies de Europa y del Mediterráneo. Los más precisos para los jardines de allí.",
+        "summary": "Europa, 707 especies"
       },
       "world": {
         "name": "Mundo",
-        "description": "1486 especies de aves de todos los continentes, las más observadas en iNaturalist. Menos completos en los trópicos."
+        "description": "1486 especies de aves de todos los continentes, las más observadas en iNaturalist. Menos completos en los trópicos.",
+        "summary": "Mundo, 1486 especies"
       }
     },
-    "recommended": "Recomendado para tus lugares",
+    "recommended": "Recomendado para tus lugares.",
     "tier": {
       "light": {
         "name": "Ligero",
@@ -1022,13 +1035,17 @@
     "download": "Descargar el modelo",
     "progress": "{received} de {total}",
     "downloadFailed": "La descarga ha fallado.",
-    "importFile": "O importar un archivo de modelo (.onnx)",
-    "chooseModel": "Elegir un archivo .onnx",
+    "importFile": "Importar un modelo",
     "chooseFile": "Elegir el archivo",
     "import": "Importar",
     "installed": "Modelo instalado: las aves en espera se identificarán.",
     "importedToast": "Modelo importado: las aves en espera se identificarán.",
-    "importFailed": "La importación ha fallado."
+    "importFailed": "La importación ha fallado.",
+    "regions": "Región de los modelos",
+    "importHint": "Un archivo .onnx, en lugar de {name}.",
+    "downloadNamed": "Descargar {name}",
+    "updateNamed": "Actualizar {name}",
+    "uninstallNamed": "Desinstalar {name}"
   },
   "today": {
     "unconfigured": "Frigate aún no está enlazado con Oizo.",

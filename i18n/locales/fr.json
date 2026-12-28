@@ -764,23 +764,18 @@
     "identification": {
       "title": "Identification et visites",
       "model": "Modèle d’identification",
-      "minScore": "Confiance minimale : {value}",
-      "minScoreHint": "En dessous, la visite reste en « Espèce inconnue ».",
-      "sureScore": "Confiance sûre : {value}",
-      "sureScoreHint": "En dessous, l’espèce est proposée « à vérifier ». Au-dessus, elle peut ouvrir sa propre visite.",
       "gap": "Écart entre deux visites",
       "gapHint": "Au-delà de cette absence, un oiseau qui revient ouvre une nouvelle visite.",
-      "note": "Ces réglages valent pour les détections à venir et pour les visites qu’elles touchent. Les visites passées ne changent que si vous regroupez l’historique ci-dessous.",
-      "automaticGap": "Ajuster l’écart automatiquement",
-      "automaticGapHint": "Toutes les heures, chaque site reçoit son propre écart, calculé d’après les pauses entre ses oiseaux sur les 30 derniers jours : la frontière entre les pauses courtes au sein d’une visite et les longues entre deux visites.",
+      "note": "Les visites passées ne changent que si vous regroupez l’historique, dans les réglages avancés.",
+      "automaticGap": "Écart automatique",
+      "automaticGapHint": "Calculé toutes les heures pour chaque site, d’après les pauses entre ses oiseaux.",
       "notComputed": "Pas encore assez de détections",
       "fallbackGap": "Écart quand aucun ne peut être calculé",
       "fallbackGapHint": "Utilisé par un site tant qu’il a trop peu de détections, ou pas de frontière nette.",
       "sameSpecies": "Un oiseau de l’espèce partie en dernier peut revenir jusqu’à {factor} fois l’écart plus tard sans ouvrir de nouvelle visite.",
       "regroupTitle": "Regrouper l’historique",
-      "regroupHint": "Rejoue les règles enregistrées sur toutes les visites passées et montre ce qui changerait avant de rien appliquer. Les visites fusionnées ou coupées à la main restent telles quelles.",
+      "regroupHint": "Voir ce que changeraient les réglages actuels, avant d’appliquer.",
       "compare": "Comparer",
-      "saveFirst": "Enregistrez d’abord les réglages : la comparaison utilise ceux qui sont enregistrés.",
       "regroupSummary": "{before} visites aujourd’hui, {after} après regroupement, {unchanged} inchangées.",
       "regroupLocked": "{count} visite fusionnée ou coupée à la main est conservée. | {count} visites fusionnées ou coupées à la main sont conservées.",
       "noVisit": "aucune visite",
@@ -789,7 +784,24 @@
       "apply": "Regrouper l’historique",
       "regrouped": "Historique regroupé",
       "regroupFailed": "L’historique n’a pas pu être regroupé",
-      "sound": "Oiseaux entendus"
+      "sound": "Oiseaux entendus",
+      "ready": "Prêt à reconnaître les oiseaux",
+      "noModel": "Aucun modèle : les oiseaux ne sont pas reconnus",
+      "modelRow": "Modèle",
+      "installed": "Installé",
+      "separate": "Séparer les visites",
+      "automatic": "Automatique",
+      "manual": "Manuel",
+      "gapAfter": "Après {duration} sans oiseau",
+      "gapPerSite": "Un écart pour chaque site",
+      "advanced": "Réglages avancés",
+      "advancedHint": "Confiance, historique",
+      "confidence": "À partir de quand l’espèce est sûre",
+      "confidenceHint": "Entre les deux, elle est proposée, à vérifier.",
+      "recognized": "Reconnue",
+      "below": "sous {value}",
+      "between": "{from} à {to}",
+      "from": "dès {value}"
     },
     "storage": {
       "title": "Rétention et stockage",
@@ -983,18 +995,19 @@
     }
   },
   "model": {
-    "description": "Choisissez le modèle qui identifie les oiseaux à partir des images de Frigate.",
     "region": {
       "europe": {
         "name": "Europe",
-        "description": "707 espèces d’Europe et du pourtour méditerranéen. Les plus précis pour les jardins de ces régions."
+        "description": "707 espèces d’Europe et du pourtour méditerranéen. Les plus précis pour les jardins de ces régions.",
+        "summary": "Europe, 707 espèces"
       },
       "world": {
         "name": "Monde",
-        "description": "1 486 espèces d’oiseaux de tous les continents, les plus observées sur iNaturalist. Moins complets sous les tropiques."
+        "description": "1 486 espèces d’oiseaux de tous les continents, les plus observées sur iNaturalist. Moins complets sous les tropiques.",
+        "summary": "Monde, 1 486 espèces"
       }
     },
-    "recommended": "Recommandé pour vos sites",
+    "recommended": "Recommandé pour vos sites.",
     "tier": {
       "light": {
         "name": "Léger",
@@ -1022,13 +1035,17 @@
     "download": "Télécharger le modèle",
     "progress": "{received} sur {total}",
     "downloadFailed": "Le téléchargement a échoué.",
-    "importFile": "Ou importer un fichier de modèle (.onnx)",
-    "chooseModel": "Choisir un fichier .onnx",
+    "importFile": "Importer un modèle",
     "chooseFile": "Choisir le fichier",
     "import": "Importer",
     "installed": "Modèle installé : les oiseaux en attente vont être identifiés.",
     "importedToast": "Modèle importé : les oiseaux en attente vont être identifiés.",
-    "importFailed": "L’import a échoué."
+    "importFailed": "L’import a échoué.",
+    "regions": "Région des modèles",
+    "importHint": "Un fichier .onnx, à la place de {name}.",
+    "downloadNamed": "Télécharger {name}",
+    "updateNamed": "Mettre à jour {name}",
+    "uninstallNamed": "Désinstaller {name}"
   },
   "today": {
     "unconfigured": "Frigate n’est pas encore relié à Oizo.",

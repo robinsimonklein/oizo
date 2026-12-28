@@ -104,7 +104,7 @@ groups (at the valley, more than 70 % of the lower of the two peaks around it): 
 too, but without a boundary worth following. A site without a value, and every site in manual mode, follows the gap
 set by hand (60 s by default). A new value applies to the detections that arrive and to the visits they touch.
 
-Past visits are only regrouped on request: under the settings, "Compare" replays the saved rules over every site's
+Past visits are only regrouped on request: in the advanced settings of the same page, "Compare" replays the saved rules over every site's
 whole history and lists what would change (each set of detections the two groupings disagree on: the visits it forms
 now, and how many it would form), without changing anything. "Regroup the history" then applies it in one
 transaction. As with a late detection, a visit keeps its identifier (the largest group of its detections keeps it) and
@@ -198,8 +198,8 @@ The "To review" queue is frozen on opening and does not follow the stream.
 A bird is identified about 15 seconds after it left (`server/utils/identify-soon.ts`), the time for Frigate to write the
 recording it is best identified on; a task passes every minute for what is left. Each is identified on a crop of its own bird, with the chosen model (see below).
 Below 40 %, the detection stays "Unknown
-species" ("Identification in progress…" while it waits its turn); below 70 % it is "to review" (adjustable
-thresholds). The crop is made by the application from a full frame and the bird's box (`data.box` of the event, the box
+species" ("Identification in progress…" while it waits its turn); below 70 % it is "to review" (the two
+handles of the confidence bar, in the advanced settings of "Identification and visits"). The crop is made by the application from a full frame and the bird's box (`data.box` of the event, the box
 at the snapshot's frame, kept in `detection.box`): Frigate's own crop is at least 300 pixels wide, half of a 640×360
 detection frame, so birds side by side would all be identified on the same picture. The frame is the clean snapshot
 (`snapshot-clean.webp` since Frigate 0.17, `snapshot-clean.png` before, then the snapshot without overlays), or better,
@@ -226,8 +226,8 @@ them (Crested caracara, American crow, Common redpoll, Great tit, Western flycat
 region has its list of classes (`server/database/classes/`), and `server/database/species.json` holds the species of
 both, so that changing model keeps each species and its visits.
 
-The setting shows the models by region, the one recommended for the sites first (`server/utils/model-region.ts`). For
-each placed site, the share of the GBIF observations around it (see below) that are of species a region's models know,
+The "Model" panel shows one region at a time: the chosen model's, or, until it is installed, the one recommended for the
+sites (`server/utils/model-region.ts`). For each placed site, the share of the GBIF observations around it (see below) that are of species a region's models know,
 averaged over the sites; two species of the reference that are one taxon at GBIF (Feral and Rock pigeon, Common moorhen
 and gallinule) count their observations once. Europe is recommended as soon as its models know 90 % of them, since they
 are the most accurate where they apply: around Paris they do not know the Rose-ringed parakeet, and still know 96 % of
@@ -243,7 +243,7 @@ are renamed at startup, and the chosen model follows. Its
 source, SHA-256 and version are in `server/database/models.json`: the file comes from the releases of the Oizo
 repository (see `scripts/model/README.md`). It is checked (one output per class of its region) then loaded as a trial
 before replacing the previous one, and the administration offers the update when `models.json` changes. A file can also
-be imported by hand in place of the chosen model; `scripts/model/` explains how to produce one. An installed model can be
+be imported by hand in place of the chosen model, at the bottom of the same panel; `scripts/model/` explains how to produce one. An installed model can be
 uninstalled from the same page, except the one in use and the last one installed. Without a model, visits are recorded
 without a species and will be identified once the model is installed.
 
