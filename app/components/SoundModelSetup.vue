@@ -17,7 +17,7 @@
     <div v-if="state" class="border-default space-y-2 rounded-lg border p-4">
       <p class="text-highlighted text-sm font-medium">{{ t('soundModel.name') }}</p>
       <p class="text-muted text-xs">
-        <span class="tabular-nums">{{ formatBytes(state.size) }}</span> · {{ state.name }} · {{ state.version }}
+        <span class="tabular-nums">{{ formatBytes(state.size) }}</span>
       </p>
       <div class="flex flex-wrap items-center gap-2">
         <UBadge v-if="state.upToDate" :label="t('model.upToDate')" icon="i-ph-check" color="success" variant="subtle" />

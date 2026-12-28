@@ -764,23 +764,18 @@
     "identification": {
       "title": "Bestimmung und Besuche",
       "model": "Bestimmungsmodell",
-      "minScore": "Mindestsicherheit: {value}",
-      "minScoreHint": "Darunter bleibt der Besuch „Unbekannte Art“.",
-      "sureScore": "Sichere Bestimmung: {value}",
-      "sureScoreHint": "Darunter wird die Art als „zu prüfen“ vorgeschlagen. Darüber kann sie einen eigenen Besuch eröffnen.",
       "gap": "Abstand zwischen zwei Besuchen",
       "gapHint": "Nach einer längeren Abwesenheit eröffnet ein zurückkehrender Vogel einen neuen Besuch.",
-      "note": "Diese Einstellungen gelten für kommende Erkennungen und die Besuche, die sie betreffen. Vergangene Besuche ändern sich nur, wenn du unten den Verlauf neu gruppierst.",
-      "automaticGap": "Abstand automatisch anpassen",
-      "automaticGapHint": "Jede Stunde erhält jeder Standort seinen eigenen Abstand, berechnet aus den Pausen zwischen seinen Vögeln der letzten 30 Tage: die Grenze zwischen den kurzen Pausen innerhalb eines Besuchs und den langen zwischen zwei Besuchen.",
+      "note": "Vergangene Besuche ändern sich nur, wenn du den Verlauf in den erweiterten Einstellungen neu gruppierst.",
+      "automaticGap": "Automatischer Abstand",
+      "automaticGapHint": "Stündlich für jeden Standort aus den Pausen zwischen seinen Vögeln berechnet.",
       "notComputed": "Noch nicht genug Erkennungen",
       "fallbackGap": "Abstand, wenn keiner berechnet werden kann",
       "fallbackGapHint": "Gilt für einen Standort, solange er zu wenige Erkennungen oder keine klare Grenze hat.",
       "sameSpecies": "Ein Vogel der zuletzt gegangenen Art darf bis zum {factor}-Fachen des Abstands später zurückkommen, ohne einen neuen Besuch zu eröffnen.",
       "regroupTitle": "Verlauf neu gruppieren",
-      "regroupHint": "Wendet die gespeicherten Regeln erneut auf alle vergangenen Besuche an und zeigt, was sich ändern würde, bevor etwas übernommen wird. Von Hand zusammengeführte oder geteilte Besuche bleiben, wie sie sind.",
+      "regroupHint": "Zeigt, was die aktuellen Einstellungen ändern würden, bevor etwas übernommen wird.",
       "compare": "Vergleichen",
-      "saveFirst": "Speichere zuerst die Einstellungen: Der Vergleich nutzt die gespeicherten.",
       "regroupSummary": "{before} Besuche jetzt, {after} nach dem Neugruppieren, {unchanged} unverändert.",
       "regroupLocked": "{count} von Hand zusammengeführter oder geteilter Besuch bleibt erhalten. | {count} von Hand zusammengeführte oder geteilte Besuche bleiben erhalten.",
       "noVisit": "kein Besuch",
@@ -789,7 +784,24 @@
       "apply": "Verlauf neu gruppieren",
       "regrouped": "Verlauf neu gruppiert",
       "regroupFailed": "Der Verlauf konnte nicht neu gruppiert werden",
-      "sound": "Gehörte Vögel"
+      "sound": "Gehörte Vögel",
+      "ready": "Bereit, Vögel zu erkennen",
+      "noModel": "Kein Modell: Vögel werden nicht erkannt",
+      "modelRow": "Modell",
+      "installed": "Installiert",
+      "separate": "Besuche trennen",
+      "automatic": "Automatisch",
+      "manual": "Manuell",
+      "gapAfter": "Nach {duration} ohne Vogel",
+      "gapPerSite": "Ein Abstand pro Standort",
+      "advanced": "Erweiterte Einstellungen",
+      "advancedHint": "Sicherheit, Verlauf",
+      "confidence": "Ab wann eine Art sicher ist",
+      "confidenceHint": "Dazwischen wird sie vorgeschlagen und ist zu prüfen.",
+      "recognized": "Erkannt",
+      "below": "unter {value}",
+      "between": "{from} bis {to}",
+      "from": "ab {value}"
     },
     "storage": {
       "title": "Aufbewahrung und Speicher",
@@ -983,18 +995,19 @@
     }
   },
   "model": {
-    "description": "Wähle das Modell, das Vögel anhand der Bilder von Frigate bestimmt.",
     "region": {
       "europe": {
         "name": "Europa",
-        "description": "707 Arten Europas und des Mittelmeerraums. Am genauesten für Gärten dort."
+        "description": "707 Arten Europas und des Mittelmeerraums. Am genauesten für Gärten dort.",
+        "summary": "Europa, 707 Arten"
       },
       "world": {
         "name": "Welt",
-        "description": "1.486 Vogelarten aller Kontinente, die auf iNaturalist am häufigsten beobachteten. In den Tropen weniger vollständig."
+        "description": "1.486 Vogelarten aller Kontinente, die auf iNaturalist am häufigsten beobachteten. In den Tropen weniger vollständig.",
+        "summary": "Welt, 1.486 Arten"
       }
     },
-    "recommended": "Für deine Stellen empfohlen",
+    "recommended": "Für deine Stellen empfohlen.",
     "tier": {
       "light": {
         "name": "Leicht",
@@ -1022,13 +1035,17 @@
     "download": "Modell herunterladen",
     "progress": "{received} von {total}",
     "downloadFailed": "Der Download ist fehlgeschlagen.",
-    "importFile": "Oder eine Modelldatei (.onnx) importieren",
-    "chooseModel": "Eine .onnx-Datei auswählen",
+    "importFile": "Modell importieren",
     "chooseFile": "Datei auswählen",
     "import": "Importieren",
     "installed": "Modell installiert: Wartende Vögel werden bestimmt.",
     "importedToast": "Modell importiert: Wartende Vögel werden bestimmt.",
-    "importFailed": "Der Import ist fehlgeschlagen."
+    "importFailed": "Der Import ist fehlgeschlagen.",
+    "regions": "Region der Modelle",
+    "importHint": "Eine .onnx-Datei anstelle von {name}.",
+    "downloadNamed": "{name} herunterladen",
+    "updateNamed": "{name} aktualisieren",
+    "uninstallNamed": "{name} deinstallieren"
   },
   "today": {
     "unconfigured": "Frigate ist noch nicht mit Oizo verbunden.",
