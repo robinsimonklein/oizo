@@ -954,7 +954,6 @@
     },
     "integrations": {
       "title": "Integraciones",
-      "intro": "Servicios y dispositivos conectados a Oizo.",
       "loadFailed": "No se pudieron cargar las integraciones."
     },
     "shares": {
@@ -1317,7 +1316,6 @@
   },
   "integrations": {
     "connected": "Conectado",
-    "notConnected": "No conectado",
     "netatmo": {
       "description": "Temperatura, humedad, lluvia y viento de tu propia estación.",
       "steps": "Crea una aplicación en dev.netatmo.com con esta URI de redirección y pega aquí sus credenciales.",
@@ -1330,11 +1328,12 @@
       "connect": "Conectar con Netatmo",
       "reconnect": "Volver a conectar",
       "disconnect": "Desconectar",
-      "connectedSince": "Conectado desde el {date} · elige la estación de cada lugar en sus ajustes",
+      "connectedSince": "Conectado desde el {date}",
       "done": "Netatmo está conectado.",
       "failed": "No se pudo conectar Netatmo",
       "setup": "Configuración",
-      "openDeveloper": "Abrir dev.netatmo.com"
+      "openDeveloper": "Abrir dev.netatmo.com",
+      "stations": "Elige la estación de cada lugar en sus ajustes."
     },
     "inaturalist": {
       "description": "Envía las aves que has comprobado como observaciones, de una en una.",
@@ -1361,7 +1360,8 @@
       "geoprivacyOpen": "Exacta",
       "geoprivacyPrivate": "Oculta",
       "geoprivacySaved": "Guardado."
-    }
+    },
+    "connect": "Conectar"
   },
   "inaturalist": {
     "action": "Enviar a iNaturalist",

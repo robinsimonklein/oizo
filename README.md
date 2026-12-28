@@ -298,7 +298,7 @@ stream (`docker compose up -d --build`).
   (© [OpenMapTiles](https://openmaptiles.org), data © [OpenStreetMap](https://www.openstreetmap.org/copyright)
   contributors), place search by [Photon](https://photon.komoot.io).
 - Weather: [Open-Meteo](https://open-meteo.com) (CC BY 4.0), and optionally your own [Netatmo](https://dev.netatmo.com)
-  station (the Netatmo logo in the settings is Netatmo's trademark, used only to identify the integration).
+  station.
 - Observations, sent at your request with your own account and application, or exported as an archive:
   [iNaturalist](https://www.inaturalist.org) (the iNaturalist logo in the settings is iNaturalist's trademark, used
   only to identify the service; Oizo is not endorsed by iNaturalist).

@@ -2,6 +2,13 @@
 
 import type { Geoprivacy } from './inaturalist';
 
+export const INTEGRATION_PROVIDERS = ['netatmo', 'inaturalist'] as const;
+export type IntegrationProvider = (typeof INTEGRATION_PROVIDERS)[number];
+export const INTEGRATION_NAMES: Record<IntegrationProvider, string> = {
+  netatmo: 'Netatmo',
+  inaturalist: 'iNaturalist',
+};
+
 /** The Netatmo connection, as the settings see it: never the secret nor the tokens. */
 export type NetatmoStatus = {
   clientId: string;
