@@ -251,12 +251,12 @@ export const visitSpectrogram = async (visit: ExportVisit): Promise<Drawn> => {
 /**
  * Runs `task` on a finished visit's video: its copy when there is one, otherwise Frigate's cut, fetched into a
  * temporary file removed afterwards. Undefined when the video cannot be had (no Frigate, no camera, Frigate refusing
- * or unreachable); `gone` is told whether Frigate answered that it has no recording any more (404).
+ * or unreachable); `refused` is told the status of Frigate's refusal (404: it has no recording any more).
  */
 export const withVisitVideo = async <T>(
   visit: ExportVisit,
   task: (_path: string) => Promise<T>,
-  gone?: () => void,
+  refused?: (_status: number) => void,
 ): Promise<T | undefined> => {
   const copied = clipPath(visit.id);
   if (fileExists(copied)) return task(copied);
@@ -266,7 +266,7 @@ export const withVisitVideo = async <T>(
   if (!frigateUrl || !clip) return undefined;
   const response = await fetch(frigateEndpoint(frigateUrl, clip), { signal: AbortSignal.timeout(2 * 60_000) });
   if (!response.ok) {
-    if (response.status === 404) gone?.();
+    refused?.(response.status);
     return undefined;
   }
   const folder = mkdtempSync(join(tmpdir(), 'oizo-sound-'));

@@ -93,7 +93,7 @@ const reasons = (failures: Failure[], t: Translate) =>
     ' · ',
   );
 
-export const jobStatuses = (t: Translate = translator()): Omit<JobStatus, 'needs'>[] =>
+export const jobStatuses = (t: Translate = translator()): Omit<JobStatus, 'needs' | 'retrying' | 'abandoned'>[] =>
   JOBS.map(name => {
     const run = last.get(name);
     const failed = lastFailed.get(name);

@@ -1,7 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { backfillDetections } from '../../server/utils/backfill';
 import { fetchDetections, frigateEndpoint, parseDetection } from '../../server/utils/frigate';
-import { emptyDatabase, visits } from '../helpers';
+import { ingestDetection } from '../../server/utils/ingest';
+import { detection, emptyDatabase, visits } from '../helpers';
 
 // 8 December 2026, 10 am UTC.
 const T = 1_796_724_000;
@@ -112,5 +113,29 @@ describe('API de Frigate', () => {
     await backfillDetections('http://hub:5000');
 
     expect(await visits()).toHaveLength(3);
+  });
+
+  it('catches up from before the outage, whatever arrived while Frigate did not answer', async () => {
+    emptyDatabase();
+    const frigate = fakeEvents(60);
+    vi.stubGlobal('fetch', frigate);
+    ingestDetection(
+      detection('known', 0, 5, { startedAt: new Date((T + 50) * 1000), endedAt: new Date((T + 55) * 1000) }),
+    );
+
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => new Response(null, { status: 502 })),
+    );
+    await expect(backfillDetections('http://hub:5000')).rejects.toThrow('502');
+    // Through MQTT, hours after the outage began.
+    ingestDetection(
+      detection('live', 0, 5, { startedAt: new Date((T + 5_950) * 1000), endedAt: new Date((T + 5_955) * 1000) }),
+    );
+
+    vi.stubGlobal('fetch', frigate);
+    expect(await backfillDetections('http://hub:5000')).toBe(60);
+    // Caught up: the next time starts from the last bird, an hour of margin included.
+    expect(await backfillDetections('http://hub:5000')).toBeLessThan(50);
   });
 });

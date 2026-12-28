@@ -50,6 +50,9 @@ export type JobStatus = {
     /** Why it failed, even in part, or nothing when it did not. */
     error: string | null;
   } | null;
+  /** Birds or visits that failed: to try again by itself later, and given up after several tries. */
+  retrying: number;
+  abandoned: number;
   /** When it runs next by itself, ISO date; nothing when that follows something else than the clock. */
   next: string | null;
   /** The last run that failed since the application started, even when later ones went well. */

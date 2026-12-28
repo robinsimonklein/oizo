@@ -22,7 +22,7 @@ import type {
 import { useDrizzle } from './drizzle';
 import { fetchRecordings } from './frigate';
 import { isSure, presenceEnd } from './grouping';
-import { MAX_ATTEMPTS } from './identification';
+import { PATIENCE } from './retries';
 import { currentPreRoll, FRIGATE_PRE_CAPTURE } from './pre-roll';
 import { getSettings } from './settings';
 import { speciesName } from './species';
@@ -88,7 +88,7 @@ export const toVisit = (visit: VisitRow, locale: Locale = DEFAULT_LOCALE): Visit
 
   // Birds without species yet whose identification is still to come.
   const waiting = detections.filter(
-    detection => detection.speciesId === null && awaitsIdentification(detection, MAX_ATTEMPTS),
+    detection => detection.speciesId === null && awaitsIdentification(detection, PATIENCE),
   );
   // Birds the model could not name: to name, or to remove if they were not birds.
   const unnamed = detections.filter(detection => detection.speciesId === null && !waiting.includes(detection));
@@ -154,7 +154,7 @@ export const toVisitDetections = (
       reviewed: detection.reviewedAt !== null,
       reviewedAt: detection.reviewedAt?.toISOString() ?? null,
       reviewedBy: detection.reviewer?.name ?? null,
-      identifying: awaitsIdentification(detection, MAX_ATTEMPTS),
+      identifying: awaitsIdentification(detection, PATIENCE),
       hasSnapshot: detection.hasSnapshot,
     }));
 

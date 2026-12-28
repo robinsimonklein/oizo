@@ -1544,7 +1544,9 @@
       "monitor": "The state of the machines is no longer up to date.",
       "visit-gap": "The gap between visits keeps its previous value.",
       "purge": "Old data still takes up space."
-    }
+    },
+    "abandoned": "{count} failure given up after several tries | {count} failures given up after several tries",
+    "retrying": "{count} failure will be tried again automatically | {count} failures will be tried again automatically"
   },
   "export": {
     "description": {

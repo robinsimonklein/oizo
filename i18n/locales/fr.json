@@ -1544,7 +1544,9 @@
       "monitor": "L’état des machines n’est plus à jour.",
       "visit-gap": "L’écart entre les visites garde sa valeur précédente.",
       "purge": "Les anciennes données prennent encore de la place."
-    }
+    },
+    "abandoned": "{count} échec abandonné après plusieurs essais | {count} échecs abandonnés après plusieurs essais",
+    "retrying": "{count} échec sera réessayé automatiquement | {count} échecs seront réessayés automatiquement"
   },
   "export": {
     "description": {

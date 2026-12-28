@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, isNotNull, isNull, lt, ne, or, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, isNotNull, isNull, lt, ne, or } from 'drizzle-orm';
 import { consola } from 'consola';
 import { LEGACY_PRE_ROLL, VIDEO_TAIL } from '../../shared/utils/visit';
 import { cameraTable, detectionTable, visitTable } from '../database/schema';
@@ -12,10 +12,10 @@ import { currentPreRoll } from './pre-roll';
 import { recordingsBetween } from './visit';
 import { TranslatedError } from './i18n';
 import { reportFailure } from './jobs';
+import { isDue, MAX_TRIES, retryAt } from './retries';
 
 const logger = consola.withTag('media');
 
-export const MAX_MEDIA_ATTEMPTS = 5;
 const BATCH = 20;
 // A visit that just ended can still be joined by a bird: we wait before copying its video.
 const SETTLE = 2 * 60_000;
@@ -29,7 +29,7 @@ const fetchFrigate = (frigateUrl: string, path: string, timeout: number) =>
   fetch(frigateEndpoint(frigateUrl, path), { signal: AbortSignal.timeout(timeout) }).catch(() => null);
 
 /** Copies the images of finished detections. A 404 is final: Frigate has already purged the event. */
-export const copyDetectionImages = async (frigateUrl: string) => {
+export const copyDetectionImages = async (frigateUrl: string, now = Date.now()) => {
   const db = useDrizzle();
   const pending = db
     .select()
@@ -40,7 +40,7 @@ export const copyDetectionImages = async (frigateUrl: string) => {
         isNotNull(detectionTable.endedAt),
         isNull(detectionTable.dismissedAt),
         eq(detectionTable.hasSnapshot, true),
-        lt(detectionTable.mediaAttempts, MAX_MEDIA_ATTEMPTS),
+        isDue(detectionTable.mediaAttempts, detectionTable.mediaRetryAt, now),
       ),
     )
     .orderBy(asc(detectionTable.startedAt))
@@ -96,13 +96,14 @@ export const copyDetectionImages = async (frigateUrl: string) => {
       reportFailure(new TranslatedError('jobs.reason.noAnswer', { name: 'Frigate' }));
       break;
     }
+    const attempts = detection.mediaAttempts + 1;
     db.update(detectionTable)
       .set(
         outcome === 'saved'
-          ? { mediaSavedAt: new Date(), photoScore: await cropScore(detection.id) }
-          : {
-              mediaAttempts: outcome === 'gone' ? MAX_MEDIA_ATTEMPTS : sql`${detectionTable.mediaAttempts} + 1`,
-            },
+          ? { mediaSavedAt: new Date(), photoScore: await cropScore(detection.id), mediaRetryAt: null }
+          : outcome === 'gone'
+            ? { mediaAttempts: MAX_TRIES, mediaRetryAt: null }
+            : { mediaAttempts: attempts, mediaRetryAt: retryAt(attempts, now) },
       )
       .where(eq(detectionTable.id, detection.id))
       .run();
@@ -123,7 +124,7 @@ export const copyVisitClips = async (frigateUrl: string, now = Date.now()) => {
       and(
         isNotNull(visitTable.endedAt),
         lt(visitTable.endedAt, new Date(now - SETTLE)),
-        lt(visitTable.clipAttempts, MAX_MEDIA_ATTEMPTS),
+        isDue(visitTable.clipAttempts, visitTable.clipRetryAt, now),
         or(
           isNull(visitTable.clipSavedAt),
           ne(visitTable.clipStartedAt, visitTable.startedAt),
@@ -147,7 +148,7 @@ export const copyVisitClips = async (frigateUrl: string, now = Date.now()) => {
     const bump = () =>
       db
         .update(visitTable)
-        .set({ clipAttempts: sql`${visitTable.clipAttempts} + 1` })
+        .set({ clipAttempts: visit.clipAttempts + 1, clipRetryAt: retryAt(visit.clipAttempts + 1, now) })
         .where(eq(visitTable.id, visit.id))
         .run();
     if (!camera) {
@@ -175,7 +176,10 @@ export const copyVisitClips = async (frigateUrl: string, now = Date.now()) => {
     } catch (error) {
       // No more video at Frigate (404): final.
       if (response.status === 404) {
-        db.update(visitTable).set({ clipAttempts: MAX_MEDIA_ATTEMPTS }).where(eq(visitTable.id, visit.id)).run();
+        db.update(visitTable)
+          .set({ clipAttempts: MAX_TRIES, clipRetryAt: null })
+          .where(eq(visitTable.id, visit.id))
+          .run();
       } else {
         reportFailure(error);
         logger.warn(`Could not copy the video (visit ${visit.id}): ${error instanceof Error ? error.message : error}`);
@@ -195,6 +199,7 @@ export const copyVisitClips = async (frigateUrl: string, now = Date.now()) => {
         clipPreRoll: preRoll,
         clipRecordings: recordings,
         clipAttempts: 0,
+        clipRetryAt: null,
       })
       .where(eq(visitTable.id, visit.id))
       .run();

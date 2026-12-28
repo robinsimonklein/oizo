@@ -3,7 +3,7 @@ import { DEFAULT_LOCALE, type Locale } from '../../shared/utils/locale';
 import { awaitsIdentification } from '../../shared/utils/visit';
 import { detectionTable, speciesTable, visitSpeciesTable, visitTable } from '../database/schema';
 import { useDrizzle } from './drizzle';
-import { MAX_ATTEMPTS } from './identification';
+import { PATIENCE } from './retries';
 import { getSettings } from './settings';
 import { nameColumn, subLabelName } from './species';
 import { writeSubLabel } from './sub-label';
@@ -45,7 +45,7 @@ const visitOf = (detectionId: string) =>
 /** Is this detection one of the group `from` of its visit: the birds suggested as that species, or left unnamed? */
 const inGroup = (detection: Detection, from: number | null) =>
   detection.speciesId === from &&
-  (from !== null || !awaitsIdentification(detection, MAX_ATTEMPTS)) &&
+  (from !== null || !awaitsIdentification(detection, PATIENCE)) &&
   !detection.dismissedAt;
 
 /**

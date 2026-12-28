@@ -1,6 +1,6 @@
 import { and, eq, inArray, isNotNull, lt, notExists } from 'drizzle-orm';
 import { detectionTable, favoriteTable, visitTable } from '../database/schema';
-import { MAX_MEDIA_ATTEMPTS } from './media-copy';
+import { MAX_TRIES } from './retries';
 import { clipPath, DETECTION_IMAGES, detectionImagePath, removeFile } from './media-store';
 import { removeInaturalistSounds } from './inaturalist-sound';
 import { removeSpectrograms } from './spectrogram';
@@ -108,7 +108,7 @@ export const purgeOldClips = (now = Date.now()) => {
 
   // Exhausted attempts keep it from being copied again from Frigate, which might still have it.
   db.update(visitTable)
-    .set({ clipSavedAt: null, clipRecordings: null, clipAttempts: MAX_MEDIA_ATTEMPTS })
+    .set({ clipSavedAt: null, clipRecordings: null, clipAttempts: MAX_TRIES, clipRetryAt: null })
     .where(inArray(visitTable.id, old))
     .run();
   for (const id of old) {

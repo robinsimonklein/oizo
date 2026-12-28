@@ -384,6 +384,12 @@ export const visitTable = snakeCase.table(
     // How many seconds before `clip_started_at` the copied video starts: Frigate's `pre_capture` when it was copied.
     // Empty for videos copied before it was kept, all cut 2 seconds before (`LEGACY_PRE_ROLL`).
     clipPreRoll: real(),
+    // Not before this time, after a failure (`server/utils/retries.ts`). Empty with exhausted attempts: nothing left to
+    // copy, or a copy deleted on purpose.
+    clipRetryAt: integer({ mode: 'timestamp_ms' }),
+    // The same for its sound.
+    soundAttempts: integer().notNull().default(0),
+    soundRetryAt: integer({ mode: 'timestamp_ms' }),
   },
   t => [index('visit_site_id_started_at_idx').on(t.siteId, t.startedAt)],
 );
@@ -491,6 +497,10 @@ export const detectionTable = snakeCase.table(
     // The account that set the species by hand (`reviewedAt`): who vouches for the species, as an export to an outside platform says. Empty for
     // species set before it was kept, or by an account since deleted.
     reviewedBy: text().references(() => userTable.id, { onDelete: 'set null' }),
+    // Not before this time, after a failure (`server/utils/retries.ts`).
+    identificationRetryAt: integer({ mode: 'timestamp_ms' }),
+    // As `visit.clip_retry_at`.
+    mediaRetryAt: integer({ mode: 'timestamp_ms' }),
   },
   t => [index('detection_visit_id_idx').on(t.visitId)],
 );

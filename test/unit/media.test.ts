@@ -11,6 +11,7 @@ import { ingestDetection } from '../../server/utils/ingest';
 import { copyDetectionImages, copyVisitClips, fillClipRecordings } from '../../server/utils/media-copy';
 import { clipPath, detectionImagePath } from '../../server/utils/media-store';
 import { purgeOldClips, purgeOldVisits } from '../../server/utils/retention';
+import { giveAnotherTry, pendingRetries } from '../../server/utils/retries';
 import { resetSettingsCache, saveSettings } from '../../server/utils/settings';
 import { FRIGATE_PRE_CAPTURE, resetPreRolls } from '../../server/utils/pre-roll';
 import { visitVideo } from '../../server/utils/visit';
@@ -206,6 +207,32 @@ describe('copie des vidéos', () => {
     expect(await fillClipRecordings('http://frigate.test:5000')).toBe(1);
     expect(visits()[0]!.clipRecordings).toHaveLength(1);
     expect(await fillClipRecordings('http://frigate.test:5000')).toBe(0);
+  });
+
+  it('tries again a refused video, but neither one Frigate no longer has nor one past its retention', async () => {
+    ingestDetection(detection('a', 0, 10));
+    status = 500;
+    for (const minutes of [0, 1, 11, 131, 1571])
+      await copyVisitClips('http://frigate.test:5000', NOW + minutes * 60_000);
+    expect(visits()[0]!.clipAttempts).toBe(5);
+
+    expect(pendingRetries('media', NOW).abandoned).toBe(1);
+    // Past the time videos are kept, or a month.
+    saveSettings({ clipRetentionDays: 7 });
+    const later = NOW + 8 * 86_400_000;
+    expect(pendingRetries('media', later).abandoned).toBe(0);
+    giveAnotherTry('media', later);
+    expect(visits()[0]!.clipAttempts).toBe(5);
+    saveSettings({ clipRetentionDays: 0 });
+    expect(pendingRetries('media', later).abandoned).toBe(1);
+    expect(pendingRetries('media', NOW + 31 * 86_400_000).abandoned).toBe(0);
+    giveAnotherTry('media', NOW);
+    expect(visits()[0]!.clipAttempts).toBe(0);
+
+    status = 404;
+    await copyVisitClips('http://frigate.test:5000', NOW);
+    expect(visits()[0]).toMatchObject({ clipAttempts: 5, clipRetryAt: null });
+    expect(pendingRetries('media', NOW)).toEqual({ retrying: 0, abandoned: 0 });
   });
 
   it('ne copie rien si c’est désactivé', async () => {
