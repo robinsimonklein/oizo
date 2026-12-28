@@ -954,7 +954,6 @@
     },
     "integrations": {
       "title": "Intégrations",
-      "intro": "Les services et appareils connectés à Oizo.",
       "loadFailed": "Impossible de charger les intégrations."
     },
     "shares": {
@@ -1316,11 +1315,18 @@
     "description": "Les oiseaux de la mangeoire"
   },
   "integrations": {
-    "connected": "Connecté",
-    "notConnected": "Non connecté",
+    "connectedServices": "Connectés",
+    "discover": "À découvrir",
+    "application": "Application {service}",
+    "applicationHint": "Codes et adresse de retour",
+    "steps": {
+      "redirect": "Copier l’adresse de retour",
+      "create": "Créer l’application chez {service}",
+      "createHint": "Donnez-lui un nom, par exemple Oizo, et collez l’adresse de retour.",
+      "credentials": "Coller ses deux codes"
+    },
     "netatmo": {
       "description": "Température, humidité, pluie et vent de votre propre station.",
-      "steps": "Créez une application sur dev.netatmo.com avec cette URI de redirection, puis collez ses identifiants.",
       "clientId": "Client ID",
       "clientSecret": "Client secret",
       "unchanged": "Inchangé",
@@ -1330,15 +1336,15 @@
       "connect": "Se connecter à Netatmo",
       "reconnect": "Se reconnecter",
       "disconnect": "Déconnecter",
-      "connectedSince": "Connecté depuis le {date} · choisissez la station de chaque site dans ses réglages",
+      "connectedSince": "Connecté depuis le {date}",
       "done": "Netatmo est connecté.",
       "failed": "Impossible de connecter Netatmo",
-      "setup": "Configuration",
-      "openDeveloper": "Ouvrir dev.netatmo.com"
+      "openDeveloper": "Ouvrir dev.netatmo.com",
+      "stationsTitle": "Vos sites",
+      "noStation": "Météo de la région (Open-Meteo)"
     },
     "inaturalist": {
       "description": "Envoyez les oiseaux que vous avez vérifiés comme observations, un à la fois.",
-      "steps": "Créez une application sur iNaturalist avec cette URI de redirection, puis collez ses identifiants.",
       "requirement": "iNaturalist ne laisse créer une application qu’aux comptes établis : au moins deux mois d’ancienneté, avec des identifications récentes.",
       "clientId": "Identifiant de l’application",
       "clientSecret": "Secret",
@@ -1353,14 +1359,15 @@
       "connectedSince": "Connecté depuis le {date}",
       "done": "iNaturalist est connecté.",
       "failed": "La connexion à iNaturalist a échoué",
-      "setup": "Configuration",
       "openDeveloper": "Ouvrir iNaturalist",
       "geoprivacy": "Position des observations",
       "geoprivacyHint": "Une mangeoire est chez vous : floutée, iNaturalist montre l’observation quelque part dans un rayon d’environ 20 km.",
       "geoprivacyObscured": "Floutée",
       "geoprivacyOpen": "Exacte",
       "geoprivacyPrivate": "Masquée",
-      "geoprivacySaved": "Enregistré."
+      "geoprivacySaved": "Enregistré.",
+      "sent": "Aucune observation envoyée | 1 observation envoyée | {count} observations envoyées",
+      "howToSend": "Depuis le menu d’une visite, une fois l’oiseau vérifié."
     }
   },
   "inaturalist": {

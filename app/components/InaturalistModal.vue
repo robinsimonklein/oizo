@@ -8,7 +8,7 @@
         <p class="text-muted text-sm">{{ t('inaturalist.notConnected') }}</p>
         <UButton
           :label="t('inaturalist.openSettings')"
-          to="/settings/integrations"
+          to="/settings/integrations/inaturalist"
           color="neutral"
           variant="outline"
           trailing-icon="i-ph-arrow-right"

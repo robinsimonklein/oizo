@@ -35,7 +35,7 @@ type NetatmoConfig = {
 const read = () => readIntegration<NetatmoConfig>(NETATMO);
 
 /** What the settings show: never the secret nor the tokens. */
-export const netatmoStatus = (t: Translate, redirectUri: string): NetatmoStatus => {
+export const netatmoStatus = (t: Translate, redirectUri: string): Omit<NetatmoStatus, 'stations'> => {
   const { config, connectedAt, lastError } = read();
   return {
     clientId: config.clientId ?? '',

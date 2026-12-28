@@ -682,12 +682,14 @@ Netatmo"), the stats take the hour's mean (total for rain).
 
 Each station brand is an adapter in `server/utils/weather-sources/` (fields it measures, period of a reading, listing
 and fetching readings), declared in `index.ts`; the connection to its service lives in Settings › Integrations
-(`server/utils/integrations/`). The `weather-stations` task fetches new readings every 10 minutes into
+(`server/utils/integrations/`): the connected services then the others, each with a page of its own (`integrations/[provider].vue`). It has the three
+steps to connect it (`IntegrationSteps`), and the reason when a connection fails; once connected, what the service gives
+now (the latest reading of each site's station, or the latest observations sent) and its settings. The `weather-stations` task fetches new readings every 10 minutes into
 `weather_station_reading`; a new station catches up on the site's visits (92 days at most). A failing station keeps
 its last error (shown in the settings) and never stops Open-Meteo.
 
 Netatmo: create an app on [dev.netatmo.com](https://dev.netatmo.com/apps/createanapp#form), add the redirect URI shown in Settings ›
-Integrations, paste its client ID and secret there, then "Connect to Netatmo" (OAuth, `read_station` scope). Readings
+Integrations › Netatmo, paste its client ID and secret there, then "Connect to Netatmo", which saves them (OAuth, `read_station` scope). Readings
 come from `getmeasure` at 30 minutes, for the outdoor module (temperature, humidity), the rain gauge and the
 anemometer. Tokens are kept in the database; Netatmo rotates the refresh token on every refresh.
 
@@ -736,7 +738,7 @@ is for administrators only, and one iNaturalist account serves the whole install
 
 Connection (`server/utils/integrations/inaturalist.ts`): as for Netatmo, each installation uses its own application.
 Create one on [iNaturalist](https://www.inaturalist.org/oauth/applications/new) with the redirect URI shown in
-Settings › Integrations, paste its application ID and secret, then "Connect to iNaturalist" (OAuth authorization
+Settings › Integrations › iNaturalist, paste its application ID and secret, then "Connect to iNaturalist" (OAuth authorization
 code, `write` scope). iNaturalist only lets accounts of some standing create an application. The OAuth token buys a
 short-lived API token (24 hours), asked again when needed; a token iNaturalist no longer knows ends the connection,
 said in the settings. Observations go out in the name of that one account, whoever is signed in to Oizo.

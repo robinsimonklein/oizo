@@ -6,7 +6,11 @@ import {
   OBSERVATION_NOTE,
   pickTaxon,
 } from '../../shared/utils/inaturalist';
+import { asc } from 'drizzle-orm';
+import { inaturalistObservationTable, speciesTable } from '../../server/database/schema';
+import { useDrizzle } from '../../server/utils/drizzle';
 import { translator } from '../../server/utils/i18n';
+import { sentObservations } from '../../server/utils/inaturalist-observation';
 import {
   addInaturalistSound,
   connectInaturalist,
@@ -18,6 +22,7 @@ import {
   inaturalistTaxon,
   saveInaturalistSettings,
 } from '../../server/utils/integrations/inaturalist';
+import { seedSpecies } from '../../server/utils/species';
 import { readIntegration } from '../../server/utils/integrations/store';
 import { emptyDatabase } from '../helpers';
 
@@ -248,5 +253,25 @@ describe('iNaturalist sending', () => {
       key: 'errors.inaturalistNotConnected',
     });
     expect(calls).toHaveLength(0);
+  });
+});
+
+describe('what the settings show of the observations', () => {
+  it('counts them all and names the latest, the newest first', () => {
+    expect(sentObservations('en')).toEqual({ total: 0, latest: [] });
+
+    seedSpecies();
+    const species = useDrizzle().select().from(speciesTable).orderBy(asc(speciesTable.id)).limit(4).all();
+    species.forEach(({ id }, index) =>
+      useDrizzle()
+        .insert(inaturalistObservationTable)
+        .values({ observationId: 100 + index, speciesId: id, sentAt: new Date(index * 1000) })
+        .run(),
+    );
+    const { total, latest } = sentObservations('fr');
+    expect(total).toBe(4);
+    expect(latest.map(item => item.name)).toEqual([3, 2, 1].map(index => species[index]!.frenchName));
+    // Its visit is gone: no photo, the observation stays.
+    expect(latest[0]).toMatchObject({ detectionId: null, url: inaturalistUrl(103) });
   });
 });
