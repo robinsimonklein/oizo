@@ -819,10 +819,10 @@
     "about": {
       "title": "Info",
       "positive": "Positiv!",
-      "update": "Update",
       "newVersion": "Version {version} ist verfügbar.",
       "releaseNotes": "Versionshinweise",
-      "credits": "Oizo bestimmt die von Frigate erkannten Vögel mit dem Modell Birder (Apache 2.0) und erkennt gehörte Vögel mit BirdNET+ (Apache 2.0). Artnamen: {ioc} 15.2 (CC BY 3.0). Wetter: {openMeteo} (CC BY 4.0)."
+      "credits": "Oizo bestimmt die von Frigate erkannten Vögel mit dem Modell Birder (Apache 2.0) und erkennt gehörte Vögel mit BirdNET+ (Apache 2.0). Artnamen: {ioc} 15.2 (CC BY 3.0). Wetter: {openMeteo} (CC BY 4.0).",
+      "creditsTitle": "Quellen"
     },
     "users": {
       "title": "Benutzer",

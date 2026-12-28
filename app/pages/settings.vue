@@ -55,6 +55,8 @@
           class="max-md:border-default max-md:bg-default w-full max-md:h-12 max-md:justify-center max-md:rounded-lg max-md:border max-md:text-[0.9375rem] md:px-2.5"
           @click="signOut"
         />
+
+        <AboutOizo />
       </template>
     </UDashboardPanel>
 
@@ -73,7 +75,6 @@ const { user, isAdmin, signOut } = useUserSession();
 const passwordOpen = usePasswordModal();
 const passkeys = usePasskeys();
 const install = useInstall();
-const newer = useNewerRelease();
 
 const inSection = computed(() => route.path.replace(/\/$/, '') !== '/settings');
 
@@ -123,14 +124,6 @@ const groups = computed<{ key: string; label: string; items: SettingsRow[] }[]>(
         icon: 'i-ph-pulse',
         to: '/settings/system',
         active: route.path.startsWith('/settings/system'),
-      },
-      {
-        label: t('settings.about.title'),
-        icon: 'i-ph-info',
-        to: '/settings/about',
-        badge: newer.value
-          ? { label: t('settings.about.update'), color: 'primary' as const, variant: 'subtle' as const }
-          : undefined,
       },
     ],
   },

@@ -40,7 +40,7 @@ test('says in the same language that an address leads nowhere, and leads home', 
 });
 
 test('saves the language chosen in the settings on the account', async ({ page, goto }) => {
-  await goto('/settings/about', { waitUntil: 'hydration' });
+  await goto('/settings/notifications', { waitUntil: 'hydration' });
   const switcher = page.getByRole('combobox', { name: text('language.label') });
   await switcher.click();
   await page.getByRole('option', { name: NAMES.fr }).click();
@@ -57,7 +57,7 @@ test('saves the language chosen in the settings on the account', async ({ page, 
   await expect(page.getByRole('heading', { name: text('today.latest', {}, 'fr') })).toBeVisible();
 
   // Back to English for the next files.
-  await goto('/settings/about', { waitUntil: 'hydration' });
+  await goto('/settings/notifications', { waitUntil: 'hydration' });
   await page.getByRole('combobox', { name: text('language.label', {}, 'fr') }).click();
   await page.getByRole('option', { name: NAMES.en }).click();
   await expect(page.getByRole('link', { name: text('nav.today') }).first()).toBeVisible();

@@ -6,8 +6,9 @@ Details of how Oizo works. For installation, see the [README](../README.md).
 
 Settings lists its sections in four groups for an administrator: the sites, each with its own page, what is set up once
 (Frigate and MQTT, identification, integrations), what is done with the data and who sees it (export, shared links, users), and the
-machine (retention and storage, system, about); then the account's own (notifications, password, passkeys, language,
+machine (retention and storage, system); then the account's own (notifications, password, passkeys, language,
 appearance). For the other accounts, the shared links are among their own.
+At the very end, for everyone, the version and the credits (`AboutOizo`).
 
 Frigate, the MQTT broker, identification thresholds, the gap between two visits and retention are set in Settings
 (administrators) and saved in the database (`setting` table). Default values are in the code; as long as a setting has
@@ -528,8 +529,7 @@ memory and temperature; the storage only over a week, since it barely moves in a
 (detections waiting for a species, which grows when the classifier or Frigate falls behind); the detectors' inference
 time and the graphics or neural processors' load (one series each); the frames per second of every camera on one chart.
 Under them, the figures that are not curves: version, uptime, storage, reconnections; for Oizo's own machine, the visits
-kept since the first one, and where the database, the media and the cache are. Settings > About only has the version and
-the credits.
+kept since the first one, and where the database, the media and the cache are.
 
 | Device                          | How it is read                                             | What it gives                                                                                                                     |
 | ------------------------------- | ---------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
@@ -856,7 +856,7 @@ default, only outages get through), and beyond 3 pending notifications a single 
 updates": the first three titles, then how many more).
 
 **What a tap opens.** The page the notification is about: the visit, the list for several visits, "To review" for the
-reminder, Today for the summary and grouped messages, About for an outage. On Android and Windows, the service worker
+reminder, Today for the summary and grouped messages, System for an outage. On Android and Windows, the service worker
 moves the open window there, or opens one. An iPhone does not always tell the service worker about a tap (never when
 Oizo was opened from its icon, [WebKit bug 268797](https://bugs.webkit.org/show_bug.cgi?id=268797)): Apple devices are
 therefore sent a [declarative](https://webkit.org/blog/16535/meet-declarative-web-push/) message, whose address the
@@ -1169,12 +1169,12 @@ at the end of the page, so that the last lines are never left behind it.
 
 ## Versions
 
-The version is in `package.json`, shown in Settings > About (`runtimeConfig.public.version`). To release:
+The version is in `package.json`, shown at the end of the settings (`runtimeConfig.public.version`). To release:
 `npm version <patch|minor|major> --no-git-tag-version`, commit, then tag `vX.Y.Z`; the tag triggers the Docker image
 build on GHCR.
 
-**New version available** (`server/utils/release.ts`, `GET /api/release`, administrators only): Settings puts an "Update"
-badge on About, which names the version and links to its release notes. When an administrator opens the settings, the
+**New version available** (`server/utils/release.ts`, `GET /api/release`, administrators only): the end of the
+settings names the version and links to its release notes. When an administrator opens the settings, the
 server asks GitHub for the latest release, at most every 6 hours (1 hour after a failure), and compares it with its own
 version: nothing about the instance is sent, not even that version. Without an answer, nothing is shown. Oizo only says
 so: updating is pulling the new image (see the [README](../README.md#updating)).
