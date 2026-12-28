@@ -1625,5 +1625,12 @@
     "uninstalled": "Sound model uninstalled.",
     "uninstallTitle": "Uninstall the sound model?",
     "uninstallBody": "The next visits' sound will no longer be listened to. What was already heard is kept."
+  },
+  "errorPage": {
+    "missing": "Page not found",
+    "missingHint": "This address leads nowhere, or the page is gone.",
+    "failed": "This page could not be shown",
+    "failedHint": "Something went wrong. Try again in a moment.",
+    "home": "Back to Today"
   }
 }

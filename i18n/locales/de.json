@@ -1625,5 +1625,12 @@
     "uninstalled": "Tonmodell deinstalliert.",
     "uninstallTitle": "Tonmodell deinstallieren?",
     "uninstallBody": "Der Ton der nächsten Besuche wird nicht mehr angehört. Was bereits gehört wurde, bleibt erhalten."
+  },
+  "errorPage": {
+    "missing": "Seite nicht gefunden",
+    "missingHint": "Diese Adresse führt nirgendwohin, oder die Seite gibt es nicht mehr.",
+    "failed": "Diese Seite konnte nicht angezeigt werden",
+    "failedHint": "Etwas ist schiefgelaufen. Versuche es gleich noch einmal.",
+    "home": "Zurück zu Heute"
   }
 }

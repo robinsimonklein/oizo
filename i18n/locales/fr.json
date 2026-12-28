@@ -1625,5 +1625,12 @@
     "uninstalled": "Modèle sonore désinstallé.",
     "uninstallTitle": "Désinstaller le modèle sonore ?",
     "uninstallBody": "Le son des prochaines visites ne sera plus écouté. Ce qui a déjà été entendu est gardé."
+  },
+  "errorPage": {
+    "missing": "Page introuvable",
+    "missingHint": "Cette adresse ne mène nulle part, ou la page n’existe plus.",
+    "failed": "Cette page n’a pas pu s’afficher",
+    "failedHint": "Une erreur est survenue. Réessayez dans un instant.",
+    "home": "Revenir à Aujourd’hui"
   }
 }

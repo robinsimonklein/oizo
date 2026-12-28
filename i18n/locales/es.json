@@ -1625,5 +1625,12 @@
     "uninstalled": "Modelo de sonido desinstalado.",
     "uninstallTitle": "¿Desinstalar el modelo de sonido?",
     "uninstallBody": "El sonido de las próximas visitas ya no se escuchará. Lo que ya se oyó se conserva."
+  },
+  "errorPage": {
+    "missing": "Página no encontrada",
+    "missingHint": "Esta dirección no lleva a ninguna parte, o la página ya no existe.",
+    "failed": "No se ha podido mostrar esta página",
+    "failedHint": "Algo ha salido mal. Inténtalo de nuevo en un momento.",
+    "home": "Volver a Hoy"
   }
 }

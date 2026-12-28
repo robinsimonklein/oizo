@@ -31,6 +31,14 @@ test.describe('signed out', () => {
   });
 });
 
+test('says in the same language that an address leads nowhere, and leads home', async ({ page, goto }) => {
+  await goto('/nowhere', { waitUntil: 'hydration' });
+  await expect(page.getByRole('heading', { name: text('errorPage.missing') })).toBeVisible();
+  await page.getByRole('button', { name: text('errorPage.home') }).click();
+  await expect(page).toHaveURL(/\/$/);
+  await expect(page.getByRole('heading', { name: text('today.latest') })).toBeVisible();
+});
+
 test('saves the language chosen in the settings on the account', async ({ page, goto }) => {
   await goto('/settings/about', { waitUntil: 'hydration' });
   const switcher = page.getByRole('combobox', { name: text('language.label') });
