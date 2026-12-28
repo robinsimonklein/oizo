@@ -10,12 +10,19 @@
           :to="problem.to"
           class="hover:bg-elevated active:bg-elevated outline-primary/25 flex min-h-12 items-center gap-3 px-3.5 py-2 text-[0.9375rem] -outline-offset-3 focus-visible:outline-3"
         >
-          <span class="text-highlighted min-w-0 grow break-words">{{ problem.label }}</span>
+          <span class="min-w-0 grow break-words">
+            <span class="text-highlighted">{{ problem.label }}</span>
+            <span v-if="problem.detail" class="text-muted block text-sm">{{ problem.detail }}</span>
+          </span>
           <UIcon name="i-ph-caret-right" class="text-dimmed size-4 shrink-0" />
         </NuxtLink>
       </li>
     </ul>
   </div>
+  <p v-else-if="complete && connecting" class="text-muted flex items-center gap-2 text-lg">
+    <UIcon name="i-ph-spinner" class="size-6 shrink-0" />
+    {{ t('broker.connecting') }}
+  </p>
   <p v-else-if="complete" class="text-highlighted flex items-center gap-2 text-lg font-semibold">
     <UIcon name="i-ph-check-circle" class="text-success size-6 shrink-0" />
     {{ t('system.allGood') }}
@@ -36,40 +43,53 @@ const {
   refresh,
 } = useFetch<AppStatus>('/api/status', { key: 'status', server: false });
 useEvents(['status'], () => refresh());
+// Frigate going silent is not an event.
+useRefresh(refresh, 60_000);
 
 // Nothing is said to work before everything has been read.
 const complete = computed(() => !!props.jobs && !!status.value && !statusError.value);
+const connecting = computed(() => status.value?.broker.state === 'connecting');
+// Without Frigate, its machine and its cameras are silent too: only the cause is said.
+const withoutFrigate = computed(() => !!status.value && !status.value.frigate?.ok);
 
 const failedJobs = computed(() =>
   (props.jobs?.jobs ?? []).filter(job => !job.needs && job.last?.error).map(job => t(`jobs.name.${job.name}`)),
 );
 
-const problems = computed(() => [
+type Problem = { key: string; label: string; detail?: string; to: string };
+
+const problems = computed((): Problem[] => [
+  // First, what everything else depends on.
+  ...(status.value ? connectionProblems(status.value) : []).map(({ id, error }) => ({
+    key: id,
+    label: t(`system.problem.${id}`),
+    detail: id === 'frigateOff' || id === 'brokerOff' ? t(`system.problem.${id}Hint`) : error,
+    to: '/settings/frigate',
+  })),
   ...props.devices.flatMap(device =>
-    deviceProblems(device).map(problem => ({
-      key: `${device.id}|${problem.id}`,
-      label: t(`system.problem.${problem.id}`, {
-        name: device.name,
-        value:
-          problem.id === 'offline'
-            ? ''
-            : problem.id === 'temperature'
-              ? formatTemperature(problem.value)
-              : formatPercent(problem.value / 100),
-      }),
-      to: `/settings/system/devices/${encodeURIComponent(device.id)}`,
-    })),
+    deviceProblems(device)
+      .filter(({ id }) => !(id === 'offline' && device.kind === 'frigate' && withoutFrigate.value))
+      .map(problem => ({
+        key: `${device.id}|${problem.id}`,
+        label: t(`system.problem.${problem.id}`, {
+          name: device.name,
+          value:
+            problem.id === 'offline'
+              ? ''
+              : problem.id === 'temperature'
+                ? formatTemperature(problem.value)
+                : formatPercent(problem.value / 100),
+        }),
+        to: `/settings/system/devices/${encodeURIComponent(device.id)}`,
+      })),
   ),
   ...cameras.value
-    .filter(camera => camera.online === false)
+    .filter(camera => camera.online === false && !withoutFrigate.value)
     .map(camera => ({
       key: `camera|${camera.id}`,
       label: t('system.problem.camera', { name: camera.site }),
       to: `/settings/sites/${camera.siteId}`,
     })),
-  ...(status.value?.broker.state === 'error'
-    ? [{ key: 'broker', label: t('broker.unreachable'), to: '/settings/frigate' }]
-    : []),
   ...(status.value?.storage.problems ?? []).map(label => ({ key: label, label, to: '/settings/about' })),
   // On one line: when Frigate stops, half of them fail.
   ...(failedJobs.value.length

@@ -516,8 +516,11 @@ page (`/settings/system/devices/<id>`) has its charts, and the background jobs h
 "Everything is working" (`SystemVerdict`) is only said once everything has been read. Otherwise the screen lists what
 does not, each line leading to the page that says more: a device that no longer reports, a temperature from 80 °C, a
 storage from 92 % or a memory from 95 % (`deviceProblems` in `app/utils/device-health.ts`), a camera that gives no
-image, an unreachable broker, a folder that cannot be used, the jobs whose last run failed (on one line). A busy processor is never a
-problem: it is what it is there for. Before these limits, a figure that gets close turns orange on its card.
+image, a folder that cannot be used, the jobs whose last run failed (on one line). Frigate and the MQTT broker come
+first (`connectionProblems` in `app/utils/connections.ts`), and "not configured" is told from "unreachable", which
+gives the reason. Without Frigate, its machine and its cameras are not listed as well: only the cause is said. The
+state is read again every minute while the screen is open, and as soon as the broker's changes. A busy processor is never
+a problem: it is what it is there for. Before these limits, a figure that gets close turns orange on its card.
 
 A device is one machine, and gives what it has: a measurement it does not report is simply not shown. Its page plots,
 over the last hour, 24 hours or 7 days, only what helps: the machine's processor (with Oizo's own share on top of it),

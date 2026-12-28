@@ -1,6 +1,10 @@
 import mqtt from 'mqtt';
-import { BROKER_URL, FRIGATE_VERSION } from './support/env';
+import { BROKER_URL, FRIGATE_URL, FRIGATE_VERSION } from './support/env';
 import { expect, test, text } from './support/fixtures';
+
+const setDown = (down: boolean) => fetch(`${FRIGATE_URL}/__e2e/down/${down ? 1 : 0}`, { method: 'POST' });
+
+test.afterEach(() => setDown(false));
 
 test('shows the machines of the installation, and a device as soon as it reports', async ({ page, goto, target }) => {
   await goto('/', { waitUntil: 'hydration' });
@@ -59,4 +63,19 @@ test('shows the machines of the installation, and a device as soon as it reports
   await report(34);
   await expect(page.locator('section header span').getByText('34%', { exact: true })).toBeVisible();
   await client.endAsync();
+});
+
+test('says that Frigate no longer answers, rather than that everything works', async ({ page, goto }) => {
+  const problem = page.getByRole('link', { name: text('system.problem.frigateDown') });
+  const reread = () => page.waitForResponse(response => new URL(response.url()).pathname === '/api/status');
+
+  await setDown(true);
+  await goto('/settings/system', { waitUntil: 'hydration' });
+  await expect(problem).toContainText(text('errors.frigateStatus', { status: 503 }));
+  await expect(page.getByText(text('system.allGood'))).toHaveCount(0);
+
+  await setDown(false);
+  await Promise.all([reread(), page.reload()]);
+  await expect(page.getByRole('heading', { name: 'Frigate', level: 2 })).toBeVisible();
+  await expect(problem).toHaveCount(0);
 });

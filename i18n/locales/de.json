@@ -1113,6 +1113,12 @@
     "allGood": "Alles funktioniert",
     "problems": "Bitte prüfen",
     "problem": {
+      "frigateOff": "Frigate ist nicht eingerichtet",
+      "frigateOffHint": "Oizo hat keinen Zugriff auf die Kameras und ihre Bilder.",
+      "frigateDown": "Frigate ist nicht erreichbar",
+      "brokerOff": "MQTT ist nicht eingerichtet",
+      "brokerOffHint": "Es werden keine Erkennungen empfangen.",
+      "brokerDown": "Der MQTT-Broker ist nicht erreichbar",
       "offline": "{name} antwortet nicht mehr",
       "temperature": "{name} wird heiß: {value}",
       "disk": "{name}: Speicherplatz fast voll ({value})",

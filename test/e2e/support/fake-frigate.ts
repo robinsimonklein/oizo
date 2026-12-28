@@ -15,11 +15,13 @@ const picture = (width: number, height: number, format: 'jpeg' | 'webp') =>
  * Just enough of Frigate's HTTP API for Oizo (https://docs.frigate.video/integrations/api): its configuration and
  * version, the images of any event, an empty history and no recordings. Sub-labels written by Oizo are kept and
  * listed under `/__e2e/sub-labels`, for the tests to check what was (or was not) written back. `/__e2e/fps/<n>` sets
- * the frames per second of every camera: 0 makes them silent.
+ * the frames per second of every camera: 0 makes them silent. `/__e2e/down/1` makes the whole API fail, until
+ * `/__e2e/down/0`.
  */
 export const startFakeFrigate = async (port: number) => {
   const writes: SubLabelWrite[] = [];
   let fps = 5;
+  let down = false;
   const [jpeg, webp] = await Promise.all([picture(640, 480, 'jpeg'), picture(160, 120, 'webp')]);
 
   const server: Server = createServer(async (request, response) => {
@@ -33,7 +35,14 @@ export const startFakeFrigate = async (port: number) => {
       response.end(body);
     };
 
+    if (down && pathname.startsWith('/api/')) return json({ success: false }, 503);
+
     if (request.method === 'POST') {
+      const outage = pathname.match(/^\/__e2e\/down\/([01])$/);
+      if (outage) {
+        down = outage[1] === '1';
+        return json({ success: true });
+      }
       const rate = pathname.match(/^\/__e2e\/fps\/(\d+)$/);
       if (rate) {
         fps = Number(rate[1]);
