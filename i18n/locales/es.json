@@ -207,6 +207,7 @@
     "passageCount": "{count} aparición | {count} apariciones",
     "changeAll": "Las {count} aves",
     "changeOne": "Una sola ave",
+    "onInaturalist": "Publicado en iNaturalist",
     "inThisVisit": "En esta visita",
     "birdCount": "{count} pájaro | {count} pájaros",
     "conditions": "Al empezar la visita",
@@ -1342,20 +1343,22 @@
       "failed": "No se pudo conectar iNaturalist",
       "openDeveloper": "Abrir iNaturalist",
       "geoprivacy": "Geoprivacidad",
-      "geoprivacyHint": "Las mismas opciones que en iNaturalist. Difusa: un punto al azar en una zona de unos 20 km donde está el comedero. Transparente: la posición exacta, es decir, tu casa. Privada: ninguna posición.",
       "geoprivacyObscured": "Difusa",
+      "geoprivacyObscuredHint": "Al azar en una zona de unos 20 km",
       "geoprivacyOpen": "Transparente",
+      "geoprivacyOpenHint": "Posición exacta, visible para todos",
       "geoprivacyPrivate": "Privada",
+      "geoprivacyPrivateHint": "No se muestra ninguna posición",
       "geoprivacySaved": "Guardado.",
+      "projects": "Proyectos predeterminados",
+      "projectsSaved": "Guardado.",
       "sent": "Ninguna observación enviada | 1 observación enviada | {count} observaciones enviadas",
-      "howToSend": "Desde el menú de una visita, una vez comprobada el ave."
+      "howToSend": "Desde la página de una visita, con el logotipo de iNaturalist junto a un ave confirmada."
     }
   },
   "inaturalist": {
     "action": "Enviar a iNaturalist",
-    "description": "Cada especie se convierte en una observación en la cuenta {login}: esta imagen, la hora y la posición del sitio. Nada se envía solo.",
-    "notConnected": "Conecta primero una cuenta de iNaturalist en Integraciones.",
-    "openSettings": "Abrir Integraciones",
+    "description": "Cuenta {login} · {position}",
     "notPlaced": "Da primero una posición a este sitio: una observación la necesita.",
     "loadFailed": "No se pudo cargar lo que se puede enviar.",
     "blocker": {
@@ -1365,21 +1368,43 @@
       "noImage": "No hay imagen de esta ave."
     },
     "send": "Enviar",
-    "sent": "Enviada el {date}",
     "view": "Ver en iNaturalist",
     "remove": "Retirar",
     "confirmRemove": "Retirar de iNaturalist",
     "sentDone": "Observación enviada a iNaturalist.",
     "sentWithoutSound": "Observación enviada, pero sin el sonido: no se pudo añadir.",
+    "sentWithoutProjects": "Observación enviada, pero no añadida a: {projects}.",
+    "projects": {
+      "add": "Añadir a proyectos",
+      "choose": "Elegir proyectos",
+      "noMatch": "No se encontró ningún proyecto.",
+      "join": "Buscar proyectos a los que unirse en iNaturalist"
+    },
     "removedDone": "Observación retirada de iNaturalist.",
     "position": {
-      "obscured": "La posición es difusa en iNaturalist: un punto al azar en una zona de unos 20 km.",
-      "open": "La posición exacta se ve en iNaturalist.",
-      "private": "La posición es privada en iNaturalist: no se muestra allí."
+      "obscured": "posición difusa",
+      "open": "posición exacta",
+      "private": "posición privada"
     },
-    "note": "La observación indica que la foto procede de una cámara de comedero y que has comprobado la especie.",
     "soundAttach": "Adjuntar el canto oído",
-    "soundUnavailable": "El sonido de esta visita ya no está disponible."
+    "soundUnavailable": "El sonido de esta visita ya no está disponible.",
+    "community": {
+      "research": "Grado de investigación",
+      "needsId": "Necesita identificación",
+      "casual": "Casual",
+      "suggested": "¿Más bien {species}?",
+      "disputed": "Desacuerdos",
+      "adopt": "Corregir a {species}",
+      "agrees": "De acuerdo",
+      "agreeing": "Ninguna confirmación | 1 confirmación | {count} confirmaciones",
+      "opposing": "Ningún desacuerdo | 1 desacuerdo | {count} desacuerdos",
+      "others": "y 1 más | y 1 más | y {count} más",
+      "faves": "Favoritos:",
+      "comments": "Comentarios:"
+    },
+    "toldOtherwise": "En iNaturalist: {species}",
+    "update": "Actualizar iNaturalist",
+    "updatedDone": "Identificación actualizada en iNaturalist."
   },
   "share": {
     "action": "Compartir",

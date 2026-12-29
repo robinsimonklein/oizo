@@ -4,7 +4,7 @@ import { cameraTable, detectionTable } from '../database/schema';
 import { useDrizzle } from './drizzle';
 import type { Box } from '../../shared/utils/visit';
 import { frigateGet } from './frigate';
-import { cropToBox, previewImage, validBox } from './crop';
+import { cropToBox, previewImage, surroundings, validBox } from './crop';
 import { colorLikeness, likeness } from './image-likeness';
 
 // A bird's image as Frigate has it: where the bird is, and the frame to cut it from (the snapshot, or the recording
@@ -235,6 +235,26 @@ export const fetchBirdImage = async (
       ),
   );
 };
+
+/** Margin of the close photo of an observation: people judge the whole bird, tail and bill included. */
+const PHOTO_MARGIN = 0.25;
+
+/** The photos of an observation on iNaturalist: the bird close first, then in its surroundings when that shows more. */
+export const observationPhotos = async (image: Buffer, box: Box, margin = PHOTO_MARGIN) => {
+  const wide = await surroundings(image, box, margin);
+  return [await cropToBox(image, box, undefined, margin), ...(wide ? [wide] : [])].map(photo => new Uint8Array(photo));
+};
+
+/** The photos of an observation from the best frame Frigate has. `null` or its failed response as for `cutBird`. */
+export const fetchObservationPhotos = (
+  frigateUrl: string,
+  detection: { id: string; cameraId: number },
+  frame: Frame,
+  timeout = 30_000,
+) =>
+  cutBird(frigateUrl, detection, frame, timeout, (image, source) =>
+    observationPhotos(image, frame.box, source === 'unchecked' ? RECORDING_MARGIN : undefined),
+  );
 
 /**
  * A detection's image framed for a link's preview (`previewImage`), from the best frame Frigate has (see `cutBird`): the

@@ -2,6 +2,7 @@ import { index, integer, primaryKey, real, snakeCase, text, unique } from 'drizz
 import type { Role } from '../../shared/utils/account';
 import type { AccountLinkKind } from '../../shared/utils/account-link';
 import type { DeviceKind, DeviceReport } from '../../shared/utils/device';
+import type { InaturalistProject } from '../../shared/utils/inaturalist';
 import type { ReserveView, ReserveZone } from '../../shared/utils/reserve';
 
 // better-auth tables (https://better-auth.com/docs/concepts/database), with the fields of the
@@ -643,6 +644,8 @@ export const inaturalistObservationTable = snakeCase.table(
     // The account that sent it.
     userId: text().references(() => userTable.id, { onDelete: 'set null' }),
     sentAt: integer({ mode: 'timestamp_ms' }).notNull(),
+    // The projects of iNaturalist that took it, with their names then.
+    projects: text({ mode: 'json' }).$type<InaturalistProject[]>().notNull().default([]),
   },
   t => [index('inaturalist_observation_detection_id_idx').on(t.detectionId)],
 );

@@ -13,11 +13,13 @@ import { translator } from '../../server/utils/i18n';
 import { sentObservations } from '../../server/utils/inaturalist-observation';
 import {
   addInaturalistSound,
+  addToInaturalistProject,
   connectInaturalist,
   createInaturalistObservation,
   deleteInaturalistObservation,
   disconnectInaturalist,
   inaturalistAuthorizeUrl,
+  inaturalistProjects,
   inaturalistStatus,
   inaturalistTaxon,
   saveInaturalistSettings,
@@ -207,7 +209,7 @@ describe('iNaturalist sending', () => {
   it('creates the observation, then adds its photo', async () => {
     await connect();
     answerFetch(inaturalist);
-    expect(await createInaturalistObservation(observation, photo)).toBe(42);
+    expect(await createInaturalistObservation(observation, [photo])).toBe(42);
     expect(paths()).toEqual(['POST /v1/observations', 'POST /v1/observation_photos']);
     expect(JSON.parse(calls[0]!.init!.body as string)).toEqual(observation);
     const form = calls[1]!.init!.body as FormData;
@@ -222,7 +224,7 @@ describe('iNaturalist sending', () => {
         ? Response.json({ error: 'too large' }, { status: 422 })
         : inaturalist(url, init),
     );
-    await expect(createInaturalistObservation(observation, photo)).rejects.toMatchObject({
+    await expect(createInaturalistObservation(observation, [photo])).rejects.toMatchObject({
       key: 'errors.inaturalistApi',
       params: { status: 422 },
     });
@@ -239,6 +241,48 @@ describe('iNaturalist sending', () => {
     expect((form.get('file') as File).type).toBe('audio/mp4');
   });
 
+  it('lists the projects the account joined, page after page, without the collections', async () => {
+    await connect();
+    const pages = [
+      {
+        total_results: 3,
+        results: [
+          { id: 2, title: 'Garden birds', icon: 'x' },
+          { id: 1, title: 'Bird Feeders' },
+        ],
+      },
+      { total_results: 3, results: [{ id: 3, title: 'City birds' }] },
+    ];
+    answerFetch(url => Response.json(pages[Number(url.searchParams.get('page')) - 1]));
+    expect(await inaturalistProjects()).toEqual([
+      { id: 1, title: 'Bird Feeders' },
+      { id: 3, title: 'City birds' },
+      { id: 2, title: 'Garden birds' },
+    ]);
+    expect(paths()).toEqual(Array(2).fill('GET /v1/users/gardener/projects'));
+    expect(calls[0]!.url.searchParams.get('project_type')).toBe('traditional');
+  });
+
+  it('adds an observation to a project, whose refusal says nothing against the connection', async () => {
+    await connect();
+    answerFetch(() => Response.json({ id: 9 }));
+    await addToInaturalistProject(42, 13915);
+    expect(paths()).toEqual(['POST /v1/project_observations']);
+    expect(JSON.parse(calls[0]!.init!.body as string)).toEqual({ project_id: 13915, observation_id: 42 });
+
+    answerFetch(() => Response.json({ error: 'refused' }, { status: 422 }));
+    await expect(addToInaturalistProject(42, 13915)).rejects.toMatchObject({ params: { status: 422 } });
+    expect(inaturalistStatus(translator(), REDIRECT).lastError).toBeNull();
+  });
+
+  it('keeps the default projects', () => {
+    expect(inaturalistStatus(translator(), REDIRECT).projects).toEqual([]);
+    const projects = [{ id: 13915, title: 'Bird Feeders' }];
+    saveInaturalistSettings({ projects });
+    saveInaturalistSettings({ geoprivacy: 'open' });
+    expect(inaturalistStatus(translator(), REDIRECT).projects).toEqual(projects);
+  });
+
   it('counts an observation already gone from iNaturalist as removed', async () => {
     await connect();
     answerFetch(() => Response.json({ error: 'not found' }, { status: 404 }));
@@ -249,7 +293,7 @@ describe('iNaturalist sending', () => {
     await connect();
     disconnectInaturalist();
     answerFetch(inaturalist);
-    await expect(createInaturalistObservation(observation, photo)).rejects.toMatchObject({
+    await expect(createInaturalistObservation(observation, [photo])).rejects.toMatchObject({
       key: 'errors.inaturalistNotConnected',
     });
     expect(calls).toHaveLength(0);

@@ -1,5 +1,10 @@
 import { z } from 'zod';
-import { DEFAULT_GEOPRIVACY, type Geoprivacy, pickTaxon } from '../../../shared/utils/inaturalist';
+import {
+  DEFAULT_GEOPRIVACY,
+  type Geoprivacy,
+  type InaturalistProject,
+  pickTaxon,
+} from '../../../shared/utils/inaturalist';
 import type { InaturalistStatus } from '../../../shared/utils/integrations';
 import type { Translate } from '../../../shared/utils/locale';
 import { TranslatedError } from '../i18n';
@@ -39,6 +44,7 @@ type InaturalistConfig = PendingAuthorization & {
   apiTokenExpiresAt: number;
   login: string;
   geoprivacy: Geoprivacy;
+  projects: InaturalistProject[];
 };
 
 const read = () => readIntegration<InaturalistConfig>(INATURALIST);
@@ -60,6 +66,7 @@ export const inaturalistAccount = () => {
     connected: !!config.accessToken,
     login: config.login ?? null,
     geoprivacy: config.geoprivacy ?? DEFAULT_GEOPRIVACY,
+    projects: config.projects ?? [],
   };
 };
 
@@ -73,16 +80,18 @@ export const inaturalistStatus = (t: Translate, redirectUri: string): Omit<Inatu
     connectedAt: connectedAt?.toISOString() ?? null,
     login: config.login ?? null,
     geoprivacy: config.geoprivacy ?? DEFAULT_GEOPRIVACY,
+    projects: config.projects ?? [],
     lastError: storedErrorMessage(lastError, t),
     redirectUri,
   };
 };
 
-/** Saves the application's credentials and the privacy of positions. Another application cannot use the tokens of the previous one: they are dropped. */
+/** Saves the application's credentials, the privacy of positions and the default projects. Another application cannot use the tokens of the previous one: they are dropped. */
 export const saveInaturalistSettings = (changes: {
   clientId?: string;
   clientSecret?: string;
   geoprivacy?: Geoprivacy;
+  projects?: InaturalistProject[];
 }) => {
   const { config } = read();
   const otherApp = changes.clientId !== undefined && !!config.clientId && config.clientId !== changes.clientId;
@@ -91,6 +100,7 @@ export const saveInaturalistSettings = (changes: {
       ...(changes.clientId !== undefined && { clientId: changes.clientId }),
       ...(changes.clientSecret !== undefined && { clientSecret: changes.clientSecret }),
       ...(changes.geoprivacy !== undefined && { geoprivacy: changes.geoprivacy }),
+      ...(changes.projects !== undefined && { projects: changes.projects }),
       ...(otherApp && NO_TOKENS),
     },
     ...(otherApp && { connectedAt: null, lastError: null }),
@@ -268,7 +278,8 @@ export const inaturalistApi = async <S extends z.ZodType>(
       status: response.status,
       message: detail || (response.ok ? 'unexpected answer' : ''),
     });
-    write({ lastError: storedError(error) });
+    // A 422 refuses what was sent (a photo, a project's rules): the connection itself is fine.
+    if (response.status !== 422) write({ lastError: storedError(error) });
     throw error;
   }
   if (read().lastError) write({ lastError: null });
@@ -296,17 +307,19 @@ export const inaturalistTaxon = async (scientificName: string) => {
 
 const createdSchema = z.object({ id: z.number() });
 
-/** Creates an observation with its photo. Without the photo it would say nothing: it is taken back. */
+/** Creates an observation with its photos, in this order. Without one of them it is taken back, to be sent again. */
 export const createInaturalistObservation = async (
   observation: { observation: Record<string, unknown> },
-  photo: Uint8Array<ArrayBuffer>,
+  photos: Uint8Array<ArrayBuffer>[],
 ) => {
   const { id } = await inaturalistApi('POST', 'observations', createdSchema, observation);
   try {
-    const form = new FormData();
-    form.set('observation_photo[observation_id]', String(id));
-    form.set('file', new Blob([photo], { type: 'image/jpeg' }), 'bird.jpg');
-    await inaturalistApi('POST', 'observation_photos', z.unknown(), form);
+    for (const photo of photos) {
+      const form = new FormData();
+      form.set('observation_photo[observation_id]', String(id));
+      form.set('file', new Blob([photo], { type: 'image/jpeg' }), 'bird.jpg');
+      await inaturalistApi('POST', 'observation_photos', z.unknown(), form);
+    }
   } catch (error) {
     await deleteInaturalistObservation(id).catch(() => {});
     throw error;
@@ -323,6 +336,79 @@ export const addInaturalistSound = async (observationId: number, sound: Uint8Arr
   form.set('file', new Blob([sound], { type: 'audio/mp4' }), 'bird.m4a');
   await inaturalistApi('POST', 'observation_sounds', z.unknown(), form);
 };
+
+const publicObservationSchema = z.object({
+  id: z.number(),
+  quality_grade: z.enum(['research', 'needs_id', 'casual']),
+  comments_count: z.number(),
+  faves_count: z.number(),
+  identifications: z.array(
+    z.object({
+      created_at: z.string(),
+      current: z.boolean(),
+      own_observation: z.boolean(),
+      hidden: z.boolean().optional(),
+      disagreement: z.boolean().nullish(),
+      user: z.object({ login: z.string() }),
+      taxon: z.object({ name: z.string(), rank_level: z.number(), preferred_common_name: z.string().nullish() }),
+    }),
+  ),
+});
+export type PublicObservation = z.infer<typeof publicObservationSchema>;
+
+/**
+ * Observations as anyone sees them, without the account: they stay readable once it is disconnected, and a failure says
+ * nothing of the connection.
+ */
+export const publicObservations = async (ids: number[], locale: string) => {
+  const query = new URLSearchParams({ id: ids.join(','), per_page: String(ids.length), locale });
+  const response = await fetch(`${API}/observations?${query}`, {
+    headers: { accept: 'application/json', 'user-agent': AGENT },
+    signal: AbortSignal.timeout(10_000),
+  });
+  if (!response.ok) throw new TranslatedError('errors.inaturalistApi', { status: response.status, message: '' });
+  return z.object({ results: z.array(publicObservationSchema) }).parse(await response.json()).results;
+};
+
+const PROJECTS_PER_PAGE = 200;
+const projectsSchema = z.object({
+  total_results: z.number(),
+  results: z.array(z.object({ id: z.number(), title: z.string() })),
+});
+
+/**
+ * The projects the connected account joined and can add observations to, by name. Collections are left out: they gather
+ * the observations that match them by themselves, and take none.
+ */
+export const inaturalistProjects = async (): Promise<InaturalistProject[]> => {
+  const { login } = read().config;
+  if (!login) throw new TranslatedError('errors.inaturalistNotConnected');
+  const projects: InaturalistProject[] = [];
+  for (let page = 1; ; page++) {
+    const query = new URLSearchParams({
+      project_type: 'traditional',
+      per_page: String(PROJECTS_PER_PAGE),
+      page: String(page),
+    });
+    const answer = await inaturalistApi('GET', `users/${encodeURIComponent(login)}/projects?${query}`, projectsSchema);
+    projects.push(...answer.results);
+    if (!answer.results.length || projects.length >= answer.total_results) break;
+  }
+  return projects.sort((a, b) => a.title.localeCompare(b.title));
+};
+
+/** Adds an observation already sent to a project. The project may refuse it, by its own rules. */
+export const addToInaturalistProject = (observationId: number, projectId: number) =>
+  inaturalistApi('POST', 'project_observations', z.unknown(), {
+    project_id: projectId,
+    observation_id: observationId,
+  });
+
+/** Identifies an observation as the connected account: its last word takes the place of the one before. */
+export const identifyInaturalistObservation = (observationId: number, taxonId: number) =>
+  inaturalistApi('POST', 'identifications', z.unknown(), {
+    identification: { observation_id: observationId, taxon_id: taxonId },
+  });
 
 /** Removes an observation from iNaturalist. One already gone there counts as removed. */
 export const deleteInaturalistObservation = async (id: number) => {

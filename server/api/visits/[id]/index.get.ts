@@ -1,6 +1,8 @@
 import { defineHandler } from 'nitro/h3';
+import { ADMIN_ROLE } from '../../../../shared/utils/account';
 import { sunMoment } from '../../../../shared/utils/sun';
 import type { VisitDetail } from '../../../../shared/utils/visit';
+import { inaturalistAccount } from '../../../utils/integrations/inaturalist';
 
 export default defineHandler(async (event): Promise<VisitDetail> => {
   const { user } = await requireSession(event);
@@ -40,6 +42,11 @@ export default defineHandler(async (event): Promise<VisitDetail> => {
     ...(await visitVideo(visit)),
     // The video is copied into the application: it no longer depends on Frigate's retention.
     clip: !!visit.clipSavedAt && fileExists(clipPath(visit.id)),
+    observations: visitObservations(
+      visit.detections.map(item => item.id),
+      locale,
+    ),
+    publishable: user.role === ADMIN_ROLE && inaturalistAccount().connected,
     detections: toVisitDetections(visit.detections, locale, visit.videoShift),
   };
 });

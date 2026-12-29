@@ -110,6 +110,12 @@
           :playback="playback"
           :asking="toReview && keyOf(toReview)"
           :editable="mayEdit"
+          :observations="visit.observations"
+          :community="community"
+          :publishable="visit.publishable"
+          :adopt="adopt"
+          :reidentify="visit.publishable ? reidentify : undefined"
+          :unpublish="visit.publishable ? unpublish : undefined"
           title
           @seek="seconds => player?.seek(seconds)"
           @scrub="seconds => player?.scrub(seconds)"
@@ -118,6 +124,7 @@
           @unconfirm="unconfirmSpecies"
           @correct="id => (correcting = id)"
           @split="split"
+          @publish="group => (publishing = group)"
         >
           <template v-if="toReview" #review>
             <VisitReview
@@ -135,12 +142,7 @@
       </div>
       <LoadingSkeleton v-else kind="visit" :count="2" />
 
-      <InaturalistModal
-        v-if="visit && isAdmin"
-        v-model:open="inaturalistOpen"
-        :visit-id="visit.id"
-        @confirmed="onReviewed"
-      />
+      <InaturalistModal v-if="visit?.publishable" v-model:species="publishing" :visit-id="visit.id" @sent="refresh" />
       <VideoExportModal v-model:open="videoOpen" :phase="videoPhase" @share="shareVideo" />
 
       <SpeciesPicker
@@ -209,7 +211,7 @@ const place = computed(() => {
 });
 
 // Observers look at a visit as it is: nothing is asked, corrected or removed.
-const { isAdmin, mayEdit } = useUserSession();
+const { mayEdit } = useUserSession();
 
 // The species asked about, in its row: the one chosen in the list, else the first one to review.
 const reviewing = ref<string>();
@@ -227,7 +229,6 @@ const onSpeciesReviewed = async (_remaining: boolean, visitId: number | null) =>
 
 const {
   followBirds,
-  onReviewed,
   toggleFavorite,
   merge,
   split,
@@ -238,6 +239,7 @@ const {
   changing,
   changingOpen,
   changeSpecies,
+  adoptSpecies,
   confirmSpecies,
   unconfirmSpecies,
   dismissOpen,
@@ -245,7 +247,43 @@ const {
 } = useVisitEditing(visit, refresh);
 
 // Sending to iNaturalist is the administrator's: observations go out in the name of the account they connected.
-const inaturalistOpen = ref(false);
+const publishing = ref<VisitSpecies>();
+const toast = useToast();
+const unpublish = async (group: VisitSpecies) => {
+  try {
+    await $fetch(`/api/visits/${visit.value!.id}/inaturalist/${group.id}`, { method: 'DELETE' });
+    await refresh();
+    toast.add({ title: t('inaturalist.removedDone'), color: 'success' });
+  } catch (failure) {
+    toast.add({ title: errorText(failure) ?? t('common.error'), color: 'error' });
+  }
+};
+// A bird corrected here after it was sent: iNaturalist is told only when asked.
+const tellInaturalist = async (visitId: number, speciesId: number) => {
+  try {
+    await $fetch(`/api/visits/${visitId}/inaturalist/${speciesId}`, { method: 'PUT' });
+    toast.add({ title: t('inaturalist.updatedDone'), color: 'success' });
+  } catch (failure) {
+    toast.add({ title: errorText(failure) ?? t('common.error'), color: 'error' });
+  }
+};
+const reidentify = async (group: VisitSpecies) => {
+  await tellInaturalist(visit.value!.id, group.id!);
+  await Promise.all([refresh(), refreshCommunity()]);
+};
+// The community's species, taken from there: iNaturalist is told at once, by who may.
+const adopt = (group: VisitSpecies, speciesId: number) =>
+  adoptSpecies(group, speciesId, visit.value!.publishable ? visitId => tellInaturalist(visitId, speciesId) : undefined);
+// What iNaturalist's community says of those sent, asked once the page shows them.
+const { data: community, refresh: refreshCommunity } = useFetch<InaturalistCommunity[]>(
+  `/api/visits/${route.params.id}/community`,
+  { server: false, immediate: false },
+);
+watch(
+  () => visit.value?.observations.map(item => item.observationId).join(),
+  ids => ids && refreshCommunity(),
+  { immediate: true },
+);
 const {
   save: saveVideo,
   saving: savingVideo,
@@ -264,18 +302,10 @@ const menu = computed<DropdownMenuItem[][]>(() => {
         disabled: !visit.value!.endedAt || savingVideo.value,
         onSelect: () => void saveVideo(visit.value!),
       },
-      ...(isAdmin.value
-        ? [
-            {
-              label: t('inaturalist.action'),
-              icon: 'i-ph-binoculars',
-              onSelect: () => (inaturalistOpen.value = true),
-            },
-          ]
-        : []),
     ],
     ...(mayEdit.value ? editing(visit.value!) : []),
-  ];
+    // No visit to merge with: no group, rather than two lines in a row.
+  ].filter(group => group.length);
 });
 // The visits to merge with, placed and pointed at as in the list: the newer one above. One of another day is not
 // offered: the visit would last overnight.

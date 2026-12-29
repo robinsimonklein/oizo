@@ -90,6 +90,21 @@ export const sceneFrame = ([x, y, w, h]: Box, width: number, height: number) => 
   };
 };
 
+/** A scene this much taller than the close crop shows something more. */
+const WIDER = 1.3;
+
+/**
+ * An image's scene (`sceneFrame`) at its full size, as a JPEG, next to a crop with this margin; nothing when the bird
+ * fills the image so much that both would show the same. Never the whole image: it may show the house.
+ */
+export const surroundings = async (image: Buffer, box: Box, margin: number) => {
+  const { width, height } = await sharp(image).metadata();
+  if (!width || !height) throw new Error('Unreadable image');
+  const frame = sceneFrame(box, width, height);
+  if (frame.height < squareAround(box, width, height, margin).height * WIDER) return null;
+  return sharp(image).extract(frame).jpeg({ quality: 90 }).toBuffer();
+};
+
 /** A detection's image framed as a scene (`sceneFrame`), light enough for a card. */
 export const sceneImage = async (image: Buffer, box: Box) => {
   const { width, height } = await sharp(image).metadata();

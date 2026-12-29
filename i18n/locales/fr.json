@@ -207,6 +207,7 @@
     "passageCount": "{count} passage | {count} passages",
     "changeAll": "Les {count} oiseaux",
     "changeOne": "Un seul oiseau",
+    "onInaturalist": "Publié sur iNaturalist",
     "inThisVisit": "Dans cette visite",
     "birdCount": "{count} oiseau | {count} oiseaux",
     "conditions": "Au début de la visite",
@@ -1342,20 +1343,22 @@
       "failed": "La connexion à iNaturalist a échoué",
       "openDeveloper": "Ouvrir iNaturalist",
       "geoprivacy": "Géoconfidentialité",
-      "geoprivacyHint": "Les mêmes choix que sur iNaturalist. Masqué : un point au hasard dans une zone d’environ 20 km où se trouve la mangeoire. Ouvert : la position exacte, donc chez vous. Privé : aucune position.",
       "geoprivacyObscured": "Masqué",
+      "geoprivacyObscuredHint": "Au hasard dans une zone d’environ 20 km",
       "geoprivacyOpen": "Ouvert",
+      "geoprivacyOpenHint": "Position exacte, visible par tous",
       "geoprivacyPrivate": "Privé",
+      "geoprivacyPrivateHint": "Aucune position affichée",
       "geoprivacySaved": "Enregistré.",
+      "projects": "Projets par défaut",
+      "projectsSaved": "Enregistré.",
       "sent": "Aucune observation envoyée | 1 observation envoyée | {count} observations envoyées",
-      "howToSend": "Depuis le menu d’une visite, une fois l’oiseau vérifié."
+      "howToSend": "Depuis la page d’une visite, avec le logo d’iNaturalist à côté d’un oiseau confirmé."
     }
   },
   "inaturalist": {
     "action": "Envoyer à iNaturalist",
-    "description": "Chaque espèce devient une observation sur le compte {login} : cette image, l’heure et la position du site. Rien n’est envoyé tout seul.",
-    "notConnected": "Connectez d’abord un compte iNaturalist dans Intégrations.",
-    "openSettings": "Ouvrir Intégrations",
+    "description": "Compte {login} · {position}",
     "notPlaced": "Donnez d’abord une position à ce site : une observation en a besoin.",
     "loadFailed": "Impossible de charger ce qui peut être envoyé.",
     "blocker": {
@@ -1365,21 +1368,43 @@
       "noImage": "Il n’y a pas d’image de cet oiseau."
     },
     "send": "Envoyer",
-    "sent": "Envoyée le {date}",
     "view": "Voir sur iNaturalist",
     "remove": "Retirer",
     "confirmRemove": "Retirer d’iNaturalist",
     "sentDone": "Observation envoyée à iNaturalist.",
     "sentWithoutSound": "Observation envoyée, mais sans le son : il n’a pas pu être ajouté.",
+    "sentWithoutProjects": "Observation envoyée, mais pas ajoutée à : {projects}.",
+    "projects": {
+      "add": "Ajouter aux projets",
+      "choose": "Choisir des projets",
+      "noMatch": "Aucun projet trouvé.",
+      "join": "Trouver des projets à rejoindre sur iNaturalist"
+    },
     "removedDone": "Observation retirée d’iNaturalist.",
     "position": {
-      "obscured": "La position est masquée sur iNaturalist : un point au hasard dans une zone d’environ 20 km.",
-      "open": "La position exacte est visible sur iNaturalist.",
-      "private": "La position est privée sur iNaturalist : elle n’y apparaît pas."
+      "obscured": "position masquée",
+      "open": "position exacte",
+      "private": "position privée"
     },
-    "note": "L’observation précise que la photo vient d’une caméra de mangeoire et que vous avez vérifié l’espèce.",
     "soundAttach": "Joindre le chant entendu",
-    "soundUnavailable": "Le son de cette visite n’est plus disponible."
+    "soundUnavailable": "Le son de cette visite n’est plus disponible.",
+    "community": {
+      "research": "Qualité Recherche",
+      "needsId": "Besoin d’ID",
+      "casual": "Informel",
+      "suggested": "Plutôt : {species} ?",
+      "disputed": "Désaccords",
+      "adopt": "Corriger en {species}",
+      "agrees": "D’accord",
+      "agreeing": "Aucune confirmation | 1 confirmation | {count} confirmations",
+      "opposing": "Aucun désaccord | 1 désaccord | {count} désaccords",
+      "others": "et 1 autre | et 1 autre | et {count} autres",
+      "faves": "Favoris :",
+      "comments": "Commentaires :"
+    },
+    "toldOtherwise": "Sur iNaturalist : {species}",
+    "update": "Mettre à jour iNaturalist",
+    "updatedDone": "Identification mise à jour sur iNaturalist."
   },
   "share": {
     "action": "Partager",

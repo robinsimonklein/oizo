@@ -1,6 +1,14 @@
 import sharp from 'sharp';
 import { describe, expect, it } from 'vitest';
-import { cropToBox, previewFrame, previewImage, sceneFrame, sceneImage, squareAround } from '../../server/utils/crop';
+import {
+  cropToBox,
+  previewFrame,
+  previewImage,
+  sceneFrame,
+  sceneImage,
+  squareAround,
+  surroundings,
+} from '../../server/utils/crop';
 import { colorLikeness, likeness } from '../../server/utils/image-likeness';
 
 describe('recadrage sur l’oiseau', () => {
@@ -148,5 +156,21 @@ describe('scene of a card', () => {
       width: 312,
       height: 234,
     });
+  });
+});
+
+describe('surroundings of a bird, next to its close photo', () => {
+  const image = (width: number, height: number) =>
+    sharp({ create: { width, height, channels: 3, background: '#648c46' } })
+      .jpeg()
+      .toBuffer();
+
+  it('shows the bird in its scene at full size, never the whole image', async () => {
+    const wide = await surroundings(await image(1280, 720), [0.45, 0.45, 0.1, 0.1], 0.25);
+    expect(await sharp(wide!).metadata()).toMatchObject({ format: 'jpeg', width: 624, height: 468 });
+  });
+
+  it('is left out when the bird fills the image', async () => {
+    expect(await surroundings(await image(1280, 720), [0.2, 0.05, 0.6, 0.9], 0.25)).toBeNull();
   });
 });

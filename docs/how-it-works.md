@@ -702,22 +702,37 @@ next sunrise, not midnight), then before sunrise. The home page says the same of
 ## Sending to iNaturalist
 
 A species of a visit can be sent to [iNaturalist](https://www.inaturalist.org) as an observation, from the visit's
-menu ("Send to iNaturalist", administrators only). Nothing is ever sent by itself: iNaturalist does not take what a
+page: next to a confirmed bird, iNaturalist's logo in gray sends it. It shows to administrators only, once the
+connection is set up. Nothing is ever sent by itself: iNaturalist does not take what a
 machine posts on its own, so each observation is asked for by a person, one species of one visit at a time, and only
 once a person has confirmed that species (set by hand). A species the model is sure of is confirmed in one gesture,
-from the window ("Confirm") or from its row on the visit's page, and the person who did it is kept with it. A visit in
+from its row on the visit's page, and the person who did it is kept with it: "confirmed" then takes the place of the
+model's confidence under the name, with who and when, and the way back. A visit in
 progress, a species still to review or not confirmed yet, or one without an image cannot be sent, and neither can a
 visit of a site without a position.
 
 An observation carries the species (iNaturalist's taxon, found by scientific name; a species iNaturalist names
 otherwise is refused rather than guessed), the time of the bird whose image represents the species, the site's
-position, a note saying the photo comes from a feeder camera and that the species was checked by the observer, and one
-photo: the bird cut from the best frame Frigate has, at full size, otherwise the copied snapshot cropped on the bird.
-An observation whose photo cannot be added is taken back at once. The position is obscured by default (a random
+position, a note saying the photo comes from a feeder camera and that the species was checked by the observer, and two
+photos, from the best frame Frigate has at full size, otherwise from the copied snapshot (`observationPhotos`). The bird
+close comes first, since iNaturalist shrinks what it receives and shows the first photo in its lists; then the bird in
+its surroundings, framed as the cards of the home page, for its size and posture. That second one is never the whole
+image, which may show the house while the position is obscured, and is left out when the bird fills the image. An
+observation one of whose photos cannot be added is taken back at once. The position is obscured by default (a random
 point in an area of about 20 km): a feeder is at home. Settings › Integrations also offers "open" (the exact position)
 and "private" (none). The three choices carry the words of iNaturalist's own geoprivacy menu in each language
 (`config/locales/` of its repository, the menu of an observation's edit page), so that a word means the same in both:
 in French, "masqué" is obscured, not private.
+
+An observation can also be added to projects of iNaturalist. Settings › Integrations › iNaturalist holds the default
+ones, chosen among those the connected account joined (`users/<login>/projects`, asked each time the menu shows).
+Collection projects are left out: they gather matching observations by themselves and take none. The window starts from
+the default projects each time it opens, and what the person changes there holds for what they send before closing it.
+Each project is asked once the observation stands on its photo (and its sound, which a project's rules may want): when
+one refuses it, the observation stays, the window names that project, and the row keeps only those that took it. By
+iNaturalist's own default, the managers of a project the account joined see the true position of what it adds there,
+obscured or not; that is set on iNaturalist, in the membership of the project. The export leaves projects to
+iNaturalist's uploader, which offers them for all the photos at once.
 
 A sound can go with the photo, only when the sound model heard the species the person confirmed in that visit (a
 window at `HEARD_SCORE` or more, see "Media"): a doubtful sound, another bird or a voice in the garden, is never
@@ -733,13 +748,29 @@ model, or whose video is gone is sent as before, with its photo only. The period
 iNaturalist's CSV import takes no sound.
 
 What was sent is kept in `inaturalist_observation`, tied to the detection whose image was sent, so it follows that
-bird through a merge or a split: the window then shows the link to the observation, and "Remove" deletes it on
-iNaturalist (asked twice). A species already sent cannot be sent again, and neither can a bird corrected after it was
+bird through a merge or a split. The logo on the bird's row is then green, for every account, and opens its details
+(`VisitObservation`): what iNaturalist's community says, the day, the projects and the way to the observation. "Remove",
+for administrators, deletes it on iNaturalist (asked twice). A species already sent cannot be sent again, and neither can a bird corrected after it was
 sent: a species counts as sent when an observation was sent as that species, or when the bird it was sent with is of
-that species now (it is the same bird; the observation is corrected on iNaturalist, or removed from here first). After
+that species now (it is the same bird; its observation is updated instead, or removed first). After
 a split, each part of the visit keeps the observations of its own birds, so the other part can send its own. Sending
 is for administrators only, and one iNaturalist account serves the whole installation.
 
+What the community says (`server/utils/inaturalist-community.ts`) is read from iNaturalist's public API, without the
+account, when a visit's page shows an observation, and kept five minutes in memory: the grade, who identified it, the
+number of faves and comments. When iNaturalist does not answer, the page shows what was sent without it. The
+identifications are read next to the species the bird has here now (`communityOpinion`), a subspecies counting as its
+species and a mere genus as no opinion, unless its author said they disagree. A seal marks Research Grade. An
+exclamation mark says that more people see something else than confirm it, so a single opposite opinion is enough when no
+one confirmed, while a lone one among confirmations is only counted in the details. When they agree on a species the
+application knows, "Correct to..." gives it to the birds of the row, for those who may correct. Nothing is ever
+corrected by itself.
+
+A bird corrected here after it was sent stays as it was on iNaturalist until an administrator says otherwise: the
+exclamation mark shows, the details name the species iNaturalist holds, and "Update iNaturalist" adds the account's
+identification as the new species, which takes the place of the one before (`identifyOnInaturalist`); the observation
+and what others said of it stay. "Correct to..." does both at once for an administrator, since the answer came from
+iNaturalist; for an ornithologist it only corrects here.
 Connection (`server/utils/integrations/inaturalist.ts`): as for Netatmo, each installation uses its own application.
 Create one on [iNaturalist](https://www.inaturalist.org/oauth/applications/new) with the redirect URI shown in
 Settings › Integrations › iNaturalist, paste its application ID and secret, then "Connect to iNaturalist" (OAuth authorization

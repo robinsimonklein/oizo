@@ -207,6 +207,7 @@
     "passageCount": "{count} Aufenthalt | {count} Aufenthalte",
     "changeAll": "Alle {count} Vögel",
     "changeOne": "Nur ein Vogel",
+    "onInaturalist": "Auf iNaturalist veröffentlicht",
     "inThisVisit": "Bei diesem Besuch",
     "birdCount": "{count} Vogel | {count} Vögel",
     "conditions": "Zu Beginn des Besuchs",
@@ -1342,20 +1343,22 @@
       "failed": "iNaturalist konnte nicht verbunden werden",
       "openDeveloper": "iNaturalist öffnen",
       "geoprivacy": "Geo-Privatsphäre",
-      "geoprivacyHint": "Dieselben Optionen wie auf iNaturalist. Verdeckt: ein zufälliger Punkt in einem Gebiet von etwa 20 km, in dem die Futterstelle liegt. Offen: die genaue Position, also Ihr Zuhause. Privat: keine Position.",
       "geoprivacyObscured": "Verdeckt",
+      "geoprivacyObscuredHint": "Zufällig in einem Gebiet von etwa 20 km",
       "geoprivacyOpen": "Offen",
+      "geoprivacyOpenHint": "Genaue Position, für alle sichtbar",
       "geoprivacyPrivate": "Privat",
+      "geoprivacyPrivateHint": "Keine Position angezeigt",
       "geoprivacySaved": "Gespeichert.",
+      "projects": "Standardprojekte",
+      "projectsSaved": "Gespeichert.",
       "sent": "Noch keine Beobachtung gesendet | 1 Beobachtung gesendet | {count} Beobachtungen gesendet",
-      "howToSend": "Über das Menü eines Besuchs, sobald du den Vogel geprüft hast."
+      "howToSend": "Auf der Seite eines Besuchs, mit dem iNaturalist-Logo neben einem bestätigten Vogel."
     }
   },
   "inaturalist": {
     "action": "An iNaturalist senden",
-    "description": "Jede Art wird zu einer Beobachtung im Konto {login}: dieses Bild, die Uhrzeit und die Position des Standorts. Nichts wird von selbst gesendet.",
-    "notConnected": "Verbinden Sie zuerst unter Integrationen ein iNaturalist-Konto.",
-    "openSettings": "Integrationen öffnen",
+    "description": "Konto {login} · {position}",
     "notPlaced": "Geben Sie diesem Standort zuerst eine Position: Eine Beobachtung braucht eine.",
     "loadFailed": "Was gesendet werden kann, konnte nicht geladen werden.",
     "blocker": {
@@ -1365,21 +1368,43 @@
       "noImage": "Von diesem Vogel gibt es kein Bild."
     },
     "send": "Senden",
-    "sent": "Gesendet am {date}",
     "view": "Auf iNaturalist ansehen",
     "remove": "Entfernen",
     "confirmRemove": "Von iNaturalist entfernen",
     "sentDone": "Beobachtung an iNaturalist gesendet.",
     "sentWithoutSound": "Beobachtung gesendet, aber ohne Ton: Er konnte nicht hinzugefügt werden.",
+    "sentWithoutProjects": "Beobachtung gesendet, aber nicht hinzugefügt zu: {projects}.",
+    "projects": {
+      "add": "Zu Projekten hinzufügen",
+      "choose": "Projekte auswählen",
+      "noMatch": "Kein Projekt gefunden.",
+      "join": "Projekte zum Beitreten auf iNaturalist finden"
+    },
     "removedDone": "Beobachtung von iNaturalist entfernt.",
     "position": {
-      "obscured": "Die Position ist auf iNaturalist verdeckt: ein zufälliger Punkt in einem Gebiet von etwa 20 km.",
-      "open": "Die genaue Position ist auf iNaturalist sichtbar.",
-      "private": "Die Position ist auf iNaturalist privat: Sie wird dort nicht angezeigt."
+      "obscured": "verdeckte Position",
+      "open": "genaue Position",
+      "private": "private Position"
     },
-    "note": "Die Beobachtung gibt an, dass das Foto von einer Kamera an der Futterstelle stammt und dass Sie die Art geprüft haben.",
     "soundAttach": "Gehörten Gesang anhängen",
-    "soundUnavailable": "Der Ton dieses Besuchs ist nicht mehr verfügbar."
+    "soundUnavailable": "Der Ton dieses Besuchs ist nicht mehr verfügbar.",
+    "community": {
+      "research": "Forschungsqualität",
+      "needsId": "Benötigt ID",
+      "casual": "Hobbyqualität",
+      "suggested": "Eher: {species}?",
+      "disputed": "Unstimmigkeiten",
+      "adopt": "In {species} ändern",
+      "agrees": "Stimmt zu",
+      "agreeing": "Keine Bestätigung | 1 Bestätigung | {count} Bestätigungen",
+      "opposing": "Kein Widerspruch | 1 Widerspruch | {count} Widersprüche",
+      "others": "und 1 weitere Person | und 1 weitere Person | und {count} weitere",
+      "faves": "Stimmen:",
+      "comments": "Kommentare:"
+    },
+    "toldOtherwise": "Auf iNaturalist: {species}",
+    "update": "iNaturalist aktualisieren",
+    "updatedDone": "Bestimmung auf iNaturalist aktualisiert."
   },
   "share": {
     "action": "Teilen",

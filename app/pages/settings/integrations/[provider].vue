@@ -36,6 +36,12 @@
           <template v-else>
             <IntegrationObservations :observations="integrations.inaturalist.observations" />
             <InaturalistGeoprivacy :model-value="integrations.inaturalist.geoprivacy" @changed="update" />
+            <InaturalistProjects
+              :model-value="integrations.inaturalist.projects"
+              :label="t('integrations.inaturalist.projects')"
+              empty-link
+              @update:model-value="saveProjects"
+            />
           </template>
 
           <ul class="card-list overflow-hidden">
@@ -103,6 +109,20 @@ onMounted(() => {
   else failure.value = typeof message === 'string' ? message : t('common.error');
   void router.replace({ query: {} });
 });
+
+// Shown at once: a second project chosen before the answer adds to the first.
+const saveProjects = async (projects: InaturalistProject[]) => {
+  const current = integrations.value;
+  if (!current) return;
+  update({ ...current, inaturalist: { ...current.inaturalist, projects } });
+  try {
+    await $fetch('/api/integrations/inaturalist', { method: 'PUT', body: { projects } });
+    toast.add({ title: t('integrations.inaturalist.projectsSaved'), color: 'success' });
+  } catch (refusal) {
+    update(current);
+    toast.add({ title: errorText(refusal) ?? t('common.error'), color: 'error' });
+  }
+};
 
 const disconnect = async () => {
   try {

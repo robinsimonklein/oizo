@@ -1,3 +1,4 @@
+import type { VisitObservation } from './inaturalist';
 import type { Translate } from './locale';
 import type { VisitRarity } from './species';
 import type { SunMoment } from './sun';
@@ -88,6 +89,10 @@ export type VisitDetail = Visit & {
   recordings: Recording[];
   /** Seconds of video before the visit's start: what Frigate keeps before a detection when the video was cut. */
   preRoll: number;
+  /** What was sent to iNaturalist from this visit, in the order it was. */
+  observations: VisitObservation[];
+  /** This account may send its birds to iNaturalist, which is connected. */
+  publishable: boolean;
   /** The visits of the same site just before and just after, to merge with. */
   older: VisitNeighbor | null;
   newer: VisitNeighbor | null;

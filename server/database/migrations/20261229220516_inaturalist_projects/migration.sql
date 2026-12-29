@@ -1,0 +1,1 @@
+ALTER TABLE `inaturalist_observation` ADD `projects` text DEFAULT '[]' NOT NULL;
