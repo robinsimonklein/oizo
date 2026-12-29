@@ -1,5 +1,5 @@
 import { randomBytes } from 'node:crypto';
-import { and, count, eq, isNull, min, sql } from 'drizzle-orm';
+import { count, eq, min, sql } from 'drizzle-orm';
 import { ADMIN_ROLE, canEdit } from '../../shared/utils/account';
 import { DEFAULT_LOCALE, type Locale } from '../../shared/utils/locale';
 import {
@@ -45,24 +45,11 @@ const insertShare = (values: Omit<typeof shareTable.$inferInsert, 'token'>) =>
 
 /**
  * The link of a visit, the same one each time it is shared, whoever shares it. Returns `undefined` when the visit does
- * not exist. Links used to have options: one with a place, without times or with an end stays as it was made, and is
- * never the one given here.
+ * not exist.
  */
 export const linkVisit = (visitId: number, userId: string | null, now = new Date()) => {
   const db = useDrizzle();
-  const existing = db
-    .select()
-    .from(shareTable)
-    .where(
-      and(
-        eq(shareTable.visitId, visitId),
-        eq(shareTable.showTimes, true),
-        isNull(shareTable.placeLabel),
-        isNull(shareTable.expiresAt),
-      ),
-    )
-    .orderBy(shareTable.id)
-    .get();
+  const existing = db.select().from(shareTable).where(eq(shareTable.visitId, visitId)).orderBy(shareTable.id).get();
   if (existing) return existing;
 
   if (!db.select({ id: visitTable.id }).from(visitTable).where(eq(visitTable.id, visitId)).get()) return;

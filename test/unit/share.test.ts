@@ -7,7 +7,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   cameraTable,
   detectionTable,
-  shareTable,
   siteTable,
   speciesTable,
   userTable,
@@ -22,8 +21,8 @@ import { ingestDetection } from '../../server/utils/ingest';
 import {
   deleteShare,
   findActiveShare,
-  findShareById,
   linkSite,
+  publicVisitDetail,
   linkVisit,
   listShares,
   prepareSharePreview,
@@ -52,14 +51,18 @@ const seen = (id: string, from: number, englishName: string | null, camera = 'ma
 
 const ADMIN = { id: 'admin', role: 'admin' };
 
-// A visit's link as they were made when they had options.
-let olds = 0;
-const oldLink = (options: Partial<typeof shareTable.$inferInsert>) =>
-  db()
-    .insert(shareTable)
-    .values({ token: `old-link-${olds++}`.padEnd(32, '_'), visitId: visitOf('a'), createdAt: new Date(), ...options })
-    .returning()
-    .get();
+// A visit as a site's link shows it: a visit's own link has no options, its site's has.
+const viaSite = async (options: { placeLabel?: string; showTimes?: boolean }, locale: 'en' | 'fr') => {
+  const share = linkSite({ siteId, ...options }, null)!;
+  const visit = (await shareVisit(share, visitOf('a')))!;
+  return {
+    kind: 'visit' as const,
+    placeLabel: share.placeLabel,
+    showTimes: share.showTimes,
+    site: visit.site.name,
+    visit: await publicVisitDetail(share, visit, locale),
+  };
+};
 
 let siteId: number;
 
@@ -93,8 +96,7 @@ describe('lien vers une visite', () => {
   });
 
   it('sans les heures, ne garde que le jour', async () => {
-    const share = oldLink({ showTimes: false });
-    const page = await publicShare(share, 'fr');
+    const page = await viaSite({ showTimes: false }, 'fr');
     if (page?.kind !== 'visit') throw new Error('visit expected');
     const day = at(0);
     expect(page.visit.startedAt).toBe(
@@ -116,7 +118,7 @@ describe('lien vers une visite', () => {
       detections: [{ id: 'a', startedAt: at(0).toISOString(), endedAt: at(10).toISOString(), speciesScore: null }],
     });
 
-    const hidden = await publicShare(oldLink({ showTimes: false }), 'fr');
+    const hidden = await viaSite({ showTimes: false }, 'fr');
     if (hidden?.kind !== 'visit') throw new Error('visit expected');
     const { timeline } = hidden.visit;
     expect(timeline.startedAt).toBe(hidden.visit.startedAt);
@@ -162,19 +164,6 @@ describe('the one link of a visit', () => {
     expect(linkVisit(visitOf('a'), null)!.token).toBe(first.token);
     expect(linkVisit(visitOf('b'), null)!.token).not.toBe(first.token);
     expect(linkVisit(9999, null)).toBeUndefined();
-  });
-
-  it('is never one made with options, which stays as it was', async () => {
-    const old = [
-      oldLink({ placeLabel: 'Lyon' }),
-      oldLink({ showTimes: false }),
-      oldLink({ expiresAt: new Date(Date.now() + 86_400_000) }),
-      oldLink({ expiresAt: new Date(0) }),
-    ];
-    const link = linkVisit(visitOf('a'), null)!;
-    expect(old.map(share => share.token)).not.toContain(link.token);
-    for (const share of old) expect(await findShareById(share.id)).toEqual(share);
-    expect(await findActiveShare(old[3]!.token)).toBeUndefined();
   });
 
   it('is made again once revoked, at another address', () => {
@@ -248,7 +237,7 @@ describe('link preview', () => {
   const siteName = () => db().select().from(siteTable).where(eq(siteTable.id, siteId)).get()!.name;
 
   it('says who came to a visit, then when, where and for how long', async () => {
-    const page = await publicShare(oldLink({ placeLabel: 'Lyon' }), 'fr');
+    const page = await viaSite({ placeLabel: 'Lyon' }, 'fr');
     if (page?.kind !== 'visit') throw new Error('visit expected');
 
     const preview = visitPreview('fr', translator('fr'), page, NOW);
@@ -275,7 +264,7 @@ describe('link preview', () => {
     expect(description).not.toMatch(/\d:\d\d/);
 
     // Without times, nor the sun: only the day.
-    const hidden = await publicShare(oldLink({ showTimes: false }), 'en');
+    const hidden = await viaSite({ showTimes: false }, 'en');
     if (hidden?.kind !== 'visit') throw new Error('visit expected');
     expect(visitPreview('en', translator('en'), hidden, NOW).description).toMatch(/^Tuesday 8 December · /);
   });

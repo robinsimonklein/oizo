@@ -1113,8 +1113,7 @@ shares it. It shows the time, does not expire, and works for a visit without a s
 system's share sheet opens; with a mouse, or when the sheet is missing or refused, the link is copied: there the button
 (`VisitShareButton`) reads "Copy the link", then "Link copied". Safari only lets
 a page copy during the press, so the clipboard is given the link before the server has answered; if the browser still
-refuses, a message offers to copy it with one more press. A visit's links made when they had options (a place, times
-hidden, an end) keep them: they are never opened further, nor given again. A **site** (administrators) keeps its
+refuses, a message offers to copy it with one more press. A **site** (administrators) keeps its
 options: a place, the times, the camera's live image, an end. Settings › Shared links lists the links the account may
 revoke: all of them for an administrator, those of the visits for an ornithologist, its own for an observer.
 
