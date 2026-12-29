@@ -19,7 +19,6 @@ const message = (after: Record<string, unknown> = {}) =>
       end_time: T + 10,
       frame_time: T + 6,
       has_snapshot: true,
-      has_clip: true,
       ...after,
     },
   });
@@ -36,7 +35,6 @@ describe('messages MQTT', () => {
       lastSeenAt: new Date((T + 6) * 1000),
       score: 0.84,
       hasSnapshot: true,
-      hasClip: true,
     });
   });
 
@@ -83,7 +81,6 @@ describe('API de Frigate', () => {
     start_time: T + index * 100,
     end_time: T + index * 100 + 5,
     has_snapshot: true,
-    has_clip: true,
   });
 
   // Like Frigate: from most recent to oldest, 100 per page.

@@ -136,9 +136,8 @@ the cameras do not count: their state is in Settings, System.
 [`examples/compose.separate-volumes.yaml`](examples/compose.separate-volumes.yaml). A folder of the machine mounted on
 one of them must be writable by the `node` user (uid 1000).
 
-An installation with a single volume keeps working as it is. To give it a cache volume, take the current
-`compose.yaml` (from Oizo 0.21.2 on): the cache moves there by itself at the next start. For the database and the media,
-nothing moves by itself: see [How it works](docs/how-it-works.md).
+An installation with a single volume keeps working as it is. Nothing moves by itself when a location changes: see
+[How it works](docs/how-it-works.md).
 
 ### Backups
 

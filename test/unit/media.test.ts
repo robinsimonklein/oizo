@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { detectionTable, settingTable, visitTable } from '../../server/database/schema';
 import { serveVisitVideo } from '../../server/utils/detection-media';
 import { serveRawExport } from '../../server/utils/video-export';
-import { LEGACY_PRE_ROLL, VIDEO_TAIL } from '../../shared/utils/visit';
+import { VIDEO_TAIL } from '../../shared/utils/visit';
 import { setFavorite } from '../../server/utils/favorites';
 import { useDrizzle } from '../../server/utils/drizzle';
 import { ingestDetection } from '../../server/utils/ingest';
@@ -163,15 +163,6 @@ describe('copie des vidéos', () => {
     preCapture = { alerts: 10, detections: 10 };
     resetPreRolls();
     expect((await visitVideo({ ...visit, detections: [{ camera: { frigateName: 'mangeoire' } }] })).preRoll).toBe(3);
-  });
-
-  it('gives videos copied before the pre-roll was kept the margin they were cut with', async () => {
-    ingestDetection(detection('a', 0, 10));
-    await copyVisitClips('http://frigate.test:5000', NOW);
-    useDrizzle().update(visitTable).set({ clipPreRoll: null }).run();
-
-    const video = await visitVideo({ ...visits()[0]!, detections: [{ camera: { frigateName: 'mangeoire' } }] });
-    expect(video.preRoll).toBe(LEGACY_PRE_ROLL);
   });
 
   it('takes Frigate’s default pre-roll when its configuration cannot be read', async () => {

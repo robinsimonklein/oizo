@@ -19,12 +19,5 @@ export default definePlugin(() => {
     logger.warn(`No database at ${database}: a new one is created. First start, or did OIZO_DB_FILE_NAME change?`);
 
   mkdirSync(cacheDir(), { recursive: true });
-  // Before anything reads or writes there.
-  try {
-    const moved = moveOldCache();
-    if (moved.length) logger.info(`Cache moved from the data volume to ${cacheDir()}: ${moved.join(', ')}`);
-  } catch (error) {
-    logger.warn(`Could not move the cache to ${cacheDir()}, what is left stays in the data volume: ${error}`);
-  }
   useStorage().mount('cache', fsDriver({ base: join(cacheDir(), 'nitro') }));
 });

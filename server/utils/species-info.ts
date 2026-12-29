@@ -64,9 +64,7 @@ export const fetchWikidata = async (scientificName: string, locale: Locale = DEF
     );
     return values.length ? Math.round(values[Math.floor(values.length / 2)]! * 1000) / 10 : null;
   };
-  const first = bindings[0]!;
   return {
-    wikidataId: last(first.item?.value),
     iucnStatus: IUCN[last(bindings.find(row => row.status)?.status?.value) ?? ''] ?? null,
     lengthCm: median('length'),
     wingspanCm: median('wingspan'),
@@ -123,7 +121,6 @@ export const speciesInfo = async (
     const row = {
       speciesId,
       locale,
-      wikidataId: wikidata?.wikidataId ?? null,
       iucnStatus: wikidata?.iucnStatus ?? null,
       lengthCm: wikidata?.lengthCm ?? null,
       wingspanCm: wikidata?.wingspanCm ?? null,

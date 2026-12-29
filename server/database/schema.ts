@@ -133,7 +133,6 @@ export const speciesInfoTable = snakeCase.table(
       .references(() => speciesTable.id, { onDelete: 'cascade' }),
     // Language of the Wikipedia article (`en`, `fr`, `de`, `es`).
     locale: text().notNull(),
-    wikidataId: text(),
     // IUCN Red List category: LC, NT, VU, EN, CR, EW, EX, DD.
     iucnStatus: text(),
     // Centimeters.
@@ -382,7 +381,6 @@ export const visitTable = snakeCase.table(
     soundEndedAt: integer({ mode: 'timestamp_ms' }),
     soundModel: text(),
     // How many seconds before `clip_started_at` the copied video starts: Frigate's `pre_capture` when it was copied.
-    // Empty for videos copied before it was kept, all cut 2 seconds before (`LEGACY_PRE_ROLL`).
     clipPreRoll: real(),
     // Not before this time, after a failure (`server/utils/retries.ts`). Empty with exhausted attempts: nothing left to
     // copy, or a copy deleted on purpose.
@@ -472,7 +470,6 @@ export const detectionTable = snakeCase.table(
     identifiedAt: integer({ mode: 'timestamp_ms' }),
     identificationAttempts: integer().notNull().default(0),
     hasSnapshot: integer({ mode: 'boolean' }).notNull(),
-    hasClip: integer({ mode: 'boolean' }).notNull(),
     // Flagged "not a bird": kept so Frigate does not bring it back, but outside any visit.
     dismissedAt: integer({ mode: 'timestamp_ms' }),
     // Images (full frame, crop, thumbnail) copied into the application's storage: Frigate purges them.

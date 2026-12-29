@@ -48,7 +48,6 @@ export type SpeciesDetail = SeenSpecies & {
 
 /** What Wikidata and Wikipedia say about the species. */
 export type SpeciesInfo = {
-  wikidataId: string | null;
   iucnStatus: string | null;
   lengthCm: number | null;
   wingspanCm: number | null;

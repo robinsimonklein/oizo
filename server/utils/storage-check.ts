@@ -14,7 +14,7 @@ const SAMPLE = 20;
 /**
  * Compares the database with what the folders contain. If `OIZO_MEDIA_DIR`, `OIZO_CACHE_DIR` or `OIZO_DB_FILE_NAME`
  * changed on an existing installation, the database talks about files the new folder does not have: we say so instead
- * of silently starting from scratch. Only a cache left in the data volume is moved automatically (`cache-move.ts`).
+ * of silently starting from scratch.
  */
 export const checkStorage = (t: Translate = translator()): StorageStatus => {
   const db = useDrizzle();

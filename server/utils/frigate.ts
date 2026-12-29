@@ -20,7 +20,6 @@ const eventMessageSchema = z.object({
     frame_time: z.number().nullish(),
     end_time: z.number().nullish(),
     has_snapshot: z.boolean(),
-    has_clip: z.boolean(),
     // On that last frame: left, top, right, bottom, in pixels of the detection stream.
     box: z.tuple([z.number(), z.number(), z.number(), z.number()]).nullish().catch(null),
   }),
@@ -40,7 +39,6 @@ export type Detection = {
   lastSeenAt?: Date | null;
   score: number | null;
   hasSnapshot: boolean;
-  hasClip: boolean;
   /** Where the bird was last seen, in pixels of the detection stream: only for a bird gone without an image. */
   lastBox?: [number, number, number, number] | null;
 };
@@ -102,7 +100,6 @@ export const parseDetection = (payload: string): Detection | null => {
         : null,
     score: event.top_score ?? null,
     hasSnapshot: event.has_snapshot,
-    hasClip: event.has_clip,
     ...(message.data.type === 'end' && !event.has_snapshot && { lastBox: event.box ?? null }),
   };
   return isPlausible(detection) ? detection : null;
@@ -116,7 +113,6 @@ const apiEventSchema = z.object({
   start_time: z.number(),
   end_time: z.number().nullish(),
   has_snapshot: z.boolean(),
-  has_clip: z.boolean(),
   data: z.object({ top_score: z.number().nullish() }).nullish(),
 });
 
@@ -172,7 +168,6 @@ export const fetchDetections = async (frigateUrl: string, after?: Date): Promise
           endedAt: event.end_time ? toDate(event.end_time) : null,
           score: event.data?.top_score ?? null,
           hasSnapshot: event.has_snapshot,
-          hasClip: event.has_clip,
         }))
         .filter(detection => isPlausible(detection)),
     );

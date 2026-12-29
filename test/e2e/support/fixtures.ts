@@ -54,7 +54,6 @@ export const test = base.extend<Fixtures>({
           start_time: start,
           end_time: end,
           has_snapshot: true,
-          has_clip: true,
         },
       });
       const topic = `${topicPrefix(target)}/events`;

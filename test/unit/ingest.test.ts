@@ -66,7 +66,6 @@ describe('a bird seen on a single frame', () => {
       frame_time: 1796746347.08,
       end_time: 1796746348.08,
       has_snapshot: false,
-      has_clip: false,
     };
     ingestDetection(parseDetection(JSON.stringify({ type: 'end', after: message }))!);
     const db = useDrizzle();
@@ -91,7 +90,6 @@ describe('large presence windows', () => {
       startedAt: at(10),
       endedAt: at(15 + (index % 100)),
       hasSnapshot: true,
-      hasClip: true,
     }));
     for (let index = 0; index < rows.length; index += 500)
       useDrizzle()

@@ -4,7 +4,6 @@ import {
   maxSimultaneous,
   MOST_VISITS,
   type Recording,
-  LEGACY_PRE_ROLL,
   videoSpan,
   type Visit,
   type VisitDetail,
@@ -194,7 +193,7 @@ export const visitPreRoll = async (visit: {
   clipPreRoll: number | null;
   detections: { camera: { frigateName: string } }[];
 }) => {
-  if (visit.clipSavedAt) return visit.clipPreRoll ?? LEGACY_PRE_ROLL;
+  if (visit.clipSavedAt) return visit.clipPreRoll ?? FRIGATE_PRE_CAPTURE;
   const camera = visit.detections[0]?.camera.frigateName;
   return camera ? currentPreRoll(camera) : FRIGATE_PRE_CAPTURE;
 };

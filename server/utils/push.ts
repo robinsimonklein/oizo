@@ -26,8 +26,8 @@ const readVapid = (): Vapid | undefined => {
 
 /**
  * The instance's VAPID keys: created when first needed, kept in the database with the private key sealed like the
- * other stored secrets (only the public one is sent to the browser). A pair stored in plain by an earlier version, or
- * sealed with another root secret, is replaced: the devices subscribed with it are forgotten and subscribe again.
+ * other stored secrets (only the public one is sent to the browser). A pair sealed with another root secret is
+ * replaced: the devices subscribed with it are forgotten and subscribe again.
  */
 export const getVapid = (): Vapid => {
   if (vapid) return vapid;
@@ -82,7 +82,7 @@ export const sendPush = async (userId: string, message: PushMessage) => {
 
   await Promise.all(
     subscriptions.map(async subscription => {
-      // Only browser push services are contacted, whatever an older version accepted.
+      // Only browser push services are contacted, whatever the table holds.
       if (!isPushEndpoint(subscription.endpoint)) {
         db.delete(pushSubscriptionTable).where(eq(pushSubscriptionTable.id, subscription.id)).run();
         return;

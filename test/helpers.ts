@@ -48,7 +48,6 @@ export const detection = (
   endedAt: to === null ? null : at(to),
   score: 0.8,
   hasSnapshot: true,
-  hasClip: true,
   ...rest,
 });
 

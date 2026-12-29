@@ -228,9 +228,9 @@ const insertSpecies = db.prepare(`
   INSERT INTO visit_species (visit_id, species_id, birds, detections, score, reviewed) VALUES (?, ?, ?, ?, ?, ?)`);
 const insertDetection = db.prepare(`
   INSERT INTO detection (id, camera_id, visit_id, started_at, ended_at, last_seen_at, score, species_id, species_score,
-    identified_at, identification_attempts, has_snapshot, has_clip, media_saved_at, box, reviewed_at, snapshot_at,
+    identified_at, identification_attempts, has_snapshot, media_saved_at, box, reviewed_at, snapshot_at,
     alternatives)
-  VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, 1, 0, ?, ?, ?, ?, ?)`);
+  VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, 1, ?, ?, ?, ?, ?)`);
 
 const round = value => Math.round(value * 1000) / 1000;
 

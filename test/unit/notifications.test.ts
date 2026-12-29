@@ -320,7 +320,6 @@ describe('déclencheurs', () => {
       speciesId: idOf('Eurasian magpie'),
       speciesScore,
       hasSnapshot,
-      hasClip: true,
     });
     db()
       .insert(detectionTable)
@@ -695,7 +694,7 @@ describe('every visit', () => {
     const bird = { cameraId, visitId: waiting.id, startedAt: waiting.startedAt, endedAt: waiting.endedAt };
     db()
       .insert(detectionTable)
-      .values({ ...bird, id: 'slow', hasSnapshot: true, hasClip: true })
+      .values({ ...bird, id: 'slow', hasSnapshot: true })
       .run();
     expect(await run(NOW)).toBe(0);
     db()
@@ -712,7 +711,7 @@ describe('every visit', () => {
     const stuck = unnamed(0.05);
     db()
       .insert(detectionTable)
-      .values({ ...bird, id: 'stuck', visitId: stuck.id, hasSnapshot: true, hasClip: true })
+      .values({ ...bird, id: 'stuck', visitId: stuck.id, hasSnapshot: true })
       .run();
     expect(await run(at(3))).toBe(0);
     expect(await run(at(7))).toBe(1);
@@ -801,7 +800,6 @@ describe('every visit', () => {
         startedAt: party.startedAt,
         endedAt: party.endedAt,
         hasSnapshot: true,
-        hasClip: true,
       })
       .run();
     expect(await run(NOW)).toBe(0);

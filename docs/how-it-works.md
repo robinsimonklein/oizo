@@ -758,15 +758,13 @@ Three locations, by kind of data:
 and the encryption of stored secrets derive their keys from it (`server/utils/secrets.ts`); do not change it
 afterwards, or everyone is signed out and the connected services are forgotten. By default everything is in `/data`;
 `compose.yaml` puts the cache on a second volume, so that backing up `/data` leaves it out, and
-`examples/compose.separate-volumes.yaml` shows the split into three volumes. A model that lived in `<data>/models` is
-moved to the cache by itself at startup. Nitro's cache (`useStorage('cache')`, `defineCachedFunction`) is mounted on disk
+`examples/compose.separate-volumes.yaml` shows the split into three volumes. Nitro's cache (`useStorage('cache')`, `defineCachedFunction`) is mounted on disk
 in `cache/nitro` by `server/plugins/00.storage.ts`: it survives restarts. Every night (4:15 am), the purge applies
 retention.
 
-**Changing one of these locations on an existing installation**: the application only moves the cache, from `cache/` in
-the data volume to `OIZO_CACHE_DIR`, at startup (`server/utils/cache-move.ts`): folder by folder, leaving where it is
-what the new place already has. For the rest, stop the container, move the files from the old folder to the new one
-yourself (the database, or `media/`, or a cache that was elsewhere), then start again. Otherwise the application starts from an empty folder: with a new database, there
+**Changing one of these locations on an existing installation**: the application moves nothing by itself. Stop the
+container, move the files from the old folder to the new one yourself (the database, `media/` or the cache), then start
+again. Otherwise the application starts from an empty folder: with a new database, there
 are no more visits or accounts; with an empty media or cache folder, the old images, videos and the model are missing.
 At startup, it writes this to the logs (a new database, images or the model not found while the database mentions
 them), the "System" screen says it too, and the page of Oizo's own machine there shows the paths.

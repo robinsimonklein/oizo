@@ -170,7 +170,6 @@ describe('birds heard during a visit', () => {
           { speciesId: marsh, score: 0.4 },
         ],
         hasSnapshot: true,
-        hasClip: true,
       })
       .run();
     const listened = { id: visitId, siteId, soundModel: LISTENED_WITH };

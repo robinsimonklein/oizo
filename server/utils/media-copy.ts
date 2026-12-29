@@ -1,6 +1,6 @@
 import { and, asc, desc, eq, isNotNull, isNull, lt, ne, or } from 'drizzle-orm';
 import { consola } from 'consola';
-import { LEGACY_PRE_ROLL, videoSpan } from '../../shared/utils/visit';
+import { videoSpan } from '../../shared/utils/visit';
 import { cameraTable, detectionTable, visitTable } from '../database/schema';
 import { detectionFrame, fetchBirdImage } from './bird-image';
 import { useDrizzle } from './drizzle';
@@ -8,7 +8,7 @@ import { frigateGet, frigateRefused } from './frigate';
 import { clipPath, DETECTION_IMAGES, detectionImagePath, saveResponse } from './media-store';
 import { cropScore } from './photo-score';
 import { getSettings } from './settings';
-import { currentPreRoll } from './pre-roll';
+import { currentPreRoll, FRIGATE_PRE_CAPTURE } from './pre-roll';
 import { recordingsBetween } from './visit';
 import { clipAddress } from './visit-video';
 import { TranslatedError } from './i18n';
@@ -242,7 +242,7 @@ export const fillClipRecordings = async (frigateUrl: string) => {
       camera.name,
       visit.startedAt,
       visit.endedAt,
-      visit.preRoll ?? LEGACY_PRE_ROLL,
+      visit.preRoll ?? FRIGATE_PRE_CAPTURE,
     ).catch(() => null);
     // Frigate unreachable: the next run will ask again.
     if (!recordings) break;

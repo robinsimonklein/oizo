@@ -161,7 +161,6 @@ describe('sources ouvertes', () => {
     );
 
     expect(await fetchWikidata('Cyanistes caeruleus')).toEqual({
-      wikidataId: 'Q25404',
       iucnStatus: 'LC',
       lengthCm: 12,
       wingspanCm: 20,

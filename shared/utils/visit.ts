@@ -150,13 +150,6 @@ export const videoSpan = (startedAt: Date, endedAt: Date | null, preRoll: number
   end: (endedAt?.getTime() ?? now) / 1000 + VIDEO_TAIL,
 });
 
-/**
- * Margin of the video before the visit's start, in seconds, for videos copied before it was kept with them: they were
- * all cut this long before. Since then it is what Frigate keeps before a detection (`pre_capture`), read in its
- * configuration (see `server/utils/pre-roll.ts`).
- */
-export const LEGACY_PRE_ROLL = 2;
-
 /** When a visit's video starts, in milliseconds: its pre-roll before the visit's start. */
 export const videoStart = (visit: { startedAt: string; preRoll: number }) =>
   Date.parse(visit.startedAt) - visit.preRoll * 1000;

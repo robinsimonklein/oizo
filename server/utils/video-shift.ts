@@ -1,14 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { consola } from 'consola';
 import { and, desc, eq, isNotNull, isNull } from 'drizzle-orm';
-import {
-  type Box,
-  LEGACY_PRE_ROLL,
-  type Recording,
-  videoInstant,
-  videoLength,
-  videoPosition,
-} from '../../shared/utils/visit';
+import { type Box, type Recording, videoInstant, videoLength, videoPosition } from '../../shared/utils/visit';
 import { detectionTable, visitTable } from '../database/schema';
 import { squareAround } from './crop';
 import { greyPatch, PATCH, patchLikeness, patchOf } from './image-likeness';
@@ -18,6 +11,7 @@ import { clipPath, detectionImagePath, fileExists } from './media-store';
 import { MAX_TRIES } from './retries';
 import { probeVideo } from './video-probe';
 import { ffmpeg, isMissingTool } from './ffmpeg';
+import { FRIGATE_PRE_CAPTURE } from './pre-roll';
 
 const logger = consola.withTag('video-shift');
 
@@ -155,7 +149,7 @@ export const measureVideoShifts = async () => {
           id: visit.id,
           startedAt: visit.clipStartedAt ?? visit.startedAt,
           endedAt: visit.clipEndedAt ?? visit.endedAt ?? visit.startedAt,
-          preRoll: visit.clipPreRoll ?? LEGACY_PRE_ROLL,
+          preRoll: visit.clipPreRoll ?? FRIGATE_PRE_CAPTURE,
           recordings: visit.clipRecordings!,
         },
         detections.flatMap(({ id, box, snapshotAt }) => (box && snapshotAt ? [{ id, box, snapshotAt }] : [])),
