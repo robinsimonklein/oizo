@@ -4,7 +4,7 @@
       {{ t('integrations.inaturalist.sent', { count: observations.total }) }}
     </h2>
     <p v-if="!observations.latest.length" class="text-muted text-sm">{{ t('integrations.inaturalist.howToSend') }}</p>
-    <ul v-else class="divide-default border-default divide-y overflow-hidden rounded-lg border">
+    <ul v-else class="card-list overflow-hidden">
       <li v-for="item in observations.latest" :key="item.observationId">
         <ULink
           :to="item.url"

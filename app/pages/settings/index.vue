@@ -8,12 +8,12 @@
 
 <script setup lang="ts">
 const t = useTranslate();
-useHead({ title: () => `${t('nav.settings')} · Oizo` });
+useHead({ title: () => t('nav.settings') });
 
 // On large screens, the list of sections is already on the left: the first one opens directly. On phones, this
 // page is the list itself, so it stays displayed.
 const { isAdmin } = useUserSession();
-const wide = useMediaQuery('(min-width: 768px)');
+const wide = useWideScreen();
 const { data: sites, status } = useSites();
 onMounted(() =>
   watchEffect(() => {

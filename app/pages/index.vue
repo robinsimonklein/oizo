@@ -119,7 +119,7 @@
 // A main tab: kept aside when another is shown, and found again as it was left (see `useRefresh`).
 definePageMeta({ keepalive: true });
 const t = useTranslate();
-useHead({ title: () => `${t('nav.today')} · Oizo` });
+useHead({ title: () => t('nav.today') });
 const { dayHeadline, formatGap, formatHour, formatList, intlLocale } = useFormat();
 
 // For an administrator, a reminder until the wizard has been completed.

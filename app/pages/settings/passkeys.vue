@@ -22,7 +22,7 @@
           {{ t('settings.passkeys.empty') }}
         </p>
 
-        <ul v-else-if="passkeys.length" class="divide-default border-default divide-y rounded-lg border">
+        <ul v-else-if="passkeys.length" class="card-list">
           <li v-for="passkey in passkeys" :key="passkey.id" class="flex items-center gap-3 px-4 py-3">
             <UIcon name="i-ph-fingerprint" class="text-muted size-5.5 shrink-0" />
             <div class="min-w-0 grow">
@@ -76,7 +76,7 @@
 import { z } from 'zod';
 
 const t = useTranslate();
-useHead({ title: () => `${t('settings.passkeys.title')} · Oizo` });
+useHead({ title: () => t('settings.passkeys.title') });
 
 type Passkey = typeof authClient.$Infer.Passkey;
 

@@ -44,7 +44,7 @@
           />
         </div>
 
-        <dl v-if="facts.length" class="divide-default border-default divide-y rounded-lg border text-sm">
+        <dl v-if="facts.length" class="card-list text-sm">
           <div v-for="fact in facts" :key="fact.label" class="flex justify-between gap-4 px-3.5 py-2.5">
             <dt class="text-muted min-w-0 break-words">{{ fact.label }}</dt>
             <dd
@@ -69,7 +69,7 @@ const { intlLocale, formatBytes, formatNumber, formatPercent, formatShortDay, fo
 const id = String(route.params.id);
 const { devices, error } = useDevices();
 const device = computed(() => devices.value?.find(item => item.id === id));
-useHead({ title: () => `${device.value?.name ?? t('nav.system')} · Oizo` });
+useHead({ title: () => device.value?.name ?? t('nav.system') });
 // Forgotten meanwhile, or an old address.
 watchEffect(() => {
   if (devices.value && !device.value) void navigateTo('/settings/system', { replace: true });

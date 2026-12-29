@@ -10,7 +10,7 @@
       <div class="w-full max-w-2xl space-y-6">
         <UAlert v-if="error" color="error" variant="subtle" :title="t('settings.users.loadFailed')" />
 
-        <ul v-else class="divide-default border-default divide-y rounded-lg border">
+        <ul v-else class="card-list">
           <li v-for="account in users" :key="account.id" class="flex items-center gap-3 px-4 py-3">
             <span class="text-highlighted grow">{{ account.name }}</span>
             <!-- Another administrator changes one's own role: there is always one left. -->
@@ -45,7 +45,7 @@
 
         <section v-if="links.length" class="space-y-2">
           <h2 class="text-muted text-sm font-medium">{{ t('settings.users.pending') }}</h2>
-          <ul class="divide-default border-default divide-y rounded-lg border">
+          <ul class="card-list">
             <li v-for="link in links" :key="link.id" class="flex items-center gap-3 px-4 py-3">
               <div class="min-w-0 grow">
                 <p class="text-highlighted truncate">{{ linkName(link) }}</p>
@@ -84,7 +84,7 @@
 <script setup lang="ts">
 definePageMeta({ auth: 'admin' });
 const t = useTranslate();
-useHead({ title: () => `${t('settings.users.title')} · Oizo` });
+useHead({ title: () => t('settings.users.title') });
 
 type Account = { id: string; name: string };
 

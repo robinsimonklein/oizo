@@ -76,6 +76,11 @@
   --sky-gold: #c99626;
 }
 
+/* A list in a frame, its rows parted by a line (settings, links, devices). */
+@utility card-list {
+  @apply divide-default border-default divide-y rounded-lg border;
+}
+
 /* Text of a task in progress (identification…): a shimmer runs across it. */
 /* On a phone, the buttons and links inside answer 6 px around what they show: 44 px for a button of 32. */
 @utility touch-targets {

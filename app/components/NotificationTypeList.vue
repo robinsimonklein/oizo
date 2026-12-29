@@ -1,5 +1,5 @@
 <template>
-  <ul class="divide-default border-default divide-y rounded-lg border">
+  <ul class="card-list">
     <li v-for="type in types" :key="type" class="flex items-center gap-3 px-4 py-3">
       <div class="grow">
         <p class="text-highlighted text-sm">{{ t(`notifications.types.${type}.label`) }}</p>

@@ -38,7 +38,7 @@
             <InaturalistGeoprivacy :model-value="integrations.inaturalist.geoprivacy" @changed="update" />
           </template>
 
-          <ul class="divide-default border-default divide-y overflow-hidden rounded-lg border">
+          <ul class="card-list overflow-hidden">
             <SettingRow
               icon="i-ph-sliders-horizontal"
               :label="t('integrations.application', { service: INTEGRATION_NAMES[provider] })"
@@ -82,7 +82,7 @@ const router = useRouter();
 
 const provider = route.params.provider as IntegrationProvider;
 const text = (key: string, params: Record<string, string> = {}) => t(`integrations.${provider}.${key}`, params);
-useHead({ title: `${INTEGRATION_NAMES[provider]} · Oizo` });
+useHead({ title: INTEGRATION_NAMES[provider] });
 
 const { data: integrations, error } = useIntegrations();
 const update = (next: Integrations) => (integrations.value = next);

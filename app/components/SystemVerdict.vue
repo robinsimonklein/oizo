@@ -4,7 +4,7 @@
       <UIcon name="i-ph-warning-circle" class="text-warning size-6 shrink-0" />
       {{ t('system.problems') }}
     </h2>
-    <ul class="divide-default border-default divide-y overflow-hidden rounded-lg border">
+    <ul class="card-list overflow-hidden">
       <li v-for="problem in problems" :key="problem.key">
         <NuxtLink
           :to="problem.to"

@@ -189,7 +189,7 @@ const when = computed(() => {
   const day = describeDay(locale.value, at).relative ? formatDay(locale.value, at) : formatShortDay(locale.value, at);
   return { day, time: formatTime(locale.value, at) };
 });
-useHead({ title: () => `${visit.value ? visitSpeciesLabel(t, formatList, visit.value) : t('visit.title')} · Oizo` });
+useHead({ title: () => (visit.value ? visitSpeciesLabel(t, formatList, visit.value) : t('visit.title')) });
 
 // The visits above and below this one in the list alongside, as it is filtered.
 const { data: listed } = useNuxtData<Visit[]>('visits');

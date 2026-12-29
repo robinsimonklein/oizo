@@ -34,7 +34,7 @@
 
     <section v-if="fine.length" class="space-y-2">
       <h2 class="text-muted px-3.5 text-xs font-medium">{{ t('jobs.fine') }}</h2>
-      <ul class="divide-default border-default divide-y overflow-hidden rounded-lg border">
+      <ul class="card-list overflow-hidden">
         <li v-for="job in fine" :key="job.name">
           <button
             type="button"
@@ -103,7 +103,7 @@
 
     <section v-if="unused.length" class="space-y-2">
       <h2 class="text-muted px-3.5 text-xs font-medium">{{ t('jobs.unused') }}</h2>
-      <ul class="divide-default border-default divide-y rounded-lg border">
+      <ul class="card-list">
         <li v-for="job in unused" :key="job.name" class="flex items-start gap-3 px-3.5 py-2.5">
           <UIcon name="i-ph-minus-circle" class="text-dimmed mt-0.5 size-5 shrink-0" />
           <div class="min-w-0">

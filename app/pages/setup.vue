@@ -19,7 +19,7 @@ import type { FormSubmitEvent } from '@nuxt/ui';
 definePageMeta({ auth: 'setup', layout: false });
 const t = useTranslate();
 const { locale } = useI18n();
-useHead({ title: () => `${t('setup.pageTitle')} · Oizo` });
+useHead({ title: () => t('setup.pageTitle') });
 
 const schema = computed(() => accountSchemas(t).newAccountSchema);
 

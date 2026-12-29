@@ -26,7 +26,7 @@ export const useSharePreview = (base: string, preview: MaybeRefOrGetter<SharePre
   });
 
   useSeoMeta({
-    title: () => `${current.value?.title ?? t('public.notFoundTitle')} · Oizo`,
+    title: () => current.value?.title ?? t('public.notFoundTitle'),
     description: () => current.value?.description,
     ogTitle: () => current.value?.title,
     ogDescription: () => current.value?.description,

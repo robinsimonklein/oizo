@@ -239,7 +239,7 @@ const pin = async (detectionId: string | null) => {
     toast.add({ title: t('species.pinFailed'), color: 'error' });
   }
 };
-useHead({ title: () => `${species.value?.name ?? t('species.title')} · Oizo` });
+useHead({ title: () => species.value?.name ?? t('species.title') });
 
 const figures = computed(() => {
   const ended = (species.value?.history ?? []).filter(visit => visit.endedAt);

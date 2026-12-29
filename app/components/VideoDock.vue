@@ -85,7 +85,7 @@ const find = () => {
 };
 onMounted(find);
 // From one layout to the other, not the same box scrolls.
-const wide = useMediaQuery('(min-width: 48rem)');
+const wide = useWideScreen();
 watch(
   wide,
   () => {

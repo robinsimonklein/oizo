@@ -46,7 +46,7 @@
 <script setup lang="ts">
 definePageMeta({ auth: 'admin' });
 const t = useTranslate();
-useHead({ title: () => `${t('nav.system')} · Oizo` });
+useHead({ title: () => t('nav.system') });
 
 const { devices, error } = useDevices();
 const { state: jobs } = useJobs();

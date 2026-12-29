@@ -113,7 +113,7 @@ definePageMeta({ keepalive: true });
 const t = useTranslate();
 const { locale } = useI18n();
 const { formatShortDay, intlLocale } = useFormat();
-useHead({ title: () => `${t('nav.species')} · Oizo` });
+useHead({ title: () => t('nav.species') });
 
 const route = useRoute();
 const inDetail = computed(() => route.path.replace(/\/$/, '') !== '/species');

@@ -12,5 +12,5 @@
 
 <script setup lang="ts">
 const t = useTranslate();
-useHead({ title: () => `${t('settings.about.title')} · Oizo` });
+useHead({ title: () => t('settings.about.title') });
 </script>

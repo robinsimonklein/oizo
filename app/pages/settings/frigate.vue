@@ -17,7 +17,7 @@
 <script setup lang="ts">
 definePageMeta({ auth: 'admin' });
 const t = useTranslate();
-useHead({ title: () => `${t('settings.frigate.title')} · Oizo` });
+useHead({ title: () => t('settings.frigate.title') });
 
 const { settings, error } = useAppSettings();
 </script>

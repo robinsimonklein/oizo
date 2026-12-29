@@ -4,7 +4,7 @@
       <div class="space-y-6">
         <UAlert v-if="frigate && !frigate.ok" color="warning" variant="subtle" :title="frigate.error" />
 
-        <ul v-if="site.cameras.length" class="divide-default border-default divide-y rounded-lg border">
+        <ul v-if="site.cameras.length" class="card-list">
           <li v-for="camera in site.cameras" :key="camera.id" class="space-y-2 px-3.5 py-3">
             <p class="text-highlighted flex items-center gap-2 font-medium">
               <span class="min-w-0 truncate">{{ camera.frigateName }}</span>
@@ -34,7 +34,7 @@
 
         <section v-if="others.length" class="space-y-2">
           <h3 class="text-highlighted text-sm font-medium">{{ t('settings.sites.otherCameras') }}</h3>
-          <ul class="divide-default border-default divide-y rounded-lg border">
+          <ul class="card-list">
             <li v-for="camera in others" :key="camera.name" class="flex items-center gap-3 px-3.5 py-2">
               <div class="min-w-0 grow">
                 <p class="text-highlighted truncate font-medium">{{ camera.name }}</p>

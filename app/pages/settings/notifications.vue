@@ -110,7 +110,7 @@
 import { NOTIFICATION_TYPES, receivesType } from '~~/shared/utils/notification';
 
 const t = useTranslate();
-useHead({ title: () => `${t('settings.notifications.title')} · Oizo` });
+useHead({ title: () => t('settings.notifications.title') });
 
 const { settings, save: saveSettings } = useAppSettings();
 const contact = ref('');

@@ -54,7 +54,7 @@ import type { FormSubmitEvent } from '@nuxt/ui';
 
 definePageMeta({ auth: false, layout: false });
 const t = useTranslate();
-useHead({ title: () => `${t('invite.pageTitle')} · Oizo` });
+useHead({ title: () => t('invite.pageTitle') });
 
 const { status, link, loading, errorMessage, check, submit } = useAccountLink('invitation');
 

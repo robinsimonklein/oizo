@@ -30,7 +30,7 @@
         :description="t('welcome.noCameraHint')"
       />
 
-      <ul v-else class="divide-default border-default divide-y rounded-lg border">
+      <ul v-else class="card-list">
         <li
           v-for="camera in cameras"
           :key="camera.frigateName"
@@ -110,7 +110,7 @@ import type { StepperItem } from '@nuxt/ui';
 
 definePageMeta({ auth: 'admin', layout: false });
 const t = useTranslate();
-useHead({ title: () => `${t('welcome.pageTitle')} · Oizo` });
+useHead({ title: () => t('welcome.pageTitle') });
 
 const toast = useToast();
 const { settings } = useAppSettings();

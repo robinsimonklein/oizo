@@ -24,7 +24,7 @@ const uiLocale = computed(() => locales[locale.value as Locale]);
 const missing = computed(() => props.error.status === 404);
 
 useHead({
-  title: () => `${t(missing.value ? 'errorPage.missing' : 'errorPage.failed')} · Oizo`,
+  title: () => t(missing.value ? 'errorPage.missing' : 'errorPage.failed'),
   htmlAttrs: { lang: () => uiLocale.value.code, dir: () => uiLocale.value.dir },
 });
 </script>

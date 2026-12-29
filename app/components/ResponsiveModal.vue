@@ -17,7 +17,6 @@
 </template>
 
 <script setup lang="ts">
-import { useMediaQuery } from '@vueuse/core';
 import { UDrawer, UModal } from '#components';
 
 // A window in the middle of a computer's screen; on a phone (below 768 px, as the tab bar), a sheet that slides up from
@@ -41,7 +40,7 @@ const slots = defineSlots<{
 }>();
 const open = defineModel<boolean>('open', { default: false });
 
-const wide = useMediaQuery('(min-width: 768px)');
+const wide = useWideScreen();
 
 // What the two components do not share.
 const look = computed(() =>

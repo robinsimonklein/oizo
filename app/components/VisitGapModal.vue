@@ -10,7 +10,7 @@
           <USwitch :id="switchId" v-model="automatic" />
         </div>
 
-        <ul v-if="automatic" class="divide-default border-default divide-y rounded-lg border text-sm">
+        <ul v-if="automatic" class="card-list text-sm">
           <li v-for="site in gaps" :key="site.siteId" class="flex items-baseline justify-between gap-4 px-3.5 py-2.5">
             <span class="text-highlighted">{{ site.name }}</span>
             <span class="text-muted tabular-nums">

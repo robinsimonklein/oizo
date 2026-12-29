@@ -18,7 +18,7 @@
       <div v-else class="space-y-4">
         <UAlert v-if="!data.placed" color="warning" variant="subtle" :title="t('inaturalist.notPlaced')" />
 
-        <ul class="divide-default border-default divide-y rounded-lg border">
+        <ul class="card-list">
           <!-- On a phone the buttons go under the text, which keeps the width for the name and the player. -->
           <li v-for="species in data.species" :key="species.id" class="flex items-center gap-3 p-3 max-md:flex-wrap">
             <img

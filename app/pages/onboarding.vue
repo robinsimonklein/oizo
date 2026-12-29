@@ -71,7 +71,7 @@ import type { NotificationType } from '~~/shared/utils/notification';
 
 definePageMeta({ layout: false });
 const t = useTranslate();
-useHead({ title: () => `${t('onboarding.pageTitle')} · Oizo` });
+useHead({ title: () => t('onboarding.pageTitle') });
 
 /** The two that are a matter of taste; the others are in the settings. */
 const TYPES: NotificationType[] = ['evening_summary', 'visit'];

@@ -167,7 +167,7 @@
 definePageMeta({ auth: 'admin' });
 const t = useTranslate();
 const { formatDate, formatPercent } = useFormat();
-useHead({ title: () => `${t('settings.export.title')} · Oizo` });
+useHead({ title: () => t('settings.export.title') });
 
 const { data: sites } = useSites();
 const { settings } = useAppSettings();

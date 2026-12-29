@@ -1,7 +1,7 @@
 <template>
   <section class="space-y-2">
     <h2 class="text-muted text-sm font-medium">{{ t('integrations.netatmo.stationsTitle') }}</h2>
-    <ul class="divide-default border-default divide-y overflow-hidden rounded-lg border">
+    <ul class="card-list overflow-hidden">
       <li v-for="site in sites" :key="site.id">
         <ULink
           :to="`/settings/sites/${site.id}`"

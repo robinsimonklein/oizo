@@ -87,7 +87,9 @@ export default defineNuxtConfig({
 
   app: {
     head: {
-      title: 'Oizo',
+      // A page gives its own title only: the tab reads "<title> · Oizo", or "Oizo" without one.
+      titleTemplate: '%s %separator %siteName',
+      templateParams: { separator: '·', siteName: 'Oizo' },
       // `viewport-fit=cover`: the tab bar accounts for the iPhone's bottom area.
       meta: [
         { name: 'viewport', content: 'width=device-width, initial-scale=1, viewport-fit=cover' },

@@ -35,7 +35,7 @@ import type { AuthFormField, FormSubmitEvent } from '@nuxt/ui';
 
 definePageMeta({ auth: 'guest', layout: false });
 const t = useTranslate();
-useHead({ title: () => `${t('auth.signInTitle')} · Oizo` });
+useHead({ title: () => t('auth.signInTitle') });
 
 const schema = computed(() =>
   z.object({

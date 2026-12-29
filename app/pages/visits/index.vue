@@ -8,5 +8,5 @@
 
 <script setup lang="ts">
 const t = useTranslate();
-useHead({ title: () => `${t('nav.visits')} · Oizo` });
+useHead({ title: () => t('nav.visits') });
 </script>

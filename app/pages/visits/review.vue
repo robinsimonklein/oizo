@@ -94,7 +94,7 @@
 definePageMeta({ auth: 'editor' });
 const t = useTranslate();
 const img = useImage();
-useHead({ title: () => `${t('review.title')} · Oizo` });
+useHead({ title: () => t('review.title') });
 
 const back = '/visits?filter=to-review';
 

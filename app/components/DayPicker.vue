@@ -19,7 +19,6 @@
 
 <script setup lang="ts">
 import { parseDate } from '@internationalized/date';
-import { useMediaQuery } from '@vueuse/core';
 
 // A day to pick (`2026-12-08`) in Nuxt UI's calendar, opened by the button in the slot: under it on a computer, in a
 // sheet on a phone. Not a native date field: iOS fills an empty one with today as soon as it is focused, which counted
@@ -39,7 +38,7 @@ defineSlots<{ default: () => unknown }>();
 const day = defineModel<string>();
 const open = ref(false);
 
-const wide = useMediaQuery('(min-width: 768px)');
+const wide = useWideScreen();
 const { intlLocale } = useFormat();
 // A day read from an address may not exist (`2026-02-31`): none is then chosen.
 const parsed = (value: string | undefined) => {

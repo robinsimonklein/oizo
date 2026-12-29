@@ -44,7 +44,7 @@
 definePageMeta({ auth: 'admin' });
 const t = useTranslate();
 const { formatBytes } = useFormat();
-useHead({ title: () => `${t('settings.storage.title')} · Oizo` });
+useHead({ title: () => t('settings.storage.title') });
 
 const { settings, error, save } = useAppSettings();
 const { data: status } = useAppStatus();

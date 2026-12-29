@@ -26,7 +26,7 @@
             />
           </div>
 
-          <ul class="divide-default border-default divide-y self-start overflow-hidden rounded-lg border">
+          <ul class="card-list self-start overflow-hidden">
             <SettingRow :label="t('settings.sites.fieldName')" :value="site.name" @open="rename" />
             <SettingRow :label="t('settings.sites.fieldType')">
               <USelect
@@ -53,7 +53,7 @@
           </ul>
         </div>
 
-        <ul class="divide-default border-default divide-y overflow-hidden rounded-lg border">
+        <ul class="card-list overflow-hidden">
           <SettingRow
             icon="i-ph-feather"
             :label="t('settings.sites.species')"
@@ -200,7 +200,7 @@ const { formatList, formatNumber } = useFormat();
 
 const { data: sites, error, refresh, status } = useSites();
 const site = computed(() => sites.value.find(item => item.id === Number(route.params.id)));
-useHead({ title: () => `${site.value?.name ?? t('nav.settings')} · Oizo` });
+useHead({ title: () => site.value?.name ?? t('nav.settings') });
 // Deleted meanwhile, or an old address: back to the list, which opens the first site on a large screen.
 watchEffect(() => {
   if (status.value === 'success' && !site.value) void navigateTo('/settings', { replace: true });

@@ -24,7 +24,7 @@ import type { FormSubmitEvent } from '@nuxt/ui';
 
 definePageMeta({ auth: false, layout: false });
 const t = useTranslate();
-useHead({ title: () => `${t('resetPassword.pageTitle')} · Oizo` });
+useHead({ title: () => t('resetPassword.pageTitle') });
 
 const { status, link, loading, errorMessage, check, submit } = useAccountLink('password_reset');
 

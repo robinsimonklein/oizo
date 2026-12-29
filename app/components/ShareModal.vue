@@ -4,7 +4,7 @@
       <div class="space-y-6">
         <section v-if="shares?.length" class="space-y-2">
           <h3 class="text-muted text-xs font-medium">{{ t('share.links') }}</h3>
-          <ul class="divide-default border-default divide-y rounded-lg border">
+          <ul class="card-list">
             <li v-for="share in shares" :key="share.id">
               <ShareRow :share="share" @revoked="refresh()" />
             </li>

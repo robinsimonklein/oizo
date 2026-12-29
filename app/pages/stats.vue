@@ -154,7 +154,7 @@ const {
   formatTemperature,
   temperatureBandLabel,
 } = useFormat();
-useHead({ title: () => `${t('nav.stats')} · Oizo` });
+useHead({ title: () => t('nav.stats') });
 
 // The season first: a week is too short to tell who comes, and the today page already shows the last days.
 const period = ref<Period>('season');

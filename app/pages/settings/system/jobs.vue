@@ -16,7 +16,7 @@
 <script setup lang="ts">
 definePageMeta({ auth: 'admin' });
 const t = useTranslate();
-useHead({ title: () => `${t('jobs.title')} · Oizo` });
+useHead({ title: () => t('jobs.title') });
 
 const { state, error, refresh } = useJobs();
 </script>

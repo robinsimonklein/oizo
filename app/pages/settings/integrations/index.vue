@@ -9,7 +9,7 @@
       <div v-else class="w-full max-w-2xl space-y-6">
         <section v-for="group in groups" :key="group.label" class="space-y-2">
           <h2 class="text-muted text-sm font-medium">{{ group.label }}</h2>
-          <ul class="divide-default border-default divide-y overflow-hidden rounded-lg border">
+          <ul class="card-list overflow-hidden">
             <li v-for="{ provider, hint, warning } in group.services" :key="provider">
               <ULink
                 :to="`/settings/integrations/${provider}`"
@@ -37,7 +37,7 @@
 definePageMeta({ auth: 'admin' });
 const t = useTranslate();
 const { formatTemperature } = useFormat();
-useHead({ title: () => `${t('settings.integrations.title')} · Oizo` });
+useHead({ title: () => t('settings.integrations.title') });
 
 const { data: integrations, error } = useIntegrations();
 

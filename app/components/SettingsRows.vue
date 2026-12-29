@@ -1,7 +1,7 @@
 <template>
   <!-- Phones: one card of tall rows, each a full-width touch target; a row that opens a page shows a chevron.
        A pressed or focused row takes the shape of the card: its inner radius (less the border) at both ends only. -->
-  <ul class="border-default divide-default bg-default divide-y overflow-hidden rounded-lg border md:hidden">
+  <ul class="card-list bg-default overflow-hidden md:hidden">
     <li v-for="item in items" :key="item.to ?? item.label">
       <component
         :is="item.to ? ULink : 'button'"

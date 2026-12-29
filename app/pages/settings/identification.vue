@@ -17,7 +17,7 @@
         </p>
         <USkeleton v-else class="h-7 w-64" />
 
-        <ul class="divide-default border-default divide-y overflow-hidden rounded-lg border">
+        <ul class="card-list overflow-hidden">
           <SettingRow
             icon="i-ph-bird"
             :label="t('settings.identification.modelRow')"
@@ -119,7 +119,7 @@
 definePageMeta({ auth: 'admin' });
 const t = useTranslate();
 const { intlLocale } = useFormat();
-useHead({ title: () => `${t('settings.identification.title')} · Oizo` });
+useHead({ title: () => t('settings.identification.title') });
 
 const { settings, error, save } = useAppSettings();
 
