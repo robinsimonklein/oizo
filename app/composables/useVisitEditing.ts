@@ -104,10 +104,13 @@ export const useVisitEditing = (visit: Ref<VisitDetail | undefined>, refresh: ()
     set: value => !value && (changing.value = undefined),
   });
   const changeSpecies = async (speciesId: number) => {
+    await adoptSpecies(changing.value!, speciesId);
+  };
+  const adoptSpecies = async (group: VisitSpecies, speciesId: number) => {
     try {
       const { visitId } = await $fetch<{ visitId: number | null }>(`/api/visits/${visit.value!.id}/species`, {
         method: 'PUT',
-        body: { speciesId, from: changing.value!.id, all: true },
+        body: { speciesId, from: group.id, all: true },
       });
       changing.value = undefined;
       await followBirds(visitId);
@@ -162,6 +165,7 @@ export const useVisitEditing = (visit: Ref<VisitDetail | undefined>, refresh: ()
     changing,
     changingOpen,
     changeSpecies,
+    adoptSpecies,
     confirmSpecies,
     unconfirmSpecies,
     dismissOpen,

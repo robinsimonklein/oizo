@@ -48,8 +48,8 @@ let mounted: Awaited<ReturnType<typeof mountSuspended>> | undefined;
 afterEach(() => mounted?.unmount());
 
 it('sends into the default projects, and names the one that refused the observation', async () => {
-  mounted = await mountSuspended(InaturalistModal, { props: { visitId: 7, open: false } });
-  await mounted.setProps({ open: true });
+  mounted = await mountSuspended(InaturalistModal, { props: { visitId: 7 } });
+  await mounted.setProps({ species: { id: 1 } as VisitSpecies });
   await vi.waitFor(() => expect(document.body.textContent).toContain('Garden birds'));
   expect(document.body.textContent).toContain('Bird Feeders');
 
@@ -60,5 +60,7 @@ it('sends into the default projects, and names the one that refused the observat
   expect(toast).toHaveBeenCalledExactlyOnceWith(
     expect.objectContaining({ title: expect.stringContaining('Garden birds'), color: 'warning' }),
   );
-  expect(document.body.textContent).toMatch(/· Bird Feeders/);
+  // Sent: the page takes over, and the window closes.
+  expect(mounted.emitted('sent')).toHaveLength(1);
+  expect(mounted.emitted('update:species')).toEqual([[undefined]]);
 });

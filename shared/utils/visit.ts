@@ -91,6 +91,8 @@ export type VisitDetail = Visit & {
   preRoll: number;
   /** What was sent to iNaturalist from this visit, in the order it was. */
   observations: VisitObservation[];
+  /** This account may send its birds to iNaturalist, which is connected. */
+  publishable: boolean;
   /** The visits of the same site just before and just after, to merge with. */
   older: VisitNeighbor | null;
   newer: VisitNeighbor | null;

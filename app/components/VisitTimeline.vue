@@ -13,7 +13,7 @@
       :key="row.key"
       :data-row="row.key"
       class="rounded-xl px-3 pt-2.5 pb-3"
-      :class="row.key === asking || row.group?.toReview ? 'bg-elevated/60' : ''"
+      :class="row.key === asking || row.group?.toReview || row.key === opened ? 'bg-elevated/60' : ''"
     >
       <div class="touch-targets flex min-w-0 items-center gap-3">
         <div class="size-11 shrink-0 overflow-hidden rounded-full">
@@ -61,12 +61,90 @@
               <template v-if="row.group?.scientificName"> · </template>
               {{ t('visit.passageCount', { count: row.passages.length }) }}
             </template>
-            <template v-if="row.group?.score">
+            <!--
+              Confirmed by a person, the model's confidence no longer matters: who and when, and the way back for a
+              confirmation made by mistake.
+            -->
+            <template v-if="row.group?.reviewed && !row.group.toReview">
+              <template v-if="row.group.scientificName || row.passages.length !== (row.group.birds ?? 1)"> · </template>
+              <UPopover v-if="editable" :content="{ align: 'start' }">
+                <button type="button" class="text-primary cursor-pointer rounded-sm hover:underline" data-confirmed>
+                  <UIcon name="i-ph-check" class="size-3 align-[-1px]" /> {{ lowercase(t('visit.confirmed')) }}
+                </button>
+                <template #content="{ close }">
+                  <div class="w-64 max-w-[calc(100vw-2rem)] p-1">
+                    <p class="text-muted px-1.5 py-1 text-xs">{{ confirmation(row.group.id!) }}</p>
+                    <button
+                      v-if="undoable(row.group.id!)"
+                      type="button"
+                      :class="CHOICE"
+                      data-unconfirm
+                      @click="(close(), emit('unconfirm', row.group))"
+                    >
+                      <UIcon name="i-ph-arrow-counter-clockwise" class="text-dimmed mx-2 size-4" />
+                      {{ t('visit.unconfirm') }}
+                    </button>
+                  </div>
+                </template>
+              </UPopover>
+              <span v-else class="text-primary">
+                <UIcon name="i-ph-check" class="size-3 align-[-1px]" /> {{ lowercase(t('visit.confirmed')) }}
+              </span>
+            </template>
+            <template v-else-if="row.group?.score">
               <template v-if="row.group.scientificName || row.passages.length !== (row.group.birds ?? 1)"> · </template>
               {{ formatPercent(row.group.score) }}
             </template>
           </p>
         </div>
+        <!-- On iNaturalist: green once there, for everyone, and marked with what its community says. Gray, it sends. -->
+        <button
+          v-if="published.has(row.key)"
+          type="button"
+          class="hover:bg-elevated outline-primary/25 flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-md focus-visible:outline-3"
+          :class="opened === row.key ? 'bg-elevated' : ''"
+          :aria-label="t('visit.onInaturalist')"
+          :aria-expanded="opened === row.key"
+          data-published
+          @click="opened = opened === row.key ? undefined : row.key"
+        >
+          <!-- Its mark on its corner, so that the name keeps its room on a phone. -->
+          <span class="relative">
+            <img :src="INTEGRATION_LOGOS.inaturalist" alt="" class="size-5 object-contain" />
+            <UIcon
+              v-if="published.get(row.key)!.opinion?.disputed"
+              name="i-ph-warning-circle-fill"
+              class="text-warning absolute -end-1.5 -bottom-1.5 size-3.5"
+              :aria-label="t('inaturalist.community.disputed')"
+            />
+            <UIcon
+              v-else-if="published.get(row.key)!.opinion?.research"
+              name="i-ph-seal-check-fill"
+              class="text-primary absolute -end-1.5 -bottom-1.5 size-3.5"
+              :aria-label="t('inaturalist.community.research')"
+            />
+          </span>
+        </button>
+        <UTooltip
+          v-else-if="publishable && row.group?.id && !inaturalistBlocker(visit, row.group)"
+          :text="t('inaturalist.action')"
+        >
+          <UButton
+            color="neutral"
+            variant="ghost"
+            size="xs"
+            class="max-md:p-2"
+            :aria-label="t('inaturalist.action')"
+            data-publish
+            @click="emit('publish', row.group)"
+          >
+            <img
+              :src="INTEGRATION_LOGOS.inaturalist"
+              alt=""
+              class="size-5 object-contain opacity-60 grayscale dark:opacity-80"
+            />
+          </UButton>
+        </UTooltip>
         <UButton
           v-if="row.group?.toReview && editable && !visit.identifying && row.key !== asking"
           :label="t('review.open')"
@@ -84,43 +162,8 @@
           {{ t('visits.toReview') }}
         </span>
         <template v-else-if="row.group?.id">
-          <!--
-            Confirmed by a person: who and when, and the way back for a confirmation made by mistake. A species only
-            sure for the model offers to be confirmed, quietly: it waits for nothing.
-          -->
-          <UPopover v-if="row.group.reviewed && editable" :content="{ align: 'end' }">
-            <UButton
-              icon="i-ph-check"
-              color="primary"
-              variant="ghost"
-              size="xs"
-              class="max-md:p-2"
-              :aria-label="t('visit.confirmed')"
-              data-confirmed
-            />
-            <template #content="{ close }">
-              <div class="w-64 max-w-[calc(100vw-2rem)] p-1">
-                <p class="text-muted px-1.5 py-1 text-xs">{{ confirmation(row.group.id) }}</p>
-                <button
-                  v-if="undoable(row.group.id)"
-                  type="button"
-                  :class="CHOICE"
-                  data-unconfirm
-                  @click="(close(), emit('unconfirm', row.group))"
-                >
-                  <UIcon name="i-ph-arrow-counter-clockwise" class="text-dimmed mx-2 size-4" />
-                  {{ t('visit.unconfirm') }}
-                </button>
-              </div>
-            </template>
-          </UPopover>
-          <UIcon
-            v-else-if="row.group.reviewed"
-            name="i-ph-check"
-            class="text-primary size-4 shrink-0"
-            :aria-label="t('visit.confirmed')"
-          />
-          <UTooltip v-else-if="editable && !visit.identifying" :text="t('visit.confirmSpeciesHint')">
+          <!-- A species only sure for the model offers to be confirmed, quietly: it waits for nothing. -->
+          <UTooltip v-if="!row.group.reviewed && editable && !visit.identifying" :text="t('visit.confirmSpeciesHint')">
             <UButton
               icon="i-ph-check-circle"
               color="neutral"
@@ -264,6 +307,16 @@
         @close="selected = undefined"
       />
 
+      <VisitObservation
+        v-if="opened === row.key && published.has(row.key)"
+        :species="row.group!"
+        :observation="published.get(row.key)!.observation"
+        :community="published.get(row.key)!.community"
+        :editable="editable"
+        :adopt="async speciesId => adopt?.(row.group!, speciesId)"
+        :remove="unpublish && (async () => unpublish?.(row.group!))"
+      />
+
       <!-- The question about this species, when it is the one asked about (see `VisitReview`). -->
       <div v-if="row.key === asking && $slots.review" class="border-accented/60 -mx-3 mt-3 -mb-3 border-t">
         <slot name="review" />
@@ -302,6 +355,15 @@ const props = defineProps<{
    * and the others to review offer to be asked about instead.
    */
   asking?: string;
+  /** The birds already on iNaturalist, and what its community says of them. */
+  observations?: VisitObservation[];
+  community?: InaturalistCommunity[];
+  /** The birds confirmed can be sent to iNaturalist. */
+  publishable?: boolean;
+  /** Gives a species' birds the one iNaturalist's community sees. */
+  adopt?: (_group: VisitSpecies, _speciesId: number) => Promise<void>;
+  /** Takes a species' observation back from iNaturalist, for who may. */
+  unpublish?: (_group: VisitSpecies) => Promise<void>;
 }>();
 const emit = defineEmits<{
   /** Play from this moment, in seconds from the video's asked start (see `videoPosition`). */
@@ -314,6 +376,8 @@ const emit = defineEmits<{
   unconfirm: [group: VisitSpecies];
   correct: [detectionId: string];
   split: [detectionId: string];
+  /** Send a species to iNaturalist. */
+  publish: [group: VisitSpecies];
 }>();
 /** The chosen bird: a detection's id. */
 const selected = defineModel<string>('selected');
@@ -356,6 +420,21 @@ const hatched = (color: string) =>
 const { rows, total, lead } = useVisitTracks(
   () => props.visit,
   () => props.playback,
+);
+
+// The rows whose bird is on iNaturalist, and the one whose details are open.
+const opened = ref<string>();
+const published = computed(
+  () =>
+    new Map(
+      rows.value.flatMap(({ key, group }) => {
+        const observation = group?.id && observationFor(props.observations ?? [], props.visit.detections, group.id);
+        if (!observation) return [];
+        const community = props.community?.find(item => item.observationId === observation.observationId);
+        const opinion = community && communityOpinion(community, group.scientificName);
+        return [[key, { observation, community, opinion }] as const];
+      }),
+    ),
 );
 
 // Asking about another species shows its first bird in the video.

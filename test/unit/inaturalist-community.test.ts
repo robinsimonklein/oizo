@@ -1,0 +1,94 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { communityOpinion } from '../../shared/utils/inaturalist';
+import { forgetCommunity, inaturalistCommunity } from '../../server/utils/inaturalist-community';
+import { seedSpecies } from '../../server/utils/species';
+import { emptyDatabase } from '../helpers';
+
+const identification = (login: string, name: string, extra = {}) => ({
+  created_at: '2026-12-09T12:00:00+01:00',
+  current: true,
+  own_observation: false,
+  disagreement: false,
+  user: { login },
+  taxon: { name, rank_level: 10, preferred_common_name: 'A bird' },
+  ...extra,
+});
+const answer = (...identifications: ReturnType<typeof identification>[]) => ({
+  results: [{ id: 42, quality_grade: 'needs_id', comments_count: 2, faves_count: 1, identifications }],
+});
+const answerWith = (body: unknown, status = 200) => {
+  const fetching = vi.fn(async (_url: string) => Response.json(body, { status }));
+  vi.stubGlobal('fetch', fetching);
+  return fetching;
+};
+const opinionOf = async (scientificName: string) =>
+  communityOpinion((await inaturalistCommunity([42], 'fr'))[0]!, scientificName);
+
+beforeEach(() => {
+  emptyDatabase();
+  seedSpecies();
+  forgetCommunity();
+});
+afterEach(() => vi.unstubAllGlobals());
+
+describe('what the community of iNaturalist says', () => {
+  it('counts what others say now, under the names used here, and asks once', async () => {
+    const fetching = answerWith(
+      answer(
+        identification('me', 'Parus major', { own_observation: true }),
+        identification('ana', 'Periparus ater', { current: false }),
+        identification('ana', 'Parus major'),
+        identification('leo', 'Parus major newtoni', {
+          taxon: { name: 'Parus major newtoni', rank_level: 5, preferred_common_name: null },
+        }),
+        identification('zoe', 'Unknownia avis'),
+      ),
+    );
+    const [community] = await inaturalistCommunity([42], 'fr');
+    expect(community).toMatchObject({ grade: 'needs_id', faves: 1, comments: 2 });
+    expect(community!.identifications.map(({ login, name, speciesId }) => [login, name, speciesId !== null])).toEqual([
+      ['ana', 'Mésange charbonnière', true],
+      ['leo', 'Mésange charbonnière', true],
+      ['zoe', 'A bird', false],
+    ]);
+    await inaturalistCommunity([42], 'fr');
+    expect(fetching).toHaveBeenCalledTimes(1);
+  });
+
+  it('is disputed by one voice when no one confirmed, not by a lone one among confirmations', async () => {
+    answerWith(answer(identification('ana', 'Periparus ater')));
+    const alone = await opinionOf('Parus major');
+    expect(alone).toMatchObject({ disputed: true, suggested: { name: 'Mésange noire' } });
+    // Corrected here since: the same voice now agrees.
+    expect(await opinionOf('Periparus ater')).toMatchObject({ disputed: false, suggested: null });
+
+    forgetCommunity();
+    answerWith(
+      answer(
+        identification('ana', 'Parus major'),
+        identification('leo', 'Parus major'),
+        identification('zoe', 'Periparus ater'),
+      ),
+    );
+    const outvoted = await opinionOf('Parus major');
+    expect(outvoted).toMatchObject({ disputed: false, suggested: null });
+    expect(outvoted.opposing.map(item => item.login)).toEqual(['zoe']);
+  });
+
+  it('takes a genus as no opinion, unless its author disagrees', async () => {
+    const genus = { taxon: { name: 'Parus', rank_level: 20, preferred_common_name: null } };
+    answerWith(answer(identification('ana', 'Parus', genus)));
+    expect(await opinionOf('Parus major')).toMatchObject({ agreeing: [], opposing: [], disputed: false });
+
+    forgetCommunity();
+    answerWith(answer(identification('ana', 'Parus', { ...genus, disagreement: true })));
+    expect(await opinionOf('Parus major')).toMatchObject({ disputed: true, suggested: null });
+  });
+
+  it('says nothing when iNaturalist does not answer, and asks again', async () => {
+    answerWith({}, 503);
+    expect(await inaturalistCommunity([42], 'fr')).toEqual([]);
+    answerWith(answer());
+    expect(await inaturalistCommunity([42], 'fr')).toHaveLength(1);
+  });
+});

@@ -702,10 +702,12 @@ next sunrise, not midnight), then before sunrise. The home page says the same of
 ## Sending to iNaturalist
 
 A species of a visit can be sent to [iNaturalist](https://www.inaturalist.org) as an observation, from the visit's
-menu ("Send to iNaturalist", administrators only). Nothing is ever sent by itself: iNaturalist does not take what a
+page: next to a confirmed bird, iNaturalist's logo in gray sends it. It shows to administrators only, once the
+connection is set up. Nothing is ever sent by itself: iNaturalist does not take what a
 machine posts on its own, so each observation is asked for by a person, one species of one visit at a time, and only
 once a person has confirmed that species (set by hand). A species the model is sure of is confirmed in one gesture,
-from the window ("Confirm") or from its row on the visit's page, and the person who did it is kept with it. A visit in
+from its row on the visit's page, and the person who did it is kept with it: "confirmed" then takes the place of the
+model's confidence under the name, with who and when, and the way back. A visit in
 progress, a species still to review or not confirmed yet, or one without an image cannot be sent, and neither can a
 visit of a site without a position.
 
@@ -743,13 +745,23 @@ model, or whose video is gone is sent as before, with its photo only. The period
 iNaturalist's CSV import takes no sound.
 
 What was sent is kept in `inaturalist_observation`, tied to the detection whose image was sent, so it follows that
-bird through a merge or a split: the visit's page shows it to every account (`VisitObservations`), with its species,
-day and projects, and leads to it; the window shows the link too, and "Remove" deletes it on
-iNaturalist (asked twice). A species already sent cannot be sent again, and neither can a bird corrected after it was
+bird through a merge or a split. The logo on the bird's row is then green, for every account, and opens its details
+(`VisitObservation`): what iNaturalist's community says, the day, the projects and the way to the observation. "Remove",
+for administrators, deletes it on iNaturalist (asked twice). A species already sent cannot be sent again, and neither can a bird corrected after it was
 sent: a species counts as sent when an observation was sent as that species, or when the bird it was sent with is of
 that species now (it is the same bird; the observation is corrected on iNaturalist, or removed from here first). After
 a split, each part of the visit keeps the observations of its own birds, so the other part can send its own. Sending
 is for administrators only, and one iNaturalist account serves the whole installation.
+
+What the community says (`server/utils/inaturalist-community.ts`) is read from iNaturalist's public API, without the
+account, when a visit's page shows an observation, and kept five minutes in memory: the grade, who identified it, the
+number of faves and comments. When iNaturalist does not answer, the page shows what was sent without it. The
+identifications are read next to the species the bird has here now (`communityOpinion`), a subspecies counting as its
+species and a mere genus as no opinion, unless its author said they disagree. A seal marks Research Grade. An
+exclamation mark says that more people see something else than confirm it, so a single opposite opinion is enough when no
+one confirmed, while a lone one among confirmations is only counted in the details. When they agree on a species the
+application knows, "Correct to..." gives it to the birds of the row, for those who may correct. Nothing is ever
+corrected by itself, and the observation keeps the identification it was sent with.
 
 Connection (`server/utils/integrations/inaturalist.ts`): as for Netatmo, each installation uses its own application.
 Create one on [iNaturalist](https://www.inaturalist.org/oauth/applications/new) with the redirect URI shown in

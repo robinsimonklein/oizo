@@ -1353,14 +1353,12 @@
       "projects": "Proyectos predeterminados",
       "projectsSaved": "Guardado.",
       "sent": "Ninguna observación enviada | 1 observación enviada | {count} observaciones enviadas",
-      "howToSend": "Desde el menú de una visita, una vez comprobada el ave."
+      "howToSend": "Desde la página de una visita, con el logotipo de iNaturalist junto a un ave confirmada."
     }
   },
   "inaturalist": {
     "action": "Enviar a iNaturalist",
     "description": "Cuenta {login} · {position}",
-    "notConnected": "Conecta primero una cuenta de iNaturalist en Integraciones.",
-    "openSettings": "Abrir Integraciones",
     "notPlaced": "Da primero una posición a este sitio: una observación la necesita.",
     "loadFailed": "No se pudo cargar lo que se puede enviar.",
     "blocker": {
@@ -1370,8 +1368,7 @@
       "noImage": "No hay imagen de esta ave."
     },
     "send": "Enviar",
-    "sent": "Enviada el {date}",
-    "view": "Ver",
+    "view": "Ver en iNaturalist",
     "remove": "Retirar",
     "confirmRemove": "Retirar de iNaturalist",
     "sentDone": "Observación enviada a iNaturalist.",
@@ -1390,7 +1387,21 @@
       "private": "posición privada"
     },
     "soundAttach": "Adjuntar el canto oído",
-    "soundUnavailable": "El sonido de esta visita ya no está disponible."
+    "soundUnavailable": "El sonido de esta visita ya no está disponible.",
+    "community": {
+      "research": "Grado de investigación",
+      "needsId": "Necesita identificación",
+      "casual": "Casual",
+      "suggested": "¿Más bien {species}?",
+      "disputed": "Desacuerdos",
+      "adopt": "Corregir a {species}",
+      "agrees": "De acuerdo",
+      "agreeing": "Ninguna confirmación | 1 confirmación | {count} confirmaciones",
+      "opposing": "Ningún desacuerdo | 1 desacuerdo | {count} desacuerdos",
+      "others": "y 1 más | y 1 más | y {count} más",
+      "faves": "Favoritos:",
+      "comments": "Comentarios:"
+    }
   },
   "share": {
     "action": "Compartir",

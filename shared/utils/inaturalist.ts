@@ -32,12 +32,75 @@ export type InaturalistBlocker = 'inProgress' | 'toReview' | 'unconfirmed' | 'no
 /** An observation of a visit already on iNaturalist, as its page shows it. */
 export type VisitObservation = {
   observationId: number;
+  /** The bird whose image was sent, and the species it was sent as. */
+  detectionId: string | null;
+  speciesId: number;
   url: string;
   sentAt: string;
-  /** The species it was sent as. */
-  name: string;
   /** The projects that took it. */
   projects: InaturalistProject[];
+};
+
+/**
+ * The observation already sent for a species of a visit: one sent as that species, or of a bird that is that species
+ * now. A bird corrected after it was sent is still the same bird, so neither its old species nor its new one can be
+ * sent again (the observation is then corrected on iNaturalist, or removed from here first).
+ */
+export const observationFor = <T extends { detectionId: string | null; speciesId: number }>(
+  sent: T[],
+  detections: { id: string; speciesId: number | null }[],
+  speciesId: number,
+) =>
+  sent.find(
+    row =>
+      row.speciesId === speciesId ||
+      detections.some(detection => detection.id === row.detectionId && detection.speciesId === speciesId),
+  );
+
+/** What someone else on iNaturalist says an observation is. */
+export type CommunityIdentification = {
+  login: string;
+  at: string;
+  name: string;
+  /** Empty when they only name a genus, a family... */
+  scientificName: string | null;
+  /** That species in the application, when it is one of its own. */
+  speciesId: number | null;
+  /** They said they disagree, with a name less precise than a species. */
+  disagrees: boolean;
+};
+
+/** What iNaturalist's community says of an observation. */
+export type InaturalistCommunity = {
+  observationId: number;
+  grade: 'research' | 'needs_id' | 'casual';
+  faves: number;
+  comments: number;
+  identifications: CommunityIdentification[];
+};
+
+/**
+ * The community's opinion next to the species a bird has here now, which may have been corrected since it was sent.
+ * It is disputed once more people see something else than confirm it: a single voice is enough when no one confirmed. A
+ * lone disagreement among confirmations is only counted.
+ */
+export const communityOpinion = ({ grade, identifications }: InaturalistCommunity, scientificName: string | null) => {
+  const agreeing = identifications.filter(item => item.scientificName === scientificName);
+  const opposing = identifications.filter(item =>
+    item.scientificName ? item.scientificName !== scientificName : item.disagrees,
+  );
+  const votes = (item: CommunityIdentification) =>
+    opposing.filter(other => other.scientificName === item.scientificName).length;
+  const [suggested] = opposing.filter(item => item.scientificName).sort((a, b) => votes(b) - votes(a));
+  const disputed = opposing.length > agreeing.length;
+  return {
+    agreeing,
+    opposing,
+    disputed,
+    /** The species most of them see, when it has more voices than the one here. */
+    suggested: suggested && votes(suggested) > agreeing.length ? suggested : null,
+    research: grade === 'research' && !disputed,
+  };
 };
 
 /** A species of a visit, as the sending window shows it. */

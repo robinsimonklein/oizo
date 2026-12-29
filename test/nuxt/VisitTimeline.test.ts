@@ -1,5 +1,5 @@
 import { mountSuspended } from '@nuxt/test-utils/runtime';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import VisitTimeline from '~/components/VisitTimeline.vue';
 
 // Tooltips need the application's provider: their content is enough here.
@@ -191,5 +191,78 @@ describe('visit timeline', () => {
       props: { visit },
     });
     expect(shared.find('button[data-confirm]').exists()).toBe(false);
+  });
+
+  const mine = {
+    ...visit,
+    species: [
+      species(1, 'Great tit', { scientificName: 'Parus major', reviewed: true, coverId: 'a' }),
+      species(2, 'Blue tit', { scientificName: 'Cyanistes caeruleus', coverId: 'c' }),
+    ],
+  };
+  const observation = {
+    observationId: 42,
+    detectionId: 'a',
+    speciesId: 1,
+    url: 'https://example.org/42',
+    sentAt: '2026-12-08T12:00:00.000Z',
+    projects: [{ id: 1, title: 'Bird Feeders' }],
+  };
+  const said = (login: string, name: string, scientificName: string, speciesId: number | null = null) => ({
+    login,
+    at: '2026-12-09T12:00:00.000Z',
+    name,
+    scientificName,
+    speciesId,
+    disagrees: false,
+  });
+
+  it('offers to send a confirmed bird only to who may, and shows a sent one to everyone', async () => {
+    const admin = await mountSuspended(VisitTimeline, {
+      global: STUBS,
+      props: { visit: mine, editable: true, publishable: true },
+    });
+    // The blue tit is not confirmed.
+    expect(admin.findAll('button[data-publish]')).toHaveLength(1);
+    await admin.find('button[data-publish]').trigger('click');
+    expect(admin.emitted('publish')?.[0]?.[0]).toMatchObject({ id: 1 });
+
+    const other = await mountSuspended(VisitTimeline, { global: STUBS, props: { visit: mine, editable: true } });
+    expect(other.find('button[data-publish]').exists()).toBe(false);
+
+    const observer = await mountSuspended(VisitTimeline, {
+      global: STUBS,
+      props: { visit: mine, observations: [observation] },
+    });
+    await observer.find('button[data-published]').trigger('click');
+    // iNaturalist has not answered: what was sent is there all the same, and only to look at.
+    expect(observer.text()).toContain('Bird Feeders');
+    expect(observer.find('a[href="https://example.org/42"]').exists()).toBe(true);
+    expect(observer.find('button[data-remove]').exists()).toBe(false);
+  });
+
+  it('says what the community sees, and gives its species to the bird when asked', async () => {
+    const adopt = vi.fn(async () => {});
+    const community = {
+      observationId: 42,
+      grade: 'needs_id' as const,
+      faves: 1,
+      comments: 2,
+      identifications: [said('ana', 'Coal tit', 'Periparus ater', 9)],
+    };
+    const timeline = await mountSuspended(VisitTimeline, {
+      global: STUBS,
+      props: { visit: mine, editable: true, observations: [observation], community: [community], adopt },
+    });
+    await timeline.find('button[data-published]').trigger('click');
+    expect(timeline.find('[data-verdict]').text()).toBe('Rather: Coal tit?');
+    await timeline.find('button[data-adopt]').trigger('click');
+    expect(adopt).toHaveBeenCalledWith(expect.objectContaining({ id: 1 }), 9);
+
+    await timeline.setProps({
+      community: [{ ...community, grade: 'research', identifications: [said('ana', 'Great tit', 'Parus major', 1)] }],
+    });
+    expect(timeline.find('[data-verdict]').text()).toBe('Research Grade');
+    expect(timeline.find('button[data-adopt]').exists()).toBe(false);
   });
 });

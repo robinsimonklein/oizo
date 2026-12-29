@@ -1353,14 +1353,12 @@
       "projects": "Default projects",
       "projectsSaved": "Saved.",
       "sent": "No observation sent yet | 1 observation sent | {count} observations sent",
-      "howToSend": "From a visit’s menu, once you have checked the bird."
+      "howToSend": "From a visit’s page, with the iNaturalist logo next to a confirmed bird."
     }
   },
   "inaturalist": {
     "action": "Send to iNaturalist",
     "description": "Account {login} · {position}",
-    "notConnected": "Connect an iNaturalist account in Integrations first.",
-    "openSettings": "Open Integrations",
     "notPlaced": "Give this site a position first: an observation needs one.",
     "loadFailed": "Could not load what can be sent.",
     "blocker": {
@@ -1370,8 +1368,7 @@
       "noImage": "There is no image of this bird."
     },
     "send": "Send",
-    "sent": "Sent {date}",
-    "view": "View",
+    "view": "View on iNaturalist",
     "remove": "Remove",
     "confirmRemove": "Remove from iNaturalist",
     "sentDone": "Observation sent to iNaturalist.",
@@ -1390,7 +1387,21 @@
       "private": "private position"
     },
     "soundAttach": "Add the song heard",
-    "soundUnavailable": "The sound of this visit is no longer available."
+    "soundUnavailable": "The sound of this visit is no longer available.",
+    "community": {
+      "research": "Research Grade",
+      "needsId": "Needs ID",
+      "casual": "Casual",
+      "suggested": "Rather: {species}?",
+      "disputed": "Disagreements",
+      "adopt": "Correct to {species}",
+      "agrees": "Agrees",
+      "agreeing": "No confirmation | 1 confirmation | {count} confirmations",
+      "opposing": "No disagreement | 1 disagreement | {count} disagreements",
+      "others": "and 1 other | and 1 other | and {count} others",
+      "faves": "Faves:",
+      "comments": "Comments:"
+    }
   },
   "share": {
     "action": "Share",

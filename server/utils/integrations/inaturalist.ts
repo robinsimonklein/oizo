@@ -335,6 +335,39 @@ export const addInaturalistSound = async (observationId: number, sound: Uint8Arr
   await inaturalistApi('POST', 'observation_sounds', z.unknown(), form);
 };
 
+const publicObservationSchema = z.object({
+  id: z.number(),
+  quality_grade: z.enum(['research', 'needs_id', 'casual']),
+  comments_count: z.number(),
+  faves_count: z.number(),
+  identifications: z.array(
+    z.object({
+      created_at: z.string(),
+      current: z.boolean(),
+      own_observation: z.boolean(),
+      hidden: z.boolean().optional(),
+      disagreement: z.boolean().nullish(),
+      user: z.object({ login: z.string() }),
+      taxon: z.object({ name: z.string(), rank_level: z.number(), preferred_common_name: z.string().nullish() }),
+    }),
+  ),
+});
+export type PublicObservation = z.infer<typeof publicObservationSchema>;
+
+/**
+ * Observations as anyone sees them, without the account: they stay readable once it is disconnected, and a failure says
+ * nothing of the connection.
+ */
+export const publicObservations = async (ids: number[], locale: string) => {
+  const query = new URLSearchParams({ id: ids.join(','), per_page: String(ids.length), locale });
+  const response = await fetch(`${API}/observations?${query}`, {
+    headers: { accept: 'application/json', 'user-agent': AGENT },
+    signal: AbortSignal.timeout(10_000),
+  });
+  if (!response.ok) throw new TranslatedError('errors.inaturalistApi', { status: response.status, message: '' });
+  return z.object({ results: z.array(publicObservationSchema) }).parse(await response.json()).results;
+};
+
 const PROJECTS_PER_PAGE = 200;
 const projectsSchema = z.object({
   total_results: z.number(),

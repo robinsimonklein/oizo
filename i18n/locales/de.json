@@ -1353,14 +1353,12 @@
       "projects": "Standardprojekte",
       "projectsSaved": "Gespeichert.",
       "sent": "Noch keine Beobachtung gesendet | 1 Beobachtung gesendet | {count} Beobachtungen gesendet",
-      "howToSend": "Über das Menü eines Besuchs, sobald du den Vogel geprüft hast."
+      "howToSend": "Auf der Seite eines Besuchs, mit dem iNaturalist-Logo neben einem bestätigten Vogel."
     }
   },
   "inaturalist": {
     "action": "An iNaturalist senden",
     "description": "Konto {login} · {position}",
-    "notConnected": "Verbinden Sie zuerst unter Integrationen ein iNaturalist-Konto.",
-    "openSettings": "Integrationen öffnen",
     "notPlaced": "Geben Sie diesem Standort zuerst eine Position: Eine Beobachtung braucht eine.",
     "loadFailed": "Was gesendet werden kann, konnte nicht geladen werden.",
     "blocker": {
@@ -1370,8 +1368,7 @@
       "noImage": "Von diesem Vogel gibt es kein Bild."
     },
     "send": "Senden",
-    "sent": "Gesendet am {date}",
-    "view": "Ansehen",
+    "view": "Auf iNaturalist ansehen",
     "remove": "Entfernen",
     "confirmRemove": "Von iNaturalist entfernen",
     "sentDone": "Beobachtung an iNaturalist gesendet.",
@@ -1390,7 +1387,21 @@
       "private": "private Position"
     },
     "soundAttach": "Gehörten Gesang anhängen",
-    "soundUnavailable": "Der Ton dieses Besuchs ist nicht mehr verfügbar."
+    "soundUnavailable": "Der Ton dieses Besuchs ist nicht mehr verfügbar.",
+    "community": {
+      "research": "Forschungsqualität",
+      "needsId": "Benötigt ID",
+      "casual": "Hobbyqualität",
+      "suggested": "Eher: {species}?",
+      "disputed": "Unstimmigkeiten",
+      "adopt": "In {species} ändern",
+      "agrees": "Stimmt zu",
+      "agreeing": "Keine Bestätigung | 1 Bestätigung | {count} Bestätigungen",
+      "opposing": "Kein Widerspruch | 1 Widerspruch | {count} Widersprüche",
+      "others": "und 1 weitere Person | und 1 weitere Person | und {count} weitere",
+      "faves": "Stimmen:",
+      "comments": "Kommentare:"
+    }
   },
   "share": {
     "action": "Teilen",

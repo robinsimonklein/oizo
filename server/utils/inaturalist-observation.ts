@@ -9,6 +9,7 @@ import {
   type InaturalistSoundResult,
   type InaturalistVisit,
   inaturalistUrl,
+  observationFor,
   type VisitObservation,
   observationBody,
 } from '../../shared/utils/inaturalist';
@@ -53,22 +54,15 @@ const sentOf = (detectionIds: string[]) => {
 };
 
 /** The observations sent from a visit, for its page. */
-export const visitObservations = (detectionIds: string[], locale: Locale): VisitObservation[] => {
-  if (!detectionIds.length) return [];
-  return useDrizzle()
-    .select({
-      observationId: inaturalistObservationTable.observationId,
-      sentAt: inaturalistObservationTable.sentAt,
-      name: nameColumn(locale),
-      projects: inaturalistObservationTable.projects,
-    })
-    .from(inaturalistObservationTable)
-    .innerJoin(speciesTable, eq(speciesTable.id, inaturalistObservationTable.speciesId))
-    .where(inArray(inaturalistObservationTable.detectionId, detectionIds))
-    .orderBy(inaturalistObservationTable.sentAt)
-    .all()
-    .map(({ sentAt, ...row }) => ({ ...row, url: inaturalistUrl(row.observationId), sentAt: sentAt.toISOString() }));
-};
+export const visitObservations = (detectionIds: string[]): VisitObservation[] =>
+  sentOf(detectionIds).map(({ observationId, detectionId, speciesId, sentAt, projects }) => ({
+    observationId,
+    detectionId,
+    speciesId,
+    url: inaturalistUrl(observationId),
+    sentAt: sentAt.toISOString(),
+    projects,
+  }));
 
 // How many of the latest observations the settings show.
 const LATEST = 3;
@@ -98,22 +92,6 @@ export const sentObservations = (locale: Locale): { total: number; latest: SentO
   };
 };
 
-/**
- * The observation already sent for a species of a visit: one sent as that species, or of a bird that is that species
- * now. A bird corrected after it was sent is still the same bird, so neither its old species nor its new one can be
- * sent again (the observation is then corrected on iNaturalist, or removed from here first).
- */
-const sentFor = (
-  sent: ReturnType<typeof sentOf>,
-  detections: { id: string; speciesId: number | null }[],
-  speciesId: number,
-) =>
-  sent.find(
-    row =>
-      row.speciesId === speciesId ||
-      detections.some(detection => detection.id === row.detectionId && detection.speciesId === speciesId),
-  );
-
 /** What the sending window of a visit shows: each species, whether it can be sent, and what was sent already. */
 export const inaturalistVisit = async (event: H3Event, id: number): Promise<InaturalistVisit> => {
   const visit = await loadVisit(event, id);
@@ -125,7 +103,7 @@ export const inaturalistVisit = async (event: H3Event, id: number): Promise<Inat
     placed: visit.site.latitude !== null && visit.site.longitude !== null,
     species: summary.species.flatMap(group => {
       if (group.id === null) return [];
-      const row = sentFor(sent, visit.detections, group.id);
+      const row = observationFor(sent, visit.detections, group.id);
       const blocker = inaturalistBlocker(summary, group);
       return {
         id: group.id,
@@ -225,7 +203,7 @@ export const sendToInaturalist = async (
   if (blocker) throw httpError(event, 409, `inaturalist.blocker.${blocker}`);
   const { latitude, longitude } = visit.site;
   if (latitude === null || longitude === null) throw httpError(event, 409, 'inaturalist.notPlaced');
-  if (sentFor(sentOf(visit.detections.map(item => item.id)), visit.detections, speciesId))
+  if (observationFor(sentOf(visit.detections.map(item => item.id)), visit.detections, speciesId))
     throw httpError(event, 409, 'errors.inaturalistAlreadySent');
 
   const key = `${visitId}:${speciesId}`;
@@ -272,7 +250,7 @@ export const sendToInaturalist = async (
 /** Takes an observation of a visit back from iNaturalist. */
 export const removeFromInaturalist = async (event: H3Event, visitId: number, speciesId: number) => {
   const visit = await loadVisit(event, visitId);
-  const row = sentFor(sentOf(visit.detections.map(item => item.id)), visit.detections, speciesId);
+  const row = observationFor(sentOf(visit.detections.map(item => item.id)), visit.detections, speciesId);
   if (!row) return;
   try {
     await deleteInaturalistObservation(row.observationId);

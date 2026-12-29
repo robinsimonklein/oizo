@@ -1353,14 +1353,12 @@
       "projects": "Projets par défaut",
       "projectsSaved": "Enregistré.",
       "sent": "Aucune observation envoyée | 1 observation envoyée | {count} observations envoyées",
-      "howToSend": "Depuis le menu d’une visite, une fois l’oiseau vérifié."
+      "howToSend": "Depuis la page d’une visite, avec le logo d’iNaturalist à côté d’un oiseau confirmé."
     }
   },
   "inaturalist": {
     "action": "Envoyer à iNaturalist",
     "description": "Compte {login} · {position}",
-    "notConnected": "Connectez d’abord un compte iNaturalist dans Intégrations.",
-    "openSettings": "Ouvrir Intégrations",
     "notPlaced": "Donnez d’abord une position à ce site : une observation en a besoin.",
     "loadFailed": "Impossible de charger ce qui peut être envoyé.",
     "blocker": {
@@ -1370,8 +1368,7 @@
       "noImage": "Il n’y a pas d’image de cet oiseau."
     },
     "send": "Envoyer",
-    "sent": "Envoyée le {date}",
-    "view": "Voir",
+    "view": "Voir sur iNaturalist",
     "remove": "Retirer",
     "confirmRemove": "Retirer d’iNaturalist",
     "sentDone": "Observation envoyée à iNaturalist.",
@@ -1390,7 +1387,21 @@
       "private": "position privée"
     },
     "soundAttach": "Joindre le chant entendu",
-    "soundUnavailable": "Le son de cette visite n’est plus disponible."
+    "soundUnavailable": "Le son de cette visite n’est plus disponible.",
+    "community": {
+      "research": "Qualité Recherche",
+      "needsId": "Besoin d’ID",
+      "casual": "Informel",
+      "suggested": "Plutôt : {species} ?",
+      "disputed": "Désaccords",
+      "adopt": "Corriger en {species}",
+      "agrees": "D’accord",
+      "agreeing": "Aucune confirmation | 1 confirmation | {count} confirmations",
+      "opposing": "Aucun désaccord | 1 désaccord | {count} désaccords",
+      "others": "et 1 autre | et 1 autre | et {count} autres",
+      "faves": "Favoris :",
+      "comments": "Commentaires :"
+    }
   },
   "share": {
     "action": "Partager",

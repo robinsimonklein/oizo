@@ -302,10 +302,10 @@ describe('export of the database', () => {
       projects: [projects[0]],
     });
     // What the visit's page shows.
-    expect(visitObservations(['tit-1', 'tit-2'], 'fr')).toEqual([
-      expect.objectContaining({ observationId: 42, name: 'Mésange charbonnière', projects: [projects[0]] }),
+    expect(visitObservations(['tit-1', 'tit-2'])).toEqual([
+      expect.objectContaining({ observationId: 42, detectionId: expect.any(String), projects: [projects[0]] }),
     ]);
-    expect(visitObservations(['robin'], 'fr')).toEqual([]);
+    expect(visitObservations(['robin'])).toEqual([]);
   });
 
   it('gives photos their time, place and species, then the CSV naming them', async () => {
