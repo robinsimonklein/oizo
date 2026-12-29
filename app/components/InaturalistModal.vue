@@ -40,7 +40,8 @@
                   ].join(' · ')
                 }}
               </p>
-              <p v-else-if="species.blocker" class="text-muted text-xs">
+              <!-- Not confirmed yet: the button beside says it. -->
+              <p v-else-if="species.blocker && species.blocker !== 'unconfirmed'" class="text-muted text-xs">
                 {{ t(`inaturalist.blocker.${species.blocker}`) }}
               </p>
               <!-- Heard by the sound model as well: listened to, and kept or left out, before sending. Its length is asked
@@ -119,8 +120,6 @@
           v-model="projects"
           :label="t('inaturalist.projects.add')"
         />
-
-        <p class="text-muted text-xs">{{ t(`inaturalist.position.${data.geoprivacy}`) }} {{ t('inaturalist.note') }}</p>
       </div>
     </template>
   </ResponsiveModal>
@@ -154,9 +153,11 @@ watch(open, async value => {
   projects.value = data.value?.projects ?? [];
 });
 
-const description = computed(() =>
-  data.value?.connected && data.value.login ? t('inaturalist.description', { login: data.value.login }) : undefined,
-);
+const description = computed(() => {
+  const { connected, login, geoprivacy } = data.value ?? {};
+  if (!connected || !login || !geoprivacy) return undefined;
+  return t('inaturalist.description', { login, position: t(`inaturalist.position.${geoprivacy}`) });
+});
 
 const fail = (failure: unknown) => {
   const message = errorText(failure);

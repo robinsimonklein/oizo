@@ -1357,7 +1357,7 @@
   },
   "inaturalist": {
     "action": "Send to iNaturalist",
-    "description": "Each species becomes an observation on the account {login}: this image, the time and the site’s position. Nothing is sent by itself.",
+    "description": "Account {login} · {position}",
     "notConnected": "Connect an iNaturalist account in Integrations first.",
     "openSettings": "Open Integrations",
     "notPlaced": "Give this site a position first: an observation needs one.",
@@ -1370,7 +1370,7 @@
     },
     "send": "Send",
     "sent": "Sent {date}",
-    "view": "See on iNaturalist",
+    "view": "View",
     "remove": "Remove",
     "confirmRemove": "Remove from iNaturalist",
     "sentDone": "Observation sent to iNaturalist.",
@@ -1384,11 +1384,10 @@
     },
     "removedDone": "Observation removed from iNaturalist.",
     "position": {
-      "obscured": "The position is obscured on iNaturalist: a random point in an area of about 20 km.",
-      "open": "The exact position is shown on iNaturalist.",
-      "private": "The position is private on iNaturalist: it is not shown there."
+      "obscured": "obscured position",
+      "open": "exact position",
+      "private": "private position"
     },
-    "note": "The observation says the photo comes from a feeder camera and that you checked the species.",
     "soundAttach": "Add the song heard",
     "soundUnavailable": "The sound of this visit is no longer available."
   },

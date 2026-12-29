@@ -1357,7 +1357,7 @@
   },
   "inaturalist": {
     "action": "An iNaturalist senden",
-    "description": "Jede Art wird zu einer Beobachtung im Konto {login}: dieses Bild, die Uhrzeit und die Position des Standorts. Nichts wird von selbst gesendet.",
+    "description": "Konto {login} · {position}",
     "notConnected": "Verbinden Sie zuerst unter Integrationen ein iNaturalist-Konto.",
     "openSettings": "Integrationen öffnen",
     "notPlaced": "Geben Sie diesem Standort zuerst eine Position: Eine Beobachtung braucht eine.",
@@ -1370,7 +1370,7 @@
     },
     "send": "Senden",
     "sent": "Gesendet am {date}",
-    "view": "Auf iNaturalist ansehen",
+    "view": "Ansehen",
     "remove": "Entfernen",
     "confirmRemove": "Von iNaturalist entfernen",
     "sentDone": "Beobachtung an iNaturalist gesendet.",
@@ -1384,11 +1384,10 @@
     },
     "removedDone": "Beobachtung von iNaturalist entfernt.",
     "position": {
-      "obscured": "Die Position ist auf iNaturalist verdeckt: ein zufälliger Punkt in einem Gebiet von etwa 20 km.",
-      "open": "Die genaue Position ist auf iNaturalist sichtbar.",
-      "private": "Die Position ist auf iNaturalist privat: Sie wird dort nicht angezeigt."
+      "obscured": "verdeckte Position",
+      "open": "genaue Position",
+      "private": "private Position"
     },
-    "note": "Die Beobachtung gibt an, dass das Foto von einer Kamera an der Futterstelle stammt und dass Sie die Art geprüft haben.",
     "soundAttach": "Gehörten Gesang anhängen",
     "soundUnavailable": "Der Ton dieses Besuchs ist nicht mehr verfügbar."
   },

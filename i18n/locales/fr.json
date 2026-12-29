@@ -1357,7 +1357,7 @@
   },
   "inaturalist": {
     "action": "Envoyer à iNaturalist",
-    "description": "Chaque espèce devient une observation sur le compte {login} : cette image, l’heure et la position du site. Rien n’est envoyé tout seul.",
+    "description": "Compte {login} · {position}",
     "notConnected": "Connectez d’abord un compte iNaturalist dans Intégrations.",
     "openSettings": "Ouvrir Intégrations",
     "notPlaced": "Donnez d’abord une position à ce site : une observation en a besoin.",
@@ -1370,7 +1370,7 @@
     },
     "send": "Envoyer",
     "sent": "Envoyée le {date}",
-    "view": "Voir sur iNaturalist",
+    "view": "Voir",
     "remove": "Retirer",
     "confirmRemove": "Retirer d’iNaturalist",
     "sentDone": "Observation envoyée à iNaturalist.",
@@ -1384,11 +1384,10 @@
     },
     "removedDone": "Observation retirée d’iNaturalist.",
     "position": {
-      "obscured": "La position est masquée sur iNaturalist : un point au hasard dans une zone d’environ 20 km.",
-      "open": "La position exacte est visible sur iNaturalist.",
-      "private": "La position est privée sur iNaturalist : elle n’y apparaît pas."
+      "obscured": "position masquée",
+      "open": "position exacte",
+      "private": "position privée"
     },
-    "note": "L’observation précise que la photo vient d’une caméra de mangeoire et que vous avez vérifié l’espèce.",
     "soundAttach": "Joindre le chant entendu",
     "soundUnavailable": "Le son de cette visite n’est plus disponible."
   },
