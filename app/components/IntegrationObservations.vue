@@ -20,7 +20,7 @@
           <span v-else class="bg-elevated size-12 shrink-0 rounded-md" />
           <span class="min-w-0 grow">
             <span class="text-highlighted block font-medium">{{ item.name }}</span>
-            <span class="text-muted block text-[0.8125rem]">{{ formatShortDay(item.sentAt) }}</span>
+            <span class="text-muted block text-[0.8125rem]"><ShortDay :at="item.sentAt" /></span>
           </span>
           <UIcon name="i-ph-arrow-square-out" class="text-dimmed size-4 shrink-0" />
         </ULink>
@@ -33,5 +33,4 @@
 // The latest birds sent to iNaturalist, each leading to its observation there.
 defineProps<{ observations: InaturalistStatus['observations'] }>();
 const t = useTranslate();
-const { formatShortDay } = useFormat();
 </script>

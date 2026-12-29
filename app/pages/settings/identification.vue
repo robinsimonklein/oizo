@@ -123,10 +123,7 @@ useHead({ title: () => t('settings.identification.title') });
 
 const { settings, error, save } = useAppSettings();
 
-const panel = ref<'model' | 'sound' | 'gap' | 'advanced'>();
-const closePanel = (open: boolean) => {
-  if (!open) panel.value = undefined;
-};
+const { panel, closePanel } = usePanel<'model' | 'sound' | 'gap' | 'advanced'>();
 
 // The same state as in the panels, which follow the downloads.
 const { data: model, refresh: refreshModel } = useImageModel();

@@ -288,10 +288,7 @@ const nightHint = computed(() => {
     : undefined;
 });
 
-const panel = ref<'cameras' | 'species' | 'weather' | 'share'>();
-const closePanel = (open: boolean) => {
-  if (!open) panel.value = undefined;
-};
+const { panel, closePanel } = usePanel<'cameras' | 'species' | 'weather' | 'share'>();
 
 // The seed reserve seen by a feeder's camera.
 const watched = useCameras();
