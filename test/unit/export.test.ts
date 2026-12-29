@@ -14,7 +14,12 @@ import {
 import { useDrizzle } from '../../server/utils/drizzle';
 import { translator } from '../../server/utils/i18n';
 import { ingestDetection } from '../../server/utils/ingest';
-import { inaturalistVisit, sendToInaturalist, visitObservations } from '../../server/utils/inaturalist-observation';
+import {
+  identifyOnInaturalist,
+  inaturalistVisit,
+  sendToInaturalist,
+  visitObservations,
+} from '../../server/utils/inaturalist-observation';
 import { saveInaturalistSettings } from '../../server/utils/integrations/inaturalist';
 import { writeIntegration } from '../../server/utils/integrations/store';
 import { detectionImagePath } from '../../server/utils/media-store';
@@ -260,6 +265,39 @@ describe('export of the database', () => {
     await expect(sendToInaturalist(event, visitId, idOf('Great tit'), 'user')).rejects.toMatchObject({ status: 409 });
   });
 
+  it('tells iNaturalist the species a sent bird was corrected to, only when asked', async () => {
+    sendFromVisit('robin', 'European robin');
+    // The visit's other great tits are confirmed too, as for sending.
+    for (const id of ['robin', 'tit-1', 'tit-2']) identifyAs(id, idOf('Great tit'), 0.5, { reviewedAt: new Date() });
+    writeIntegration('inaturalist', {
+      config: { accessToken: 'token', apiToken: 'jwt', apiTokenExpiresAt: Date.now() + 60_000 },
+      connectedAt: new Date(),
+    });
+    useDrizzle().update(visitTable).set({ endedAt: new Date() }).run();
+    const event = new H3Event(new Request('http://oizo.test/'));
+    const visitId = useDrizzle().select().from(detectionTable).where(eq(detectionTable.id, 'robin')).get()!.visitId!;
+    const told = () => visitObservations(['robin'], 'en')[0]!.name;
+    expect(told()).toBe('European robin');
+
+    const identified: unknown[] = [];
+    vi.stubGlobal('fetch', async (url: string, init: RequestInit) => {
+      const { pathname } = new URL(url);
+      if (pathname === '/v1/taxa')
+        return Response.json({ results: [{ id: 9, name: 'Parus major', rank: 'species', is_active: true }] });
+      if (pathname === '/v1/identifications') identified.push(JSON.parse(init.body as string));
+      return Response.json({ id: 1 });
+    });
+    try {
+      await identifyOnInaturalist(event, visitId, idOf('Great tit'));
+      // Already told: nothing more goes out.
+      await identifyOnInaturalist(event, visitId, idOf('Great tit'));
+    } finally {
+      vi.unstubAllGlobals();
+    }
+    expect(identified).toEqual([{ identification: { observation_id: 1, taxon_id: 9 } }]);
+    expect(told()).toBe('Great tit');
+  });
+
   it('sends an observation into projects, and keeps it when one refuses it', async () => {
     for (const id of ['tit-1', 'tit-2']) {
       identifyAs(id, idOf('Great tit'), 0.95, { reviewedAt: new Date() });
@@ -302,10 +340,15 @@ describe('export of the database', () => {
       projects: [projects[0]],
     });
     // What the visit's page shows.
-    expect(visitObservations(['tit-1', 'tit-2'])).toEqual([
-      expect.objectContaining({ observationId: 42, detectionId: expect.any(String), projects: [projects[0]] }),
+    expect(visitObservations(['tit-1', 'tit-2'], 'fr')).toEqual([
+      expect.objectContaining({
+        observationId: 42,
+        name: 'Mésange charbonnière',
+        detectionId: expect.any(String),
+        projects: [projects[0]],
+      }),
     ]);
-    expect(visitObservations(['robin'])).toEqual([]);
+    expect(visitObservations(['robin'], 'fr')).toEqual([]);
   });
 
   it('gives photos their time, place and species, then the CSV naming them', async () => {

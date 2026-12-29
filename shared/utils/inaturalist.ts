@@ -32,9 +32,10 @@ export type InaturalistBlocker = 'inProgress' | 'toReview' | 'unconfirmed' | 'no
 /** An observation of a visit already on iNaturalist, as its page shows it. */
 export type VisitObservation = {
   observationId: number;
-  /** The bird whose image was sent, and the species it was sent as. */
+  /** The bird whose image was sent, and the species iNaturalist was told, with its name. */
   detectionId: string | null;
   speciesId: number;
+  name: string;
   url: string;
   sentAt: string;
   /** The projects that took it. */

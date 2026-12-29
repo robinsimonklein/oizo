@@ -209,7 +209,7 @@ describe('iNaturalist sending', () => {
   it('creates the observation, then adds its photo', async () => {
     await connect();
     answerFetch(inaturalist);
-    expect(await createInaturalistObservation(observation, photo)).toBe(42);
+    expect(await createInaturalistObservation(observation, [photo])).toBe(42);
     expect(paths()).toEqual(['POST /v1/observations', 'POST /v1/observation_photos']);
     expect(JSON.parse(calls[0]!.init!.body as string)).toEqual(observation);
     const form = calls[1]!.init!.body as FormData;
@@ -224,7 +224,7 @@ describe('iNaturalist sending', () => {
         ? Response.json({ error: 'too large' }, { status: 422 })
         : inaturalist(url, init),
     );
-    await expect(createInaturalistObservation(observation, photo)).rejects.toMatchObject({
+    await expect(createInaturalistObservation(observation, [photo])).rejects.toMatchObject({
       key: 'errors.inaturalistApi',
       params: { status: 422 },
     });
@@ -293,7 +293,7 @@ describe('iNaturalist sending', () => {
     await connect();
     disconnectInaturalist();
     answerFetch(inaturalist);
-    await expect(createInaturalistObservation(observation, photo)).rejects.toMatchObject({
+    await expect(createInaturalistObservation(observation, [photo])).rejects.toMatchObject({
       key: 'errors.inaturalistNotConnected',
     });
     expect(calls).toHaveLength(0);

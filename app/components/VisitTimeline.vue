@@ -112,10 +112,10 @@
           <span class="relative">
             <img :src="INTEGRATION_LOGOS.inaturalist" alt="" class="size-5 object-contain" />
             <UIcon
-              v-if="published.get(row.key)!.opinion?.disputed"
+              v-if="published.get(row.key)!.attention"
               name="i-ph-warning-circle-fill"
               class="text-warning absolute -end-1.5 -bottom-1.5 size-3.5"
-              :aria-label="t('inaturalist.community.disputed')"
+              :aria-label="published.get(row.key)!.attention"
             />
             <UIcon
               v-else-if="published.get(row.key)!.opinion?.research"
@@ -314,6 +314,7 @@
         :community="published.get(row.key)!.community"
         :editable="editable"
         :adopt="async speciesId => adopt?.(row.group!, speciesId)"
+        :reidentify="reidentify && (async () => reidentify?.(row.group!))"
         :remove="unpublish && (async () => unpublish?.(row.group!))"
       />
 
@@ -362,6 +363,8 @@ const props = defineProps<{
   publishable?: boolean;
   /** Gives a species' birds the one iNaturalist's community sees. */
   adopt?: (_group: VisitSpecies, _speciesId: number) => Promise<void>;
+  /** Tells iNaturalist the species a bird already there was corrected to, for who may. */
+  reidentify?: (_group: VisitSpecies) => Promise<void>;
   /** Takes a species' observation back from iNaturalist, for who may. */
   unpublish?: (_group: VisitSpecies) => Promise<void>;
 }>();
@@ -432,7 +435,14 @@ const published = computed(
         if (!observation) return [];
         const community = props.community?.find(item => item.observationId === observation.observationId);
         const opinion = community && communityOpinion(community, group.scientificName);
-        return [[key, { observation, community, opinion }] as const];
+        // Corrected here since, or seen otherwise there: worth a look.
+        const attention =
+          observation.speciesId !== group.id
+            ? t('inaturalist.toldOtherwise', { species: observation.name })
+            : opinion?.disputed
+              ? t('inaturalist.community.disputed')
+              : undefined;
+        return [[key, { observation, community, opinion, attention }] as const];
       }),
     ),
 );

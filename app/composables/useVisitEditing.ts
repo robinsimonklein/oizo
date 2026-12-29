@@ -106,13 +106,15 @@ export const useVisitEditing = (visit: Ref<VisitDetail | undefined>, refresh: ()
   const changeSpecies = async (speciesId: number) => {
     await adoptSpecies(changing.value!, speciesId);
   };
-  const adoptSpecies = async (group: VisitSpecies, speciesId: number) => {
+  // `then`: what else follows the correction, in the visit the birds are in now, before the page goes there.
+  const adoptSpecies = async (group: VisitSpecies, speciesId: number, then?: (_visitId: number) => Promise<void>) => {
     try {
       const { visitId } = await $fetch<{ visitId: number | null }>(`/api/visits/${visit.value!.id}/species`, {
         method: 'PUT',
         body: { speciesId, from: group.id, all: true },
       });
       changing.value = undefined;
+      await then?.(visitId ?? visit.value!.id);
       await followBirds(visitId);
     } catch {
       toast.add({ title: t('review.saveFailed'), color: 'error' });

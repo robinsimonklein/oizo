@@ -7,19 +7,24 @@
       <div v-else class="space-y-4">
         <UAlert v-if="!data.placed" color="warning" variant="subtle" :title="t('inaturalist.notPlaced')" />
 
-        <div v-if="bird" class="flex items-center gap-3">
-          <img
-            v-if="bird.coverId"
-            :src="`/api/detections/${bird.coverId}/crop.jpg?w=160&f=webp`"
-            alt=""
-            class="bg-elevated size-14 shrink-0 rounded-md object-cover"
-          />
-          <span v-else class="bg-elevated size-14 shrink-0 rounded-md" />
-          <div class="min-w-0 grow">
-            <p class="text-highlighted font-medium">{{ bird.name }}</p>
-            <p class="text-muted truncate text-sm italic">{{ bird.scientificName }}</p>
-            <p v-if="bird.blocker" class="text-muted text-xs">{{ t(`inaturalist.blocker.${bird.blocker}`) }}</p>
+        <div v-if="bird">
+          <!-- What will be seen there: the bird close, then where it was. -->
+          <div v-if="bird.coverId" class="mb-3 flex h-28 gap-2">
+            <img
+              :src="`/api/detections/${bird.coverId}/crop.jpg?w=320&f=webp`"
+              alt=""
+              class="bg-elevated aspect-square h-full rounded-lg object-cover"
+            />
+            <img
+              v-if="bird.coverBox"
+              :src="`/api/detections/${bird.coverId}/scene.webp`"
+              alt=""
+              class="bg-elevated aspect-4/3 h-full min-w-0 rounded-lg object-cover"
+            />
           </div>
+          <p class="text-highlighted font-medium">{{ bird.name }}</p>
+          <p class="text-muted truncate text-sm italic">{{ bird.scientificName }}</p>
+          <p v-if="bird.blocker" class="text-muted text-xs">{{ t(`inaturalist.blocker.${bird.blocker}`) }}</p>
         </div>
 
         <!-- Heard by the sound model as well: listened to, and kept or left out, before sending. Its length is asked at

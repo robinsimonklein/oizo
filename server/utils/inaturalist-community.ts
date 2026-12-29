@@ -63,5 +63,7 @@ export const inaturalistCommunity = async (ids: number[], locale: Locale): Promi
   }));
 };
 
-/** Asks again next time: for the tests. */
-export const forgetCommunity = () => known.clear();
+/** Asks iNaturalist again next time, about one observation that just changed there, or all. */
+export const forgetCommunity = (observationId?: number) => {
+  for (const key of known.keys()) if (!observationId || key.endsWith(`:${observationId}`)) known.delete(key);
+};

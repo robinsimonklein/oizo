@@ -713,9 +713,12 @@ visit of a site without a position.
 
 An observation carries the species (iNaturalist's taxon, found by scientific name; a species iNaturalist names
 otherwise is refused rather than guessed), the time of the bird whose image represents the species, the site's
-position, a note saying the photo comes from a feeder camera and that the species was checked by the observer, and one
-photo: the bird cut from the best frame Frigate has, at full size, otherwise the copied snapshot cropped on the bird.
-An observation whose photo cannot be added is taken back at once. The position is obscured by default (a random
+position, a note saying the photo comes from a feeder camera and that the species was checked by the observer, and two
+photos, from the best frame Frigate has at full size, otherwise from the copied snapshot (`observationPhotos`). The bird
+close comes first, since iNaturalist shrinks what it receives and shows the first photo in its lists; then the bird in
+its surroundings, framed as the cards of the home page, for its size and posture. That second one is never the whole
+image, which may show the house while the position is obscured, and is left out when the bird fills the image. An
+observation one of whose photos cannot be added is taken back at once. The position is obscured by default (a random
 point in an area of about 20 km): a feeder is at home. Settings › Integrations also offers "open" (the exact position)
 and "private" (none). The three choices carry the words of iNaturalist's own geoprivacy menu in each language
 (`config/locales/` of its repository, the menu of an observation's edit page), so that a word means the same in both:
@@ -749,7 +752,7 @@ bird through a merge or a split. The logo on the bird's row is then green, for e
 (`VisitObservation`): what iNaturalist's community says, the day, the projects and the way to the observation. "Remove",
 for administrators, deletes it on iNaturalist (asked twice). A species already sent cannot be sent again, and neither can a bird corrected after it was
 sent: a species counts as sent when an observation was sent as that species, or when the bird it was sent with is of
-that species now (it is the same bird; the observation is corrected on iNaturalist, or removed from here first). After
+that species now (it is the same bird; its observation is updated instead, or removed first). After
 a split, each part of the visit keeps the observations of its own birds, so the other part can send its own. Sending
 is for administrators only, and one iNaturalist account serves the whole installation.
 
@@ -761,8 +764,13 @@ species and a mere genus as no opinion, unless its author said they disagree. A 
 exclamation mark says that more people see something else than confirm it, so a single opposite opinion is enough when no
 one confirmed, while a lone one among confirmations is only counted in the details. When they agree on a species the
 application knows, "Correct to..." gives it to the birds of the row, for those who may correct. Nothing is ever
-corrected by itself, and the observation keeps the identification it was sent with.
+corrected by itself.
 
+A bird corrected here after it was sent stays as it was on iNaturalist until an administrator says otherwise: the
+exclamation mark shows, the details name the species iNaturalist holds, and "Update iNaturalist" adds the account's
+identification as the new species, which takes the place of the one before (`identifyOnInaturalist`); the observation
+and what others said of it stay. "Correct to..." does both at once for an administrator, since the answer came from
+iNaturalist; for an ornithologist it only corrects here.
 Connection (`server/utils/integrations/inaturalist.ts`): as for Netatmo, each installation uses its own application.
 Create one on [iNaturalist](https://www.inaturalist.org/oauth/applications/new) with the redirect URI shown in
 Settings › Integrations › iNaturalist, paste its application ID and secret, then "Connect to iNaturalist" (OAuth authorization

@@ -16,8 +16,7 @@ import {
 import type { SentObservation } from '../../shared/utils/integrations';
 import type { Locale } from '../../shared/utils/locale';
 import { inaturalistObservationTable, speciesTable } from '../database/schema';
-import { cropToBox } from './crop';
-import { fetchBirdImage } from './bird-image';
+import { fetchObservationPhotos, observationPhotos } from './bird-image';
 import { useDrizzle } from './drizzle';
 import { httpError, requestLocale, TranslatedError } from './i18n';
 import {
@@ -25,9 +24,11 @@ import {
   addToInaturalistProject,
   createInaturalistObservation,
   deleteInaturalistObservation,
+  identifyInaturalistObservation,
   inaturalistAccount,
   inaturalistTaxon,
 } from './integrations/inaturalist';
+import { forgetCommunity } from './inaturalist-community';
 import { cutInaturalistSound, inaturalistSoundClip, removeInaturalistSounds } from './inaturalist-sound';
 import { detectionImagePath, fileExists } from './media-store';
 import { getSettings } from './settings';
@@ -54,15 +55,24 @@ const sentOf = (detectionIds: string[]) => {
 };
 
 /** The observations sent from a visit, for its page. */
-export const visitObservations = (detectionIds: string[]): VisitObservation[] =>
-  sentOf(detectionIds).map(({ observationId, detectionId, speciesId, sentAt, projects }) => ({
+export const visitObservations = (detectionIds: string[], locale: Locale): VisitObservation[] => {
+  const names = new Map(
+    useDrizzle()
+      .select({ id: speciesTable.id, name: nameColumn(locale) })
+      .from(speciesTable)
+      .all()
+      .map(({ id, name }) => [id, name]),
+  );
+  return sentOf(detectionIds).map(({ observationId, detectionId, speciesId, sentAt, projects }) => ({
     observationId,
     detectionId,
     speciesId,
+    name: names.get(speciesId) ?? '',
     url: inaturalistUrl(observationId),
     sentAt: sentAt.toISOString(),
     projects,
   }));
+};
 
 // How many of the latest observations the settings show.
 const LATEST = 3;
@@ -130,20 +140,20 @@ export const inaturalistVisit = async (event: H3Event, id: number): Promise<Inat
 type DetectionRow = Awaited<ReturnType<typeof loadVisit>>['detections'][number];
 
 /**
- * The photo of an observation: the detection's bird, cut from the best frame Frigate has, at its full size; otherwise
- * the snapshot copied into the application, cropped on the bird when its box is known.
+ * The photos of an observation, its bird close then in its surroundings (`observationPhotos`): from the best frame
+ * Frigate has, at its full size, otherwise from the snapshot copied into the application, whole without a box.
  */
-const observationPhoto = async (detection: DetectionRow) => {
+const photosOf = async (detection: DetectionRow) => {
   const { frigateUrl } = getSettings();
   if (frigateUrl && detection.box) {
     const frame = { box: detection.box, snapshotAt: detection.snapshotAt };
-    const response = await fetchBirdImage(frigateUrl, detection, frame).catch(() => null);
-    if (response?.ok) return new Uint8Array(await response.arrayBuffer());
+    const photos = await fetchObservationPhotos(frigateUrl, detection, frame).catch(() => null);
+    if (Array.isArray(photos)) return photos;
   }
   const path = detectionImagePath(detection.id, 'snapshot.jpg');
   if (!fileExists(path)) return null;
   const snapshot = await readFile(path!);
-  return new Uint8Array(detection.box ? await cropToBox(snapshot, detection.box) : snapshot);
+  return detection.box ? observationPhotos(snapshot, detection.box) : [new Uint8Array(snapshot)];
 };
 
 // A species being sent: a second request for it must not create a second observation.
@@ -211,8 +221,8 @@ export const sendToInaturalist = async (
   sending.add(key);
   try {
     const detection = visit.detections.find(item => item.id === group.coverId)!;
-    const photo = await observationPhoto(detection);
-    if (!photo) throw httpError(event, 409, 'inaturalist.blocker.noImage');
+    const photos = await photosOf(detection);
+    if (!photos) throw httpError(event, 409, 'inaturalist.blocker.noImage');
     const taxonId = await inaturalistTaxon(group.scientificName);
     if (!taxonId) throw httpError(event, 409, 'errors.inaturalistTaxon', { species: group.scientificName });
     const clip = sound ? inaturalistSoundClip(visitId, speciesId) : null;
@@ -228,7 +238,7 @@ export const sendToInaturalist = async (
         geoprivacy: account.geoprivacy,
         withSound: !!soundPath,
       }),
-      photo,
+      photos,
     );
     useDrizzle()
       .insert(inaturalistObservationTable)
@@ -245,6 +255,36 @@ export const sendToInaturalist = async (
   } finally {
     sending.delete(key);
   }
+};
+
+/**
+ * Tells iNaturalist the species a bird already sent was corrected to: an identification of the connected account, which
+ * takes the place of the one it was sent with. The observation, and what others said of it, stay.
+ */
+export const identifyOnInaturalist = async (event: H3Event, visitId: number, speciesId: number) => {
+  const visit = await loadVisit(event, visitId);
+  const summary = toVisit(visit);
+  const group = summary.species.find(item => item.id === speciesId);
+  const row = observationFor(sentOf(visit.detections.map(item => item.id)), visit.detections, speciesId);
+  if (!group?.scientificName || !row) throw httpError(event, 404, 'errors.visitNotFound');
+  if (row.speciesId === speciesId) return;
+  // As for sending: a person vouches for it.
+  const blocker = inaturalistBlocker(summary, group);
+  if (blocker) throw httpError(event, 409, `inaturalist.blocker.${blocker}`);
+  try {
+    const taxonId = await inaturalistTaxon(group.scientificName);
+    if (!taxonId) throw httpError(event, 409, 'errors.inaturalistTaxon', { species: group.scientificName });
+    await identifyInaturalistObservation(row.observationId, taxonId);
+  } catch (error) {
+    if (error instanceof TranslatedError) throw httpError(event, 502, error.key, error.params);
+    throw error;
+  }
+  useDrizzle()
+    .update(inaturalistObservationTable)
+    .set({ speciesId })
+    .where(eq(inaturalistObservationTable.id, row.id))
+    .run();
+  forgetCommunity(row.observationId);
 };
 
 /** Takes an observation of a visit back from iNaturalist. */

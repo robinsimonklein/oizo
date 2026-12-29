@@ -307,17 +307,19 @@ export const inaturalistTaxon = async (scientificName: string) => {
 
 const createdSchema = z.object({ id: z.number() });
 
-/** Creates an observation with its photo. Without the photo it would say nothing: it is taken back. */
+/** Creates an observation with its photos, in this order. Without one of them it is taken back, to be sent again. */
 export const createInaturalistObservation = async (
   observation: { observation: Record<string, unknown> },
-  photo: Uint8Array<ArrayBuffer>,
+  photos: Uint8Array<ArrayBuffer>[],
 ) => {
   const { id } = await inaturalistApi('POST', 'observations', createdSchema, observation);
   try {
-    const form = new FormData();
-    form.set('observation_photo[observation_id]', String(id));
-    form.set('file', new Blob([photo], { type: 'image/jpeg' }), 'bird.jpg');
-    await inaturalistApi('POST', 'observation_photos', z.unknown(), form);
+    for (const photo of photos) {
+      const form = new FormData();
+      form.set('observation_photo[observation_id]', String(id));
+      form.set('file', new Blob([photo], { type: 'image/jpeg' }), 'bird.jpg');
+      await inaturalistApi('POST', 'observation_photos', z.unknown(), form);
+    }
   } catch (error) {
     await deleteInaturalistObservation(id).catch(() => {});
     throw error;
@@ -400,6 +402,12 @@ export const addToInaturalistProject = (observationId: number, projectId: number
   inaturalistApi('POST', 'project_observations', z.unknown(), {
     project_id: projectId,
     observation_id: observationId,
+  });
+
+/** Identifies an observation as the connected account: its last word takes the place of the one before. */
+export const identifyInaturalistObservation = (observationId: number, taxonId: number) =>
+  inaturalistApi('POST', 'identifications', z.unknown(), {
+    identification: { observation_id: observationId, taxon_id: taxonId },
   });
 
 /** Removes an observation from iNaturalist. One already gone there counts as removed. */

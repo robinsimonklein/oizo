@@ -204,6 +204,7 @@ describe('visit timeline', () => {
     observationId: 42,
     detectionId: 'a',
     speciesId: 1,
+    name: 'Great tit',
     url: 'https://example.org/42',
     sentAt: '2026-12-08T12:00:00.000Z',
     projects: [{ id: 1, title: 'Bird Feeders' }],
@@ -264,5 +265,27 @@ describe('visit timeline', () => {
     });
     expect(timeline.find('[data-verdict]').text()).toBe('Research Grade');
     expect(timeline.find('button[data-adopt]').exists()).toBe(false);
+  });
+
+  it('says when iNaturalist holds another species than here, and tells it when asked', async () => {
+    const reidentify = vi.fn(async () => {});
+    const observations = [{ ...observation, speciesId: 2, name: 'Blue tit' }];
+    const visitOfOne = { ...mine, species: mine.species.slice(0, 1) };
+    const timeline = await mountSuspended(VisitTimeline, {
+      global: STUBS,
+      props: { visit: visitOfOne, editable: true, observations, reidentify },
+    });
+    await timeline.find('button[data-published]').trigger('click');
+    expect(timeline.find('[data-told-otherwise]').text()).toContain('On iNaturalist: Blue tit');
+    await timeline.find('button[data-reidentify]').trigger('click');
+    expect(reidentify).toHaveBeenCalledWith(expect.objectContaining({ id: 1 }));
+
+    const other = await mountSuspended(VisitTimeline, {
+      global: STUBS,
+      props: { visit: visitOfOne, editable: true, observations },
+    });
+    await other.find('button[data-published]').trigger('click');
+    expect(other.find('[data-told-otherwise]').exists()).toBe(true);
+    expect(other.find('button[data-reidentify]').exists()).toBe(false);
   });
 });

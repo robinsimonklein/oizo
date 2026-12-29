@@ -1401,7 +1401,10 @@
       "others": "y 1 más | y 1 más | y {count} más",
       "faves": "Favoritos:",
       "comments": "Comentarios:"
-    }
+    },
+    "toldOtherwise": "En iNaturalist: {species}",
+    "update": "Actualizar iNaturalist",
+    "updatedDone": "Identificación actualizada en iNaturalist."
   },
   "share": {
     "action": "Compartir",

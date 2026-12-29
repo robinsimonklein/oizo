@@ -1,5 +1,22 @@
 <template>
   <div class="border-default mt-3 space-y-2.5 border-t pt-3">
+    <!-- Corrected here after it was sent: iNaturalist still holds the species before. -->
+    <div v-if="observation.speciesId !== species.id" class="space-y-2.5" data-told-otherwise>
+      <p class="flex items-center gap-2">
+        <UIcon name="i-ph-warning-circle-fill" class="text-warning size-5 shrink-0" />
+        <span class="text-highlighted font-medium">
+          {{ t('inaturalist.toldOtherwise', { species: observation.name }) }}
+        </span>
+      </p>
+      <UButton
+        v-if="reidentify && species.reviewed"
+        :label="t('inaturalist.update')"
+        block
+        loading-auto
+        data-reidentify
+        @click="reidentify?.()"
+      />
+    </div>
     <!-- What the community says, once iNaturalist answered: without it, the observation and its link still stand. -->
     <template v-if="community && opinion">
       <p class="flex items-center gap-2">
@@ -51,6 +68,7 @@
     <!-- Never corrected by itself: a person looks at the bird again first. -->
     <UButton
       v-if="editable && opinion?.suggested?.speciesId"
+      :variant="observation.speciesId === species.id ? 'solid' : 'outline'"
       :label="t('inaturalist.community.adopt', { species: opinion.suggested.name })"
       block
       loading-auto
@@ -93,6 +111,8 @@ const props = defineProps<{
   editable?: boolean;
   /** Gives the birds the community's species. */
   adopt?: (_speciesId: number) => Promise<void>;
+  /** Tells iNaturalist the species the bird has here now, for who may. */
+  reidentify?: () => Promise<void>;
   /** Takes the observation back, for who may. */
   remove?: () => Promise<void>;
 }>();

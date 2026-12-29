@@ -113,7 +113,8 @@
           :observations="visit.observations"
           :community="community"
           :publishable="visit.publishable"
-          :adopt="adoptSpecies"
+          :adopt="adopt"
+          :reidentify="visit.publishable ? reidentify : undefined"
           :unpublish="visit.publishable ? unpublish : undefined"
           title
           @seek="seconds => player?.seek(seconds)"
@@ -257,6 +258,22 @@ const unpublish = async (group: VisitSpecies) => {
     toast.add({ title: errorText(failure) ?? t('common.error'), color: 'error' });
   }
 };
+// A bird corrected here after it was sent: iNaturalist is told only when asked.
+const tellInaturalist = async (visitId: number, speciesId: number) => {
+  try {
+    await $fetch(`/api/visits/${visitId}/inaturalist/${speciesId}`, { method: 'PUT' });
+    toast.add({ title: t('inaturalist.updatedDone'), color: 'success' });
+  } catch (failure) {
+    toast.add({ title: errorText(failure) ?? t('common.error'), color: 'error' });
+  }
+};
+const reidentify = async (group: VisitSpecies) => {
+  await tellInaturalist(visit.value!.id, group.id!);
+  await Promise.all([refresh(), refreshCommunity()]);
+};
+// The community's species, taken from there: iNaturalist is told at once, by who may.
+const adopt = (group: VisitSpecies, speciesId: number) =>
+  adoptSpecies(group, speciesId, visit.value!.publishable ? visitId => tellInaturalist(visitId, speciesId) : undefined);
 // What iNaturalist's community says of those sent, asked once the page shows them.
 const { data: community, refresh: refreshCommunity } = useFetch<InaturalistCommunity[]>(
   `/api/visits/${route.params.id}/community`,

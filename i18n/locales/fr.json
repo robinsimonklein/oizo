@@ -1392,7 +1392,7 @@
       "research": "Qualité Recherche",
       "needsId": "Besoin d’ID",
       "casual": "Informel",
-      "suggested": "Plutôt : {species} ?",
+      "suggested": "Plutôt : {species} ?",
       "disputed": "Désaccords",
       "adopt": "Corriger en {species}",
       "agrees": "D’accord",
@@ -1401,7 +1401,10 @@
       "others": "et 1 autre | et 1 autre | et {count} autres",
       "faves": "Favoris :",
       "comments": "Commentaires :"
-    }
+    },
+    "toldOtherwise": "Sur iNaturalist : {species}",
+    "update": "Mettre à jour iNaturalist",
+    "updatedDone": "Identification mise à jour sur iNaturalist."
   },
   "share": {
     "action": "Partager",

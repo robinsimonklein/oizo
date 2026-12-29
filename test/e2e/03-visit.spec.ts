@@ -39,5 +39,5 @@ test('follows a bird from Frigate to a corrected visit', async ({ page, goto, pu
   await page.getByPlaceholder(text('review.search')).fill('Periparus ater');
   await page.getByRole('option', { name: /Coal tit/ }).click();
   await expect(page.getByRole('heading', { name: 'Coal tit' })).toBeVisible();
-  await expect(page.getByLabel(text('visit.confirmed'))).toBeVisible();
+  await expect(page.locator('button[data-confirmed]')).toBeVisible();
 });

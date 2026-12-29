@@ -1401,7 +1401,10 @@
       "others": "und 1 weitere Person | und 1 weitere Person | und {count} weitere",
       "faves": "Stimmen:",
       "comments": "Kommentare:"
-    }
+    },
+    "toldOtherwise": "Auf iNaturalist: {species}",
+    "update": "iNaturalist aktualisieren",
+    "updatedDone": "Bestimmung auf iNaturalist aktualisiert."
   },
   "share": {
     "action": "Teilen",

@@ -9,9 +9,13 @@ export default defineHandler(async event => {
     with: { detections: { columns: { id: true } } },
   });
   if (!visit) throw httpError(event, 404, 'errors.visitNotFound');
-  const sent = visitObservations(visit.detections.map(item => item.id));
+  const locale = requestLocale(event);
+  const sent = visitObservations(
+    visit.detections.map(item => item.id),
+    locale,
+  );
   return inaturalistCommunity(
     sent.map(item => item.observationId),
-    requestLocale(event),
+    locale,
   );
 });
