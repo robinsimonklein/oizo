@@ -27,8 +27,9 @@ COPY --from=build /app/server/database/migrations ./server/database/migrations
 COPY --from=build /app/models ./models
 # Lost password: `docker compose exec oizo node scripts/reset-password.mjs` (no dependency).
 COPY --from=build /app/scripts/reset-password.mjs ./scripts/reset-password.mjs
-# The volume inherits the folder's owner: the application does not run as root.
-RUN mkdir /data && chown node:node /data
+# A new volume inherits the owner of the folder it is mounted on: the application does not run as root. /media and /cache
+# are only used when mounted (see below).
+RUN mkdir -p /data /media /cache && chown node:node /data /media /cache
 USER node
 # Only /data is a declared volume: /media and /cache (`OIZO_MEDIA_DIR`, `OIZO_CACHE_DIR`) can be mounted to separate
 # them; otherwise `media/` and `cache/` live in /data.
