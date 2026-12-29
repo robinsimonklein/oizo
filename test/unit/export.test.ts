@@ -14,7 +14,7 @@ import {
 import { useDrizzle } from '../../server/utils/drizzle';
 import { translator } from '../../server/utils/i18n';
 import { ingestDetection } from '../../server/utils/ingest';
-import { inaturalistVisit, sendToInaturalist } from '../../server/utils/inaturalist-observation';
+import { inaturalistVisit, sendToInaturalist, visitObservations } from '../../server/utils/inaturalist-observation';
 import { saveInaturalistSettings } from '../../server/utils/integrations/inaturalist';
 import { writeIntegration } from '../../server/utils/integrations/store';
 import { detectionImagePath } from '../../server/utils/media-store';
@@ -301,6 +301,11 @@ describe('export of the database', () => {
       observationId: 42,
       projects: [projects[0]],
     });
+    // What the visit's page shows.
+    expect(visitObservations(['tit-1', 'tit-2'], 'fr')).toEqual([
+      expect.objectContaining({ observationId: 42, name: 'Mésange charbonnière', projects: [projects[0]] }),
+    ]);
+    expect(visitObservations(['robin'], 'fr')).toEqual([]);
   });
 
   it('gives photos their time, place and species, then the CSV naming them', async () => {

@@ -131,6 +131,8 @@ const open = defineModel<boolean>('open', { default: false });
 const emit = defineEmits<{
   /** A species was confirmed from the window: the visit changed. */
   confirmed: [];
+  /** An observation was sent or removed. */
+  changed: [];
 }>();
 
 const t = useTranslate();
@@ -184,6 +186,7 @@ const send = async (speciesId: number) => {
       { method: 'POST', body: { sound, projects: projects.value } },
     );
     data.value = answer;
+    emit('changed');
     if (answer.sound === 'failed') toast.add({ title: t('inaturalist.sentWithoutSound'), color: 'warning' });
     if (answer.refusedBy.length) {
       const names = answer.refusedBy.map(project => project.title).join(', ');
@@ -218,6 +221,7 @@ const remove = async (speciesId: number) => {
       method: 'DELETE',
     });
     removing.value = undefined;
+    emit('changed');
     toast.add({ title: t('inaturalist.removedDone'), color: 'success' });
   } catch (failure) {
     fail(failure);

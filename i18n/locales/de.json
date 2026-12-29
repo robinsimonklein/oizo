@@ -207,6 +207,7 @@
     "passageCount": "{count} Aufenthalt | {count} Aufenthalte",
     "changeAll": "Alle {count} Vögel",
     "changeOne": "Nur ein Vogel",
+    "onInaturalist": "Auf iNaturalist veröffentlicht",
     "inThisVisit": "Bei diesem Besuch",
     "birdCount": "{count} Vogel | {count} Vögel",
     "conditions": "Zu Beginn des Besuchs",

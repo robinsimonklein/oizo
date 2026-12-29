@@ -743,7 +743,8 @@ model, or whose video is gone is sent as before, with its photo only. The period
 iNaturalist's CSV import takes no sound.
 
 What was sent is kept in `inaturalist_observation`, tied to the detection whose image was sent, so it follows that
-bird through a merge or a split: the window then shows the link to the observation, and "Remove" deletes it on
+bird through a merge or a split: the visit's page shows it to every account (`VisitObservations`), with its species,
+day and projects, and leads to it; the window shows the link too, and "Remove" deletes it on
 iNaturalist (asked twice). A species already sent cannot be sent again, and neither can a bird corrected after it was
 sent: a species counts as sent when an observation was sent as that species, or when the bird it was sent with is of
 that species now (it is the same bird; the observation is corrected on iNaturalist, or removed from here first). After

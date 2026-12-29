@@ -29,6 +29,17 @@ export const INATURALIST_PROJECTS_URL = 'https://www.inaturalist.org/projects';
 /** Why a species of a visit cannot be sent (yet). */
 export type InaturalistBlocker = 'inProgress' | 'toReview' | 'unconfirmed' | 'noImage';
 
+/** An observation of a visit already on iNaturalist, as its page shows it. */
+export type VisitObservation = {
+  observationId: number;
+  url: string;
+  sentAt: string;
+  /** The species it was sent as. */
+  name: string;
+  /** The projects that took it. */
+  projects: InaturalistProject[];
+};
+
 /** A species of a visit, as the sending window shows it. */
 export type InaturalistSpecies = {
   id: number;

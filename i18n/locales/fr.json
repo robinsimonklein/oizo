@@ -207,6 +207,7 @@
     "passageCount": "{count} passage | {count} passages",
     "changeAll": "Les {count} oiseaux",
     "changeOne": "Un seul oiseau",
+    "onInaturalist": "Publié sur iNaturalist",
     "inThisVisit": "Dans cette visite",
     "birdCount": "{count} oiseau | {count} oiseaux",
     "conditions": "Au début de la visite",

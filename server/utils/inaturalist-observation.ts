@@ -9,6 +9,7 @@ import {
   type InaturalistSoundResult,
   type InaturalistVisit,
   inaturalistUrl,
+  type VisitObservation,
   observationBody,
 } from '../../shared/utils/inaturalist';
 import type { SentObservation } from '../../shared/utils/integrations';
@@ -49,6 +50,24 @@ const sentOf = (detectionIds: string[]) => {
     .from(inaturalistObservationTable)
     .where(inArray(inaturalistObservationTable.detectionId, detectionIds))
     .all();
+};
+
+/** The observations sent from a visit, for its page. */
+export const visitObservations = (detectionIds: string[], locale: Locale): VisitObservation[] => {
+  if (!detectionIds.length) return [];
+  return useDrizzle()
+    .select({
+      observationId: inaturalistObservationTable.observationId,
+      sentAt: inaturalistObservationTable.sentAt,
+      name: nameColumn(locale),
+      projects: inaturalistObservationTable.projects,
+    })
+    .from(inaturalistObservationTable)
+    .innerJoin(speciesTable, eq(speciesTable.id, inaturalistObservationTable.speciesId))
+    .where(inArray(inaturalistObservationTable.detectionId, detectionIds))
+    .orderBy(inaturalistObservationTable.sentAt)
+    .all()
+    .map(({ sentAt, ...row }) => ({ ...row, url: inaturalistUrl(row.observationId), sentAt: sentAt.toISOString() }));
 };
 
 // How many of the latest observations the settings show.

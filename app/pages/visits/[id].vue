@@ -43,6 +43,9 @@
             :content="{ align: 'end' }"
             :ui="{ content: 'max-w-[min(22rem,calc(100vw-1rem))]' }"
           >
+            <template #inaturalist-leading>
+              <img :src="INTEGRATION_LOGOS.inaturalist" alt="" class="size-5 shrink-0 object-contain" />
+            </template>
             <UButton icon="i-ph-dots-three" color="neutral" variant="ghost" :aria-label="t('visit.moreActions')" />
           </UDropdownMenu>
         </template>
@@ -131,6 +134,12 @@
           </template>
         </VisitTimeline>
 
+        <VisitObservations
+          v-if="visit.observations.length"
+          :observations="visit.observations"
+          :named="visit.species.length > 1"
+        />
+
         <VisitConditions :weather="visit.weather" :sun="visit.sun" :at="visit.startedAt" :place="place" />
       </div>
       <LoadingSkeleton v-else kind="visit" :count="2" />
@@ -140,6 +149,7 @@
         v-model:open="inaturalistOpen"
         :visit-id="visit.id"
         @confirmed="onReviewed"
+        @changed="refresh"
       />
       <VideoExportModal v-model:open="videoOpen" :phase="videoPhase" @share="shareVideo" />
 
@@ -268,14 +278,16 @@ const menu = computed<DropdownMenuItem[][]>(() => {
         ? [
             {
               label: t('inaturalist.action'),
-              icon: 'i-ph-binoculars',
+              // With iNaturalist's logo, by its slot.
+              slot: 'inaturalist' as const,
               onSelect: () => (inaturalistOpen.value = true),
             },
           ]
         : []),
     ],
     ...(mayEdit.value ? editing(visit.value!) : []),
-  ];
+    // No visit to merge with: no group, rather than two lines in a row.
+  ].filter(group => group.length);
 });
 // The visits to merge with, placed and pointed at as in the list: the newer one above. One of another day is not
 // offered: the visit would last overnight.
