@@ -1,5 +1,5 @@
 import { statSync } from 'node:fs';
-import { and, isNotNull, isNull, lt, min } from 'drizzle-orm';
+import { min } from 'drizzle-orm';
 import { useRuntimeConfig } from 'nitro/runtime-config';
 import type { Translate } from '../../shared/utils/locale';
 import type { AppStatus } from '../../shared/utils/status';
@@ -9,7 +9,6 @@ import { mediaUsage } from './media-store';
 import { hasModel, modelPath } from './classifier';
 import { useDrizzle } from './drizzle';
 import { checkFrigate } from './frigate';
-import { PATIENCE } from './retries';
 import { brokerStatus } from './mqtt';
 import { translator } from './i18n';
 import { getSettings } from './settings';
@@ -28,14 +27,6 @@ export const appStatus = async (t: Translate = translator()): Promise<AppStatus>
   const { frigateUrl } = getSettings();
   const dbFile = String(useRuntimeConfig().dbFileName);
 
-  const pending = await db.$count(
-    detectionTable,
-    and(
-      isNull(detectionTable.identifiedAt),
-      isNotNull(detectionTable.endedAt),
-      lt(detectionTable.identificationAttempts, PATIENCE),
-    ),
-  );
   const oldest = db
     .select({ at: min(visitTable.startedAt) })
     .from(visitTable)
@@ -45,7 +36,6 @@ export const appStatus = async (t: Translate = translator()): Promise<AppStatus>
     frigate: frigateUrl ? await checkFrigate(frigateUrl, t) : null,
     broker: brokerStatus(),
     model: { present: hasModel(), path: modelPath() },
-    identification: { pending },
     storage: checkStorage(t),
     media: mediaUsage(),
     database: {

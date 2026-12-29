@@ -6,7 +6,6 @@ import {
   formatBytes,
   formatDate,
   formatDay,
-  formatDayInSentence,
   formatGap,
   formatHour,
   formatLength,
@@ -103,9 +102,6 @@ describe('jours', () => {
     const saturday = new Date('2026-12-05T09:00:00');
     expect(formatDay('en', NOW, NOW)).toBe('Today');
     expect(formatDay('fr', saturday, NOW)).toBe('Samedi 5 décembre');
-    expect(formatDayInSentence('fr', translator('fr'), saturday, NOW)).toBe('le samedi 5 décembre');
-    expect(formatDayInSentence('en', translator('en'), saturday, NOW)).toBe('on Saturday 5 December');
-    expect(formatDayInSentence('en', translator('en'), NOW, NOW)).toBe('today');
   });
 
   it('writes a day for good, with its year when it is not this one', () => {
@@ -169,16 +165,8 @@ describe('heures, listes et noms', () => {
 });
 
 describe('allemand et espagnol', () => {
-  const saturday = new Date('2026-12-05T09:00:00');
-
   it('suit les usages de chaque langue', () => {
     expect([formatNumber('de', 12.4, 1), formatNumber('es', 12.4, 1)]).toEqual(['12,4', '12,4']);
-    expect(formatDayInSentence('de', translator('de'), saturday, NOW)).toBe('am Samstag, 5. Dezember');
-    expect(formatDayInSentence('es', translator('es'), saturday, NOW)).toBe('el sábado, 5 de diciembre');
-    expect([
-      formatDayInSentence('de', translator('de'), NOW, NOW),
-      formatDayInSentence('es', translator('es'), NOW, NOW),
-    ]).toEqual(['heute', 'hoy']);
     expect([formatHour(translator('de'), 6), formatHour(translator('es'), 6)]).toEqual(['6 Uhr', '6:00']);
     expect([formatList('de', ['Meise', 'Fink', 'Amsel']), formatList('es', ['Herrerillo', 'Pinzón', 'Mirlo'])]).toEqual(
       ['Meise, Fink und Amsel', 'Herrerillo, Pinzón y Mirlo'],

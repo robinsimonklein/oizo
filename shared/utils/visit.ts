@@ -246,8 +246,3 @@ export const awaitsIdentification = (
   !detection.identifiedAt &&
   detection.identificationAttempts < maxAttempts &&
   (!detection.endedAt || detection.hasSnapshot);
-
-export const needsReview = (
-  { speciesScore, reviewed }: { speciesScore: number | null; reviewed?: boolean },
-  sureScore: number,
-) => !reviewed && speciesScore !== null && speciesScore < sureScore;

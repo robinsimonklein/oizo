@@ -54,7 +54,6 @@ const NO_TOKENS = {
   login: undefined,
 };
 
-export const inaturalistConnected = () => !!read().config.accessToken;
 export const inaturalistAccount = () => {
   const { config } = read();
   return {

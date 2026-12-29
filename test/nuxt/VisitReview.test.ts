@@ -130,15 +130,6 @@ describe('visit review', () => {
     expect(review.find('img').exists()).toBe(false);
   });
 
-  it('says which of the species to review it is, and leads to the others', async () => {
-    const review = await mount({ position: 2, count: 3 });
-
-    expect(review.find('nav').text()).toBe('2 / 3');
-    await review.find('button[aria-label="Next species to review"]').trigger('click');
-    await review.find('button[aria-label="Previous species to review"]').trigger('click');
-    expect(review.emitted('go')).toEqual([[1], [-1]]);
-  });
-
   it('confirms with Enter when the keyboard is enough', async () => {
     const review = await mount({ shortcuts: true });
     expect(review.text()).toContain('↵');

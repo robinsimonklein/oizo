@@ -15,15 +15,11 @@
     "delete": "Delete",
     "close": "Close",
     "back": "Back",
-    "no": "No",
-    "none": "None",
     "add": "Add",
-    "refresh": "Refresh",
     "error": "Something went wrong",
     "loading": "Loading…"
   },
   "format": {
-    "onDay": "on {day}",
     "hour": "{hour}:00"
   },
   "errors": {
@@ -107,9 +103,7 @@
     "topicPrefix": "Prefix required",
     "topicPrefixWildcard": "No “+” or “#” in the prefix",
     "pushContact": "An email address, mailto: or https:// address is expected",
-    "aboveMinimum": "Must exceed the minimum threshold",
-    "between": "Between {min} and {max}",
-    "positionTogether": "Latitude and longitude go together"
+    "aboveMinimum": "Must exceed the minimum threshold"
   },
   "storage": {
     "missingImages": "{missing} of the last {sample} copied images are missing from {dir}. If OIZO_MEDIA_DIR or the volume changed, move the files from the old folder to this one.",
@@ -1194,8 +1188,6 @@
     "dismissFailed": "The visit could not be removed.",
     "open": "Review",
     "birds": "This bird | These {count} birds",
-    "previous": "Previous species to review",
-    "next": "Next species to review",
     "oneBird": "This bird alone"
   },
   "visits": {
@@ -1600,7 +1592,6 @@
     "download": "Download the archive",
     "howTo": "How to import it?",
     "steps": {
-      "title": "Then, on iNaturalist",
       "unzip": "Unzip the archive.",
       "upload": "Open the uploader and drop in the photos of the photos folder. Each one becomes an observation, with its date, place and species already filled in.",
       "geoprivacy": "Select them all and set their geoprivacy ({geoprivacy} in Oizo), then check them and submit. The CSV file already carries it.",

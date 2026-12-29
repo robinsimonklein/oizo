@@ -73,12 +73,6 @@ export const formatDate = (
   return capitalize(format(locale).format(day));
 };
 
-/** A day in a sentence: "yesterday", or "on Monday 7 December" ("le lundi 7 décembre"). */
-export const formatDayInSentence = (locale: Locale, t: Translate, date: string | Date, now = new Date()) => {
-  const { relative, text } = describeDay(locale, date, now);
-  return relative ? text : t('format.onDay', { day: text });
-};
-
 /** "December", "décembre": a month in a sentence. */
 export const formatMonth = (locale: Locale, date: string | Date) => monthFormat(locale).format(new Date(date));
 

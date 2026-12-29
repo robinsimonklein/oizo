@@ -1,29 +1,6 @@
 <template>
   <section class="@container" :aria-label="t('review.which')">
     <div class="flex flex-wrap items-center gap-x-2.5 gap-y-2 px-3 py-2.5">
-      <!-- One of several species to review: which one, and the way to the others. -->
-      <nav v-if="count && count > 1" class="flex shrink-0 items-center" :aria-label="t('visits.toReview')">
-        <UButton
-          icon="i-ph-caret-left"
-          color="neutral"
-          variant="ghost"
-          size="xs"
-          :aria-label="t('review.previous')"
-          @click="emit('go', -1)"
-        />
-        <span class="text-muted px-0.5 text-xs tabular-nums">
-          <span class="text-highlighted font-medium">{{ position }}</span> / {{ count }}
-        </span>
-        <UButton
-          icon="i-ph-caret-right"
-          color="neutral"
-          variant="ghost"
-          size="xs"
-          :aria-label="t('review.next')"
-          @click="emit('go', 1)"
-        />
-      </nav>
-
       <!--
         The birds to name, as the model saw them: a click plays the video from the bird's arrival and, among several,
         keeps the answer to that bird alone (a second click gives it back to all of them).
@@ -155,9 +132,6 @@ const props = defineProps<{
   /** The birds to name: those suggested as this species, or left unnamed. */
   group: VisitSpecies;
   shortcuts?: boolean;
-  /** Among the visit's species to review, the place of this one (from 1) and how many they are. */
-  position?: number;
-  count?: number;
 }>();
 const emit = defineEmits<{
   /**
@@ -167,8 +141,6 @@ const emit = defineEmits<{
   reviewed: [remaining: boolean, visitId: number | null];
   /** Play from this moment, in seconds from the video's asked start (see `videoPosition`). */
   play: [seconds: number];
-  /** To the previous (-1) or the next (1) species to review. */
-  go: [step: number];
   /** These are no birds. */
   dismiss: [];
 }>();

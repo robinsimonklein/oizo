@@ -15,15 +15,11 @@
     "delete": "Löschen",
     "close": "Schließen",
     "back": "Zurück",
-    "no": "Nein",
-    "none": "Keine",
     "add": "Hinzufügen",
-    "refresh": "Aktualisieren",
     "error": "Etwas ist schiefgelaufen",
     "loading": "Wird geladen…"
   },
   "format": {
-    "onDay": "am {day}",
     "hour": "{hour} Uhr"
   },
   "errors": {
@@ -107,9 +103,7 @@
     "topicPrefix": "Präfix erforderlich",
     "topicPrefixWildcard": "Kein „+“ oder „#“ im Präfix",
     "pushContact": "Eine E-Mail-Adresse, mailto: oder https:// wird erwartet",
-    "aboveMinimum": "Muss über dem Mindestwert liegen",
-    "between": "Zwischen {min} und {max}",
-    "positionTogether": "Breiten- und Längengrad gehören zusammen"
+    "aboveMinimum": "Muss über dem Mindestwert liegen"
   },
   "storage": {
     "missingImages": "{missing} der letzten {sample} kopierten Bilder fehlen in {dir}. Wenn sich OIZO_MEDIA_DIR oder das Volume geändert hat, verschiebe die Dateien aus dem alten Ordner in diesen.",
@@ -1194,8 +1188,6 @@
     "dismissFailed": "Der Besuch konnte nicht entfernt werden.",
     "open": "Prüfen",
     "birds": "Dieser Vogel | Diese {count} Vögel",
-    "previous": "Vorherige zu prüfende Art",
-    "next": "Nächste zu prüfende Art",
     "oneBird": "Nur dieser Vogel"
   },
   "visits": {
@@ -1600,7 +1592,6 @@
     "download": "Archiv herunterladen",
     "howTo": "Wie importieren?",
     "steps": {
-      "title": "Danach auf iNaturalist",
       "unzip": "Entpacken Sie das Archiv.",
       "upload": "Öffnen Sie den Uploader und legen Sie die Fotos aus dem Ordner photos hinein. Jedes wird zu einer Beobachtung, mit Datum, Ort und Art bereits ausgefüllt.",
       "geoprivacy": "Alle auswählen und ihre Geoprivacy einstellen ({geoprivacy} in Oizo), dann prüfen und absenden. Die CSV-Datei enthält sie bereits.",

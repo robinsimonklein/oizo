@@ -26,7 +26,6 @@ export type AppStatus = {
   frigate: FrigateCheck | null;
   broker: BrokerStatus;
   model: { present: boolean; path: string };
-  identification: { pending: number };
   storage: StorageStatus;
   /** Images and videos copied from Frigate. */
   media: { size: number; files: number };

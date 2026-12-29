@@ -15,15 +15,11 @@
     "delete": "Eliminar",
     "close": "Cerrar",
     "back": "Volver",
-    "no": "No",
-    "none": "Ninguno",
     "add": "Añadir",
-    "refresh": "Actualizar",
     "error": "Ha ocurrido un error",
     "loading": "Cargando…"
   },
   "format": {
-    "onDay": "el {day}",
     "hour": "{hour}:00"
   },
   "errors": {
@@ -107,9 +103,7 @@
     "topicPrefix": "Prefijo obligatorio",
     "topicPrefixWildcard": "Sin «+» ni «#» en el prefijo",
     "pushContact": "Se espera una dirección de correo, mailto: o https://",
-    "aboveMinimum": "Debe superar el umbral mínimo",
-    "between": "Entre {min} y {max}",
-    "positionTogether": "La latitud y la longitud van juntas"
+    "aboveMinimum": "Debe superar el umbral mínimo"
   },
   "storage": {
     "missingImages": "Faltan en {dir} {missing} de las últimas {sample} imágenes copiadas. Si OIZO_MEDIA_DIR o el volumen han cambiado, mueve los archivos de la carpeta anterior a esta.",
@@ -1194,8 +1188,6 @@
     "dismissFailed": "No se ha podido quitar la visita.",
     "open": "Revisar",
     "birds": "Esta ave | Estas {count} aves",
-    "previous": "Especie por revisar anterior",
-    "next": "Especie por revisar siguiente",
     "oneBird": "Solo esta ave"
   },
   "visits": {
@@ -1600,7 +1592,6 @@
     "download": "Descargar el archivo",
     "howTo": "¿Cómo importarlo?",
     "steps": {
-      "title": "Después, en iNaturalist",
       "unzip": "Descomprima el archivo.",
       "upload": "Abra el cargador y suelte en él las fotos de la carpeta photos. Cada una se convierte en una observación, con su fecha, lugar y especie ya rellenados.",
       "geoprivacy": "Selecciónelas todas y ajuste su geoprivacidad ({geoprivacy} en Oizo), luego revíselas y envíelas. El archivo CSV ya la indica.",

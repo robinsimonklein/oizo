@@ -63,8 +63,6 @@ const props = defineProps<{
   name: string;
   /** Whether the species has a reference photo at all. */
   photo: boolean;
-  /** Its author and license, when known already (otherwise asked for when it is enlarged). */
-  credit?: SpeciesPhoto | null;
 }>();
 
 const t = useTranslate();
@@ -97,14 +95,12 @@ watch(
 );
 onBeforeUnmount(() => clearTimeout(retry));
 
-// Asked for the first time the photo is enlarged, when the list did not bring it.
-const fetched = ref<SpeciesPhoto | null>(null);
+// Asked for the first time the photo is enlarged.
+const credit = ref<SpeciesPhoto | null>(null);
 const loadCredit = async () => {
-  if (props.credit || fetched.value) return;
-  fetched.value = await $fetch<SpeciesPhoto | null>(`/api/species/${props.speciesId}/photo-credit`).catch(() => null);
+  if (credit.value) return;
+  credit.value = await $fetch<SpeciesPhoto | null>(`/api/species/${props.speciesId}/photo-credit`).catch(() => null);
 };
-const credit = computed(() => props.credit ?? fetched.value);
-
 const creditLine = computed(() => {
   if (!credit.value) return '';
   return [credit.value.author, credit.value.license].filter(Boolean).join(', ') || t('species.photoSource');

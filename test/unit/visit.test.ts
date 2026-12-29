@@ -3,7 +3,6 @@ import { formatDuration, formatTime } from '../../shared/utils/format';
 import {
   awaitsIdentification,
   maxSimultaneous,
-  needsReview,
   packLanes,
   speciesLabel,
   VIDEO_TAIL,
@@ -103,16 +102,6 @@ describe('position dans la vidéo', () => {
     // Past the last recording, and without any, the clock goes on.
     expect(videoInstant(recordings, from, 25)).toBe(from + 75_000);
     expect(videoInstant([], from, 5)).toBe(from + 5_000);
-  });
-});
-
-describe('à vérifier', () => {
-  it.each([
-    [0.69, true],
-    [0.7, false],
-    [null, false],
-  ])('score %s', (speciesScore, expected) => {
-    expect(needsReview({ speciesScore }, 0.7)).toBe(expected);
   });
 });
 
