@@ -126,6 +126,27 @@ const PAGE_SIZE = 100;
 export const frigateEndpoint = (frigateUrl: string, path: string) =>
   new URL(path, frigateUrl.endsWith('/') ? frigateUrl : `${frigateUrl}/`);
 
+const addressOf = (frigateUrl: string, path: string | URL) =>
+  typeof path === 'string' ? frigateEndpoint(frigateUrl, path) : path;
+
+/** A refusal of Frigate, in the words the list of the jobs reads back (`reason` in `jobs.ts`). */
+export const frigateRefused = (status: number) => new Error(`Frigate answered ${status}`);
+
+/** Frigate's answer, even a refusal, or `null` when it does not answer in time. */
+export const frigateGet = (frigateUrl: string, path: string | URL, timeout = 10_000) =>
+  fetch(addressOf(frigateUrl, path), { signal: AbortSignal.timeout(timeout) }).catch(() => null);
+
+/** Frigate's answer. Throws when it does not answer in time, or refuses. */
+export const frigateFetch = async (frigateUrl: string, path: string | URL, timeout = 10_000) => {
+  const response = await fetch(addressOf(frigateUrl, path), { signal: AbortSignal.timeout(timeout) });
+  if (!response.ok) throw frigateRefused(response.status);
+  return response;
+};
+
+/** What Frigate answers in JSON, read with `schema`. Throws as `frigateFetch`, or when the answer is another. */
+export const frigateJson = async <T>(frigateUrl: string, path: string | URL, schema: z.ZodType<T>, timeout = 10_000) =>
+  schema.parse(await (await frigateFetch(frigateUrl, path, timeout)).json());
+
 /** The birds detected since `after`, from oldest to most recent. */
 export const fetchDetections = async (frigateUrl: string, after?: Date): Promise<Detection[]> => {
   const detections: Detection[] = [];
@@ -140,9 +161,7 @@ export const fetchDetections = async (frigateUrl: string, after?: Date): Promise
     if (after) url.searchParams.set('after', String(after.getTime() / 1000));
     if (before) url.searchParams.set('before', String(before));
 
-    const response = await fetch(url, { signal: AbortSignal.timeout(30_000) });
-    if (!response.ok) throw new Error(`Frigate answered ${response.status}`);
-    const events = z.array(apiEventSchema).parse(await response.json());
+    const events = await frigateJson(frigateUrl, url, z.array(apiEventSchema), 30_000);
 
     detections.push(
       ...events
@@ -178,12 +197,7 @@ export const fetchRecordings = async (
   url.searchParams.set('after', String(after.getTime() / 1000));
   url.searchParams.set('before', String(before.getTime() / 1000));
 
-  const response = await fetch(url, { signal: AbortSignal.timeout(timeout) });
-  if (!response.ok) throw new Error(`Frigate answered ${response.status}`);
-
-  return z
-    .array(recordingSchema)
-    .parse(await response.json())
+  return (await frigateJson(frigateUrl, url, z.array(recordingSchema), timeout))
     .map(recording => ({ start: recording.start_time * 1000, end: recording.end_time * 1000 }))
     .sort((a, b) => a.start - b.start);
 };
@@ -213,9 +227,7 @@ export type CameraRates = {
 
 /** What Frigate receives and analyzes of each camera, as it counts it. Throws if Frigate does not answer. */
 export const fetchCameraRates = async (frigateUrl: string): Promise<Map<string, CameraRates>> => {
-  const response = await fetch(frigateEndpoint(frigateUrl, 'api/stats'), { signal: AbortSignal.timeout(10_000) });
-  if (!response.ok) throw new Error(`Frigate answered ${response.status}`);
-  const stats = frigateStatsSchema.parse(await response.json());
+  const stats = await frigateJson(frigateUrl, 'api/stats', frigateStatsSchema);
   return new Map(
     Object.entries(stats.cameras).map(([name, camera]) => {
       const detects = camera.detection_enabled == null ? null : !!camera.detection_enabled;
@@ -252,9 +264,7 @@ export const recordsSound = (args: string | string[] | null | undefined) => {
 
 /** The cameras whose sound Frigate records. Throws if Frigate does not answer. */
 export const fetchCamerasWithSound = async (frigateUrl: string) => {
-  const response = await fetch(frigateEndpoint(frigateUrl, 'api/config'), { signal: AbortSignal.timeout(10_000) });
-  if (!response.ok) throw new Error(`Frigate answered ${response.status}`);
-  const config = recordArgsSchema.parse(await response.json());
+  const config = await frigateJson(frigateUrl, 'api/config', recordArgsSchema);
   return Object.entries(config.cameras).flatMap(([name, camera]) =>
     recordsSound(camera.ffmpeg.output_args.record) ? [name] : [],
   );
@@ -283,9 +293,7 @@ const preCaptureSchema = z.object({
  * Frigate does not answer within `timeout`.
  */
 export const fetchPreCaptures = async (frigateUrl: string, timeout = 10_000) => {
-  const response = await fetch(frigateEndpoint(frigateUrl, 'api/config'), { signal: AbortSignal.timeout(timeout) });
-  if (!response.ok) throw new Error(`Frigate answered ${response.status}`);
-  const config = preCaptureSchema.parse(await response.json());
+  const config = await frigateJson(frigateUrl, 'api/config', preCaptureSchema, timeout);
   return new Map(
     Object.entries(config.cameras).map(([name, { record }]) => [
       name,
@@ -303,9 +311,7 @@ const detectSizeSchema = z.object({
 
 /** The size of a camera's detection stream, which its boxes are in; empty for a camera Frigate does not know. */
 export const fetchDetectSize = async (frigateUrl: string, camera: string) => {
-  const response = await fetch(frigateEndpoint(frigateUrl, 'api/config'), { signal: AbortSignal.timeout(10_000) });
-  if (!response.ok) throw new Error(`Frigate answered ${response.status}`);
-  return detectSizeSchema.parse(await response.json()).cameras[camera]?.detect;
+  return (await frigateJson(frigateUrl, 'api/config', detectSizeSchema)).cameras[camera]?.detect;
 };
 
 const frigateConfigSchema = z.object({

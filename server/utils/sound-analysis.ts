@@ -12,6 +12,7 @@ import {
   visitTable,
 } from '../database/schema';
 import { useDrizzle } from './drizzle';
+import { frigateRefused } from './frigate';
 import { waitingForIdentification } from './identification';
 import { getSettings } from './settings';
 import { allowedSpecies } from './site-species';
@@ -161,7 +162,7 @@ export const analyzeVisitSound = async (visit: PendingVisit) => {
   if (heard === undefined) {
     // Frigate starting again behind its proxy, or not configured: nothing against this visit.
     if ([502, 503, 504].includes(refused) || !getSettings().frigateUrl) return false;
-    if (refused && refused !== 404) throw new Error(`Frigate answered ${refused}`);
+    if (refused && refused !== 404) throw frigateRefused(refused);
   }
 
   const db = useDrizzle();

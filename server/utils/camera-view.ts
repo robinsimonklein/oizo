@@ -6,7 +6,7 @@ import { cameraTable, cameraViewTable, siteTable } from '../database/schema';
 import { isCameraOnline } from './camera-state';
 import { useDrizzle } from './drizzle';
 import { camerasChanged } from './events';
-import { frigateEndpoint } from './frigate';
+import { frigateFetch } from './frigate';
 import { getSettings } from './settings';
 import { weatherBetween } from './weather';
 import { reportFailure } from './jobs';
@@ -133,9 +133,7 @@ export const watchCameraViews = async (now = new Date()) => {
     // Frigate goes on serving the last image of a silent camera.
     if (!isCameraOnline(frigateName)) continue;
     try {
-      const url = frigateEndpoint(frigateUrl, `api/${encodeURIComponent(frigateName)}/latest.jpg`);
-      const response = await fetch(url, { signal: AbortSignal.timeout(10_000) });
-      if (!response.ok) throw new Error(`Frigate answered ${response.status}`);
+      const response = await frigateFetch(frigateUrl, `api/${encodeURIComponent(frigateName)}/latest.jpg`);
       const detail = await measureView(Buffer.from(await response.arrayBuffer()));
       changed = recordView(id, longitude, detail, now) || changed;
       read++;

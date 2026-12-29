@@ -5,7 +5,7 @@ import { cameraTable, detectionTable } from '../database/schema';
 import { useDrizzle } from './drizzle';
 import { PREVIEW_IMAGE } from '../../shared/utils/share';
 import type { Box } from '../../shared/utils/visit';
-import { frigateEndpoint } from './frigate';
+import { frigateGet } from './frigate';
 
 /** Margin kept around the bird on each side, as a share of its longest side: the model saw birds with some background. */
 const MARGIN = 0.15;
@@ -133,8 +133,7 @@ export const detectionFrame = async (
 ): Promise<Frame | null | undefined> => {
   if (detection.box) return { box: detection.box, snapshotAt: detection.snapshotAt };
 
-  const url = frigateEndpoint(frigateUrl, `api/events/${encodeURIComponent(detection.id)}`);
-  const response = await fetch(url, { signal: AbortSignal.timeout(10_000) }).catch(() => null);
+  const response = await frigateGet(frigateUrl, `api/events/${encodeURIComponent(detection.id)}`);
   if (!response) return undefined;
   if (!response.ok) return null;
 
@@ -296,10 +295,11 @@ const matchingRecording = async (
   search: for (const round of rounds) {
     for (const shift of round) {
       // Extracting a frame from a recording can take a while: without it, the snapshot will do.
-      const response = await fetch(
-        frigateEndpoint(frigateUrl, recordingPath(camera.name, snapshotAt.getTime() + shift)),
-        { signal: AbortSignal.timeout(Math.min(timeout, 15_000)) },
-      ).catch(() => null);
+      const response = await frigateGet(
+        frigateUrl,
+        recordingPath(camera.name, snapshotAt.getTime() + shift),
+        Math.min(timeout, 15_000),
+      );
       // A frame that cannot be had ends the search: one found before still counts.
       if (!response?.ok) break search;
       const image = Buffer.from(await response.arrayBuffer());
@@ -340,8 +340,7 @@ const cutBird = async <T>(
   timeout: number,
   cut: (_image: Buffer, _source: BirdSource) => Promise<T>,
 ): Promise<T | Response | null> => {
-  const get = (path: string, limit = timeout) =>
-    fetch(frigateEndpoint(frigateUrl, path), { signal: AbortSignal.timeout(limit) }).catch(() => null);
+  const get = (path: string, limit = timeout) => frigateGet(frigateUrl, path, limit);
 
   const row = frame.snapshotAt
     ? useDrizzle().select().from(cameraTable).where(eq(cameraTable.id, detection.cameraId)).get()
@@ -402,9 +401,7 @@ export const fetchBirdImage = async (
   { height, timeout = 30_000 }: { height?: number; timeout?: number } = {},
 ) => {
   if (!frame) {
-    return fetch(frigateEndpoint(frigateUrl, frigateCropPath(detection.id, height)), {
-      signal: AbortSignal.timeout(timeout),
-    }).catch(() => null);
+    return frigateGet(frigateUrl, frigateCropPath(detection.id, height), timeout);
   }
   return cutBird(
     frigateUrl,

@@ -6,7 +6,7 @@ import { useStorage } from 'nitro/storage';
 import { VIDEO_TAIL } from '../../shared/utils/visit';
 import type { detectionTable } from '../database/schema';
 import { fetchBirdImage, fetchPreviewImage, previewImage, sceneImage } from './crop';
-import { frigateEndpoint } from './frigate';
+import { frigateGet } from './frigate';
 import { pickFormat, pickWidth, resizeMedia } from './image';
 import { relayFrigate } from './media';
 import {
@@ -85,9 +85,7 @@ export const serveDetectionImage = async (event: H3Event, detection: DetectionRo
 const frigateSnapshot = async (id: string) => {
   const { frigateUrl } = getSettings();
   if (!frigateUrl) return null;
-  const response = await fetch(frigateEndpoint(frigateUrl, `api/events/${encodeURIComponent(id)}/snapshot.jpg`), {
-    signal: AbortSignal.timeout(5_000),
-  }).catch(() => null);
+  const response = await frigateGet(frigateUrl, `api/events/${encodeURIComponent(id)}/snapshot.jpg`, 5_000);
   return response?.ok ? Buffer.from(await response.arrayBuffer()) : null;
 };
 

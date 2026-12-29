@@ -5,6 +5,7 @@ import { cameraTable, detectionTable, speciesTable } from '../database/schema';
 import { classifyBird } from './classifier';
 import { detectionFrame, fetchBirdImage, type Frame } from './crop';
 import { useDrizzle } from './drizzle';
+import { frigateRefused } from './frigate';
 import { detectionChanged } from './events';
 import { siteHistory } from './local-history';
 import { detectionImagePath } from './media-store';
@@ -60,7 +61,7 @@ const recognize = async (
   if (response.status === 404) return { status: 'gone' };
 
   try {
-    if (!response.ok) throw new Error(`Frigate answered ${response.status}`);
+    if (!response.ok) throw frigateRefused(response.status);
     const camera = db.select().from(cameraTable).where(eq(cameraTable.id, detection.cameraId)).get();
     const [best, ...others] = await classifyBird(
       Buffer.from(await response.arrayBuffer()),

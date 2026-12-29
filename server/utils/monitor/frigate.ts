@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { type DeviceReport, type DeviceVolume, percentOf } from '../../../shared/utils/device';
-import { frigateEndpoint } from '../frigate';
+import { frigateFetch } from '../frigate';
 
 // Frigate writes its figures as numbers or as text ("12.5", "40%", "-%"), depending on the version and the field.
 const figure = z.union([z.number(), z.string()]).nullish();
@@ -121,9 +121,7 @@ export const parseFrigateStats = (json: unknown): DeviceReport | null => {
 
 /** The state of Frigate and of its machine. Throws when Frigate does not answer, or answers something else. */
 export const fetchFrigateStats = async (frigateUrl: string): Promise<DeviceReport> => {
-  const response = await fetch(frigateEndpoint(frigateUrl, 'api/stats'), { signal: AbortSignal.timeout(10_000) });
-  if (!response.ok) throw new Error(`Frigate answered ${response.status}`);
-  const report = parseFrigateStats(await response.json());
+  const report = parseFrigateStats(await (await frigateFetch(frigateUrl, 'api/stats')).json());
   if (!report) throw new Error('Frigate answered unreadable statistics');
   return report;
 };

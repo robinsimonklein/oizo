@@ -4,7 +4,7 @@ import { LEGACY_PRE_ROLL, VIDEO_TAIL } from '../../shared/utils/visit';
 import { cameraTable, detectionTable, visitTable } from '../database/schema';
 import { detectionFrame, fetchBirdImage } from './crop';
 import { useDrizzle } from './drizzle';
-import { frigateEndpoint } from './frigate';
+import { frigateGet, frigateRefused } from './frigate';
 import { clipPath, DETECTION_IMAGES, detectionImagePath, saveResponse } from './media-store';
 import { cropScore } from './photo-score';
 import { getSettings } from './settings';
@@ -25,8 +25,6 @@ const FRIGATE_IMAGES = {
   'snapshot.jpg': 'snapshot.jpg',
   'thumbnail.webp': 'thumbnail.webp',
 } as const;
-const fetchFrigate = (frigateUrl: string, path: string, timeout: number) =>
-  fetch(frigateEndpoint(frigateUrl, path), { signal: AbortSignal.timeout(timeout) }).catch(() => null);
 
 /** Copies the images of finished detections. A 404 is final: Frigate has already purged the event. */
 export const copyDetectionImages = async (frigateUrl: string, now = Date.now()) => {
@@ -71,7 +69,7 @@ export const copyDetectionImages = async (frigateUrl: string, now = Date.now()) 
           ? await fetchBirdImage(frigateUrl, detection, frame).catch((error: unknown) =>
               Response.json({ error: String(error) }, { status: 500 }),
             )
-          : await fetchFrigate(frigateUrl, `api/events/${id}/${FRIGATE_IMAGES[image]}`, 30_000);
+          : await frigateGet(frigateUrl, `api/events/${id}/${FRIGATE_IMAGES[image]}`, 30_000);
       if (!response) {
         outcome = 'offline';
         break;
@@ -81,7 +79,7 @@ export const copyDetectionImages = async (frigateUrl: string, now = Date.now()) 
         break;
       }
       try {
-        if (!response.ok) throw new Error(`Frigate answered ${response.status}`);
+        if (!response.ok) throw frigateRefused(response.status);
         await saveResponse(response, path);
       } catch (error) {
         reportFailure(error);
@@ -160,7 +158,7 @@ export const copyVisitClips = async (frigateUrl: string, now = Date.now()) => {
     const preRoll = await currentPreRoll(camera.name, frigateUrl);
     const start = visit.startedAt.getTime() / 1000 - preRoll;
     const end = visit.endedAt!.getTime() / 1000 + VIDEO_TAIL;
-    const response = await fetchFrigate(
+    const response = await frigateGet(
       frigateUrl,
       `api/${encodeURIComponent(camera.name)}/start/${start}/end/${end}/clip.mp4`,
       5 * 60_000,
@@ -171,7 +169,7 @@ export const copyVisitClips = async (frigateUrl: string, now = Date.now()) => {
     }
 
     try {
-      if (!response.ok) throw new Error(`Frigate answered ${response.status}`);
+      if (!response.ok) throw frigateRefused(response.status);
       await saveResponse(response, clipPath(visit.id));
     } catch (error) {
       // No more video at Frigate (404): final.

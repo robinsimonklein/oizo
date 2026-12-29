@@ -16,7 +16,7 @@ import { cameraTable, reserveTable, reserveViewTable, siteTable } from '../datab
 import { isCameraOnline } from './camera-state';
 import { useDrizzle } from './drizzle';
 import { camerasChanged } from './events';
-import { frigateEndpoint } from './frigate';
+import { frigateFetch } from './frigate';
 import { translator } from './i18n';
 import { isSingleSite, type NotificationDraft, siteVariant } from './notification-rules';
 import { getSettings } from './settings';
@@ -165,9 +165,7 @@ export const watchReserves = async (now = new Date()) => {
     // Frigate goes on serving the last image of a silent camera.
     if (sunAltitude(now, latitude, longitude) <= 0 || isCameraOnline(frigateName) === false) continue;
     try {
-      const url = frigateEndpoint(frigateUrl, `api/${encodeURIComponent(frigateName)}/latest.jpg`);
-      const response = await fetch(url, { signal: AbortSignal.timeout(10_000) });
-      if (!response.ok) throw new Error(`Frigate answered ${response.status}`);
+      const response = await frigateFetch(frigateUrl, `api/${encodeURIComponent(frigateName)}/latest.jpg`);
       const view = await readReserve(Buffer.from(await response.arrayBuffer()), reserve.zone);
       // The zone may have been traced again, or the reserve filled, while the image was coming.
       const still = useDrizzle()
