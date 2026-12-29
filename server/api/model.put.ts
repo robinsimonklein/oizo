@@ -4,10 +4,6 @@ import { Readable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import type { ReadableStream } from 'node:stream/web';
 import { defineHandler } from 'nitro/h3';
-import { checkModel, resetModel, uploadedModelPath } from '../utils/classifier';
-import { selectedSpec } from '../utils/model-catalog';
-import { modelClasses } from '../utils/model-classes';
-import { recordModelVersion } from '../utils/model-download';
 
 /**
  * Imports the chosen identification model (`birds-<id>.onnx`, 44 to 356 MB) into the cache folder, from the

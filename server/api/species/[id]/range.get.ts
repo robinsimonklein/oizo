@@ -2,8 +2,6 @@ import { eq } from 'drizzle-orm';
 import { defineHandler, HTTPError } from 'nitro/h3';
 import type { SpeciesRange } from '../../../../shared/utils/species';
 import { speciesTable } from '../../../database/schema';
-import { speciesTraits } from '../../../utils/species-info';
-import { speciesRange } from '../../../utils/species-range';
 
 /** Where the species lives in the world. Slow the first time, the range being downloaded. */
 export default defineHandler(async (event): Promise<SpeciesRange> => {

@@ -1,8 +1,8 @@
 import { defineHandler, readValidatedBody } from 'nitro/h3';
 import { z } from 'zod';
 import { GEOPRIVACIES } from '../../../../shared/utils/inaturalist';
-import { integrationsStatus } from '../../../utils/integrations';
 import { saveInaturalistSettings } from '../../../utils/integrations/inaturalist';
+import { integrationsStatus } from '../../../utils/integrations';
 
 // What is absent stays unchanged: the credentials and the privacy of positions are saved apart.
 const bodySchema = z.object({

@@ -1,7 +1,5 @@
 import { defineHandler, getValidatedQuery, HTTPError } from 'nitro/h3';
 import { z } from 'zod';
-import { serveFile } from '../../../utils/media-store';
-import { spectrogramImage } from '../../../utils/spectrogram';
 
 const querySchema = z.object({ v: z.string() });
 

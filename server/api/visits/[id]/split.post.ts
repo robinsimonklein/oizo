@@ -1,6 +1,5 @@
 import { defineHandler, readValidatedBody } from 'nitro/h3';
 import { z } from 'zod';
-import { splitVisit } from '../../../utils/visit-actions';
 
 const bodySchema = z.object({ detectionId: z.string().min(1) });
 

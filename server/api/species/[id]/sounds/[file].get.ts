@@ -1,8 +1,6 @@
 import { eq } from 'drizzle-orm';
 import { defineHandler, HTTPError } from 'nitro/h3';
 import { speciesTable } from '../../../../database/schema';
-import { serveFile } from '../../../../utils/media-store';
-import { speciesSoundFile } from '../../../../utils/species-sound';
 
 /**
  * An excerpt of one of the species' reference recordings (`<key>.m4a`) or its spectrogram (`<key>.webp`), as the

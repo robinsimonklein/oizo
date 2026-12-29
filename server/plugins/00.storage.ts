@@ -5,9 +5,6 @@ import { definePlugin } from 'nitro';
 import { useRuntimeConfig } from 'nitro/runtime-config';
 import { useStorage } from 'nitro/storage';
 import fsDriver from 'unstorage/drivers/fs';
-import { moveOldCache } from '../utils/cache-move';
-import { renameOldModelFiles } from '../utils/classifier';
-import { cacheDir, dataDir, modelsDir } from '../utils/dirs';
 
 const logger = consola.withTag('storage');
 

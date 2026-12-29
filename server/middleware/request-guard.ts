@@ -1,6 +1,5 @@
 import { assertBodySize, defineHandler, HTTPError } from 'nitro/h3';
 import { useRuntimeConfig } from 'nitro/runtime-config';
-import { isBodyLimitExempt, isCrossOrigin, MAX_BODY_SIZE } from '../utils/request-guard';
 
 /** API requests: refuses cross-origin writes and bounds request bodies before any handler reads them. */
 export default defineHandler(event => {

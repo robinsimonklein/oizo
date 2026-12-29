@@ -1,5 +1,4 @@
 import { defineTask } from 'nitro/task';
-import { trackJob } from '../utils/jobs';
 import { sampleDevices } from '../utils/monitor';
 
 export default defineTask({

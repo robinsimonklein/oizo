@@ -1,6 +1,5 @@
 import { defineHandler, readValidatedBody } from 'nitro/h3';
 import { z } from 'zod';
-import { setSiteSpecies } from '../../../../utils/site-species';
 
 const bodySchema = z.object({ speciesId: z.number().int(), allowed: z.boolean() });
 

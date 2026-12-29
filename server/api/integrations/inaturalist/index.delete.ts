@@ -1,6 +1,6 @@
 import { defineHandler } from 'nitro/h3';
-import { integrationsStatus } from '../../../utils/integrations';
 import { disconnectInaturalist } from '../../../utils/integrations/inaturalist';
+import { integrationsStatus } from '../../../utils/integrations';
 
 /** Forgets the tokens: the credentials stay, to connect again. Observations already sent stay on iNaturalist. */
 export default defineHandler(async event => {

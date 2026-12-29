@@ -1,8 +1,6 @@
 import { defineHandler, readValidatedBody } from 'nitro/h3';
 import { siteSchema } from '../../../shared/utils/site';
 import { siteTable } from '../../database/schema';
-import { updateSpeciesIfMoved } from '../../utils/site-species';
-import { updateWeatherIfMoved } from '../../utils/weather';
 
 export default defineHandler(async event => {
   await requireAdmin(event);

@@ -3,13 +3,6 @@ import { count } from 'drizzle-orm';
 import { definePlugin } from 'nitro';
 import { useRuntimeConfig } from 'nitro/runtime-config';
 import { userTable } from '../database/schema';
-import { bannerMessage, listenAddress } from '../utils/banner';
-import { hasModel } from '../utils/classifier';
-import { cacheDir } from '../utils/dirs';
-import { useDrizzle } from '../utils/drizzle';
-import { mediaDir } from '../utils/media-store';
-import { selectedModel } from '../utils/model-catalog';
-import { getSettings, isReadOnlyLocked } from '../utils/settings';
 
 // Last plugin: once the configuration is checked and the database migrated, says what this instance is and where its
 // data lives. Without a terminal (Docker, Dokploy), consola writes it without colors.

@@ -1,7 +1,5 @@
 import { defineHandler, readValidatedBody } from 'nitro/h3';
 import { z } from 'zod';
-import { favoriteChanged } from '../../../utils/events';
-import { setFavorite } from '../../../utils/favorites';
 
 const bodySchema = z.object({ favorite: z.boolean() });
 

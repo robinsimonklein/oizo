@@ -1,6 +1,5 @@
 import { defineHandler, readValidatedBody } from 'nitro/h3';
 import { siteShareSchema } from '../../../shared/utils/share';
-import { linkSite, prepareSharePreview } from '../../utils/share';
 
 /** Creates a read-only public link to a whole site. A visit's: `POST /api/visits/:id/share`. */
 export default defineHandler(async event => {

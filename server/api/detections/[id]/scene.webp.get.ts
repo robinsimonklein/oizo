@@ -1,5 +1,4 @@
 import { defineHandler, HTTPError } from 'nitro/h3';
-import { serveSceneImage } from '../../../utils/detection-media';
 
 /** A detection's bird in its surroundings, for the cards of the latest visits. */
 export default defineHandler(async event => {

@@ -2,7 +2,6 @@ import { eq } from 'drizzle-orm';
 import { defineHandler, getValidatedQuery, HTTPError } from 'nitro/h3';
 import { z } from 'zod';
 import { speciesTable } from '../../../database/schema';
-import { PHOTO_SIZES, speciesPhotoFile, speciesPhotoMissing } from '../../../utils/species-photo';
 
 const querySchema = z.object({ size: z.enum(PHOTO_SIZES).default('small') });
 

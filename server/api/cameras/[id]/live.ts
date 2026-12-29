@@ -1,16 +1,6 @@
 import { consola } from 'consola';
 import { defineWebSocketHandler } from 'nitro/h3';
 import { useRuntimeConfig } from 'nitro/runtime-config';
-import { liveStreamUrl } from '../../../utils/live';
-import {
-  isLiveRequest,
-  LIVE_SESSION_CHECK_MS,
-  MAX_LIVE_BUFFERED,
-  MAX_LIVE_PENDING,
-  releaseLive,
-  reserveLive,
-} from '../../../utils/live-peers';
-import { isForeignOrigin } from '../../../utils/request-guard';
 
 const logger = consola.withTag('live');
 

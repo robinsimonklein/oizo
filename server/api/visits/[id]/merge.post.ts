@@ -1,6 +1,5 @@
 import { defineHandler, readValidatedBody } from 'nitro/h3';
 import { z } from 'zod';
-import { mergeVisits } from '../../../utils/visit-actions';
 
 const bodySchema = z.object({ otherId: z.number().int().positive() });
 

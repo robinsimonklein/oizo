@@ -1,5 +1,4 @@
 import { defineHandler, HTTPError } from 'nitro/h3';
-import { relearnView } from '../../../utils/camera-view';
 
 /** Forgets what the camera's clear view looks like: it is learned again from now on. */
 export default defineHandler(async event => {

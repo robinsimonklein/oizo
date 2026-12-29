@@ -1,7 +1,4 @@
 import { defineHandler, HTTPError } from 'nitro/h3';
-import { relayFrigate } from '../../../utils/media';
-import { shareCamera } from '../../../utils/share';
-import { routeShare } from '../../../utils/share-route';
 
 /** The current image of a site's camera, when its link shows it. */
 export default defineHandler(async event => {

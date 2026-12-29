@@ -1,7 +1,6 @@
 import { defineHandler, getValidatedQuery } from 'nitro/h3';
 import { z } from 'zod';
 import { HISTORY_HOURS } from '../../../../shared/utils/device';
-import { deviceHistory, findDevice } from '../../../utils/devices';
 
 const querySchema = z.object({
   hours: z.coerce

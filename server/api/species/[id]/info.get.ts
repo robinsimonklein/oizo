@@ -2,8 +2,6 @@ import { eq } from 'drizzle-orm';
 import { defineHandler } from 'nitro/h3';
 import type { SpeciesExtras } from '../../../../shared/utils/species';
 import { speciesTable } from '../../../database/schema';
-import { speciesInfo, speciesTraits } from '../../../utils/species-info';
-import { speciesPhoto } from '../../../utils/species-photo';
 
 /** The detail view's extra: open sources (slow the first time). */
 export default defineHandler(async (event): Promise<SpeciesExtras> => {

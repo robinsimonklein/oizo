@@ -2,7 +2,6 @@ import { eq } from 'drizzle-orm';
 import { defineHandler, readValidatedBody } from 'nitro/h3';
 import { z } from 'zod';
 import { siteTable } from '../../../database/schema';
-import { linkStation } from '../../../utils/weather-stations';
 
 // `station: null` unlinks the site's station.
 const bodySchema = z.object({

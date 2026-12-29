@@ -1,7 +1,6 @@
 import { defineHandler, readBody } from 'nitro/h3';
 import { z } from 'zod';
 import { sameBroker } from '../../../shared/utils/settings';
-import { testBroker } from '../../utils/mqtt';
 
 const bodySchema = z.object({
   mqttUrl: z.url({ protocol: /^(mqtts?|wss?)$/ }),

@@ -1,5 +1,4 @@
 import { defineHandler } from 'nitro/h3';
-import { refreshSiteSpecies } from '../../../../utils/site-species';
 
 export default defineHandler(async event => {
   await requireAdmin(event);

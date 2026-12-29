@@ -1,8 +1,5 @@
 import { defineHandler, HTTPError } from 'nitro/h3';
 import type { VisitSound } from '../../../../shared/utils/sound';
-import { heardSpecies } from '../../../utils/sound-analysis';
-import { soundTrial } from '../../../utils/sound-trial';
-import { visitSpectrogramRef } from '../../../utils/spectrogram';
 
 /**
  * What is known of a visit's sound: its spectrogram, drawn the first time it is asked (see `visitSpectrogram`), and

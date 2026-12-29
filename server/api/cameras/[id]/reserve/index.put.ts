@@ -1,6 +1,5 @@
 import { defineHandler, readValidatedBody } from 'nitro/h3';
 import { reserveZoneSchema } from '../../../../../shared/utils/reserve';
-import { setReserveZone } from '../../../../utils/reserve';
 
 /** Sets where the seeds are in the camera's image. The reserve is taken to be full. */
 export default defineHandler(async event => {

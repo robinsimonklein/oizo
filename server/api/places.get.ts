@@ -1,7 +1,6 @@
 import { defineHandler, getValidatedQuery } from 'nitro/h3';
 import { z } from 'zod';
 import type { Place } from '../../shared/utils/site';
-import { searchPlaces } from '../utils/places';
 
 /** Towns and addresses matching `q`, to place a site on the map. */
 const querySchema = z.object({ q: z.string().trim().min(2).max(120) });

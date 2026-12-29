@@ -1,5 +1,4 @@
 import { defineHandler } from 'nitro/h3';
-import { deleteShare, findShareById, mayRevoke } from '../../utils/share';
 
 /** Revokes a link: its address stops working at once. A site's link is for administrators; observers only revoke their own. */
 export default defineHandler(async event => {

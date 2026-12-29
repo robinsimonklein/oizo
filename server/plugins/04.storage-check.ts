@@ -1,6 +1,5 @@
 import { consola } from 'consola';
 import { definePlugin } from 'nitro';
-import { checkStorage } from '../utils/storage-check';
 
 const logger = consola.withTag('storage');
 

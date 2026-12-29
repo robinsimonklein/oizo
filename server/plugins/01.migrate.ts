@@ -3,7 +3,6 @@ import { consola } from 'consola';
 import { sql } from 'drizzle-orm';
 import { migrate } from 'drizzle-orm/node-sqlite/migrator';
 import { definePlugin } from 'nitro';
-import { useDrizzle } from '../utils/drizzle';
 
 const migrationsFolder = 'server/database/migrations';
 

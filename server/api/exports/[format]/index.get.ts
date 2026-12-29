@@ -1,7 +1,4 @@
 import { defineHandler } from 'nitro/h3';
-import { exportRequest } from '../../../utils/export-route';
-import { inaturalistArchiveName, inaturalistFiles } from '../../../utils/observation-export';
-import { zipStream } from '../../../utils/zip';
 
 /**
  * An export to download, as a ZIP archive written as it goes. iNaturalist's holds a photo per observation, tagged with

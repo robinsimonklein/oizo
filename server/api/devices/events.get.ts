@@ -1,5 +1,4 @@
 import { createEventStream, defineHandler } from 'nitro/h3';
-import { onDeviceReport } from '../../utils/devices';
 
 /** Each device as it reports (server-sent events, `report`), for the "System" screen to follow live. */
 export default defineHandler(async event => {

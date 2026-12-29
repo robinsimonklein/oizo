@@ -1,7 +1,7 @@
 import { defineHandler, readValidatedBody } from 'nitro/h3';
 import { z } from 'zod';
-import { integrationsStatus } from '../../../utils/integrations';
 import { saveNetatmoCredentials } from '../../../utils/integrations/netatmo';
+import { integrationsStatus } from '../../../utils/integrations';
 
 // An absent secret stays unchanged.
 const bodySchema = z.object({

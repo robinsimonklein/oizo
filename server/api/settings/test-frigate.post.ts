@@ -1,6 +1,5 @@
 import { defineHandler, readBody } from 'nitro/h3';
 import { z } from 'zod';
-import { checkFrigate } from '../../utils/frigate';
 
 const bodySchema = z.object({ frigateUrl: z.url({ protocol: /^https?$/ }) });
 

@@ -1,10 +1,6 @@
 import { defineHandler, getValidatedQuery } from 'nitro/h3';
 import { z } from 'zod';
 import { sunMoment } from '../../../../../shared/utils/sun';
-import { toVisit, toVisitDetections, visitVideo, visitWith } from '../../../../utils/visit';
-import { serveVisitExport } from '../../../../utils/video-export';
-import { overlayWeather } from '../../../../utils/video-overlay';
-import { weatherAt } from '../../../../utils/weather';
 
 const isTimeZone = (value: string) => {
   try {

@@ -1,5 +1,4 @@
 import { defineHandler, EventStream } from 'nitro/h3';
-import { onAppEvent } from '../utils/events';
 
 /** A comment is sent this often, so that no proxy closes a stream it believes idle (nginx: 60 s by default). */
 const HEARTBEAT_MS = 25_000;

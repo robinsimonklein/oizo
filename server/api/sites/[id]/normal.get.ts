@@ -3,7 +3,6 @@ import { defineHandler, getValidatedQuery } from 'nitro/h3';
 import { z } from 'zod';
 import type { DayNormal } from '../../../../shared/utils/climate';
 import { siteTable } from '../../../database/schema';
-import { meanTemperature, normalOn } from '../../../utils/climate-normal';
 
 // The browser's day: its bounds and its calendar day, which depend on its time zone.
 const querySchema = z.object({

@@ -1,7 +1,6 @@
 import { defineHandler, getValidatedRouterParams, readValidatedBody } from 'nitro/h3';
 import { z } from 'zod';
 import { roleSchema } from '../../../../shared/utils/account';
-import { changeRole } from '../../../utils/roles';
 
 const bodySchema = z.object({ role: roleSchema });
 // better-auth's identifiers are texts, unlike the other tables'.

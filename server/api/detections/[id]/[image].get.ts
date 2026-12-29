@@ -1,5 +1,4 @@
 import { defineHandler, HTTPError } from 'nitro/h3';
-import { isDetectionImage, serveDetectionImage } from '../../../utils/detection-media';
 
 /** The image copied into the application, otherwise Frigate's (not copied yet, or copy impossible). */
 export default defineHandler(async event => {

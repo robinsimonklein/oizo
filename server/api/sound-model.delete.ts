@@ -1,6 +1,4 @@
 import { defineHandler } from 'nitro/h3';
-import { TranslatedError } from '../utils/i18n';
-import { uninstallSoundModel } from '../utils/sound-model';
 
 /** Uninstalls the sound model: the next visits' sound is no longer listened to. */
 export default defineHandler(async event => {

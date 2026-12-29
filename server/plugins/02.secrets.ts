@@ -1,7 +1,6 @@
 import { consola } from 'consola';
 import { definePlugin } from 'nitro';
 import { sealIntegrations } from '../utils/integrations/store';
-import { sealSettings } from '../utils/settings';
 
 // Secrets stored before encryption, or with a previous root secret, are encrypted again with the current key.
 export default definePlugin(() => {

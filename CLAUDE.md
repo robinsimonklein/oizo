@@ -13,7 +13,8 @@ better-auth. pnpm, Node 26. Commands are in `README.md`; before handing back: `p
 `pnpm test`, `pnpm build`.
 
 - Server: Nitro helpers are imported explicitly (`nitro`, `nitro/h3`, `nitro/runtime-config`); `server/utils/` stays
-  auto-imported.
+  auto-imported, so a handler does not import from it. Exceptions: its sub-folders (`integrations/`, `monitor/`), types,
+  and a handler that a unit test imports (the tests run without Nitro's auto-imports).
 - Validation: what a request brings goes through h3's validated readers with a zod schema, never `readBody`,
   `getQuery` or `getRouterParam` followed by `safeParse`: `readValidatedBody`, `getValidatedQuery`, and for route ids
   and `?site=` the helpers of `server/utils/params.ts` (`routeId`, `siteQuery`, `idSchema`). A refusal that the

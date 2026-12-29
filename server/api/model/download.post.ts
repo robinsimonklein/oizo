@@ -1,8 +1,6 @@
 import { defineHandler, getValidatedQuery } from 'nitro/h3';
 import { z } from 'zod';
 import { MODEL_IDS } from '../../../shared/utils/model';
-import { modelSpec } from '../../utils/model-catalog';
-import { startModelDownload } from '../../utils/model-download';
 
 const querySchema = z.object({ model: z.enum(MODEL_IDS).optional() });
 

@@ -1,5 +1,4 @@
 import { defineHandler } from 'nitro/h3';
-import { deleteDevice, findDevice } from '../../../utils/devices';
 
 /** Forgets a device that no longer reports, with its history. The built-in ones cannot be forgotten. */
 export default defineHandler(async event => {

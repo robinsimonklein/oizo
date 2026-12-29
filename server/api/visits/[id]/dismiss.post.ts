@@ -1,6 +1,5 @@
 import { defineHandler, readValidatedBody } from 'nitro/h3';
 import { z } from 'zod';
-import { dismissVisit } from '../../../utils/visit-actions';
 
 // `from`, when given: only the birds suggested as that species, or left unnamed (`null`).
 const bodySchema = z.object({ from: z.number().int().positive().nullable().optional() }).optional();

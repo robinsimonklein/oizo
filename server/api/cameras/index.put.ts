@@ -1,7 +1,5 @@
 import { defineHandler, readValidatedBody } from 'nitro/h3';
 import { z } from 'zod';
-import { camerasChanged } from '../../utils/events';
-import { applyNightPauseSoon } from '../../utils/night-pause';
 
 const bodySchema = z.object({ frigateName: z.string().min(1).max(100), siteId: z.number().int().positive() });
 

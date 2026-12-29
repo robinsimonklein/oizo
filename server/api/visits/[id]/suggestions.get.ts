@@ -1,7 +1,6 @@
 import { defineHandler, getValidatedQuery } from 'nitro/h3';
 import { z } from 'zod';
 import type { ReviewChoices } from '../../../../shared/utils/visit';
-import { referenceOf, suggestSpecies } from '../../../utils/review';
 
 /**
  * What it takes to review the visit's birds suggested as `from` (unnamed without it): the species suggested in one

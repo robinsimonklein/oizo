@@ -1,9 +1,6 @@
 import { asc } from 'drizzle-orm';
 import { defineHandler } from 'nitro/h3';
 import { speciesTable } from '../database/schema';
-import { listSiteSpecies } from '../utils/site-species';
-import { nameColumn } from '../utils/species';
-import { speciesPhoto } from '../utils/species-photo';
 
 /** All species for a correction, flagging those expected on the site (`?site=`) and those with a reference photo. */
 export default defineHandler(async event => {

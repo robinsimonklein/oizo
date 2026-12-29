@@ -1,5 +1,4 @@
 import { defineHandler } from 'nitro/h3';
-import { linkVisit, prepareSharePreview } from '../../../utils/share';
 
 /** The read-only public link of a visit, made the first time it is shared (any account). */
 export default defineHandler(async event => {

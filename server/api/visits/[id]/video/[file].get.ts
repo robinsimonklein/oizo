@@ -1,5 +1,4 @@
 import { defineHandler, HTTPError } from 'nitro/h3';
-import { serveVisitVideo } from '../../../../utils/detection-media';
 
 /** A visit's video: `clip.mp4` copied into the application, or the HLS cut by Frigate from its recordings. */
 export default defineHandler(async event => {

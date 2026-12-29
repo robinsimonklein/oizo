@@ -1,7 +1,5 @@
 import { defineHandler } from 'nitro/h3';
 import type { PublicVisitDetail } from '../../../../../../shared/utils/share';
-import { publicVisitDetail } from '../../../../../utils/share';
-import { routeShareVisit } from '../../../../../utils/share-route';
 
 /** A visit shown by a link: its own, or one of its site's. */
 export default defineHandler(async (event): Promise<PublicVisitDetail> => {

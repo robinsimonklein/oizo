@@ -4,11 +4,6 @@ import { z } from 'zod';
 import type { StatsData } from '../../shared/utils/stats';
 import { maxSimultaneous } from '../../shared/utils/visit';
 import { siteTable, speciesTable, visitSpeciesTable, visitTable } from '../database/schema';
-import { siteNormals } from '../utils/climate-normal';
-import { presenceEnd } from '../utils/grouping';
-import { sectorCounts } from '../utils/seasonal-rarity';
-import { speciesName } from '../utils/species';
-import { weatherBetween } from '../utils/weather';
 
 const querySchema = siteQuerySchema.extend({
   since: z.coerce.date().optional(),
