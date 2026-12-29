@@ -150,12 +150,15 @@ export const LEGACY_PRE_ROLL = 2;
 export const videoStart = (visit: { startedAt: string; preRoll: number }) =>
   Date.parse(visit.startedAt) - visit.preRoll * 1000;
 
-/** A headcount: the largest number of simultaneous detections. */
+/**
+ * A headcount: the largest number of simultaneous detections. A bird Frigate saw on a single frame arrives and leaves at
+ * the same instant: it was there all the same, and counts.
+ */
 export const maxSimultaneous = (detections: { startedAt: Date; endedAt: Date | null }[]) => {
   const changes = detections
     .flatMap(({ startedAt, endedAt }) => [
       { at: startedAt.getTime(), delta: 1 },
-      { at: endedAt?.getTime() ?? Infinity, delta: -1 },
+      { at: Math.max(endedAt?.getTime() ?? Infinity, startedAt.getTime() + 1), delta: -1 },
     ])
     // At equal instants, a departure counts before an arrival.
     .sort((a, b) => a.at - b.at || a.delta - b.delta);

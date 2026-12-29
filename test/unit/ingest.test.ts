@@ -1,7 +1,10 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { cameraTable, detectionTable, siteTable } from '../../server/database/schema';
+import { cameraTable, detectionTable, siteTable, speciesTable, visitTable } from '../../server/database/schema';
 import { useDrizzle } from '../../server/utils/drizzle';
+import { parseDetection } from '../../server/utils/frigate';
 import { ingestDetection } from '../../server/utils/ingest';
+import { findVisits } from '../../server/utils/visit';
+import { refreshVisit } from '../../server/utils/visits';
 import { sameBroker } from '../../shared/utils/settings';
 import { at, detection, emptyDatabase, visits } from '../helpers';
 
@@ -46,6 +49,34 @@ describe('ingestion', () => {
     ingestDetection(detection('b', 5, 15, { camera: 'nichoir' }));
 
     expect(await visits()).toMatchObject([{ detections: ['a'] }, { detections: ['b'] }]);
+  });
+});
+
+describe('a bird seen on a single frame', () => {
+  it('counts in its visit, once its species is set by hand', async () => {
+    // Frigate's last message for a bird it confirmed on the frame it left: no image, no video, and an end that comes
+    // seconds later.
+    const message = {
+      id: '1796746347.08-abc',
+      camera: 'mangeoire',
+      label: 'bird',
+      top_score: 0.79,
+      false_positive: false,
+      start_time: 1796746347.08,
+      frame_time: 1796746347.08,
+      end_time: 1796746348.08,
+      has_snapshot: false,
+      has_clip: false,
+    };
+    ingestDetection(parseDetection(JSON.stringify({ type: 'end', after: message }))!);
+    const db = useDrizzle();
+    const species = { englishName: 'Eurasian blue tit', frenchName: 'Mésange bleue' };
+    const speciesId = db.insert(speciesTable).values(species).returning().get().id;
+    db.update(detectionTable).set({ speciesId, reviewedAt: new Date() }).run();
+    db.transaction(tx => refreshVisit(tx, tx.select().from(visitTable).get()!.id));
+
+    const [visit] = await findVisits();
+    expect(visit).toMatchObject({ birds: 1, species: [{ id: speciesId, birds: 1, reviewed: true }] });
   });
 });
 

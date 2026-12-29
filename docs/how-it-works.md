@@ -114,10 +114,10 @@ the accounts it is a favorite of. Visits merged or split by hand (`visit.locked_
 the rules as detections arrive nor by the replay.
 
 The species of a visit are computed from its
-detections (`visit_species`): for each, its headcount (the most birds of that species seen at the same time), its
-number of detections and the model's best confidence; the visit's own headcount counts every bird. Birds the model
-could not name are listed apart. Lists show one bird of each species, cropped on its own box, and the main image of a
-visit frames its bird.
+detections (`visit_species`): for each, its headcount (the most birds of that species seen at the same time; a bird
+Frigate saw on a single frame counts too), its number of detections and the model's best confidence; the visit's own
+headcount counts every bird. Birds the model could not name are listed apart. Lists show one bird of each species,
+cropped on its own box, and the main image of a visit frames its bird.
 
 A visit's page shows its video in the application's own player (play, speed down to a quarter, sound, full screen; with
 the keyboard: space, the arrows for 5 s, `,` and `.` for one frame). Its controls lie over the bottom of the image and

@@ -30,6 +30,12 @@ describe('effectif', () => {
   it('compte une détection en cours', () => {
     expect(maxSimultaneous([present(0, null), present(100, 110)])).toBe(2);
   });
+
+  it('counts a bird seen on a single frame', () => {
+    expect(maxSimultaneous([present(5, 5)])).toBe(1);
+    expect(maxSimultaneous([present(0, 10), present(5, 5)])).toBe(2);
+    expect(maxSimultaneous([present(0, 5), present(5, 5)])).toBe(1);
+  });
 });
 
 describe('species of a visit', () => {
