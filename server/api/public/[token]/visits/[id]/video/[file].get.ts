@@ -1,12 +1,11 @@
 import { defineHandler, getRouterParam, HTTPError } from 'nitro/h3';
 import { serveVisitVideo } from '../../../../../../utils/detection-media';
-import { findActiveShare, shareVisit } from '../../../../../../utils/share';
+import { routeShareVisit } from '../../../../../../utils/share-route';
 
 /** The video of a visit shown by a link. */
 export default defineHandler(async event => {
-  const share = await findActiveShare(getRouterParam(event, 'token') ?? '');
-  const visit = share && (await shareVisit(share, await routeId(event)));
-  if (!visit) throw new HTTPError({ status: 404 });
+  const found = await routeShareVisit(event);
+  if (!found) throw new HTTPError({ status: 404 });
 
-  return serveVisitVideo(event, visit, getRouterParam(event, 'file') ?? '');
+  return serveVisitVideo(event, found.visit, getRouterParam(event, 'file') ?? '');
 });

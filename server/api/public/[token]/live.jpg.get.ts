@@ -1,10 +1,11 @@
-import { defineHandler, getRouterParam, HTTPError } from 'nitro/h3';
+import { defineHandler, HTTPError } from 'nitro/h3';
 import { relayFrigate } from '../../../utils/media';
-import { findActiveShare, shareCamera } from '../../../utils/share';
+import { shareCamera } from '../../../utils/share';
+import { routeShare } from '../../../utils/share-route';
 
 /** The current image of a site's camera, when its link shows it. */
 export default defineHandler(async event => {
-  const share = await findActiveShare(getRouterParam(event, 'token') ?? '');
+  const share = await routeShare(event);
   const camera = share && (await shareCamera(share));
   if (!camera) throw new HTTPError({ status: 404 });
 
