@@ -139,6 +139,10 @@ is filtered. The visits list goes day by day, each with its visits per hour, and
 between two visits. It lists the latest 100 and goes on as its end is reached ("Older visits"), 100 at a time
 (`/api/visits?limit=…`, up to 1,000); the calendar button (`DayPicker`: Nuxt UI's calendar, in a sheet on a phone) goes back to a day (`?day=2026-12-08`, the browser's day),
 from which the list starts (`before`), and which a day of the statistics leads to.
+While a video or the live view plays, the system's player (an iPhone's lock screen) names the birds and the site, or the
+camera, with the bird's image or the application's icon (`useNowPlaying`); through a shared link, the birds only. Without
+it, an iPhone shows the page's SVG icon, whose transparent corners it paints white.
+
 On an iPhone, full screen is the system's own video player. Closing it, or coming back to the home screen app after a
 while, makes the page refresh its touch handling (`useNativeFullscreen`), since WebKit can otherwise leave a home screen
 app that no longer takes taps; the live view uses the same code.

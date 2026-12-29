@@ -82,6 +82,7 @@
             ref="player"
             v-model:playback="playback"
             :visit="visit"
+            :site="visit.site"
             :highlight="toReview && keyOf(toReview)"
             :src="`/api/visits/${visit.id}/video/${visit.clip ? 'clip.mp4' : 'index.m3u8'}`"
             :poster="

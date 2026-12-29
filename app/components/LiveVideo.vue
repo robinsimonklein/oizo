@@ -49,6 +49,7 @@ const mediaSourceClass = () =>
   (window as unknown as { ManagedMediaSource?: MediaSourceClass }).ManagedMediaSource ?? window.MediaSource;
 
 const video = useTemplateRef('video');
+const { forget } = useNowPlaying(video, () => ({ title: props.label }));
 let socket: WebSocket | undefined;
 let objectUrl: string | undefined;
 
@@ -78,6 +79,7 @@ const stop = () => {
   socket = undefined;
   if (objectUrl) URL.revokeObjectURL(objectUrl);
   objectUrl = undefined;
+  forget();
   // The element stays in the page: empty it, so that nothing keeps playing or loading.
   const element = video.value;
   if (element?.getAttribute('src')) {

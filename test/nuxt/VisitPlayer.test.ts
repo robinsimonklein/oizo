@@ -1,5 +1,5 @@
 import { mountSuspended } from '@nuxt/test-utils/runtime';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import VisitPlayer from '~/components/VisitPlayer.vue';
 
 const species = (id: number | null, name: string | null, extra = {}) => ({
@@ -231,5 +231,44 @@ describe('visit player', () => {
     const { player } = await mount({ length: 38 });
     // 2 s more than the visit's own video: added at its start by Frigate.
     expect(player.emitted('update:playback')!.at(-1)).toEqual([{ current: 0, duration: 40, lead: 2 }]);
+  });
+
+  describe('what the system says is playing', () => {
+    const session: { metadata: MediaMetadata | null } = { metadata: null };
+    beforeEach(() => {
+      session.metadata = null;
+      vi.stubGlobal(
+        'MediaMetadata',
+        vi.fn(function (this: object, init: MediaMetadataInit) {
+          Object.assign(this, init);
+        }),
+      );
+      Object.defineProperty(navigator, 'mediaSession', { value: session, configurable: true });
+    });
+    afterEach(() => {
+      vi.unstubAllGlobals();
+      Reflect.deleteProperty(navigator, 'mediaSession');
+    });
+    const withPhoto = { ...visit, species: [species(1, 'Great tit', { coverId: 'a' })] };
+
+    it('names the birds and the site with the bird’s image, until the page is left', async () => {
+      const { player, video } = await mount({ visit: withPhoto, site: 'Feeder' });
+      expect(session.metadata).toBeNull();
+      await video.trigger('playing');
+      expect(session.metadata).toMatchObject({ title: 'Great tit', artist: 'Feeder' });
+      expect(session.metadata!.artwork.map(image => image.src)).toEqual([
+        '/api/detections/a/crop.jpg',
+        '/icon-512.png',
+      ]);
+      player.unmount();
+      expect(session.metadata).toBeNull();
+    });
+
+    it('asks the shared link for the image, without naming the site', async () => {
+      const { video } = await mount({ visit: withPhoto, base: '/api/public/token' });
+      await video.trigger('playing');
+      expect(session.metadata).toMatchObject({ title: 'Great tit', artist: 'Oizo' });
+      expect(session.metadata!.artwork[0]!.src).toBe('/api/public/token/detections/a/crop.jpg');
+    });
   });
 });

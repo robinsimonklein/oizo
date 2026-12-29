@@ -242,6 +242,8 @@ const props = defineProps<{
   start?: number;
   /** The visit whose birds are drawn along the bar, each species a thin line in its color. */
   visit?: TimelineVisit;
+  /** The visit's site, named by the system's player next to its birds. */
+  site?: string;
   /** Where the birds' images are asked for through a shared link (`/api/public/<token>`). */
   base?: string;
   /** The species being asked about (its id as text, `unknown` for the unnamed birds): the other lines step back. */
@@ -255,6 +257,15 @@ const t = useTranslate();
 const video = useTemplateRef('video');
 const stage = useTemplateRef('stage');
 const { unavailable } = useVideoSource(video, () => props.src);
+const { formatList } = useFormat();
+useNowPlaying(video, () => {
+  const bird = props.visit?.species.find(group => group.coverId)?.coverId;
+  return {
+    title: props.visit?.species.length ? visitSpeciesLabel(t, formatList, props.visit) : t('visit.title'),
+    subtitle: props.site,
+    image: bird ? `${props.base ?? '/api'}/detections/${bird}/crop.jpg` : undefined,
+  };
+});
 const started = ref(false);
 const playing = ref(false);
 const waiting = ref(false);
