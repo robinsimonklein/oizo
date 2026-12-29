@@ -390,6 +390,9 @@ export const visitTable = snakeCase.table(
     // The same for its sound.
     soundAttempts: integer().notNull().default(0),
     soundRetryAt: integer({ mode: 'timestamp_ms' }),
+    // How far the copied video is from the birds' times, in milliseconds, for those whose own shift is not known
+    // (`detection.video_shift`). Empty until it is measured (`server/utils/video-shift.ts`).
+    videoShift: integer(),
   },
   t => [index('visit_site_id_started_at_idx').on(t.siteId, t.startedAt)],
 );
@@ -501,6 +504,12 @@ export const detectionTable = snakeCase.table(
     identificationRetryAt: integer({ mode: 'timestamp_ms' }),
     // As `visit.clip_retry_at`.
     mediaRetryAt: integer({ mode: 'timestamp_ms' }),
+    // The bird's box on the last frame it was seen on (left, top, right, bottom, in pixels of the detection stream), only
+    // for a bird Frigate kept no image of: its photo is then taken from the recording (`server/utils/recording-photo.ts`).
+    lastBox: text({ mode: 'json' }).$type<[number, number, number, number]>(),
+    // When the bird is seen in its visit's video, against its own times, in milliseconds: the recordings' clock is not
+    // the detections'. Empty when it could not be measured.
+    videoShift: integer(),
   },
   t => [index('detection_visit_id_idx').on(t.visitId)],
 );

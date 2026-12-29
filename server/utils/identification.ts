@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises';
 import { and, asc, count, eq, isNotNull, isNull, lt } from 'drizzle-orm';
 import { consola } from 'consola';
 import { cameraTable, detectionTable, speciesTable } from '../database/schema';
@@ -6,6 +7,7 @@ import { detectionFrame, fetchBirdImage, type Frame } from './crop';
 import { useDrizzle } from './drizzle';
 import { detectionChanged } from './events';
 import { siteHistory } from './local-history';
+import { detectionImagePath } from './media-store';
 import { getSettings } from './settings';
 import { allowedSpecies } from './site-species';
 import { seedSpecies, subLabelName } from './species';
@@ -31,6 +33,9 @@ type Match = { speciesId: number; score: number };
 // Below this, a species is not worth offering as an alternative.
 const MIN_ALTERNATIVE_SCORE = 0.03;
 
+const copiedCrop = async (id: string) =>
+  new Response(new Uint8Array(await readFile(detectionImagePath(id, 'crop.jpg')!)));
+
 /**
  * Identifies one detection on its own bird's crop, and writes the species as a sub-label in Frigate. `offline` when
  * Frigate cannot be reached, `gone` when it no longer has the images. `historyOf` gives what a site's visits taught.
@@ -45,7 +50,10 @@ const recognize = async (
   // Each bird is identified on its own box: with several birds on the same image, each gets its species.
   const frame = await detectionFrame(frigateUrl, detection);
   if (frame === undefined) return { status: 'offline' };
-  const response = await fetchBirdImage(frigateUrl, detection, frame).catch((error: unknown) => error as Error);
+  // A photo taken from the recording is only here: Frigate has none of that bird.
+  const response = await (
+    detection.lastBox ? copiedCrop(detection.id) : fetchBirdImage(frigateUrl, detection, frame)
+  ).catch((error: unknown) => error as Error);
   if (!response) return { status: 'offline' };
   if (response instanceof Error) return { status: 'failed', error: response };
   // A 404 is final: the image has exceeded Frigate's retention.

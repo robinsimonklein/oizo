@@ -208,7 +208,7 @@ const birds = computed(() => {
       id: detection.id,
       hasSnapshot: detection.hasSnapshot,
       score: detection.speciesScore,
-      at: videoPosition(visit.recordings, start, Date.parse(detection.startedAt)),
+      at: birdPosition(visit.recordings, start, detection, detection.startedAt),
     }));
 });
 

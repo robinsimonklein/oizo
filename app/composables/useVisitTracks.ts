@@ -7,7 +7,8 @@ export const useVisitTracks = (visit: () => TimelineVisit, playback: () => Playb
   const lead = computed(() => playback()?.lead ?? 0);
   const visitStart = computed(() => Date.parse(visit().startedAt));
   const from = computed(() => videoStart(visit()));
-  const position = (at: string) => videoPosition(visit().recordings, from.value, Date.parse(at));
+  const position = (detection: TimelineVisit['detections'][number], at: string) =>
+    birdPosition(visit().recordings, from.value, detection, at);
 
   // When each bird left: Frigate ends a detection seconds after it last saw the bird.
   const leftAt = (detection: TimelineVisit['detections'][number]) => detection.lastSeenAt ?? detection.endedAt;
@@ -29,9 +30,9 @@ export const useVisitTracks = (visit: () => TimelineVisit, playback: () => Playb
 
     const build = (key: string, group: VisitSpecies | null, color: string, own: TimelineVisit['detections']) => {
       const spans = own.map(detection => {
-        const start = Math.min(Math.max(position(detection.startedAt) + lead.value, 0), total.value);
+        const start = Math.min(Math.max(position(detection, detection.startedAt) + lead.value, 0), total.value);
         const left = leftAt(detection);
-        const end = Math.min(Math.max(left ? position(left) + lead.value : total.value, start), total.value);
+        const end = Math.min(Math.max(left ? position(detection, left) + lead.value : total.value, start), total.value);
         return { start, end };
       });
       const lanes = packLanes(spans);
@@ -46,7 +47,7 @@ export const useVisitTracks = (visit: () => TimelineVisit, playback: () => Playb
           leftAt: detection.endedAt && leftAt(detection),
           lane: lanes[index]!,
           // Seconds from the asked start, as `seek` counts them.
-          at: position(detection.startedAt),
+          at: position(detection, detection.startedAt),
           left: (spans[index]!.start / total.value) * 100,
           width: ((spans[index]!.end - spans[index]!.start) / total.value) * 100,
           playing: current !== null && current >= spans[index]!.start && current <= spans[index]!.end,

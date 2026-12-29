@@ -916,6 +916,15 @@ the bird is) and the video of each visit finished for 2 min (a few MB; copied ag
 They are served from this storage, and from Frigate while they are not copied yet. Detections that still exist in
 Frigate at first startup are caught up the same way.
 
+**A bird Frigate kept no image of**: Frigate only keeps a snapshot of a bird it saw move, so one it confirms just as it
+flies off has none, although the camera filmed it. The application then takes its photo from the recording
+(`server/utils/recording-photo.ts`), where Frigate's last message says the bird was (its `box`, in pixels of the
+detection stream, kept in `detection.last_box`; the stream's size comes from `GET /api/config`). The frames from 1 s
+before that moment to half a second after are compared, in that box, with the scene once the bird has gone (otherwise
+5 s before it came), and the one that differs most is the photo; when none differs enough, the bird stays without an
+image. With its photo, it is identified and shown like any other. This needs Frigate's recordings, and only works for
+birds received since the box is kept.
+
 **Where a video starts**: a visit's video is Frigate's cut from a little before its first bird to 2 s after its end
 (`VIDEO_TAIL`), so that the bird's arrival, and what was heard of it, is in it. Frigate records all the time and keeps,
 whatever else it drops, the seconds before each detection (`pre_capture`, 5 s by default, up to 60): the video starts
@@ -933,6 +942,17 @@ kept with it (`visit.clip_recordings`): a visit's page does not wait for Frigate
 has purged its recordings. Videos copied before the list was kept, or while Frigate did not answer, get it from the
 same task, 50 a run. A video not copied yet asks Frigate on each request, waiting 3 s at most; without an answer, the
 video is taken as having no gap.
+
+**Birds against their video**: Frigate dates its recordings to the second and its detections by another clock, so a
+video can be up to about a second away from the times of its birds, by an amount that changes from one recording to the
+next: a mark would show once the bird has gone. The application measures it on the copied video
+(`server/utils/video-shift.ts`, with `ffmpeg`): each bird's snapshot is looked for in the frames around its time (1.5 s
+before to 0.75 s after), and how far its frame is becomes the bird's shift (`detection.video_shift`), which moves its
+marks in the player, the timeline, the review and the saved video. Nothing is concluded from a bird that stood still,
+as many frames are alike, nor from a match at the edge of what was looked at: such a bird takes the median of its
+visit's others, or of the camera's 20 latest measured (`visit.video_shift`). The times shown stay Frigate's. Videos
+copied before are measured by the same task, 10 a run, the latest first; without `ffmpeg`, or while a video is not
+copied, its birds are placed at their own times.
 
 **The scene** (`GET /api/detections/:id/scene.webp`) is what the cards of the latest visits show (home page and species
 page): the bird with what it is on, where the crop, made for small squares, would fill the card with it. It is a 4:3

@@ -198,6 +198,8 @@ export const copyVisitClips = async (frigateUrl: string, now = Date.now()) => {
         clipEndedAt: visit.endedAt,
         clipPreRoll: preRoll,
         clipRecordings: recordings,
+        // Measured again on this copy.
+        videoShift: null,
         clipAttempts: 0,
         clipRetryAt: null,
       })

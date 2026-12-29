@@ -16,6 +16,7 @@ import { relayFrigate } from './media';
 import { currentPreRoll } from './pre-roll';
 import { clipPath, fileExists, saveResponse, serveFile } from './media-store';
 import { getSettings } from './settings';
+import { probeVideo } from './video-probe';
 import {
   clockParts,
   overlayMetrics,
@@ -79,32 +80,6 @@ export const serveRawExport = async (event: H3Event, visit: ExportVisit) => {
   return attachment(await relayFrigate(event, clip, 'video/mp4', 'no-store'));
 };
 
-const probe = async (path: string) => {
-  const { stdout } = await run(
-    'ffprobe',
-    [
-      '-v',
-      'error',
-      '-select_streams',
-      'v:0',
-      '-show_entries',
-      'stream=width,height:format=duration',
-      '-of',
-      'json',
-      path,
-    ],
-    { timeout: 30_000 },
-  );
-  const { streams, format } = JSON.parse(stdout) as {
-    streams?: { width?: number; height?: number }[];
-    format?: { duration?: string };
-  };
-  const { width, height } = streams?.[0] ?? {};
-  const duration = Number(format?.duration);
-  if (!width || !height || !Number.isFinite(duration) || duration <= 0) throw new Error('Unreadable video');
-  return { width, height, duration };
-};
-
 /** A list of images each shown for a time, as ffmpeg's `concat` reads it; the last one is named twice to last too. */
 const slideshow = (dir: string, name: string, images: Buffer[], durations: number[]) => {
   const lines = ['ffconcat version 1.0'];
@@ -140,7 +115,7 @@ const inTurn = <T>(task: () => Promise<T>) => {
  * part of the video, and laid over it by ffmpeg, which encodes the result. Returns the file made, kept in the cache.
  */
 const burnOverlay = async (source: string, key: string, timeline: TimelineVisit, options: ExportOptions) => {
-  const { width, height, duration } = await probe(source);
+  const { width, height, duration } = await probeVideo(source);
   // Frigate starts on the key frame before the asked start: the video's extra length is all at its start.
   const expected = videoLength(timeline.recordings, videoStart(timeline), Date.parse(timeline.endedAt!));
   const lead = Math.max(0, duration - expected);

@@ -21,6 +21,8 @@ const eventMessageSchema = z.object({
     end_time: z.number().nullish(),
     has_snapshot: z.boolean(),
     has_clip: z.boolean(),
+    // On that last frame: left, top, right, bottom, in pixels of the detection stream.
+    box: z.tuple([z.number(), z.number(), z.number(), z.number()]).nullish().catch(null),
   }),
 });
 
@@ -39,6 +41,8 @@ export type Detection = {
   score: number | null;
   hasSnapshot: boolean;
   hasClip: boolean;
+  /** Where the bird was last seen, in pixels of the detection stream: only for a bird gone without an image. */
+  lastBox?: [number, number, number, number] | null;
 };
 
 const toDate = (seconds: number) => new Date(Math.round(seconds * 1000));
@@ -99,6 +103,7 @@ export const parseDetection = (payload: string): Detection | null => {
     score: event.top_score ?? null,
     hasSnapshot: event.has_snapshot,
     hasClip: event.has_clip,
+    ...(message.data.type === 'end' && !event.has_snapshot && { lastBox: event.box ?? null }),
   };
   return isPlausible(detection) ? detection : null;
 };
@@ -287,6 +292,20 @@ export const fetchPreCaptures = async (frigateUrl: string, timeout = 10_000) => 
       Math.min(record.alerts.pre_capture, record.detections.pre_capture),
     ]),
   );
+};
+
+const detectSizeSchema = z.object({
+  cameras: z.record(
+    z.string(),
+    z.object({ detect: z.object({ width: z.number().positive(), height: z.number().positive() }) }),
+  ),
+});
+
+/** The size of a camera's detection stream, which its boxes are in; empty for a camera Frigate does not know. */
+export const fetchDetectSize = async (frigateUrl: string, camera: string) => {
+  const response = await fetch(frigateEndpoint(frigateUrl, 'api/config'), { signal: AbortSignal.timeout(10_000) });
+  if (!response.ok) throw new Error(`Frigate answered ${response.status}`);
+  return detectSizeSchema.parse(await response.json()).cameras[camera]?.detect;
 };
 
 const frigateConfigSchema = z.object({

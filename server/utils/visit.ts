@@ -140,6 +140,7 @@ export const toVisitDetections = (
     reviewer?: { name: string } | null;
   })[],
   locale: Locale = DEFAULT_LOCALE,
+  videoShift: number | null = null,
 ): VisitDetail['detections'] =>
   [...detections]
     .sort((a, b) => a.startedAt.getTime() - b.startedAt.getTime())
@@ -156,6 +157,7 @@ export const toVisitDetections = (
       reviewedBy: detection.reviewer?.name ?? null,
       identifying: awaitsIdentification(detection, PATIENCE),
       hasSnapshot: detection.hasSnapshot,
+      videoShift: detection.videoShift ?? videoShift ?? 0,
     }));
 
 /** How long a visit's page waits for Frigate's recordings: without them, its video is taken as having no gap. */

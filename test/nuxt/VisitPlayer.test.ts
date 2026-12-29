@@ -22,6 +22,7 @@ const detection = (id: string, speciesId: number | null, from: number, to: numbe
   startedAt: new Date(Date.UTC(2026, 11, 8, 10, 0, from)).toISOString(),
   endedAt: new Date(Date.UTC(2026, 11, 8, 10, 0, to)).toISOString(),
   lastSeenAt: null,
+  videoShift: 0,
   species: speciesId === 1 ? 'Great tit' : speciesId === 2 ? 'Blue tit' : null,
   speciesScore: speciesId ? 0.9 : null,
   speciesId,

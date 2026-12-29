@@ -35,6 +35,7 @@ const detection = (id: string, speciesId: number | null, from: number, to: numbe
   startedAt: iso(from),
   endedAt: iso(to),
   lastSeenAt: lastSeen === undefined ? null : iso(lastSeen),
+  videoShift: 0,
   species: null,
   speciesScore: speciesId ? 0.9 : null,
   speciesId,

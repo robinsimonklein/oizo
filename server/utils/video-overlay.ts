@@ -7,7 +7,7 @@ import { formatTemperature } from '../../shared/utils/format';
 import { skyOf, type Weather } from '../../shared/utils/weather';
 import { cacheDir } from './dirs';
 import { SKY_ICON_BODIES } from './sky-icons';
-import { type TimelineVisit, videoInstant, videoPosition, videoStart } from '../../shared/utils/visit';
+import { birdPosition, type TimelineVisit, videoInstant, videoStart } from '../../shared/utils/visit';
 
 // The colors of the species in the interface (`--species-*` in `main.css`), which a video cannot read.
 const SPECIES_HEX = ['#7fb294', '#f2a886', '#8fb4d9', '#edcb6e', '#b9a3d6', '#e39aae'];
@@ -23,17 +23,18 @@ export type OverlayPresence = { label: string; color: string; count: number };
  */
 export const overlayRows = (visit: TimelineVisit, total: number, lead: number, t: Translate): OverlayRow[] => {
   const from = videoStart(visit);
-  const position = (at: string) => videoPosition(visit.recordings, from, Date.parse(at)) + lead;
+  const position = (detection: TimelineVisit['detections'][number], at: string) =>
+    birdPosition(visit.recordings, from, detection, at) + lead;
   const clamp = (seconds: number, min: number) => Math.min(Math.max(seconds, min), total);
 
   const row = (label: string, color: string, own: TimelineVisit['detections']) => ({
     label,
     color,
     spans: own.map(detection => {
-      const start = clamp(position(detection.startedAt), 0);
+      const start = clamp(position(detection, detection.startedAt), 0);
       // Frigate ends a detection seconds after it last saw the bird.
       const left = detection.lastSeenAt ?? detection.endedAt;
-      return { start, end: left ? clamp(position(left), start) : total };
+      return { start, end: left ? clamp(position(detection, left), start) : total };
     }),
   });
 

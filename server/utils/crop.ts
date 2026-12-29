@@ -117,7 +117,7 @@ const eventSchema = z.object({
     .nullish(),
 });
 
-const validBox = (box: Box) => box.every(value => value >= 0 && value <= 1) && box[2] > 0 && box[3] > 0;
+export const validBox = (box: Box) => box.every(value => value >= 0 && value <= 1) && box[2] > 0 && box[3] > 0;
 
 /** Where a bird is: its box in the snapshot, and the time of that frame when Frigate gives it. */
 export type Frame = { box: Box; snapshotAt: Date | null };
@@ -167,7 +167,7 @@ export const recordingPath = (camera: string, at: number) =>
   `api/${encodeURIComponent(camera)}/recordings/${Math.round(at) / 1000}/snapshot.jpg`;
 
 /** Wider margin on a recording frame that could not be checked: the bird may have moved since the snapshot. */
-const RECORDING_MARGIN = 0.3;
+export const RECORDING_MARGIN = 0.3;
 
 /**
  * Shifts tried, in milliseconds, to find the snapshot's frame in the recording. The recording's clock and the detection
@@ -186,15 +186,29 @@ const CLEARLY_SAME = 0.98;
  * feeder camera, rain drops on the lens included: 0.95 to 0.98 when it is, even moved a little, 0.54 to 0.88 when it is
  * gone.
  */
-const SAME_BIRD = 0.92;
+export const SAME_BIRD = 0.92;
 
 // The shift found last for each camera, in milliseconds.
 const recordingShifts = new Map<number, number>();
 export const resetRecordingShifts = () => recordingShifts.clear();
 
-// The square around the bird, in grey, brought to a small size and normalized: two frames are compared on it.
-const PATCH = 32;
-const patchOf = async (image: Buffer, box: Box) => {
+/** Side of the square two frames are compared on: around the bird, in grey, brought to a small size. */
+export const PATCH = 32;
+
+/** The pixels of such a square, normalized: neither the brightness nor the contrast counts. */
+export const greyPatch = (pixels: Uint8Array) => {
+  const values = Array.from(pixels);
+  const mean = values.reduce((sum, value) => sum + value, 0) / values.length;
+  const deviation = Math.sqrt(values.reduce((sum, value) => sum + (value - mean) ** 2, 0) / values.length) || 1;
+  return values.map(value => (value - mean) / deviation);
+};
+
+/** How alike two squares are: 1 for the same, around 0 for unrelated. */
+export const patchLikeness = (a: number[], b: number[]) =>
+  a.reduce((sum, value, index) => sum + value * b[index]!, 0) / a.length;
+
+/** The square around a box of an image, to compare it with another frame. */
+export const patchOf = async (image: Buffer, box: Box) => {
   const { width, height } = await sharp(image).metadata();
   if (!width || !height) throw new Error('Unreadable image');
   const pixels = await sharp(image)
@@ -203,17 +217,12 @@ const patchOf = async (image: Buffer, box: Box) => {
     .resize(PATCH, PATCH, { fit: 'fill' })
     .raw()
     .toBuffer();
-  const values = Array.from(pixels);
-  const mean = values.reduce((sum, value) => sum + value, 0) / values.length;
-  const deviation = Math.sqrt(values.reduce((sum, value) => sum + (value - mean) ** 2, 0) / values.length) || 1;
-  return values.map(value => (value - mean) / deviation);
+  return greyPatch(pixels);
 };
 
 /** How alike two frames are around a box: 1 for the same, around 0 for unrelated. Exported for tests. */
-export const likeness = async (a: Buffer, b: Buffer, box: Box) => {
-  const [first, second] = await Promise.all([patchOf(a, box), patchOf(b, box)]);
-  return first.reduce((sum, value, index) => sum + value * second[index]!, 0) / first.length;
-};
+export const likeness = async (a: Buffer, b: Buffer, box: Box) =>
+  patchLikeness(...(await Promise.all([patchOf(a, box), patchOf(b, box)])));
 
 // The colors inside the box, in a few levels per channel: the share of its pixels in each cell.
 const LEVELS = 6;

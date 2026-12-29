@@ -74,6 +74,8 @@ export type VisitDetail = Visit & {
     speciesId: number | null;
     identifying: boolean;
     hasSnapshot: boolean;
+    /** When the video shows the bird, against its own times, in milliseconds (measured, see `video-shift.ts`). */
+    videoShift: number;
     /** Species set by hand on this detection. */
     reviewed: boolean;
     /** When, and by whom (the account's name, empty when unknown): who vouches for the species. */
@@ -179,6 +181,13 @@ export const videoPosition = (recordings: Recording[], from: number, at: number)
     1000
   );
 };
+
+/**
+ * Position in the video of a moment of a bird, in seconds: as `videoPosition`, on the video's own clock, which is not
+ * quite the detections'.
+ */
+export const birdPosition = (recordings: Recording[], from: number, bird: { videoShift: number }, at: string) =>
+  videoPosition(recordings, from, Date.parse(at) + bird.videoShift);
 
 /**
  * The instant shown at a position of the video, in seconds: the reverse of `videoPosition`. Past the last recording,

@@ -216,7 +216,7 @@ export const publicVisitDetail = async (
       species: full.species
         .filter(item => item.id !== null)
         .map(item => ({ ...item, score: null, sure: true, reviewed: false, toReview: false })),
-      detections: toVisitDetections(visit.detections, locale)
+      detections: toVisitDetections(visit.detections, locale, visit.videoShift)
         .filter(detection => detection.speciesId !== null)
         .map(detection => ({
           ...detection,

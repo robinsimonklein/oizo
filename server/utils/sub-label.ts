@@ -20,7 +20,8 @@ export const writeSubLabel = async (frigateUrl: string, detectionId: string, nam
         signal: AbortSignal.timeout(10_000),
       },
     );
-    if (!response.ok) logger.warn(`Refused by Frigate (${response.status})`);
+    // Frigate has no event of a bird it kept no image of.
+    if (!response.ok && response.status !== 404) logger.warn(`Refused by Frigate (${response.status})`);
   } catch (error) {
     logger.warn(`Not written: ${error instanceof Error ? error.message : error}`);
   }

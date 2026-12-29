@@ -52,7 +52,7 @@ export default defineHandler(async event => {
       endedAt,
       identifying,
       species,
-      detections: toVisitDetections(visit.detections, locale),
+      detections: toVisitDetections(visit.detections, locale, visit.videoShift),
       ...(await visitVideo(visit)),
     },
     { locale, timeZone: tz, weather },

@@ -151,7 +151,7 @@ const start = computed(() => {
       (detection.speciesId !== null || !detection.identifying),
   );
   if (!value || !first) return undefined;
-  return videoPosition(value.recordings, videoStart(value), Date.parse(first.startedAt));
+  return birdPosition(value.recordings, videoStart(value), first, first.startedAt);
 });
 
 const position = computed(() => Math.min(index.value + 1, queue.value.length));

@@ -2,7 +2,9 @@ import { defineTask } from 'nitro/task';
 import { trackJob } from '../utils/jobs';
 import { copyDetectionImages, copyVisitClips, fillClipRecordings } from '../utils/media-copy';
 import { scoreCopiedPhotos } from '../utils/photo-score';
+import { takeMissingPhotos } from '../utils/recording-photo';
 import { getSettings } from '../utils/settings';
+import { measureVideoShifts } from '../utils/video-shift';
 
 const copyMedia = async () => {
   // Crops copied before they were scored: already here, Frigate is not needed.
@@ -11,9 +13,11 @@ const copyMedia = async () => {
   if (!frigateUrl) return scored;
   return (
     scored +
+    (await takeMissingPhotos(frigateUrl)) +
     (await copyDetectionImages(frigateUrl)) +
     (await copyVisitClips(frigateUrl)) +
-    (await fillClipRecordings(frigateUrl))
+    (await fillClipRecordings(frigateUrl)) +
+    (await measureVideoShifts())
   );
 };
 

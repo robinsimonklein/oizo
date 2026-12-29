@@ -44,6 +44,6 @@ export default defineHandler(async (event): Promise<VisitDetail> => {
     ...(await visitVideo(visit)),
     // The video is copied into the application: it no longer depends on Frigate's retention.
     clip: !!visit.clipSavedAt && fileExists(clipPath(visit.id)),
-    detections: toVisitDetections(visit.detections, locale),
+    detections: toVisitDetections(visit.detections, locale, visit.videoShift),
   };
 });

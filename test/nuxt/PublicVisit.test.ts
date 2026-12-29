@@ -45,6 +45,7 @@ const visit: PublicVisitDetail = {
         startedAt,
         endedAt,
         lastSeenAt: null,
+        videoShift: 0,
         species: 'Great tit',
         speciesScore: null,
         speciesId: 1,

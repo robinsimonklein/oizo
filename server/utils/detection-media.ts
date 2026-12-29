@@ -112,8 +112,9 @@ export const sharePreviewImage = async (
 
   const { frigateUrl } = getSettings();
   const frame = detection.box && { box: detection.box, snapshotAt: detection.snapshotAt };
+  // A photo taken from the recording was checked when it was: Frigate has no other to compare with.
   const fromFrigate =
-    frigateUrl && frame
+    frigateUrl && frame && !detection.lastBox
       ? fetchPreviewImage(frigateUrl, detection, frame)
           .then(async fetched => {
             if (fetched && !(fetched instanceof Response) && fetched.source === 'recording')

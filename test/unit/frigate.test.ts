@@ -40,6 +40,13 @@ describe('messages MQTT', () => {
     });
   });
 
+  it('keeps where a bird gone without an image was last seen, only for that one', () => {
+    const box = [587, 367, 830, 595];
+    expect(parseDetection(message({ box, has_snapshot: false }))).toMatchObject({ lastBox: box, hasSnapshot: false });
+    expect(parseDetection(message({ box }))).not.toHaveProperty('lastBox');
+    expect(parseDetection(message({ box: 'none', has_snapshot: false }))?.lastBox).toBeNull();
+  });
+
   it('laisse la fin vide tant que l’oiseau est suivi', () => {
     expect(parseDetection(message({ end_time: null }))?.endedAt).toBeNull();
   });
