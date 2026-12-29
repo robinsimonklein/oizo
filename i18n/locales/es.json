@@ -1341,11 +1341,11 @@
       "done": "iNaturalist está conectado.",
       "failed": "No se pudo conectar iNaturalist",
       "openDeveloper": "Abrir iNaturalist",
-      "geoprivacy": "Posición de las observaciones",
-      "geoprivacyHint": "Un comedero está en tu casa: difuminada, iNaturalist muestra la observación en algún punto en un radio de unos 20 km.",
-      "geoprivacyObscured": "Difuminada",
-      "geoprivacyOpen": "Exacta",
-      "geoprivacyPrivate": "Oculta",
+      "geoprivacy": "Geoprivacidad",
+      "geoprivacyHint": "Las mismas opciones que en iNaturalist. Difusa: un punto al azar en una zona de unos 20 km donde está el comedero. Transparente: la posición exacta, es decir, tu casa. Privada: ninguna posición.",
+      "geoprivacyObscured": "Difusa",
+      "geoprivacyOpen": "Transparente",
+      "geoprivacyPrivate": "Privada",
       "geoprivacySaved": "Guardado.",
       "sent": "Ninguna observación enviada | 1 observación enviada | {count} observaciones enviadas",
       "howToSend": "Desde el menú de una visita, una vez comprobada el ave."
@@ -1373,9 +1373,9 @@
     "sentWithoutSound": "Observación enviada, pero sin el sonido: no se pudo añadir.",
     "removedDone": "Observación retirada de iNaturalist.",
     "position": {
-      "obscured": "La posición está difuminada en iNaturalist.",
+      "obscured": "La posición es difusa en iNaturalist: un punto al azar en una zona de unos 20 km.",
       "open": "La posición exacta se ve en iNaturalist.",
-      "private": "La posición está oculta en iNaturalist."
+      "private": "La posición es privada en iNaturalist: no se muestra allí."
     },
     "note": "La observación indica que la foto procede de una cámara de comedero y que has comprobado la especie.",
     "soundAttach": "Adjuntar el canto oído",
@@ -1594,7 +1594,7 @@
     "steps": {
       "unzip": "Descomprima el archivo.",
       "upload": "Abra el cargador y suelte en él las fotos de la carpeta photos. Cada una se convierte en una observación, con su fecha, lugar y especie ya rellenados.",
-      "geoprivacy": "Selecciónelas todas y ajuste su geoprivacidad ({geoprivacy} en Oizo), luego revíselas y envíelas. El archivo CSV ya la indica.",
+      "geoprivacy": "Selecciónelas todas y ajuste su geoprivacidad («{geoprivacy}» en Oizo), luego revíselas y envíelas. El archivo CSV ya la indica.",
       "csv": "Sin fotos, el archivo observations.csv también se puede importar tal cual.",
       "openUploader": "Abrir el cargador",
       "openImport": "Importar CSV"

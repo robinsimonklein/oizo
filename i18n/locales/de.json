@@ -1341,11 +1341,11 @@
       "done": "iNaturalist ist verbunden.",
       "failed": "iNaturalist konnte nicht verbunden werden",
       "openDeveloper": "iNaturalist öffnen",
-      "geoprivacy": "Position der Beobachtungen",
-      "geoprivacyHint": "Eine Futterstelle steht bei Ihnen zu Hause: Verschleiert zeigt iNaturalist die Beobachtung irgendwo im Umkreis von etwa 20 km.",
-      "geoprivacyObscured": "Verschleiert",
-      "geoprivacyOpen": "Genau",
-      "geoprivacyPrivate": "Verborgen",
+      "geoprivacy": "Geo-Privatsphäre",
+      "geoprivacyHint": "Dieselben Optionen wie auf iNaturalist. Verdeckt: ein zufälliger Punkt in einem Gebiet von etwa 20 km, in dem die Futterstelle liegt. Offen: die genaue Position, also Ihr Zuhause. Privat: keine Position.",
+      "geoprivacyObscured": "Verdeckt",
+      "geoprivacyOpen": "Offen",
+      "geoprivacyPrivate": "Privat",
       "geoprivacySaved": "Gespeichert.",
       "sent": "Noch keine Beobachtung gesendet | 1 Beobachtung gesendet | {count} Beobachtungen gesendet",
       "howToSend": "Über das Menü eines Besuchs, sobald du den Vogel geprüft hast."
@@ -1373,9 +1373,9 @@
     "sentWithoutSound": "Beobachtung gesendet, aber ohne Ton: Er konnte nicht hinzugefügt werden.",
     "removedDone": "Beobachtung von iNaturalist entfernt.",
     "position": {
-      "obscured": "Die Position ist auf iNaturalist verschleiert.",
+      "obscured": "Die Position ist auf iNaturalist verdeckt: ein zufälliger Punkt in einem Gebiet von etwa 20 km.",
       "open": "Die genaue Position ist auf iNaturalist sichtbar.",
-      "private": "Die Position ist auf iNaturalist verborgen."
+      "private": "Die Position ist auf iNaturalist privat: Sie wird dort nicht angezeigt."
     },
     "note": "Die Beobachtung gibt an, dass das Foto von einer Kamera an der Futterstelle stammt und dass Sie die Art geprüft haben.",
     "soundAttach": "Gehörten Gesang anhängen",
@@ -1594,7 +1594,7 @@
     "steps": {
       "unzip": "Entpacken Sie das Archiv.",
       "upload": "Öffnen Sie den Uploader und legen Sie die Fotos aus dem Ordner photos hinein. Jedes wird zu einer Beobachtung, mit Datum, Ort und Art bereits ausgefüllt.",
-      "geoprivacy": "Alle auswählen und ihre Geoprivacy einstellen ({geoprivacy} in Oizo), dann prüfen und absenden. Die CSV-Datei enthält sie bereits.",
+      "geoprivacy": "Alle auswählen und ihre Geo-Privatsphäre einstellen („{geoprivacy}“ in Oizo), dann prüfen und absenden. Die CSV-Datei enthält sie bereits.",
       "csv": "Ohne Fotos lässt sich die Datei observations.csv auch direkt importieren.",
       "openUploader": "Uploader öffnen",
       "openImport": "CSV-Import"

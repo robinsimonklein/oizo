@@ -1,5 +1,5 @@
 <template>
-  <!-- How positions show on iNaturalist: one setting for sending a bird and for the export, blurred by default. -->
+  <!-- How positions show on iNaturalist: one setting for sending a bird and for the export, obscured by default. -->
   <UFormField :label="t('integrations.inaturalist.geoprivacy')" :help="t('integrations.inaturalist.geoprivacyHint')">
     <USelect
       :model-value="modelValue"

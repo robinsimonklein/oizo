@@ -713,8 +713,11 @@ An observation carries the species (iNaturalist's taxon, found by scientific nam
 otherwise is refused rather than guessed), the time of the bird whose image represents the species, the site's
 position, a note saying the photo comes from a feeder camera and that the species was checked by the observer, and one
 photo: the bird cut from the best frame Frigate has, at full size, otherwise the copied snapshot cropped on the bird.
-An observation whose photo cannot be added is taken back at once. The position is blurred by default (iNaturalist's
-"obscured" geoprivacy, about 20 km): a feeder is at home. Settings › Integrations offers the exact position or none.
+An observation whose photo cannot be added is taken back at once. The position is obscured by default (a random
+point in an area of about 20 km): a feeder is at home. Settings › Integrations also offers "open" (the exact position)
+and "private" (none). The three choices carry the words of iNaturalist's own geoprivacy menu in each language
+(`config/locales/` of its repository, the menu of an observation's edit page), so that a word means the same in both:
+in French, "masqué" is obscured, not private.
 
 A sound can go with the photo, only when the sound model heard the species the person confirmed in that visit (a
 window at `HEARD_SCORE` or more, see "Media"): a doubtful sound, another bird or a voice in the garden, is never
@@ -797,7 +800,7 @@ and takes a whole period at once. It is a ZIP archive for iNaturalist's own tool
 - `photos/<day>_<scientific-name>.jpg` (plus the site when there are several): EXIF date and time with their offset,
   EXIF GPS position of the site, and the scientific name as XMP keyword (`dc:subject`), with the observation's
   description. The web uploader (Observations > Upload) reads all three: each photo becomes an observation already
-  named, dated and placed. The position there is exact: the uploader's Geoprivacy blurs it.
+  named, dated and placed. The position there is exact: the uploader's Geoprivacy obscures it.
 - `observations.csv`, for the CSV import (Observations > Import): its eight columns in order (the importer reads them by
   position), the date as `YYYY-MM-DD HH:MM:SS` local time, the geoprivacy of the iNaturalist integration (Settings >
   Integrations, also offered in the export's options: one setting for sending and exporting, obscured by default), and the tags `Oizo` and the photo's file name, to match the two up. Photos cannot go through

@@ -1341,11 +1341,11 @@
       "done": "iNaturalist est connecté.",
       "failed": "La connexion à iNaturalist a échoué",
       "openDeveloper": "Ouvrir iNaturalist",
-      "geoprivacy": "Position des observations",
-      "geoprivacyHint": "Une mangeoire est chez vous : floutée, iNaturalist montre l’observation quelque part dans un rayon d’environ 20 km.",
-      "geoprivacyObscured": "Floutée",
-      "geoprivacyOpen": "Exacte",
-      "geoprivacyPrivate": "Masquée",
+      "geoprivacy": "Géoconfidentialité",
+      "geoprivacyHint": "Les mêmes choix que sur iNaturalist. Masqué : un point au hasard dans une zone d’environ 20 km où se trouve la mangeoire. Ouvert : la position exacte, donc chez vous. Privé : aucune position.",
+      "geoprivacyObscured": "Masqué",
+      "geoprivacyOpen": "Ouvert",
+      "geoprivacyPrivate": "Privé",
       "geoprivacySaved": "Enregistré.",
       "sent": "Aucune observation envoyée | 1 observation envoyée | {count} observations envoyées",
       "howToSend": "Depuis le menu d’une visite, une fois l’oiseau vérifié."
@@ -1373,9 +1373,9 @@
     "sentWithoutSound": "Observation envoyée, mais sans le son : il n’a pas pu être ajouté.",
     "removedDone": "Observation retirée d’iNaturalist.",
     "position": {
-      "obscured": "La position est floutée sur iNaturalist.",
+      "obscured": "La position est masquée sur iNaturalist : un point au hasard dans une zone d’environ 20 km.",
       "open": "La position exacte est visible sur iNaturalist.",
-      "private": "La position est masquée sur iNaturalist."
+      "private": "La position est privée sur iNaturalist : elle n’y apparaît pas."
     },
     "note": "L’observation précise que la photo vient d’une caméra de mangeoire et que vous avez vérifié l’espèce.",
     "soundAttach": "Joindre le chant entendu",
@@ -1594,7 +1594,7 @@
     "steps": {
       "unzip": "Décompressez l’archive.",
       "upload": "Ouvrez l’outil d’import et déposez-y les photos du dossier photos. Chacune devient une observation, avec sa date, son lieu et son espèce déjà remplis.",
-      "geoprivacy": "Sélectionnez-les toutes et réglez leur géoconfidentialité ({geoprivacy} dans Oizo), puis vérifiez-les et envoyez. Le fichier CSV l’indique déjà.",
+      "geoprivacy": "Sélectionnez-les toutes et réglez leur géoconfidentialité (« {geoprivacy} » dans Oizo), puis vérifiez-les et envoyez. Le fichier CSV l’indique déjà.",
       "csv": "Sans les photos, le fichier observations.csv peut aussi être importé tel quel.",
       "openUploader": "Ouvrir l’outil d’import",
       "openImport": "Import CSV"

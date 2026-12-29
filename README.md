@@ -49,7 +49,7 @@ actually enjoy. Self-hosted, private, one Docker container.
 - 🔗 **Share without an account.** A visit in one tap, or a whole site, for friends or a local nature group: a read-only
   link, never with the exact position, revoked when you want. A site's can hide the times of day and expire.
 - 🔬 **Contribute to science.** Hand your checked birds to [iNaturalist](https://www.inaturalist.org): send one species
-  of a visit at a time, with its photo and a blurred position by default, or export a whole period as one observation
+  of a visit at a time, with its photo and an obscured position by default, or export a whole period as one observation
   per species, day and site, whose photos carry their date, place and species for iNaturalist's uploader.
 - 🌍 **Four languages.** English, French, German and Spanish, down to species names, dates and notifications.
 - 🏠 **Your data stays at home.** A SQLite database and a folder of media. Images and videos are copied out of Frigate,

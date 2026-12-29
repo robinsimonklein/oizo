@@ -1341,11 +1341,11 @@
       "done": "iNaturalist is connected.",
       "failed": "iNaturalist could not be connected",
       "openDeveloper": "Open iNaturalist",
-      "geoprivacy": "Position of the observations",
-      "geoprivacyHint": "A feeder is at home: blurred, iNaturalist shows the observation somewhere within about 20 km.",
-      "geoprivacyObscured": "Blurred",
-      "geoprivacyOpen": "Exact",
-      "geoprivacyPrivate": "Hidden",
+      "geoprivacy": "Geoprivacy",
+      "geoprivacyHint": "The same choices as on iNaturalist. Obscured: a random point in an area of about 20 km that contains the feeder. Open: the exact position, so your home. Private: no position.",
+      "geoprivacyObscured": "Obscured",
+      "geoprivacyOpen": "Open",
+      "geoprivacyPrivate": "Private",
       "geoprivacySaved": "Saved.",
       "sent": "No observation sent yet | 1 observation sent | {count} observations sent",
       "howToSend": "From a visit’s menu, once you have checked the bird."
@@ -1373,9 +1373,9 @@
     "sentWithoutSound": "Observation sent, but without the sound: it could not be added.",
     "removedDone": "Observation removed from iNaturalist.",
     "position": {
-      "obscured": "The position is blurred on iNaturalist.",
+      "obscured": "The position is obscured on iNaturalist: a random point in an area of about 20 km.",
       "open": "The exact position is shown on iNaturalist.",
-      "private": "The position is hidden on iNaturalist."
+      "private": "The position is private on iNaturalist: it is not shown there."
     },
     "note": "The observation says the photo comes from a feeder camera and that you checked the species.",
     "soundAttach": "Add the song heard",
@@ -1594,7 +1594,7 @@
     "steps": {
       "unzip": "Unzip the archive.",
       "upload": "Open the uploader and drop in the photos of the photos folder. Each one becomes an observation, with its date, place and species already filled in.",
-      "geoprivacy": "Select them all and set their geoprivacy ({geoprivacy} in Oizo), then check them and submit. The CSV file already carries it.",
+      "geoprivacy": "Select them all and set their geoprivacy (“{geoprivacy}” in Oizo), then check them and submit. The CSV file already carries it.",
       "csv": "Without photos, the observations.csv file can also be imported as is.",
       "openUploader": "Open the uploader",
       "openImport": "CSV import"
