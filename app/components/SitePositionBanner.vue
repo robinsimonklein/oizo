@@ -99,7 +99,7 @@ const save = async () => {
     if (!unplaced.value.length) placing.value = false;
   } catch (failure) {
     toast.add({
-      title: (failure as { data?: { message?: string } }).data?.message ?? t('common.error'),
+      title: errorText(failure) ?? t('common.error'),
       color: 'error',
     });
   }

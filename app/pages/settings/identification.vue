@@ -129,11 +129,8 @@ const closePanel = (open: boolean) => {
 };
 
 // The same state as in the panels, which follow the downloads.
-const { data: model, refresh: refreshModel } = useFetch<ModelState>('/api/model', { key: 'model', server: false });
-const { data: sound, refresh: refreshSound } = useFetch<SoundModelState>('/api/sound-model', {
-  key: 'sound-model',
-  server: false,
-});
+const { data: model, refresh: refreshModel } = useImageModel();
+const { data: sound, refresh: refreshSound } = useSoundModel();
 useEvents(['model'], () => Promise.all([refreshModel(), refreshSound()]));
 
 const chosen = computed(() => model.value?.models.find(({ id }) => id === model.value?.selected));

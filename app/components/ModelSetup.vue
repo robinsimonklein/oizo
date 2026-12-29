@@ -127,7 +127,7 @@ const emit = defineEmits<{ installed: [] }>();
 const t = useTranslate();
 const { formatBytes } = useFormat();
 const toast = useToast();
-const { data: state, refresh } = useFetch<ModelState>('/api/model', { key: 'model', server: false });
+const { data: state, refresh } = useImageModel();
 const { save } = useAppSettings();
 
 // A model that is not installed cannot be chosen: it is downloaded first, then chosen. The radio group replaces each
@@ -208,7 +208,7 @@ const uninstall = async () => {
     await $fetch('/api/model', { method: 'DELETE', query: { model } });
     toast.add({ title: t('model.uninstalled'), color: 'success' });
   } catch (failure) {
-    const message = (failure as { data?: { message?: string } }).data?.message;
+    const message = errorText(failure);
     toast.add({ title: message ?? t('model.uninstallFailed'), color: 'error' });
   } finally {
     removing.value = undefined;
@@ -238,7 +238,7 @@ const upload = async () => {
     file.value = null;
     await refresh();
   } catch (failure) {
-    const message = (failure as { data?: { message?: string } }).data?.message;
+    const message = errorText(failure);
     toast.add({ title: message ?? t('model.importFailed'), color: 'error' });
   } finally {
     uploading.value = false;

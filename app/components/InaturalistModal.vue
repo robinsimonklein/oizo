@@ -139,7 +139,7 @@ const description = computed(() =>
 );
 
 const fail = (failure: unknown) => {
-  const message = (failure as { data?: { message?: string } }).data?.message;
+  const message = errorText(failure);
   toast.add({ title: message ?? t('common.error'), color: 'error' });
 };
 

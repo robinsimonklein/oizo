@@ -113,11 +113,7 @@ const detail = (chart: DeviceChart) => {
 };
 
 // Oizo's own machine: what it keeps, and where.
-const { data: appStatus } = useFetch<AppStatus>('/api/status', {
-  key: 'status',
-  server: false,
-  immediate: id === 'oizo',
-});
+const { data: appStatus } = useAppStatus(id === 'oizo');
 
 const facts = computed(() => {
   const { version, uptime, own, volumes = [], disk, diskBytes, cameras = [] } = report.value;

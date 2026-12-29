@@ -144,7 +144,7 @@ watchDebounced(
     } catch (failure) {
       if (request.signal.aborted) return;
       places.value = [];
-      searchFailed.value = (failure as { data?: { message?: string } }).data?.message ?? t('common.error');
+      searchFailed.value = errorText(failure) ?? t('common.error');
     } finally {
       if (searchRequest === request) searching.value = false;
     }

@@ -171,7 +171,7 @@ useHead({ title: () => `${t('settings.export.title')} · Oizo` });
 
 const { data: sites } = useSites();
 const { settings } = useAppSettings();
-const { data: integrations } = useFetch<Integrations>('/api/integrations', { key: 'integrations' });
+const { data: integrations } = useIntegrations();
 const geoprivacy = computed(() => integrations.value?.inaturalist.geoprivacy ?? DEFAULT_GEOPRIVACY);
 const sureScore = computed(() => settings.value?.sureSpeciesScore ?? SURE_SPECIES_SCORE);
 

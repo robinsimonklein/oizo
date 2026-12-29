@@ -79,7 +79,7 @@
 const t = useTranslate();
 const { formatBytes } = useFormat();
 const toast = useToast();
-const { data: state, refresh } = useFetch<SoundModelState>('/api/sound-model', { key: 'sound-model', server: false });
+const { data: state, refresh } = useSoundModel();
 
 const progress = computed(() => {
   const download = state.value?.download;
@@ -108,7 +108,7 @@ const uninstall = async () => {
     await $fetch('/api/sound-model', { method: 'DELETE' });
     toast.add({ title: t('soundModel.uninstalled'), color: 'success' });
   } catch (failure) {
-    const message = (failure as { data?: { message?: string } }).data?.message;
+    const message = errorText(failure);
     toast.add({ title: message ?? t('model.uninstallFailed'), color: 'error' });
   } finally {
     removing.value = false;

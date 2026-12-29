@@ -47,7 +47,7 @@ const { formatBytes } = useFormat();
 useHead({ title: () => `${t('settings.storage.title')} · Oizo` });
 
 const { settings, error, save } = useAppSettings();
-const { data: status } = useFetch<AppStatus>('/api/status', { key: 'status', server: false });
+const { data: status } = useAppStatus();
 
 const state = reactive({ retentionDays: 0, saveClips: true, clipRetentionDays: 30 });
 watchEffect(() => {

@@ -11,7 +11,7 @@
 
 <script setup lang="ts">
 const t = useTranslate();
-const { data: status, refresh } = useFetch<AppStatus>('/api/status', { key: 'status', server: false });
+const { data: status, refresh } = useAppStatus();
 // The listener's state, and the last detection it received.
 useEvents(['status', 'visits'], () => refresh());
 

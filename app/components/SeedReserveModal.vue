@@ -182,7 +182,7 @@ const send = async (request: () => Promise<unknown>, done: string) => {
     open.value = false;
   } catch (failure) {
     toast.add({
-      title: (failure as { data?: { message?: string } }).data?.message ?? t('common.error'),
+      title: errorText(failure) ?? t('common.error'),
       color: 'error',
     });
   }

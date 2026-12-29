@@ -159,7 +159,7 @@ const test = async () => {
   } catch (failure) {
     toast.add({
       title: t('settings.notifications.testFailed'),
-      description: (failure as { data?: { message?: string } }).data?.message,
+      description: errorText(failure),
       color: 'error',
     });
   }

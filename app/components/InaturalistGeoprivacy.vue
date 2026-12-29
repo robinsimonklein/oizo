@@ -27,8 +27,7 @@ const save = async (geoprivacy: Geoprivacy) => {
     );
     toast.add({ title: t('integrations.inaturalist.geoprivacySaved'), color: 'success' });
   } catch (failure) {
-    const data = (failure as { data?: { message?: string } }).data;
-    toast.add({ title: data?.message ?? t('common.error'), color: 'error' });
+    toast.add({ title: errorText(failure) ?? t('common.error'), color: 'error' });
   }
 };
 </script>

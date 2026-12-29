@@ -91,8 +91,7 @@ const revoke = async () => {
     toast.add({ title: t('share.revoked'), color: 'success' });
     emit('revoked');
   } catch (failure) {
-    const data = (failure as { data?: { message?: string } }).data;
-    toast.add({ title: data?.message ?? t('common.error'), color: 'error' });
+    toast.add({ title: errorText(failure) ?? t('common.error'), color: 'error' });
   }
 };
 </script>

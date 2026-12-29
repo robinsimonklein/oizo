@@ -10,8 +10,7 @@ export const useAppSettings = () => {
       toast.add({ title: message, color: 'success' });
       return true;
     } catch (failure) {
-      const data = (failure as { data?: { message?: string } }).data;
-      toast.add({ title: t('settings.rejected'), description: data?.message, color: 'error' });
+      toast.add({ title: t('settings.rejected'), description: errorText(failure), color: 'error' });
       return false;
     }
   };

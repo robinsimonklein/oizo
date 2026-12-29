@@ -95,8 +95,7 @@ export const useShareLink = () => {
           ],
         });
     } catch (failure) {
-      const data = (failure as { data?: { message?: string } }).data;
-      toast.add({ title: data?.message ?? t('common.error'), color: 'error' });
+      toast.add({ title: errorText(failure) ?? t('common.error'), color: 'error' });
     } finally {
       sharing.value = false;
     }
