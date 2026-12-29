@@ -54,19 +54,21 @@
               />
             </UTooltip>
           </div>
-          <p class="text-muted truncate text-xs tabular-nums">
-            <i v-if="row.group?.scientificName">{{ row.group.scientificName }}</i>
+          <!--
+            Each part whole, on a second line when a phone has no room for all. The dot before a part hangs in the gap:
+            at the start of a line it falls outside, and is clipped.
+          -->
+          <p class="text-muted flex flex-wrap gap-x-2.5 overflow-x-clip text-xs tabular-nums" data-details>
+            <i v-if="row.group?.scientificName" class="truncate">{{ row.group.scientificName }}</i>
             <!-- Only said when it tells more than the headcount: a bird that came back. -->
-            <template v-if="row.passages.length !== (row.group?.birds ?? 1)">
-              <template v-if="row.group?.scientificName"> · </template>
+            <span v-if="row.passages.length !== (row.group?.birds ?? 1)" :class="DETAIL">
               {{ t('visit.passageCount', { count: row.passages.length }) }}
-            </template>
+            </span>
             <!--
               Confirmed by a person, the model's confidence no longer matters: who and when, and the way back for a
               confirmation made by mistake.
             -->
-            <template v-if="row.group?.reviewed && !row.group.toReview">
-              <template v-if="row.group.scientificName || row.passages.length !== (row.group.birds ?? 1)"> · </template>
+            <span v-if="row.group?.reviewed && !row.group.toReview" :class="DETAIL">
               <UPopover v-if="editable" :content="{ align: 'start' }">
                 <button type="button" class="text-primary cursor-pointer rounded-sm hover:underline" data-confirmed>
                   <UIcon name="i-ph-check" class="size-3 align-[-1px]" /> {{ lowercase(t('visit.confirmed')) }}
@@ -90,11 +92,8 @@
               <span v-else class="text-primary">
                 <UIcon name="i-ph-check" class="size-3 align-[-1px]" /> {{ lowercase(t('visit.confirmed')) }}
               </span>
-            </template>
-            <template v-else-if="row.group?.score">
-              <template v-if="row.group.scientificName || row.passages.length !== (row.group.birds ?? 1)"> · </template>
-              {{ formatPercent(row.group.score) }}
-            </template>
+            </span>
+            <span v-else-if="row.group?.score" :class="DETAIL">{{ formatPercent(row.group.score) }}</span>
           </p>
         </div>
         <!-- On iNaturalist: green once there, for everyone, and marked with what its community says. Gray, it sends. -->
@@ -133,7 +132,7 @@
             color="neutral"
             variant="ghost"
             size="xs"
-            class="max-md:p-2"
+            class="shrink-0 max-md:p-2"
             :aria-label="t('inaturalist.action')"
             data-publish
             @click="emit('publish', row.group)"
@@ -141,7 +140,7 @@
             <img
               :src="INTEGRATION_LOGOS.inaturalist"
               alt=""
-              class="size-5 object-contain opacity-60 grayscale dark:opacity-80"
+              class="size-5 shrink-0 object-contain opacity-60 grayscale dark:opacity-80"
             />
           </UButton>
         </UTooltip>
@@ -414,6 +413,9 @@ const confirmation = (speciesId: number) => {
 /** A bird confirmed as the model's species (its score kept), not corrected: the confirmation can be taken back. */
 const undoable = (speciesId: number) => reviewedOf(speciesId).some(detection => detection.speciesScore !== null);
 
+// A part of the line under a name, with a dot before it unless it comes first.
+const DETAIL =
+  "relative whitespace-nowrap not-first:before:absolute not-first:before:-start-2.5 not-first:before:w-2.5 not-first:before:text-center not-first:before:content-['·']";
 const CHOICE =
   'hover:bg-elevated flex w-full cursor-pointer items-center gap-2 rounded-md p-1.5 text-start text-sm max-md:min-h-11 max-md:text-base';
 
