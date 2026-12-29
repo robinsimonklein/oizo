@@ -29,7 +29,8 @@ services:
       # becomes `Secure` and only this origin is accepted. Without it, the address of each request is used.
       # OIZO_AUTH_URL: https://oizo.example.org
       # Optional, behind a reverse proxy: its addresses or CIDR ranges, allowed to name the client in X-Forwarded-For
-      # (the sign-in attempt limit counts by client address).
+      # (the sign-in attempt limit counts by client address). For Dokploy, the subnet of `dokploy-network`, usually
+      # 10.0.1.0/24.
       # OIZO_TRUSTED_PROXIES: 172.16.0.0/12
       # Optional: initial values for the Frigate and MQTT settings, editable later in Settings.
       # OIZO_FRIGATE_URL: http://frigate:5000

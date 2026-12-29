@@ -26,8 +26,9 @@ services:
       OIZO_APP_SECRET: ${OIZO_APP_SECRET:?set OIZO_APP_SECRET in .env, for example with openssl rand -base64 32}
       # The public address, when staging is served over https (Dokploy's domain for example). Empty locally.
       OIZO_AUTH_URL: ${OIZO_AUTH_URL:-}
-      # Reverse proxies allowed to name the client in X-Forwarded-For (Docker's private ranges cover Dokploy's Traefik).
-      OIZO_TRUSTED_PROXIES: ${OIZO_TRUSTED_PROXIES:-172.16.0.0/12}
+      # Reverse proxies allowed to name the client in X-Forwarded-For: Docker's usual bridge networks, and the usual
+      # subnet of `dokploy-network`, where Dokploy's Traefik is (`docker network inspect dokploy-network`).
+      OIZO_TRUSTED_PROXIES: ${OIZO_TRUSTED_PROXIES:-172.16.0.0/12,10.0.1.0/24}
       # Prefilled on first launch: the Frigate and the broker of this compose.
       OIZO_FRIGATE_URL: http://frigate:5000
       OIZO_MQTT_URL: mqtt://mosquitto:1883

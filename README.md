@@ -111,7 +111,8 @@ reveals none of them. Every variable is prefixed with `OIZO_`.
 
 Behind an https reverse proxy, remove `ports` and set `OIZO_AUTH_URL=https://oizo.example.org`: the session cookie
 becomes `Secure` and only that origin is accepted. Also set `OIZO_TRUSTED_PROXIES` to the proxy's address or network
-(for example `172.16.0.0/12` for a proxy in another Docker container): only those addresses may name the client in
+(for example `172.16.0.0/12` for a proxy in another Docker container, or the subnet of `dokploy-network` with Dokploy,
+usually `10.0.1.0/24`: `docker network inspect dokploy-network` shows it): only those addresses may name the client in
 `X-Forwarded-For`, which the sign-in attempt limit counts by. Without it, the connection's address is used, so every
 sign-in behind the proxy shares one limit. `TZ` sets the time of the nightly purge (UTC by default).
 
