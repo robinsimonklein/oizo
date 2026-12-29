@@ -1,8 +1,14 @@
-import { randomBytes } from 'node:crypto';
 import { z } from 'zod';
 import type { Translate } from '../../../shared/utils/locale';
 import type { NetatmoStatus } from '../../../shared/utils/integrations';
 import { TranslatedError } from '../i18n';
+import {
+  beginAuthorization,
+  type CallbackQuery,
+  endAuthorization,
+  oneAtATime,
+  type PendingAuthorization,
+} from './oauth';
 import { readIntegration, storedError, storedErrorMessage, writeIntegration } from './store';
 
 // Netatmo Connect (https://dev.netatmo.com/apidocumentation/oauth): OAuth 2.0 authorization code grant. The person
@@ -12,24 +18,18 @@ import { readIntegration, storedError, storedErrorMessage, writeIntegration } fr
 export const NETATMO = 'netatmo';
 const API = 'https://api.netatmo.com';
 const SCOPE = 'read_station';
-// The authorization must come back within this time.
-const STATE_TTL = 15 * 60 * 1000;
 // Refreshed a little before it expires.
 const EXPIRY_MARGIN = 60 * 1000;
 // Netatmo API error codes meaning the access token is no longer valid (2: invalid, 3: expired).
 const TOKEN_ERRORS = [2, 3];
 
-type NetatmoConfig = {
+type NetatmoConfig = PendingAuthorization & {
   clientId: string;
   clientSecret: string;
   accessToken: string;
   refreshToken: string;
   /** Milliseconds. */
   expiresAt: number;
-  /** Pending authorization: the `state` sent to Netatmo, and the redirect URI it must come back to. */
-  state: string;
-  stateExpiresAt: number;
-  redirectUri: string;
 };
 
 const read = () => readIntegration<NetatmoConfig>(NETATMO);
@@ -73,10 +73,7 @@ export const netatmoAuthorizeUrl = (redirectUri: string) => {
   const { config } = read();
   if (!config.clientId || !config.clientSecret) throw new TranslatedError('errors.netatmoCredentials');
 
-  const state = randomBytes(24).toString('base64url');
-  writeIntegration<NetatmoConfig>(NETATMO, {
-    config: { state, stateExpiresAt: Date.now() + STATE_TTL, redirectUri },
-  });
+  const state = beginAuthorization(NETATMO, redirectUri);
   const url = new URL(`${API}/oauth2/authorize`);
   url.search = new URLSearchParams({ client_id: config.clientId, redirect_uri: redirectUri, scope: SCOPE, state })
     .toString()
@@ -120,52 +117,47 @@ const requestTokens = async (body: Record<string, string>) => {
 };
 
 /** Back from Netatmo: checks the `state`, then exchanges the code for tokens. */
-export const connectNetatmo = async (query: { code?: string; state?: string; error?: string }) => {
+export const connectNetatmo = async (query: CallbackQuery) => {
   const { config } = read();
-  const pending = config.state && config.stateExpiresAt && config.stateExpiresAt > Date.now();
-  const clear = { state: undefined, stateExpiresAt: undefined, redirectUri: undefined };
-  if (!pending || !query.state || query.state !== config.state) throw new TranslatedError('errors.netatmoState');
-  writeIntegration<NetatmoConfig>(NETATMO, { config: clear });
-  if (query.error || !query.code) throw new TranslatedError('errors.netatmoDenied');
+  const { code, redirectUri } = endAuthorization(NETATMO, query, {
+    state: 'errors.netatmoState',
+    denied: 'errors.netatmoDenied',
+  });
 
   const tokens = await requestTokens({
     grant_type: 'authorization_code',
     client_id: config.clientId!,
     client_secret: config.clientSecret!,
-    code: query.code,
-    redirect_uri: config.redirectUri!,
+    code,
+    redirect_uri: redirectUri,
     scope: SCOPE,
   });
   writeIntegration<NetatmoConfig>(NETATMO, { config: tokens, connectedAt: new Date(), lastError: null });
 };
 
-// A single refresh at a time: two in parallel would each invalidate the other's refresh token.
-let refreshing: Promise<string> | undefined;
-
-const refresh = () =>
-  (refreshing ??= (async () => {
-    const { config } = read();
-    if (!config.refreshToken) throw new TranslatedError('errors.netatmoNotConnected');
-    try {
-      const tokens = await requestTokens({
-        grant_type: 'refresh_token',
-        refresh_token: config.refreshToken,
-        client_id: config.clientId ?? '',
-        client_secret: config.clientSecret ?? '',
+const refresh = oneAtATime(async () => {
+  const { config } = read();
+  if (!config.refreshToken) throw new TranslatedError('errors.netatmoNotConnected');
+  try {
+    const tokens = await requestTokens({
+      grant_type: 'refresh_token',
+      refresh_token: config.refreshToken,
+      client_id: config.clientId ?? '',
+      client_secret: config.clientSecret ?? '',
+    });
+    writeIntegration<NetatmoConfig>(NETATMO, { config: tokens, lastError: null });
+    return tokens.accessToken;
+  } catch (error) {
+    // Without a valid refresh token, the connection is over: say so rather than retrying every 10 minutes.
+    if (error instanceof TranslatedError && error.key === 'errors.netatmoReconnect')
+      writeIntegration<NetatmoConfig>(NETATMO, {
+        config: { accessToken: undefined, refreshToken: undefined, expiresAt: undefined },
+        connectedAt: null,
+        lastError: storedError(error),
       });
-      writeIntegration<NetatmoConfig>(NETATMO, { config: tokens, lastError: null });
-      return tokens.accessToken;
-    } catch (error) {
-      // Without a valid refresh token, the connection is over: say so rather than retrying every 10 minutes.
-      if (error instanceof TranslatedError && error.key === 'errors.netatmoReconnect')
-        writeIntegration<NetatmoConfig>(NETATMO, {
-          config: { accessToken: undefined, refreshToken: undefined, expiresAt: undefined },
-          connectedAt: null,
-          lastError: storedError(error),
-        });
-      throw error;
-    }
-  })().finally(() => (refreshing = undefined)));
+    throw error;
+  }
+});
 
 const accessToken = async () => {
   const { config } = read();
@@ -211,6 +203,4 @@ export const netatmoGet = async <S extends z.ZodType>(
 };
 
 /** For tests: forgets a refresh in progress. */
-export const resetNetatmoRefresh = () => {
-  refreshing = undefined;
-};
+export const resetNetatmoRefresh = () => refresh.reset();

@@ -1,9 +1,15 @@
-import { randomBytes } from 'node:crypto';
 import { z } from 'zod';
 import { DEFAULT_GEOPRIVACY, type Geoprivacy, pickTaxon } from '../../../shared/utils/inaturalist';
 import type { InaturalistStatus } from '../../../shared/utils/integrations';
 import type { Translate } from '../../../shared/utils/locale';
 import { TranslatedError } from '../i18n';
+import {
+  beginAuthorization,
+  type CallbackQuery,
+  endAuthorization,
+  oneAtATime,
+  type PendingAuthorization,
+} from './oauth';
 import { readIntegration, storedError, storedErrorMessage, writeIntegration } from './store';
 
 // iNaturalist (https://www.inaturalist.org/pages/api+reference): OAuth 2.0 authorization code grant. As for Netatmo,
@@ -16,14 +22,12 @@ export const INATURALIST = 'inaturalist';
 const SITE = 'https://www.inaturalist.org';
 const API = 'https://api.inaturalist.org/v1';
 const AGENT = 'Oizo';
-// The authorization must come back within this time.
-const STATE_TTL = 15 * 60 * 1000;
 // Refreshed a little before it expires.
 const EXPIRY_MARGIN = 60 * 1000;
 // The API token lasts 24 hours: asked again after 20.
 const API_TOKEN_TTL = 20 * 60 * 60 * 1000;
 
-type InaturalistConfig = {
+type InaturalistConfig = PendingAuthorization & {
   clientId: string;
   clientSecret: string;
   accessToken: string;
@@ -35,10 +39,6 @@ type InaturalistConfig = {
   apiTokenExpiresAt: number;
   login: string;
   geoprivacy: Geoprivacy;
-  /** Pending authorization: the `state` sent to iNaturalist, and the redirect URI it must come back to. */
-  state: string;
-  stateExpiresAt: number;
-  redirectUri: string;
 };
 
 const read = () => readIntegration<InaturalistConfig>(INATURALIST);
@@ -104,8 +104,7 @@ export const inaturalistAuthorizeUrl = (redirectUri: string) => {
   const { config } = read();
   if (!config.clientId || !config.clientSecret) throw new TranslatedError('errors.inaturalistCredentials');
 
-  const state = randomBytes(24).toString('base64url');
-  write({ config: { state, stateExpiresAt: Date.now() + STATE_TTL, redirectUri } });
+  const state = beginAuthorization(INATURALIST, redirectUri);
   const url = new URL(`${SITE}/oauth/authorize`);
   url.search = new URLSearchParams({
     client_id: config.clientId,
@@ -155,19 +154,19 @@ const requestTokens = async (body: Record<string, string>) => {
 };
 
 /** Back from iNaturalist: checks the `state`, exchanges the code for a token, then reads whose account it is. */
-export const connectInaturalist = async (query: { code?: string; state?: string; error?: string }) => {
+export const connectInaturalist = async (query: CallbackQuery) => {
   const { config } = read();
-  const pending = config.state && config.stateExpiresAt && config.stateExpiresAt > Date.now();
-  if (!pending || !query.state || query.state !== config.state) throw new TranslatedError('errors.inaturalistState');
-  write({ config: { state: undefined, stateExpiresAt: undefined, redirectUri: undefined } });
-  if (query.error || !query.code) throw new TranslatedError('errors.inaturalistDenied');
+  const { code, redirectUri } = endAuthorization(INATURALIST, query, {
+    state: 'errors.inaturalistState',
+    denied: 'errors.inaturalistDenied',
+  });
 
   const tokens = await requestTokens({
     grant_type: 'authorization_code',
     client_id: config.clientId!,
     client_secret: config.clientSecret!,
-    code: query.code,
-    redirect_uri: config.redirectUri!,
+    code,
+    redirect_uri: redirectUri,
   });
   write({ config: tokens, connectedAt: new Date(), lastError: null });
 
@@ -179,10 +178,9 @@ export const connectInaturalist = async (query: { code?: string; state?: string;
 const dropConnection = (error: unknown) =>
   write({ config: NO_TOKENS, connectedAt: null, lastError: storedError(error) });
 
-const accessToken = async () => {
+// As for Netatmo, one refresh at a time: iNaturalist may give a new refresh token with each.
+const refresh = oneAtATime(async () => {
   const { config } = read();
-  if (!config.accessToken) throw new TranslatedError('errors.inaturalistNotConnected');
-  if (!config.expiresAt || config.expiresAt - EXPIRY_MARGIN > Date.now()) return config.accessToken;
   if (!config.refreshToken) {
     const error = new TranslatedError('errors.inaturalistReconnect');
     dropConnection(error);
@@ -202,6 +200,13 @@ const accessToken = async () => {
     if (error instanceof TranslatedError && error.key === 'errors.inaturalistReconnect') dropConnection(error);
     throw error;
   }
+});
+
+const accessToken = async () => {
+  const { config } = read();
+  if (!config.accessToken) throw new TranslatedError('errors.inaturalistNotConnected');
+  if (!config.expiresAt || config.expiresAt - EXPIRY_MARGIN > Date.now()) return config.accessToken;
+  return refresh();
 };
 
 /** The token the API takes, bought with the OAuth one and kept until it nears its end. */
