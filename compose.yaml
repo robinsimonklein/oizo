@@ -1,8 +1,9 @@
 # Oizo, ready to run: `docker compose up -d`, then open http://localhost:3000.
 #
-# Everything lives in a single volume, /data (database, media, model, cache). To separate media and cache, see
-# examples/compose.separate-volumes.yaml. Frigate and its MQTT broker run elsewhere: their addresses are entered in
-# the application on first launch.
+# Two volumes: `oizo_data` holds the database and the media, it is the one to back up; `oizo_cache` holds what can be
+# downloaded or computed again (model, resized images). To put the media on another disk, see
+# examples/compose.separate-volumes.yaml. Frigate and its MQTT broker run elsewhere: their addresses are entered in the
+# application on first launch.
 #
 # One variable is required: OIZO_APP_SECRET, Oizo's root secret (sessions, encryption of stored secrets). Put it in a
 # `.env` file next to this one: `echo "OIZO_APP_SECRET=$(openssl rand -base64 32)" > .env`. Keep it, and keep it out
@@ -10,7 +11,7 @@
 #
 # The image follows the latest release. To pin a version, set OIZO_VERSION in a `.env` file next to this one (for
 # example `OIZO_VERSION=0.2.0`, see the releases). To update, run `docker compose pull && docker compose up -d`:
-# database migrations run at startup. Back up the volume first.
+# database migrations run at startup. Back up `oizo_data` first.
 
 services:
   oizo:
@@ -20,7 +21,10 @@ services:
       - '3000:3000'
     volumes:
       - oizo_data:/data
+      # Needs Oizo 0.21.2 or later.
+      - oizo_cache:/cache
     environment:
+      OIZO_CACHE_DIR: /cache
       # Time zone of the nightly purge.
       TZ: ${TZ:-UTC}
       # Required: the root secret, from `.env` (see above).
@@ -47,3 +51,4 @@ services:
 
 volumes:
   oizo_data:
+  oizo_cache:

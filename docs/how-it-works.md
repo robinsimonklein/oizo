@@ -759,6 +759,7 @@ Three locations, by kind of data:
 `OIZO_DB_FILE_NAME` moves the database (the rest follows). `OIZO_APP_SECRET`, required, is the root secret: sessions
 and the encryption of stored secrets derive their keys from it (`server/utils/secrets.ts`); do not change it
 afterwards, or everyone is signed out and the connected services are forgotten. By default everything is in `/data`;
+`compose.yaml` puts the cache on a second volume, so that backing up `/data` leaves it out, and
 `examples/compose.separate-volumes.yaml` shows the split into three volumes. A model that lived in `<data>/models` is
 moved to the cache by itself at startup. Nitro's cache (`useStorage('cache')`, `defineCachedFunction`) is mounted on disk
 in `cache/nitro` by `server/plugins/00.storage.ts`: it survives restarts. Every night (4:15 am), the purge applies

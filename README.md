@@ -101,8 +101,8 @@ and the broker, puts each camera on a site and downloads the identification mode
 
 ## Installation
 
-[`compose.yaml`](compose.yaml) pulls the published image (`ghcr.io/robinsimonklein/oizo`) and mounts a single volume,
-`/data`, which holds everything. Oizo listens on port 3000.
+[`compose.yaml`](compose.yaml) pulls the published image (`ghcr.io/robinsimonklein/oizo`) and mounts two
+volumes: `/data`, the one to back up, and `/cache`. Oizo listens on port 3000.
 
 `OIZO_APP_SECRET` is Oizo's root secret: sessions and the encryption of the secrets it stores (Netatmo and iNaturalist tokens, the
 broker password, the push notification key) derive their keys from it. The server does not start without it. Keep it stable (changing it signs
@@ -125,18 +125,30 @@ the cameras do not count: their state is in Settings, System.
 
 ### Volumes
 
-By default everything lives in `/data`:
-
 | Location | Variable            | Content                                   | Back up   |
 | -------- | ------------------- | ----------------------------------------- | --------- |
 | `/data`  | `OIZO_DB_FILE_NAME` | `db.sqlite` (visits, settings, accounts…) | Yes       |
 | `media/` | `OIZO_MEDIA_DIR`    | Images and videos copied from Frigate     | As needed |
 | `cache/` | `OIZO_CACHE_DIR`    | Identification model, resized images      | No        |
 
-To put the (large) media and the cache on other volumes, see
-[`examples/compose.separate-volumes.yaml`](examples/compose.separate-volumes.yaml). A folder mounted on `/data` must be
-writable by the `node` user (uid 1000). Changing a location on an existing installation moves nothing: see
-[How it works](docs/how-it-works.md).
+`compose.yaml` puts the cache on its own volume, `/cache`. Without `OIZO_MEDIA_DIR` or `OIZO_CACHE_DIR`, `media/` and
+`cache/` are in `/data`. To put the (large) media on another volume too, see
+[`examples/compose.separate-volumes.yaml`](examples/compose.separate-volumes.yaml). A folder of the machine mounted on
+one of them must be writable by the `node` user (uid 1000).
+
+An installation with a single volume keeps working as it is. To give it a cache volume, take the current
+`compose.yaml` (from Oizo 0.21.2 on): the cache moves there by itself at the next start. For the database and the media,
+nothing moves by itself: see [How it works](docs/how-it-works.md).
+
+### Backups
+
+- **Back up `/data`**: the database and, unless they are on another volume, the images and videos. Leave the cache out,
+  it is downloaded or computed again.
+- **Stop Oizo while the copy runs** (`docker compose stop`, then `docker compose start`): a database copied while it is
+  being written to may be unusable. Backup tools often have an option for it, such as "Stop service during backup" in
+  Dokploy.
+- **Keep `OIZO_APP_SECRET` somewhere else**, in a password manager for example: it is not in the volume, and a restored
+  database without it forgets the connected services.
 
 ### First launch
 
@@ -173,7 +185,7 @@ Everything can then be changed in Settings.
 ### Updating
 
 `compose.yaml` follows the latest release. Settings tells administrators when a new version is out. To update, back up
-the volume, then run `docker compose pull && docker compose up -d`; database migrations run at startup. To stay on a
+`oizo_data`, then run `docker compose pull && docker compose up -d`; database migrations run at startup. To stay on a
 given version, put `OIZO_VERSION=0.6.0` (see the [releases](https://github.com/robinsimonklein/oizo/releases)) in a
 `.env` file next to `compose.yaml`.
 
