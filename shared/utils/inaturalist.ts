@@ -3,8 +3,8 @@
 import type { Translate } from './locale';
 import type { Box } from './visit';
 
-/** How a sent observation's position is shown on iNaturalist: obscured by default, since a feeder is at home. */
-export const GEOPRIVACIES = ['obscured', 'open', 'private'] as const;
+/** How a sent observation's position is shown on iNaturalist: obscured by default, since a feeder is at home. In the order of iNaturalist's menu. */
+export const GEOPRIVACIES = ['open', 'obscured', 'private'] as const;
 export type Geoprivacy = (typeof GEOPRIVACIES)[number];
 export const DEFAULT_GEOPRIVACY: Geoprivacy = 'obscured';
 
