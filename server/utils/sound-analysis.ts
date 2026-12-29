@@ -12,6 +12,7 @@ import {
   visitTable,
 } from '../database/schema';
 import { useDrizzle } from './drizzle';
+import { waitingForIdentification } from './identification';
 import { getSettings } from './settings';
 import { allowedSpecies } from './site-species';
 import { hasSoundModel, scoreWindows, SOUND_MODEL, withSoundModel } from './sound-model';
@@ -224,15 +225,7 @@ const pendingVisits = (now: number): (PendingVisit & { soundAttempts: number })[
           db
             .select({ id: detectionTable.id })
             .from(detectionTable)
-            .where(
-              and(
-                eq(detectionTable.visitId, visitTable.id),
-                isNull(detectionTable.identifiedAt),
-                isNull(detectionTable.dismissedAt),
-                eq(detectionTable.hasSnapshot, true),
-                lt(detectionTable.identificationAttempts, PATIENCE),
-              ),
-            ),
+            .where(and(eq(detectionTable.visitId, visitTable.id), waitingForIdentification)),
         ),
         saveClips
           ? or(
