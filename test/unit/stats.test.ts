@@ -15,15 +15,13 @@ import {
   relativeChange,
   periodSun,
   presence,
-  speciesColors,
-  SPECIES_COLORS,
-  assignColorSlots,
   speciesPerHour,
   topSpecies,
   visitsPerDay,
   visitsPerHour,
   monthHourGrid,
 } from '../../shared/utils/stats';
+import { speciesColors, SPECIES_COLORS, assignColorSlots } from '../../shared/utils/species-color';
 import { plain } from '../helpers';
 
 // Local hours (Europe/Paris).

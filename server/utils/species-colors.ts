@@ -1,5 +1,5 @@
 import { count, eq, isNotNull } from 'drizzle-orm';
-import { assignColorSlots } from '../../shared/utils/stats';
+import { assignColorSlots } from '../../shared/utils/species-color';
 import { speciesTable, visitSpeciesTable } from '../database/schema';
 import { useDrizzle } from './drizzle';
 

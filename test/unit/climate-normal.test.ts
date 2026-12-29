@@ -9,7 +9,8 @@ import {
   siteNormals,
 } from '../../server/utils/climate-normal';
 import { anomalyBand, anomalyKind, calendarDay } from '../../shared/utils/climate';
-import { normalGaps, type StatsData, weatherAffluence } from '../../shared/utils/stats';
+import type { StatsData } from '../../shared/utils/stats';
+import { normalGaps, weatherAffluence } from '../../shared/utils/stats-weather';
 import { emptyDatabase } from '../helpers';
 
 const UPLENGEN = { latitude: 53.3053, longitude: 7.7365 };

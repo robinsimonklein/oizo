@@ -1,7 +1,6 @@
-import { ANOMALY_BAND_KEYS, type AnomalyBand, anomalyBand, calendarDay, type ClimateNormal } from './climate';
-import { isDaylight, sunDay } from './sun';
-import { type Precipitation, precipitationOf, TEMPERATURE_BANDS, temperatureBand, type Weather } from './weather';
-import { HOUR } from './time';
+import type { ClimateNormal } from './climate';
+import { sunDay } from './sun';
+import type { Weather } from './weather';
 
 // Statistics computations, done in the browser: days and hours follow its time zone.
 
@@ -27,72 +26,6 @@ export type StatsSpecies = {
   coverId: string | null;
   /** The color it holds on every screen (a slot from 1, see `SPECIES_COLORS`), when it is a usual one. */
   color?: number | null;
-};
-
-/**
- * One color per species, for the stacked charts and a visit's timeline. Beyond that, the other species are grouped in
- * gray. A usual species of the installation holds one of them for good (its `color`, a slot from 1), so that it is the
- * same on every screen; the colors nobody present holds go to the other species, in ranking order.
- */
-export const SPECIES_COLORS = [1, 2, 3, 4, 5, 6].map(index => `var(--species-${index})`);
-export const OTHER_COLOR = 'var(--species-other)';
-
-/** The slot each species holds, among those given. */
-export const colorSlots = (species: { id: number | null; color?: number | null }[]) =>
-  new Map(species.flatMap(({ id, color }) => (id !== null && color ? [[id, color] as const] : [])));
-
-/**
- * The colored species and the color of each, in the order of the ranking. A species keeps the color of its slot
- * wherever it ranks; the others take the colors left, the first of the ranking first.
- */
-export const speciesColors = (speciesIds: number[], slots: Map<number, number> = new Map()) => {
-  const free = new Set(SPECIES_COLORS.keys());
-  const taken = new Map<number, number>();
-  for (const id of speciesIds) {
-    const index = (slots.get(id) ?? 0) - 1;
-    if (!free.delete(index)) continue;
-    taken.set(id, index);
-  }
-  for (const id of speciesIds) {
-    if (taken.has(id)) continue;
-    const [index] = free;
-    if (index === undefined) break;
-    free.delete(index);
-    taken.set(id, index);
-  }
-  return new Map(speciesIds.flatMap(id => (taken.has(id) ? [[id, SPECIES_COLORS[taken.get(id)!]!] as const] : [])));
-};
-
-/** A species takes a free color once it has come this many times: a bird named once by mistake does not. */
-export const COLOR_MIN_VISITS = 3;
-/** With every color held, a species takes the place of the least seen holder once it has come this many times more. */
-export const COLOR_TAKEOVER = 2;
-
-/**
- * Who holds which color, from who held one and how many visits each species has: a holder keeps its color as long as
- * it has visits, whatever its rank, so that colors do not move as the ranking does. The free ones go to the most seen
- * species without one; with none left, only a species seen far more often than the least seen holder takes its place.
- */
-export const assignColorSlots = (visits: Map<number, number>, held: Map<number, number>) => {
-  const slots = new Map([...held].filter(([id]) => (visits.get(id) ?? 0) > 0));
-  const waiting = [...visits]
-    .filter(([id, count]) => !slots.has(id) && count >= COLOR_MIN_VISITS)
-    .sort((a, b) => b[1] - a[1] || a[0] - b[0]);
-  for (const [id, count] of waiting) {
-    const used = new Set(slots.values());
-    const free = SPECIES_COLORS.map((_, index) => index + 1).find(slot => !used.has(slot));
-    if (free !== undefined) {
-      slots.set(id, free);
-      continue;
-    }
-    const [weakest, slot] = [...slots].reduce((least, holder) =>
-      visits.get(holder[0])! < visits.get(least[0])! ? holder : least,
-    );
-    if (count < COLOR_TAKEOVER * visits.get(weakest)!) break;
-    slots.delete(weakest);
-    slots.set(id, slot);
-  }
-  return slots;
 };
 
 /** The species a visit is drawn as in the charts: the one with the most birds; null without any. */
@@ -428,115 +361,6 @@ export const maxBirds = (visits: StatsVisit[]) => {
     for (const { id, birds } of species) bySpecies.set(id, Math.max(bySpecies.get(id) ?? 0, birds));
   }
   return { overall: maxTogether(visits), bySpecies };
-};
-
-/** Below this many hours, a kind of weather is too thin a sample to compare with the others. */
-export const FEW_HOURS = 5;
-
-/** Visits per daylight hour for a kind of weather: `key` is a precipitation kind or a temperature band (its index). */
-export type Affluence<Key> = { key: Key; hours: number; visits: number; perHour: number };
-
-/**
- * Visits per daylight hour depending on the weather: dry, rain or snow, and by temperature band. Only
- * elapsed daytime hours (at mid-hour) count, so the effect of night is not mixed with that of the weather.
- */
-export const weatherAffluence = (
-  data: Pick<StatsData, 'visits' | 'weather' | 'sites'> & Partial<Pick<StatsData, 'normals'>>,
-  now = new Date(),
-) => {
-  const sites = new Map(data.sites.map(site => [site.id, site]));
-  // Visits per site and per hour.
-  const counts = new Map<string, number>();
-  // Before a site's first visit, the camera may not have been running: those hours do not count.
-  const firstHour = new Map<number, number>();
-  for (const visit of data.visits) {
-    const hour = Math.floor(Date.parse(visit.startedAt) / HOUR) * HOUR;
-    firstHour.set(visit.siteId, Math.min(firstHour.get(visit.siteId) ?? Infinity, hour));
-    const key = `${visit.siteId}:${hour}`;
-    counts.set(key, (counts.get(key) ?? 0) + 1);
-  }
-
-  const precipitation = new Map<Precipitation, { hours: number; visits: number }>();
-  const bands = TEMPERATURE_BANDS.map(() => ({ hours: 0, visits: 0 }));
-  const { days: gaps } = normalGaps(data, now);
-  const anomalies = new Map<AnomalyBand, { hours: number; visits: number }>();
-  for (const hour of data.weather) {
-    const time = Date.parse(hour.time);
-    const site = sites.get(hour.siteId);
-    if (!site || time < (firstHour.get(hour.siteId) ?? Infinity) || time + HOUR > now.getTime()) continue;
-    if (!isDaylight(new Date(time + HOUR / 2), site.latitude, site.longitude)) continue;
-
-    const visits = counts.get(`${hour.siteId}:${time}`) ?? 0;
-    const kind = precipitationOf(hour);
-    const total = precipitation.get(kind) ?? { hours: 0, visits: 0 };
-    precipitation.set(kind, { hours: total.hours + 1, visits: total.visits + visits });
-    if (hour.temperature !== null) {
-      const band = bands[temperatureBand(hour.temperature)]!;
-      band.hours++;
-      band.visits += visits;
-    }
-    const gap = gaps.get(dayKey(hour.siteId, new Date(time)));
-    if (gap !== undefined) {
-      const total = anomalies.get(anomalyBand(gap)) ?? { hours: 0, visits: 0 };
-      anomalies.set(anomalyBand(gap), { hours: total.hours + 1, visits: total.visits + visits });
-    }
-  }
-
-  const rate = <Key>(key: Key, { hours, visits }: { hours: number; visits: number }): Affluence<Key> => ({
-    key,
-    hours,
-    visits,
-    perHour: hours ? visits / hours : 0,
-  });
-  return {
-    precipitation: (['dry', 'rain', 'snow'] as Precipitation[])
-      .filter(kind => precipitation.has(kind))
-      .map(kind => rate(kind, precipitation.get(kind)!)),
-    temperature: bands.flatMap((band, index) => (band.hours ? [rate(index, band)] : [])),
-    anomaly: ANOMALY_BAND_KEYS.filter(band => anomalies.has(band)).map(band => rate(band, anomalies.get(band)!)),
-  };
-};
-
-const dayKey = (siteId: number, time: Date) => `${siteId}:${time.toDateString()}`;
-/** A day counts once most of its hours are known and it is over. */
-const MIN_DAY_HOURS = 20;
-
-/**
- * How far each elapsed day of the period was from the seasonal normal on each site (its mean temperature, Open-Meteo's,
- * minus the normal of its date), and the mean of those gaps: negative when colder. Days follow the browser's time zone.
- */
-export const normalGaps = (
-  data: Pick<StatsData, 'weather'> & Partial<Pick<StatsData, 'normals'>>,
-  now = new Date(),
-) => {
-  const normals = new Map(
-    (data.normals ?? []).map(({ siteId, day, temperature }) => [`${siteId}:${day}`, temperature]),
-  );
-  const days = new Map<string, { siteId: number; date: Date; sum: number; hours: number }>();
-  for (const hour of data.weather) {
-    const temperature = hour.areaTemperature ?? hour.temperature;
-    if (temperature === null) continue;
-    const date = new Date(hour.time);
-    const key = dayKey(hour.siteId, date);
-    const day = days.get(key) ?? { siteId: hour.siteId, date, sum: 0, hours: 0 };
-    day.sum += temperature;
-    day.hours++;
-    days.set(key, day);
-  }
-
-  const gaps = new Map<string, number>();
-  for (const [key, { siteId, date, sum, hours }] of days) {
-    const end = new Date(date);
-    end.setHours(24, 0, 0, 0);
-    const normal = normals.get(`${siteId}:${calendarDay(date)}`);
-    if (normal === undefined || hours < MIN_DAY_HOURS || end > now) continue;
-    gaps.set(key, sum / hours - normal);
-  }
-  const values = [...gaps.values()];
-  return {
-    days: gaps,
-    mean: values.length ? values.reduce((total, gap) => total + gap, 0) / values.length : null,
-  };
 };
 
 /**
