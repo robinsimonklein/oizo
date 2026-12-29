@@ -1,11 +1,11 @@
 import { consola } from 'consola';
 import { z } from 'zod';
 import { isNewerVersion, RELEASES_URL, type ReleaseState } from '../../shared/utils/release';
+import { fetchService } from './http';
 
 // The latest published release, neither a draft nor a pre-release. Nothing about this instance is sent, not even its
 // version: the comparison is made here.
 const LATEST_URL = 'https://api.github.com/repos/robinsimonklein/oizo/releases/latest';
-const USER_AGENT = 'oizo/1.0 (self-hosted bird feeder application)';
 const CHECK_EVERY = 6 * 60 * 60 * 1000;
 /** After a failure (no internet, GitHub down): what was known is kept until then. */
 const RETRY_AFTER = 60 * 60 * 1000;
@@ -18,11 +18,10 @@ let checking: Promise<void> | undefined;
 
 const check = async () => {
   try {
-    const response = await fetch(LATEST_URL, {
-      headers: { accept: 'application/vnd.github+json', 'user-agent': USER_AGENT },
-      signal: AbortSignal.timeout(10_000),
+    const response = await fetchService('GitHub', LATEST_URL, {
+      headers: { accept: 'application/vnd.github+json' },
+      timeout: 10_000,
     });
-    if (!response.ok) throw new Error(`GitHub answered ${response.status}`);
     latest = answerSchema.parse(await response.json()).tag_name.slice(1);
     nextCheck = Date.now() + CHECK_EVERY;
   } catch (error) {

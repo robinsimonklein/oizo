@@ -5,9 +5,8 @@ import type { SpeciesInfo, SpeciesTraits } from '../../shared/utils/species';
 import { speciesInfoTable, speciesTable } from '../database/schema';
 import traits from '../database/traits.json';
 import { useDrizzle } from './drizzle';
+import { fetchService } from './http';
 
-// Wikimedia asks for a User-Agent that says who is calling (https://meta.wikimedia.org/wiki/User-Agent_policy).
-const USER_AGENT = 'oizo/1.0 (self-hosted bird feeder application)';
 const MAX_AGE = 30 * 24 * 60 * 60 * 1000;
 
 // Red List categories, by Wikidata item.
@@ -50,11 +49,7 @@ export const fetchWikidata = async (scientificName: string, locale: Locale = DEF
   }`;
   const url = new URL('https://query.wikidata.org/sparql');
   url.searchParams.set('query', query);
-  const response = await fetch(url, {
-    headers: { accept: 'application/sparql-results+json', 'user-agent': USER_AGENT },
-    signal: AbortSignal.timeout(15_000),
-  });
-  if (!response.ok) throw new Error(`Wikidata answered ${response.status}`);
+  const response = await fetchService('Wikidata', url, { headers: { accept: 'application/sparql-results+json' } });
   const { bindings } = wikidataSchema.parse(await response.json()).results;
   if (!bindings.length) return null;
 
@@ -93,8 +88,7 @@ export const fetchWikipedia = async (articleUrl: string) => {
     redirects: '1',
     titles: title,
   }).toString();
-  const response = await fetch(url, { headers: { 'user-agent': USER_AGENT }, signal: AbortSignal.timeout(15_000) });
-  if (!response.ok) throw new Error(`Wikipedia answered ${response.status}`);
+  const response = await fetchService('Wikipedia', url);
   const pages = wikipediaSchema.parse(await response.json()).query?.pages;
   const page = pages ? Object.values(pages)[0] : undefined;
   return { extract: page?.extract?.trim() || null, imageUrl: page?.thumbnail?.source ?? null };

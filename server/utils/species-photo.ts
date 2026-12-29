@@ -6,9 +6,7 @@ import sharp from 'sharp';
 import type { SpeciesPhoto } from '../../shared/utils/species';
 import photos from '../database/photos.json';
 import { cacheDir } from './dirs';
-
-// Wikimedia asks for a User-Agent that says who is calling (https://meta.wikimedia.org/wiki/User-Agent_policy).
-const USER_AGENT = 'oizo/1.0 (self-hosted bird feeder application)';
+import { fetchService } from './http';
 
 /**
  * The two sizes kept: a square for lists (shown at 40 px, sharp up to 3×), and the whole photo to look at closely. 500
@@ -61,8 +59,7 @@ const download = async (file: string) => {
   await slot();
   try {
     const url = `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(file)}?width=${SOURCE_WIDTH}`;
-    const response = await fetch(url, { headers: { 'user-agent': USER_AGENT }, signal: AbortSignal.timeout(15_000) });
-    if (!response.ok) throw new Error(`Wikimedia Commons answered ${response.status}`);
+    const response = await fetchService('Wikimedia Commons', url);
     const source = Buffer.from(await response.arrayBuffer());
     await mkdir(join(cacheDir(), 'species-photos'), { recursive: true });
     const outputs: Record<PhotoSize, Promise<Buffer>> = {

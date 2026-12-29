@@ -9,10 +9,10 @@ import ranges from '../database/ranges.json';
 import { cacheDir } from './dirs';
 import { fileExists } from './media-store';
 import { drawRange, drawSeasons } from './world-map';
+import { fetchService } from './http';
 
 const logger = consola.withTag('species-range');
 
-const USER_AGENT = 'oizo/1.0 (self-hosted bird feeder application)';
 /**
  * Which range to take for each species, as `<version of the model>/<identifier at iNaturalist>`: the latest version is
  * not always whole (`scripts/ranges/match.mjs`).
@@ -44,11 +44,7 @@ type Drawing = Pick<SpeciesRange, 'path' | 'view' | 'seasons'>;
 
 /** Downloads a range (a few hundred KB) and keeps what is drawn of it (some 10 to 30 KB). */
 const prepare = async (name: string) => {
-  const response = await fetch(rangeUrl(RANGES[name]!), {
-    headers: { 'user-agent': USER_AGENT },
-    signal: AbortSignal.timeout(20_000),
-  });
-  if (!response.ok) throw new Error(`iNaturalist answered ${response.status}`);
+  const response = await fetchService('iNaturalist', rangeUrl(RANGES[name]!), { timeout: 20_000 });
   const { geometry } = geojsonSchema.parse(await response.json());
   const drawing: Drawing = {
     ...drawRange(geometry.type === 'Polygon' ? [geometry.coordinates] : geometry.coordinates),

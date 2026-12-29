@@ -10,12 +10,10 @@ import sounds from '../database/sounds.json';
 import { cacheDir } from './dirs';
 import { fileExists, saveResponse } from './media-store';
 import { readSound, SAMPLE_RATE, writeSpectrogram } from './spectrogram';
+import { fetchService } from './http';
 
 const logger = consola.withTag('species-sound');
 const run = promisify(execFile);
-
-// Wikimedia asks for a User-Agent that says who is calling (https://meta.wikimedia.org/wiki/User-Agent_policy).
-const USER_AGENT = 'oizo/1.0 (self-hosted bird feeder application)';
 
 type Entry = {
   kind: SpeciesSound['kind'];
@@ -90,11 +88,8 @@ const gainFor = (samples: Float32Array) => {
 
 /** Downloads a recording, and keeps its excerpt (AAC, which every browser plays, Safari included) and spectrogram. */
 const prepare = async (entry: Entry, key: string) => {
-  const response = await fetch(recordingUrl(entry), {
-    headers: { 'user-agent': USER_AGENT },
-    signal: AbortSignal.timeout(30_000),
-  });
-  if (!response.ok) throw new Error(`${new URL(recordingUrl(entry)).host} answered ${response.status}`);
+  const url = recordingUrl(entry);
+  const response = await fetchService(new URL(url).host, url, { timeout: 30_000 });
   const folder = mkdtempSync(join(tmpdir(), 'oizo-species-sound-'));
   try {
     const recording = join(folder, 'recording');

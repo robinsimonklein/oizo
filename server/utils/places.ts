@@ -1,11 +1,11 @@
 import { z } from 'zod';
 import type { Locale } from '../../shared/utils/locale';
 import type { Place } from '../../shared/utils/site';
+import { fetchService } from './http';
 
 // Photon (Komoot): search of OpenStreetMap places, free and keyless, which allows a search while typing
 // (https://photon.komoot.io). Nominatim forbids it.
 const SEARCH_URL = 'https://photon.komoot.io/api/';
-const USER_AGENT = 'oizo/1.0 (self-hosted bird feeder application)';
 const LIMIT = 6;
 // Photon names places in these languages only; in the others, it gives their local name.
 const PHOTON_LANGUAGES: readonly Locale[] = ['en', 'fr', 'de'];
@@ -59,7 +59,6 @@ export const searchPlaces = async (query: string, locale: Locale): Promise<Place
     lang: PHOTON_LANGUAGES.includes(locale) ? locale : 'default',
   }).toString();
 
-  const response = await fetch(url, { headers: { 'user-agent': USER_AGENT }, signal: AbortSignal.timeout(10_000) });
-  if (!response.ok) throw new Error(`Photon answered ${response.status}`);
+  const response = await fetchService('Photon', url, { timeout: 10_000 });
   return placesOf(await response.json());
 };
