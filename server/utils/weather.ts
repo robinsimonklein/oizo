@@ -8,6 +8,10 @@ import { useDrizzle } from './drizzle';
 import { stationReadings } from './weather-stations';
 import { reportFailure } from './jobs';
 import { DAY, HOUR } from '../../shared/utils/time';
+import { consola } from 'consola';
+
+const logger = consola.withTag('weather');
+const normalsLogger = consola.withTag('climate-normal');
 
 // Open-Meteo: free and keyless for non-commercial use (https://open-meteo.com/en/terms). The forecast API
 // also keeps the last 92 days, which is enough to catch up on the visits of a site just placed.
@@ -126,7 +130,7 @@ export const refreshWeather = async () => {
       hours += await refreshSiteWeather(site);
     } catch (error) {
       reportFailure(error, site.name);
-      console.warn(`[weather] ${site.name}: ${(error as Error).message}`);
+      logger.warn(`${site.name}: ${(error as Error).message}`);
     }
   }
   return hours;
@@ -137,8 +141,8 @@ export const updateWeatherIfMoved = (before: Position | undefined, site: Positio
   if (before?.latitude === site.latitude && before?.longitude === site.longitude) return;
   useDrizzle().delete(weatherTable).where(eq(weatherTable.siteId, site.id)).run();
   useDrizzle().delete(climateNormalTable).where(eq(climateNormalTable.siteId, site.id)).run();
-  refreshSiteWeather(site).catch(error => console.warn(`[weather] ${site.name}: ${(error as Error).message}`));
-  refreshSiteNormals(site).catch(error => console.warn(`[climate normal] ${site.name}: ${(error as Error).message}`));
+  refreshSiteWeather(site).catch(error => logger.warn(`${site.name}: ${(error as Error).message}`));
+  refreshSiteNormals(site).catch(error => normalsLogger.warn(`${site.name}: ${(error as Error).message}`));
 };
 
 type WeatherRow = typeof weatherTable.$inferSelect;

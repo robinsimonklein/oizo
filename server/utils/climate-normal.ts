@@ -5,6 +5,9 @@ import { areaCoordinate } from '../../shared/utils/site';
 import { climateNormalTable, siteTable, weatherTable } from '../database/schema';
 import { useDrizzle } from './drizzle';
 import { reportFailure } from './jobs';
+import { consola } from 'consola';
+
+const logger = consola.withTag('climate-normal');
 
 // Open-Meteo's historical API (ERA5 reanalysis and its finer ERA5-Land, https://open-meteo.com/en/docs/historical-weather-api):
 // free and keyless for non-commercial use, like the forecast. Thirty years of a single daily variable weigh about
@@ -105,7 +108,7 @@ export const refreshNormals = async () => {
       days += await refreshSiteNormals(site);
     } catch (error) {
       reportFailure(error, site.name);
-      console.warn(`[climate normal] ${site.name}: ${(error as Error).message}`);
+      logger.warn(`${site.name}: ${(error as Error).message}`);
     }
   }
   return days;

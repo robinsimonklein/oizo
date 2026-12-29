@@ -6,6 +6,9 @@ import { speciesInfoTable, speciesTable } from '../database/schema';
 import traits from '../database/traits.json';
 import { useDrizzle } from './drizzle';
 import { fetchService } from './http';
+import { consola } from 'consola';
+
+const logger = consola.withTag('species-info');
 
 const MAX_AGE = 30 * 24 * 60 * 60 * 1000;
 
@@ -135,7 +138,7 @@ export const speciesInfo = async (
       .run();
     return toInfo(row);
   } catch (error) {
-    console.warn(`[species-info] ${species.scientificName}: ${(error as Error).message}`);
+    logger.warn(`${species.scientificName}: ${(error as Error).message}`);
     return cached ? toInfo(cached) : null;
   }
 };

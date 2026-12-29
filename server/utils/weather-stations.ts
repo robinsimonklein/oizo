@@ -8,6 +8,9 @@ import { storedError, storedErrorMessage } from './integrations/store';
 import { WEATHER_SOURCES, weatherSource } from './weather-sources';
 import { reportFailure } from './jobs';
 import { DAY } from '../../shared/utils/time';
+import { consola } from 'consola';
+
+const logger = consola.withTag('weather-station');
 
 // Local weather stations linked to sites: their readings are fetched every 10 minutes and replace Open-Meteo's
 // values for the fields they measure (see `weather.ts`).
@@ -27,7 +30,7 @@ export const listStationChoices = async (): Promise<WeatherStationChoice[]> => {
     try {
       choices.push(...(await source.listStations()).map(({ config: _, ...choice }) => choice));
     } catch (error) {
-      console.warn(`[weather-station] ${source.provider}: ${(error as Error).message}`);
+      logger.warn(`${source.provider}: ${(error as Error).message}`);
     }
   }
   return choices;
@@ -195,7 +198,7 @@ export const refreshStations = async () => {
       readings += await refreshStation(station);
     } catch (error) {
       reportFailure(error, station.name);
-      console.warn(`[weather-station] ${station.name}: ${(error as Error).message}`);
+      logger.warn(`${station.name}: ${(error as Error).message}`);
     }
   }
   return readings;

@@ -11,6 +11,9 @@ import { selectedSpec } from './model-catalog';
 import { regionSpecies } from './model-classes';
 import { speciesName } from './species';
 import { translator } from './i18n';
+import { consola } from 'consola';
+
+const logger = consola.withTag('site-species');
 
 // The species that can be seen on a site come from GBIF (https://www.gbif.org): those observed since 2015 within
 // 25 km, at least 20 times to rule out typos and strays. The model then only chooses
@@ -262,7 +265,7 @@ export const updateSpeciesIfMoved = async (
   const update = refreshSiteSpecies(site.id).then(
     () => null,
     (error: Error) => {
-      console.warn(`[site-species] site ${site.id}: ${error.message}`);
+      logger.warn(`site ${site.id}: ${error.message}`);
       return t('errors.gbifUnavailableKeepingFullList', { message: error.message });
     },
   );
