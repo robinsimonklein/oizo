@@ -174,7 +174,7 @@ import type { DropdownMenuItem } from '@nuxt/ui';
 const img = useImage();
 
 const t = useTranslate();
-const { formatDuration, formatList, lowercase } = useFormat();
+const { formatDuration, formatList, formatShortDay, lowercase } = useFormat();
 const route = useRoute();
 
 const { data: visit, error, refresh } = useFetch<VisitDetail>(`/api/visits/${route.params.id}`, { server: false });
@@ -186,7 +186,7 @@ const { locale } = useI18n();
 const when = computed(() => {
   if (!visit.value) return { day: null, time: t('visit.title') };
   const at = visit.value.startedAt;
-  const day = describeDay(locale.value, at).relative ? formatDay(locale.value, at) : formatShortDay(locale.value, at);
+  const day = describeDay(locale.value, at).relative ? formatDay(locale.value, at) : formatShortDay(at);
   return { day, time: formatTime(locale.value, at) };
 });
 useHead({ title: () => (visit.value ? visitSpeciesLabel(t, formatList, visit.value) : t('visit.title')) });

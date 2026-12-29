@@ -112,7 +112,7 @@
 definePageMeta({ keepalive: true });
 const t = useTranslate();
 const { locale } = useI18n();
-const { formatShortDay, intlLocale } = useFormat();
+const { compareNames, formatShortDay, intlLocale } = useFormat();
 useHead({ title: () => t('nav.species') });
 
 const route = useRoute();
@@ -173,11 +173,10 @@ const lastSeen = (item: SeenSpecies) => {
 };
 
 const sorted = computed(() => {
-  const compare = compareNames(locale.value);
   return [...species.value].sort((a, b) => {
     if (sort.value === 'recent') return b.lastSeen.localeCompare(a.lastSeen);
-    if (sort.value === 'name') return compare(a.name, b.name);
-    return b.visits - a.visits || compare(a.name, b.name);
+    if (sort.value === 'name') return compareNames(a.name, b.name);
+    return b.visits - a.visits || compareNames(a.name, b.name);
   });
 });
 </script>
