@@ -6,10 +6,12 @@ import { consola } from 'consola';
 import type { SpeciesSound } from '../../shared/utils/sound';
 import sounds from '../database/sounds.json';
 import { cacheDir } from './dirs';
-import { fileExists, saveResponse } from './media-store';
+import { saveResponse } from './media-store';
 import { readSound, SAMPLE_RATE, writeSpectrogram } from './spectrogram';
 import { fetchService } from './http';
 import { ffmpeg } from './ffmpeg';
+import { MINUTE } from '../../shared/utils/time';
+import { keptFiles } from './kept-file';
 
 const logger = consola.withTag('species-sound');
 
@@ -123,9 +125,7 @@ const prepare = async (entry: Entry, key: string) => {
 };
 
 // One download at a time per recording; a failure is not tried again for a minute.
-const pending = new Map<string, Promise<void>>();
-const failedAt = new Map<string, number>();
-const RETRY_AFTER = 60_000;
+const kept = keptFiles(MINUTE, message => logger.warn(message));
 
 /**
  * Where an excerpt or its spectrogram is on disk, from the name its address ends with, made the first time it is asked
@@ -137,20 +137,5 @@ export const speciesSoundFile = async (scientificName: string | null, file: stri
   const entry = key && entriesOf(scientificName).find(item => keyOf(item) === key);
   if (!entry) return null;
   const path = join(soundsDir(), file);
-  if (fileExists(path)) return path;
-  if (Date.now() - (failedAt.get(key) ?? 0) < RETRY_AFTER) return null;
-
-  let task = pending.get(key);
-  if (!task) {
-    task = prepare(entry, key).finally(() => pending.delete(key));
-    pending.set(key, task);
-  }
-  try {
-    await task;
-    return path;
-  } catch (error) {
-    failedAt.set(key, Date.now());
-    logger.warn(`${scientificName}: ${(error as Error).message}`);
-    return null;
-  }
+  return (await kept.ensure(key, path, () => prepare(entry, key), scientificName ?? '')) ? path : null;
 };

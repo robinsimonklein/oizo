@@ -7,9 +7,10 @@ import type { SpeciesRange } from '../../shared/utils/species';
 import seasons from '../database/range-seasons.json';
 import ranges from '../database/ranges.json';
 import { cacheDir } from './dirs';
-import { fileExists } from './media-store';
 import { drawRange, drawSeasons } from './world-map';
 import { fetchService } from './http';
+import { MINUTE } from '../../shared/utils/time';
+import { keptFiles } from './kept-file';
 
 const logger = consola.withTag('species-range');
 
@@ -58,9 +59,7 @@ const prepare = async (name: string) => {
 };
 
 // One download at a time per species; a failure is not tried again for a minute.
-const pending = new Map<string, Promise<void>>();
-const failedAt = new Map<string, number>();
-const RETRY_AFTER = 60_000;
+const kept = keptFiles(MINUTE, message => logger.warn(message));
 
 /**
  * Where a species lives, downloaded the first time it is asked for, then kept in the cache; null without a range for
@@ -69,21 +68,7 @@ const RETRY_AFTER = 60_000;
 export const speciesRange = async (name: string | null): Promise<(Drawing & Pick<SpeciesRange, 'source'>) | null> => {
   if (!name || !hasRange(name)) return null;
   const path = rangePath(name);
-  if (!fileExists(path)) {
-    if (Date.now() - (failedAt.get(name) ?? -Infinity) < RETRY_AFTER) return null;
-    let task = pending.get(name);
-    if (!task) {
-      task = prepare(name).finally(() => pending.delete(name));
-      pending.set(name, task);
-    }
-    try {
-      await task;
-    } catch (error) {
-      failedAt.set(name, Date.now());
-      logger.warn(`${name}: ${(error as Error).message}`);
-      return null;
-    }
-  }
+  if (!(await kept.ensure(name, path, () => prepare(name)))) return null;
   const drawing = JSON.parse(readFileSync(path, 'utf8')) as Drawing;
   return { ...drawing, source: `https://www.inaturalist.org/taxa/${RANGES[name]!.split('/')[1]}` };
 };

@@ -7,6 +7,11 @@ import type { SpeciesPhoto } from '../../shared/utils/species';
 import photos from '../database/photos.json';
 import { cacheDir } from './dirs';
 import { fetchService } from './http';
+import { consola } from 'consola';
+import { HOUR } from '../../shared/utils/time';
+import { keptFiles } from './kept-file';
+
+const logger = consola.withTag('species-photo');
 
 /**
  * The two sizes kept: a square for lists (shown at 40 px, sharp up to 3×), and the whole photo to look at closely. 500
@@ -40,9 +45,7 @@ const photoPath = (file: string, size: PhotoSize) =>
 
 // One download at a time per photo, three at most together (a list asks for many at once the first time), and a
 // failure is not tried again for an hour.
-const pending = new Map<string, Promise<void>>();
-const failedAt = new Map<string, number>();
-const RETRY_AFTER = 60 * 60 * 1000;
+const kept = keptFiles(HOUR, message => logger.warn(message));
 const MAX_DOWNLOADS = 3;
 let running = 0;
 const queue: (() => void)[] = [];
@@ -89,9 +92,7 @@ const download = async (file: string) => {
 /** Whether the species' photo is still to download: neither on disk, nor given up on for now. */
 export const speciesPhotoMissing = (scientificName: string | null, size: PhotoSize) => {
   const entry = scientificName ? PHOTOS[scientificName] : undefined;
-  return (
-    !!entry && !existsSync(photoPath(entry.file, size)) && Date.now() - (failedAt.get(entry.file) ?? 0) >= RETRY_AFTER
-  );
+  return !!entry && !existsSync(photoPath(entry.file, size)) && !kept.givenUp(entry.file);
 };
 
 /**
@@ -102,20 +103,5 @@ export const speciesPhotoFile = async (scientificName: string | null, size: Phot
   const entry = scientificName ? PHOTOS[scientificName] : undefined;
   if (!entry) return null;
   const path = photoPath(entry.file, size);
-  if (existsSync(path)) return path;
-  if (Date.now() - (failedAt.get(entry.file) ?? 0) < RETRY_AFTER) return null;
-
-  let task = pending.get(entry.file);
-  if (!task) {
-    task = download(entry.file).finally(() => pending.delete(entry.file));
-    pending.set(entry.file, task);
-  }
-  try {
-    await task;
-    return path;
-  } catch (error) {
-    failedAt.set(entry.file, Date.now());
-    console.warn(`[species-photo] ${scientificName}: ${(error as Error).message}`);
-    return null;
-  }
+  return (await kept.ensure(entry.file, path, () => download(entry.file), scientificName ?? '')) ? path : null;
 };
