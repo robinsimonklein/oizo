@@ -1342,10 +1342,12 @@
       "failed": "iNaturalist konnte nicht verbunden werden",
       "openDeveloper": "iNaturalist öffnen",
       "geoprivacy": "Geo-Privatsphäre",
-      "geoprivacyHint": "Dieselben Optionen wie auf iNaturalist. Verdeckt: ein zufälliger Punkt in einem Gebiet von etwa 20 km, in dem die Futterstelle liegt. Offen: die genaue Position, also Ihr Zuhause. Privat: keine Position.",
       "geoprivacyObscured": "Verdeckt",
+      "geoprivacyObscuredHint": "Zufällig in einem Gebiet von etwa 20 km",
       "geoprivacyOpen": "Offen",
+      "geoprivacyOpenHint": "Genaue Position, für alle sichtbar",
       "geoprivacyPrivate": "Privat",
+      "geoprivacyPrivateHint": "Keine Position angezeigt",
       "geoprivacySaved": "Gespeichert.",
       "sent": "Noch keine Beobachtung gesendet | 1 Beobachtung gesendet | {count} Beobachtungen gesendet",
       "howToSend": "Über das Menü eines Besuchs, sobald du den Vogel geprüft hast."

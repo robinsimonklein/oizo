@@ -105,6 +105,11 @@ export const pickTaxon = (
   return (matches.find(taxon => taxon.iconic_taxon_name === 'Aves') ?? matches[0])?.id;
 };
 
+const geoprivacyKey = (geoprivacy: Geoprivacy) =>
+  `integrations.inaturalist.geoprivacy${geoprivacy[0]!.toUpperCase()}${geoprivacy.slice(1)}`;
+
 /** The name of a geoprivacy, as the settings show it. */
-export const geoprivacyLabel = (t: Translate, geoprivacy: Geoprivacy) =>
-  t(`integrations.inaturalist.geoprivacy${geoprivacy[0]!.toUpperCase()}${geoprivacy.slice(1)}`);
+export const geoprivacyLabel = (t: Translate, geoprivacy: Geoprivacy) => t(geoprivacyKey(geoprivacy));
+
+/** What a geoprivacy shows of the position, under its name in the menu. */
+export const geoprivacyHint = (t: Translate, geoprivacy: Geoprivacy) => t(`${geoprivacyKey(geoprivacy)}Hint`);

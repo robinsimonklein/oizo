@@ -1342,10 +1342,12 @@
       "failed": "No se pudo conectar iNaturalist",
       "openDeveloper": "Abrir iNaturalist",
       "geoprivacy": "Geoprivacidad",
-      "geoprivacyHint": "Las mismas opciones que en iNaturalist. Difusa: un punto al azar en una zona de unos 20 km donde está el comedero. Transparente: la posición exacta, es decir, tu casa. Privada: ninguna posición.",
       "geoprivacyObscured": "Difusa",
+      "geoprivacyObscuredHint": "Al azar en una zona de unos 20 km",
       "geoprivacyOpen": "Transparente",
+      "geoprivacyOpenHint": "Posición exacta, visible para todos",
       "geoprivacyPrivate": "Privada",
+      "geoprivacyPrivateHint": "No se muestra ninguna posición",
       "geoprivacySaved": "Guardado.",
       "sent": "Ninguna observación enviada | 1 observación enviada | {count} observaciones enviadas",
       "howToSend": "Desde el menú de una visita, una vez comprobada el ave."

@@ -1342,10 +1342,12 @@
       "failed": "iNaturalist could not be connected",
       "openDeveloper": "Open iNaturalist",
       "geoprivacy": "Geoprivacy",
-      "geoprivacyHint": "The same choices as on iNaturalist. Obscured: a random point in an area of about 20 km that contains the feeder. Open: the exact position, so your home. Private: no position.",
       "geoprivacyObscured": "Obscured",
+      "geoprivacyObscuredHint": "At random in an area of about 20 km",
       "geoprivacyOpen": "Open",
+      "geoprivacyOpenHint": "Exact position, visible to everyone",
       "geoprivacyPrivate": "Private",
+      "geoprivacyPrivateHint": "No position shown",
       "geoprivacySaved": "Saved.",
       "sent": "No observation sent yet | 1 observation sent | {count} observations sent",
       "howToSend": "From a visit’s menu, once you have checked the bird."
