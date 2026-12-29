@@ -4,7 +4,7 @@
     <USelect
       :model-value="modelValue"
       :items="items"
-      :ui="{ content: 'min-w-72', itemDescription: 'whitespace-normal' }"
+      :ui="{ content: 'min-w-80', itemDescription: 'whitespace-normal' }"
       class="w-full sm:w-56"
       @update:model-value="save($event as Geoprivacy)"
     />
