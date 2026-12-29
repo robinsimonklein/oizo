@@ -1,5 +1,5 @@
 import { eq } from 'drizzle-orm';
-import { defineHandler, getRouterParam, HTTPError } from 'nitro/h3';
+import { defineHandler, HTTPError } from 'nitro/h3';
 import { speciesTable } from '../../../../database/schema';
 import { serveFile } from '../../../../utils/media-store';
 import { speciesSoundFile } from '../../../../utils/species-sound';
@@ -13,7 +13,7 @@ export default defineHandler(async event => {
   await requireSession(event);
 
   const id = await routeId(event);
-  const file = getRouterParam(event, 'file') ?? '';
+  const file = await routeName(event, 'file');
   const species = useDrizzle().select().from(speciesTable).where(eq(speciesTable.id, id)).get();
   const path = species && (await speciesSoundFile(species.scientificName, file));
   if (!path) throw new HTTPError({ status: 404, headers: { 'cache-control': 'no-store' } });

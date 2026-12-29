@@ -21,6 +21,15 @@ export const routeId = async (event: H3Event, name = 'id'): Promise<number> => {
   return params[name]!;
 };
 
+/**
+ * A part of the route that is a name, not a number (`[file]`, `[image]`, `[token]`, a detection's `[id]`): what it may
+ * be is for the caller to check, an unknown one being a 404 there.
+ */
+export const routeName = async (event: H3Event, name: string): Promise<string> => {
+  const params = await getValidatedRouterParams(event, z.object({ [name]: z.string().min(1) }));
+  return params[name]!;
+};
+
 /** The site of the query (`?site=<id>`): `undefined` for all of them. */
 export const siteQuery = async (event: H3Event) => (await getValidatedQuery(event, siteQuerySchema)).site;
 

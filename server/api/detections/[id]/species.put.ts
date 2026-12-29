@@ -1,4 +1,4 @@
-import { defineHandler, getRouterParam, readValidatedBody } from 'nitro/h3';
+import { defineHandler, readValidatedBody } from 'nitro/h3';
 import { z } from 'zod';
 
 const bodySchema = z.object({ speciesId: z.number().int().positive() });
@@ -9,7 +9,7 @@ export default defineHandler(async event => {
 
   const body = await readValidatedBody(event, bodySchema, refusedAs(event, 'errors.speciesMissing'));
 
-  const id = getRouterParam(event, 'id') ?? '';
+  const id = await routeName(event, 'id');
   const changed = detectionChange(id);
   const done = await reviewDetection(id, body.speciesId, user.id);
   if (!done) throw httpError(event, 404, 'errors.detectionOrSpeciesNotFound');
