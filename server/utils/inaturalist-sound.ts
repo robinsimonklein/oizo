@@ -10,7 +10,7 @@ import { cacheDir } from './dirs';
 import { useDrizzle } from './drizzle';
 import { fileExists } from './media-store';
 import { HEARD_SCORE } from './sound-analysis';
-import { withVisitVideo } from './spectrogram';
+import { withVisitVideo } from './visit-video';
 
 // The sound sent with an observation: a short passage of the visit's video where the sound model heard the species a
 // person confirmed. Offered only then, so that a doubtful sound (another bird, a voice, the wind) is never published.

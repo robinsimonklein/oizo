@@ -8,7 +8,8 @@ import { analyzePendingSounds } from '../../server/utils/sound-analysis';
 import { at, detection, emptyDatabase } from '../helpers';
 
 const { withVisitVideo } = vi.hoisted(() => ({ withVisitVideo: vi.fn() }));
-vi.mock('../../server/utils/spectrogram', () => ({ withVisitVideo, readSound: vi.fn() }));
+vi.mock('../../server/utils/spectrogram', () => ({ readSound: vi.fn() }));
+vi.mock('../../server/utils/visit-video', () => ({ withVisitVideo }));
 vi.mock('../../server/utils/sound-model', async original => ({
   ...(await original<typeof import('../../server/utils/sound-model')>()),
   hasSoundModel: () => true,
@@ -60,7 +61,7 @@ describe('listening to the visits when one fails', () => {
   it('counts a video Frigate refuses, not one its proxy cannot give', async () => {
     const refuse = (status: number) =>
       withVisitVideo.mockImplementation(
-        async (_visit, _task, refused: (_status: number) => void) => void refused(status),
+        async (_visit, _task, { refused }: { refused: (_status: number) => void }) => void refused(status),
       );
     refuse(502);
     await analyzePendingSounds(NOW);

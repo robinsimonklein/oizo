@@ -1,6 +1,6 @@
 import { and, asc, desc, eq, isNotNull, isNull, lt, ne, or } from 'drizzle-orm';
 import { consola } from 'consola';
-import { LEGACY_PRE_ROLL, VIDEO_TAIL } from '../../shared/utils/visit';
+import { LEGACY_PRE_ROLL, videoSpan } from '../../shared/utils/visit';
 import { cameraTable, detectionTable, visitTable } from '../database/schema';
 import { detectionFrame, fetchBirdImage } from './crop';
 import { useDrizzle } from './drizzle';
@@ -10,6 +10,7 @@ import { cropScore } from './photo-score';
 import { getSettings } from './settings';
 import { currentPreRoll } from './pre-roll';
 import { recordingsBetween } from './visit';
+import { clipAddress } from './visit-video';
 import { TranslatedError } from './i18n';
 import { reportFailure } from './jobs';
 import { isDue, MAX_TRIES, retryAt } from './retries';
@@ -156,11 +157,9 @@ export const copyVisitClips = async (frigateUrl: string, now = Date.now()) => {
 
     // The bird's arrival is in the video: it starts as early as Frigate is sure to have kept.
     const preRoll = await currentPreRoll(camera.name, frigateUrl);
-    const start = visit.startedAt.getTime() / 1000 - preRoll;
-    const end = visit.endedAt!.getTime() / 1000 + VIDEO_TAIL;
     const response = await frigateGet(
       frigateUrl,
-      `api/${encodeURIComponent(camera.name)}/start/${start}/end/${end}/clip.mp4`,
+      clipAddress(camera.name, videoSpan(visit.startedAt, visit.endedAt, preRoll)),
       5 * 60_000,
     );
     if (!response) {

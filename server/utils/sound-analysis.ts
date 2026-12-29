@@ -18,8 +18,9 @@ import { getSettings } from './settings';
 import { allowedSpecies } from './site-species';
 import { hasSoundModel, scoreWindows, SOUND_MODEL, withSoundModel } from './sound-model';
 import { speciesName } from './species';
-import { readSound, withVisitVideo } from './spectrogram';
+import { readSound } from './spectrogram';
 import { TranslatedError } from './i18n';
+import { withVisitVideo } from './visit-video';
 import { reportFailure } from './jobs';
 import { isDue, PATIENCE, retryAt } from './retries';
 
@@ -157,7 +158,7 @@ export const analyzeVisitSound = async (visit: PendingVisit) => {
       const sound = await readSound(path, SOUND_MODEL.sampleRate);
       return sound ? listen(sound.samples, sound.offset, visit.candidates) : [];
     },
-    status => (refused = status),
+    { refused: status => (refused = status) },
   );
   if (heard === undefined) {
     // Frigate starting again behind its proxy, or not configured: nothing against this visit.

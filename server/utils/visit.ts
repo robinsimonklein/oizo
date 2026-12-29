@@ -5,7 +5,7 @@ import {
   MOST_VISITS,
   type Recording,
   LEGACY_PRE_ROLL,
-  VIDEO_TAIL,
+  videoSpan,
   type Visit,
   type VisitDetail,
   type VisitNeighbor,
@@ -174,14 +174,16 @@ export const recordingsBetween = (
   endedAt: Date | null,
   preRoll: number,
   timeout?: number,
-) =>
-  fetchRecordings(
+) => {
+  const { start, end } = videoSpan(startedAt, endedAt, preRoll);
+  return fetchRecordings(
     frigateUrl,
     camera,
-    new Date(startedAt.getTime() - preRoll * 1000),
-    new Date((endedAt?.getTime() ?? Date.now()) + VIDEO_TAIL * 1000),
+    new Date(Math.round(start * 1000)),
+    new Date(Math.round(end * 1000)),
     timeout,
   );
+};
 
 /**
  * How many seconds before a visit's start its video starts: the copy's own, or the camera's current pre-roll for a

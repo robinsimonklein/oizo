@@ -3,7 +3,7 @@ import { relative } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { HTTPError, type H3Event } from 'nitro/h3';
 import { useStorage } from 'nitro/storage';
-import { VIDEO_TAIL } from '../../shared/utils/visit';
+import { videoSpan } from '../../shared/utils/visit';
 import type { detectionTable } from '../database/schema';
 import { fetchBirdImage, fetchPreviewImage, previewImage, sceneImage } from './crop';
 import { frigateGet } from './frigate';
@@ -197,8 +197,7 @@ export const serveVisitVideo = async (
   if (!camera || !VIDEO_FILE.test(file) || file === 'export.mp4') throw new HTTPError({ status: 404 });
 
   // As the visit's page is told (`visitVideo`), so that its marks fall where Frigate's cut shows them.
-  const start = visit.startedAt.getTime() / 1000 - (await visitPreRoll(visit));
-  const end = (visit.endedAt?.getTime() ?? Date.now()) / 1000 + VIDEO_TAIL;
+  const { start, end } = videoSpan(visit.startedAt, visit.endedAt, await visitPreRoll(visit));
 
   return relayFrigate(
     event,

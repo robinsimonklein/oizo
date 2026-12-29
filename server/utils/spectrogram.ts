@@ -1,7 +1,6 @@
 import { execFile } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { promisify } from 'node:util';
 import { consola } from 'consola';
@@ -9,11 +8,9 @@ import sharp from 'sharp';
 import { z } from 'zod';
 import type { Spectrogram } from '../../shared/utils/sound';
 import { cacheDir } from './dirs';
-import { frigateEndpoint } from './frigate';
-import { clipPath, fileExists, saveResponse } from './media-store';
-import { getSettings } from './settings';
+import { clipPath, fileExists } from './media-store';
 import { currentPreRoll, FRIGATE_PRE_CAPTURE } from './pre-roll';
-import { type ExportVisit, frigateClip } from './video-export';
+import { type VideoVisit, withVisitVideo } from './visit-video';
 
 const logger = consola.withTag('sound');
 const run = promisify(execFile);
@@ -204,7 +201,7 @@ type Drawn = (Omit<Spectrogram, 'src'> & { key: string }) | null;
  * the cache, made again when the video or `SPECTROGRAM_VERSION` changes. Null without sound, without ffmpeg, or when
  * the video cannot be had.
  */
-export const visitSpectrogram = async (visit: ExportVisit): Promise<Drawn> => {
+export const visitSpectrogram = async (visit: VideoVisit): Promise<Drawn> => {
   if (!visit.endedAt) return null;
   const copied = clipPath(visit.id);
   const copy = fileExists(copied) ? statSync(copied) : null;
@@ -248,39 +245,8 @@ export const visitSpectrogram = async (visit: ExportVisit): Promise<Drawn> => {
   });
 };
 
-/**
- * Runs `task` on a finished visit's video: its copy when there is one, otherwise Frigate's cut, fetched into a
- * temporary file removed afterwards. Undefined when the video cannot be had (no Frigate, no camera, Frigate refusing
- * or unreachable); `refused` is told the status of Frigate's refusal (404: it has no recording any more).
- */
-export const withVisitVideo = async <T>(
-  visit: ExportVisit,
-  task: (_path: string) => Promise<T>,
-  refused?: (_status: number) => void,
-): Promise<T | undefined> => {
-  const copied = clipPath(visit.id);
-  if (fileExists(copied)) return task(copied);
-
-  const { frigateUrl } = getSettings();
-  const clip = await frigateClip(visit);
-  if (!frigateUrl || !clip) return undefined;
-  const response = await fetch(frigateEndpoint(frigateUrl, clip), { signal: AbortSignal.timeout(2 * 60_000) });
-  if (!response.ok) {
-    refused?.(response.status);
-    return undefined;
-  }
-  const folder = mkdtempSync(join(tmpdir(), 'oizo-sound-'));
-  try {
-    const fetched = join(folder, 'clip.mp4');
-    await saveResponse(response, fetched);
-    return await task(fetched);
-  } finally {
-    rmSync(folder, { recursive: true, force: true });
-  }
-};
-
 /** A visit's spectrogram as its page is told of it; `base` is where its image is asked for. */
-export const visitSpectrogramRef = async (visit: ExportVisit, base: string): Promise<Spectrogram | null> => {
+export const visitSpectrogramRef = async (visit: VideoVisit, base: string): Promise<Spectrogram | null> => {
   const drawn = await visitSpectrogram(visit);
   if (!drawn) return null;
   const { key, ...spectrogram } = drawn;

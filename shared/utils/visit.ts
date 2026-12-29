@@ -142,6 +142,15 @@ export type Recording = { start: number; end: number };
 export const VIDEO_TAIL = 2;
 
 /**
+ * What a visit's video spans, in seconds since 1970 as Frigate's addresses take them: from `preRoll` before its start
+ * to `VIDEO_TAIL` after its end, or after now while it goes on.
+ */
+export const videoSpan = (startedAt: Date, endedAt: Date | null, preRoll: number, now = Date.now()) => ({
+  start: startedAt.getTime() / 1000 - preRoll,
+  end: (endedAt?.getTime() ?? now) / 1000 + VIDEO_TAIL,
+});
+
+/**
  * Margin of the video before the visit's start, in seconds, for videos copied before it was kept with them: they were
  * all cut this long before. Since then it is what Frigate keeps before a detection (`pre_capture`), read in its
  * configuration (see `server/utils/pre-roll.ts`).
