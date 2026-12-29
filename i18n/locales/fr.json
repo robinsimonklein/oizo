@@ -1349,6 +1349,8 @@
       "geoprivacyPrivate": "Privé",
       "geoprivacyPrivateHint": "Aucune position affichée",
       "geoprivacySaved": "Enregistré.",
+      "projects": "Projets par défaut",
+      "projectsSaved": "Enregistré.",
       "sent": "Aucune observation envoyée | 1 observation envoyée | {count} observations envoyées",
       "howToSend": "Depuis le menu d’une visite, une fois l’oiseau vérifié."
     }
@@ -1373,6 +1375,13 @@
     "confirmRemove": "Retirer d’iNaturalist",
     "sentDone": "Observation envoyée à iNaturalist.",
     "sentWithoutSound": "Observation envoyée, mais sans le son : il n’a pas pu être ajouté.",
+    "sentWithoutProjects": "Observation envoyée, mais pas ajoutée à : {projects}.",
+    "projects": {
+      "add": "Ajouter aux projets",
+      "choose": "Choisir des projets",
+      "noMatch": "Aucun projet trouvé.",
+      "join": "Trouver des projets à rejoindre sur iNaturalist"
+    },
     "removedDone": "Observation retirée d’iNaturalist.",
     "position": {
       "obscured": "La position est masquée sur iNaturalist : un point au hasard dans une zone d’environ 20 km.",

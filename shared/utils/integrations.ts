@@ -1,6 +1,6 @@
 // Services connected in the settings (Integrations tab).
 
-import type { Geoprivacy } from './inaturalist';
+import type { Geoprivacy, InaturalistProject } from './inaturalist';
 import type { StationField } from './weather';
 
 export const INTEGRATION_PROVIDERS = ['netatmo', 'inaturalist'] as const;
@@ -62,6 +62,8 @@ export type InaturalistStatus = {
   /** The iNaturalist account observations are sent as. */
   login: string | null;
   geoprivacy: Geoprivacy;
+  /** The projects an observation is added to by default. */
+  projects: InaturalistProject[];
   /** Last failure, in the language of the request. */
   lastError: string | null;
   /** To paste into the iNaturalist application's settings: where iNaturalist sends the person back. */

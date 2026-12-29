@@ -33,7 +33,12 @@
               <p class="text-highlighted font-medium">{{ species.name }}</p>
               <p class="text-muted truncate text-sm italic">{{ species.scientificName }}</p>
               <p v-if="species.sent" class="text-muted text-xs">
-                {{ t('inaturalist.sent', { date: formatShortDay(species.sent.sentAt) }) }}
+                {{
+                  [
+                    t('inaturalist.sent', { date: formatShortDay(species.sent.sentAt) }),
+                    ...species.sent.projects.map(project => project.title),
+                  ].join(' · ')
+                }}
               </p>
               <p v-else-if="species.blocker" class="text-muted text-xs">
                 {{ t(`inaturalist.blocker.${species.blocker}`) }}
@@ -108,6 +113,13 @@
           </li>
         </ul>
 
+        <!-- One choice for what is sent from here, back to the default ones the next time. -->
+        <InaturalistProjects
+          v-if="data.species.some(species => !species.sent)"
+          v-model="projects"
+          :label="t('inaturalist.projects.add')"
+        />
+
         <p class="text-muted text-xs">{{ t(`inaturalist.position.${data.geoprivacy}`) }} {{ t('inaturalist.note') }}</p>
       </div>
     </template>
@@ -132,7 +144,15 @@ const { data, error, refresh } = useFetch<InaturalistVisit>(() => `/api/visits/$
   watch: false,
   server: false,
 });
-watch(open, value => value && ((removing.value = undefined), unavailable.clear(), void refresh()));
+// The projects of this opening: the default ones, unless the person changes them.
+const projects = ref<InaturalistProject[]>([]);
+watch(open, async value => {
+  if (!value) return;
+  removing.value = undefined;
+  unavailable.clear();
+  await refresh();
+  projects.value = data.value?.projects ?? [];
+});
 
 const description = computed(() =>
   data.value?.connected && data.value.login ? t('inaturalist.description', { login: data.value.login }) : undefined,
@@ -158,13 +178,18 @@ const soundFailed = (speciesId: number) => {
 const send = async (speciesId: number) => {
   try {
     const sound = !!data.value?.species.find(item => item.id === speciesId)?.sound && !!withSound[speciesId];
-    const answer = await $fetch<InaturalistVisit & { sound: InaturalistSoundResult }>(
+    const answer = await $fetch<InaturalistVisit & InaturalistSending>(
       `/api/visits/${props.visitId}/inaturalist/${speciesId}`,
-      { method: 'POST', body: { sound } },
+      { method: 'POST', body: { sound, projects: projects.value } },
     );
     data.value = answer;
     if (answer.sound === 'failed') toast.add({ title: t('inaturalist.sentWithoutSound'), color: 'warning' });
-    else toast.add({ title: t('inaturalist.sentDone'), color: 'success' });
+    if (answer.refusedBy.length) {
+      const names = answer.refusedBy.map(project => project.title).join(', ');
+      toast.add({ title: t('inaturalist.sentWithoutProjects', { projects: names }), color: 'warning' });
+    }
+    if (answer.sound !== 'failed' && !answer.refusedBy.length)
+      toast.add({ title: t('inaturalist.sentDone'), color: 'success' });
   } catch (failure) {
     fail(failure);
   }

@@ -719,6 +719,16 @@ and "private" (none). The three choices carry the words of iNaturalist's own geo
 (`config/locales/` of its repository, the menu of an observation's edit page), so that a word means the same in both:
 in French, "masqué" is obscured, not private.
 
+An observation can also be added to projects of iNaturalist. Settings › Integrations › iNaturalist holds the default
+ones, chosen among those the connected account joined (`users/<login>/projects`, asked each time the menu shows).
+Collection projects are left out: they gather matching observations by themselves and take none. The window starts from
+the default projects each time it opens, and what the person changes there holds for what they send before closing it.
+Each project is asked once the observation stands on its photo (and its sound, which a project's rules may want): when
+one refuses it, the observation stays, the window names that project, and the row keeps only those that took it. By
+iNaturalist's own default, the managers of a project the account joined see the true position of what it adds there,
+obscured or not; that is set on iNaturalist, in the membership of the project. The export leaves projects to
+iNaturalist's uploader, which offers them for all the photos at once.
+
 A sound can go with the photo, only when the sound model heard the species the person confirmed in that visit (a
 window at `HEARD_SCORE` or more, see "Media"): a doubtful sound, another bird or a voice in the garden, is never
 offered. The window offers it checked, with a player to listen to it first, and it can be left out

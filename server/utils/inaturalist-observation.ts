@@ -3,6 +3,9 @@ import { count, desc, eq, inArray } from 'drizzle-orm';
 import type { H3Event } from 'nitro/h3';
 import {
   inaturalistBlocker,
+  type InaturalistExtras,
+  type InaturalistProject,
+  type InaturalistSending,
   type InaturalistSoundResult,
   type InaturalistVisit,
   inaturalistUrl,
@@ -17,6 +20,7 @@ import { useDrizzle } from './drizzle';
 import { httpError, requestLocale, TranslatedError } from './i18n';
 import {
   addInaturalistSound,
+  addToInaturalistProject,
   createInaturalistObservation,
   deleteInaturalistObservation,
   inaturalistAccount,
@@ -118,6 +122,7 @@ export const inaturalistVisit = async (event: H3Event, id: number): Promise<Inat
               observationId: row.observationId,
               url: inaturalistUrl(row.observationId),
               sentAt: row.sentAt.toISOString(),
+              projects: row.projects,
             }
           : null,
       };
@@ -147,19 +152,49 @@ const observationPhoto = async (detection: DetectionRow) => {
 // A species being sent: a second request for it must not create a second observation.
 const sending = new Set<string>();
 
-/** Sends one species of a visit to iNaturalist, as the connected account. */
+/** Adds the passage cut for an observation just sent. Its failure leaves the observation without it. */
+const sendSound = async (observationId: number, visitId: number, path: string): Promise<InaturalistSoundResult> => {
+  try {
+    await addInaturalistSound(observationId, new Uint8Array(await readFile(path)));
+    removeInaturalistSounds(visitId);
+    return 'sent';
+  } catch {
+    return 'failed';
+  }
+};
+
+/** Adds an observation just sent to projects, and keeps those that took it. Answers those that did not. */
+const sendToProjects = async (observationId: number, projects: InaturalistProject[]) => {
+  const refusedBy: InaturalistProject[] = [];
+  for (const project of projects) {
+    try {
+      await addToInaturalistProject(observationId, project.id);
+    } catch {
+      refusedBy.push(project);
+    }
+  }
+  const taken = projects.filter(project => !refusedBy.includes(project));
+  if (taken.length)
+    useDrizzle()
+      .update(inaturalistObservationTable)
+      .set({ projects: taken })
+      .where(eq(inaturalistObservationTable.observationId, observationId))
+      .run();
+  return refusedBy;
+};
+
 /**
- * Sends a species of a visit, with the passage where the sound model heard it when `withSound` (and it did). The
- * sound is added once the observation stands on its photo: when it cannot be cut or iNaturalist refuses it, the
- * observation stays, and the answer says the sound is missing.
+ * Sends a species of a visit to iNaturalist, as the connected account: with the passage where the sound model heard it
+ * when `sound` (and it did), and into `projects`. Both are added once the observation stands on its photo, the projects
+ * last since their rules may ask for a sound: when one fails, the observation stays and the answer says what is missing.
  */
 export const sendToInaturalist = async (
   event: H3Event,
   visitId: number,
   speciesId: number,
   userId: string,
-  withSound = false,
-): Promise<InaturalistSoundResult> => {
+  { sound = false, projects = [] }: InaturalistExtras = {},
+): Promise<InaturalistSending> => {
   const account = inaturalistAccount();
   if (!account.connected) throw httpError(event, 409, 'errors.inaturalistNotConnected');
 
@@ -183,7 +218,7 @@ export const sendToInaturalist = async (
     if (!photo) throw httpError(event, 409, 'inaturalist.blocker.noImage');
     const taxonId = await inaturalistTaxon(group.scientificName);
     if (!taxonId) throw httpError(event, 409, 'errors.inaturalistTaxon', { species: group.scientificName });
-    const clip = withSound ? inaturalistSoundClip(visitId, speciesId) : null;
+    const clip = sound ? inaturalistSoundClip(visitId, speciesId) : null;
     const soundPath = clip && (await cutInaturalistSound(visitId, clip));
 
     const observationId = await createInaturalistObservation(
@@ -203,15 +238,10 @@ export const sendToInaturalist = async (
       .values({ observationId, detectionId: detection.id, speciesId, userId, sentAt: new Date() })
       .run();
 
-    if (!clip) return null;
-    if (!soundPath) return 'failed';
-    try {
-      await addInaturalistSound(observationId, new Uint8Array(await readFile(soundPath)));
-      removeInaturalistSounds(visitId);
-      return 'sent';
-    } catch {
-      return 'failed';
-    }
+    return {
+      sound: clip && (soundPath ? await sendSound(observationId, visitId, soundPath) : 'failed'),
+      refusedBy: await sendToProjects(observationId, projects),
+    };
   } catch (error) {
     if (error instanceof TranslatedError) throw httpError(event, 502, error.key, error.params);
     throw error;

@@ -1,10 +1,16 @@
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { eq } from 'drizzle-orm';
 import sharp from 'sharp';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { H3Event } from 'nitro/h3';
-import { detectionTable, inaturalistObservationTable, siteTable, speciesTable } from '../../server/database/schema';
+import {
+  detectionTable,
+  inaturalistObservationTable,
+  siteTable,
+  speciesTable,
+  visitTable,
+} from '../../server/database/schema';
 import { useDrizzle } from '../../server/utils/drizzle';
 import { translator } from '../../server/utils/i18n';
 import { ingestDetection } from '../../server/utils/ingest';
@@ -28,7 +34,7 @@ import {
   inaturalistCsv,
   localParts,
 } from '../../shared/utils/export';
-import { at, detection, emptyDatabase, identifyAs } from '../helpers';
+import { at, detection, emptyDatabase, identifyAs, addAccount } from '../helpers';
 
 const PARIS = 'Europe/Paris';
 
@@ -252,6 +258,49 @@ describe('export of the database', () => {
     const window = await inaturalistVisit(event, visitId);
     expect(window.species.find(item => item.id === idOf('Great tit'))?.sent).toMatchObject({ observationId: 1 });
     await expect(sendToInaturalist(event, visitId, idOf('Great tit'), 'user')).rejects.toMatchObject({ status: 409 });
+  });
+
+  it('sends an observation into projects, and keeps it when one refuses it', async () => {
+    for (const id of ['tit-1', 'tit-2']) {
+      identifyAs(id, idOf('Great tit'), 0.95, { reviewedAt: new Date() });
+      const snapshot = detectionImagePath(id, 'snapshot.jpg')!;
+      mkdirSync(dirname(snapshot), { recursive: true });
+      writeFileSync(snapshot, readFileSync(detectionImagePath('tit-1', 'crop.jpg')!));
+    }
+    writeIntegration('inaturalist', {
+      config: { accessToken: 'token', apiToken: 'jwt', apiTokenExpiresAt: Date.now() + 60_000 },
+      connectedAt: new Date(),
+    });
+    addAccount('ada');
+    const asked: number[] = [];
+    vi.stubGlobal('fetch', async (url: string, init: RequestInit) => {
+      const { pathname } = new URL(url);
+      if (pathname === '/v1/taxa')
+        return Response.json({ results: [{ id: 1, name: 'Parus major', rank: 'species', is_active: true }] });
+      if (pathname !== '/v1/project_observations') return Response.json({ id: 42 });
+      const { project_id: id } = JSON.parse(init.body as string);
+      asked.push(id);
+      return id === 2 ? Response.json({ error: 'refused' }, { status: 422 }) : Response.json({ id: 5 });
+    });
+    const event = new H3Event(new Request('http://oizo.test/'));
+    const visitId = useDrizzle().select().from(detectionTable).where(eq(detectionTable.id, 'tit-2')).get()!.visitId!;
+    useDrizzle().update(visitTable).set({ endedAt: new Date() }).run();
+    const projects = [
+      { id: 1, title: 'Bird Feeders' },
+      { id: 2, title: 'Closed' },
+    ];
+    try {
+      const sending = await sendToInaturalist(event, visitId, idOf('Great tit'), 'ada', { projects });
+      expect(sending).toEqual({ sound: null, refusedBy: [projects[1]] });
+    } finally {
+      vi.unstubAllGlobals();
+    }
+    expect(asked).toEqual([1, 2]);
+    const { species } = await inaturalistVisit(event, visitId);
+    expect(species.find(item => item.id === idOf('Great tit'))?.sent).toMatchObject({
+      observationId: 42,
+      projects: [projects[0]],
+    });
   });
 
   it('gives photos their time, place and species, then the CSV naming them', async () => {

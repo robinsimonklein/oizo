@@ -1,15 +1,30 @@
 // Observations sent to iNaturalist, one species of a visit at a time, by a person who looked at it first.
 
+import { z } from 'zod';
 import type { Translate } from './locale';
 import type { Box } from './visit';
 
-/** How a sent observation's position is shown on iNaturalist: obscured by default, since a feeder is at home. In the order of iNaturalist's menu. */
+/**
+ * How a sent observation's position is shown on iNaturalist: obscured by default, since a feeder is at home. In the
+ * order of iNaturalist's menu.
+ */
 export const GEOPRIVACIES = ['open', 'obscured', 'private'] as const;
 export type Geoprivacy = (typeof GEOPRIVACIES)[number];
 export const DEFAULT_GEOPRIVACY: Geoprivacy = 'obscured';
 
 /** The page of an observation on iNaturalist. */
 export const inaturalistUrl = (observationId: number) => `https://www.inaturalist.org/observations/${observationId}`;
+
+/** A project of iNaturalist the connected account joined, to which its observations can be added. */
+export type InaturalistProject = { id: number; title: string };
+
+/** Projects of iNaturalist, as the interface sends them back. */
+export const inaturalistProjectsSchema = z
+  .array(z.object({ id: z.number().int().positive(), title: z.string().max(500) }))
+  .max(100);
+
+/** Where projects are found and joined on iNaturalist. */
+export const INATURALIST_PROJECTS_URL = 'https://www.inaturalist.org/projects';
 
 /** Why a species of a visit cannot be sent (yet). */
 export type InaturalistBlocker = 'inProgress' | 'toReview' | 'unconfirmed' | 'noImage';
@@ -24,7 +39,8 @@ export type InaturalistSpecies = {
   coverBox: Box | null;
   /** Empty: it can be sent. */
   blocker: InaturalistBlocker | null;
-  sent: { observationId: number; url: string; sentAt: string } | null;
+  /** The observation already sent, and the projects that took it. */
+  sent: { observationId: number; url: string; sentAt: string; projects: InaturalistProject[] } | null;
   /** The passage where the sound model heard this species, offered with the photo; null when it did not. */
   sound: SoundClip | null;
 };
@@ -35,12 +51,22 @@ export type SoundClip = { start: number; end: number; score: number };
 /** What became of the sound asked with an observation: added, or missing while the observation was sent. */
 export type InaturalistSoundResult = 'sent' | 'failed' | null;
 
+/** What a person asks to add to an observation, and what became of it: the observation itself is sent in any case. */
+export type InaturalistExtras = { sound?: boolean; projects?: InaturalistProject[] };
+export type InaturalistSending = {
+  sound: InaturalistSoundResult;
+  /** The projects that could not take the observation. */
+  refusedBy: InaturalistProject[];
+};
+
 /** What the sending window of a visit shows. */
 export type InaturalistVisit = {
   connected: boolean;
   /** The iNaturalist account observations are sent as. */
   login: string | null;
   geoprivacy: Geoprivacy;
+  /** The projects an observation is added to unless the person changes them. */
+  projects: InaturalistProject[];
   /** The site has a position: an observation needs one. */
   placed: boolean;
   species: InaturalistSpecies[];
