@@ -1,8 +1,6 @@
-import { execFile } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { promisify } from 'node:util';
 import { consola } from 'consola';
 import sharp from 'sharp';
 import { z } from 'zod';
@@ -11,9 +9,9 @@ import { cacheDir } from './dirs';
 import { clipPath, fileExists } from './media-store';
 import { currentPreRoll, FRIGATE_PRE_CAPTURE } from './pre-roll';
 import { type VideoVisit, withVisitVideo } from './visit-video';
+import { ffmpeg, ffprobe, isMissingTool } from './ffmpeg';
 
 const logger = consola.withTag('sound');
-const run = promisify(execFile);
 
 // Bump it when the spectrogram is computed differently (resolution, frequencies, scale): every visit's is then made
 // again from its video, as long as the video is kept.
@@ -122,22 +120,13 @@ const probeSchema = z.object({
  * null when it has none.
  */
 export const readSound = async (source: string, rate: number) => {
-  const { stdout } = await run(
-    'ffprobe',
-    ['-v', 'error', '-show_entries', 'stream=codec_type,start_time:format=duration', '-of', 'json', source],
-    { timeout: 30_000 },
-  );
-  const { streams, format } = probeSchema.parse(JSON.parse(stdout));
+  const { streams, format } = await ffprobe(source, 'stream=codec_type,start_time:format=duration', probeSchema);
   const audio = streams.find(stream => stream.codec_type === 'audio');
   const video = streams.find(stream => stream.codec_type === 'video');
   if (!audio) return null;
 
-  const { stdout: pcm } = await run(
-    'ffmpeg',
-    [
-      ...['-hide_banner', '-loglevel', 'error', '-i', source],
-      ...['-map', '0:a:0', '-ac', '1', '-ar', String(rate), '-f', 'f32le', 'pipe:1'],
-    ],
+  const { stdout: pcm } = await ffmpeg(
+    [...['-i', source], ...['-map', '0:a:0', '-ac', '1', '-ar', String(rate), '-f', 'f32le', 'pipe:1']],
     { encoding: 'buffer', maxBuffer: 1024 ** 3, timeout: 5 * 60_000 },
   );
   // A copy: the buffer's bytes are not always aligned on four.
@@ -237,7 +226,7 @@ export const visitSpectrogram = async (visit: VideoVisit): Promise<Drawn> => {
       writeFileSync(meta, JSON.stringify(result));
       return result;
     } catch (error) {
-      const missing = (error as { code?: string }).code === 'ENOENT';
+      const missing = isMissingTool(error);
       if (missing) logger.warn('ffmpeg is not installed: visits are shown without their spectrogram');
       else logger.warn(`Could not draw the spectrogram (visit ${visit.id}): ${(error as Error).message ?? error}`);
       return null;

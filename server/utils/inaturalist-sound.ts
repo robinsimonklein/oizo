@@ -1,7 +1,5 @@
-import { execFile } from 'node:child_process';
 import { mkdirSync, renameSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
-import { promisify } from 'node:util';
 import { and, eq, gte } from 'drizzle-orm';
 import { consola } from 'consola';
 import type { SoundClip } from '../../shared/utils/inaturalist';
@@ -11,11 +9,11 @@ import { useDrizzle } from './drizzle';
 import { fileExists } from './media-store';
 import { HEARD_SCORE } from './sound-analysis';
 import { withVisitVideo } from './visit-video';
+import { ffmpeg } from './ffmpeg';
 
 // The sound sent with an observation: a short passage of the visit's video where the sound model heard the species a
 // person confirmed. Offered only then, so that a doubtful sound (another bird, a voice, the wind) is never published.
 
-const run = promisify(execFile);
 const logger = consola.withTag('inaturalist');
 
 /** Sound kept on each side of what the model heard: a song is often cut by a window's edge. */
@@ -96,10 +94,9 @@ export const cutInaturalistSound = async (visitId: number, clip: SoundClip) => {
     mkdirSync(soundsDir(visitId), { recursive: true });
     const partial = `${path}.part`;
     const cut = await withVisitVideo(visit, async video => {
-      await run(
-        'ffmpeg',
+      await ffmpeg(
         [
-          ...['-hide_banner', '-loglevel', 'error', '-y'],
+          '-y',
           ...['-ss', String(clip.start), '-i', video, '-t', String(clip.end - clip.start)],
           ...['-map', '0:a:0', '-vn', '-c:a', 'copy', '-movflags', '+faststart', '-f', 'ipod', partial],
         ],

@@ -1,6 +1,4 @@
-import { execFile } from 'node:child_process';
 import { readFile } from 'node:fs/promises';
-import { promisify } from 'node:util';
 import { consola } from 'consola';
 import { and, desc, eq, isNotNull, isNull } from 'drizzle-orm';
 import {
@@ -18,9 +16,9 @@ import { detectionChanged } from './events';
 import { clipPath, detectionImagePath, fileExists } from './media-store';
 import { MAX_TRIES } from './retries';
 import { probeVideo } from './video-probe';
+import { ffmpeg, isMissingTool } from './ffmpeg';
 
 const logger = consola.withTag('video-shift');
-const run = promisify(execFile);
 
 /**
  * Where the snapshot's frame is looked for in the video, around its own time, in seconds. Frigate dates each recording
@@ -64,10 +62,9 @@ const compareFrames = async (
 ) => {
   const start = Math.max(0, at - BEFORE);
   const { left, top, width, height } = squareAround(box, size.width, size.height);
-  const { stdout } = await run(
-    'ffmpeg',
+  const { stdout } = await ffmpeg(
     [
-      ...['-hide_banner', '-loglevel', 'error', '-ss', start.toFixed(3), '-t', String(at + AFTER - start), '-i', path],
+      ...['-ss', start.toFixed(3), '-t', String(at + AFTER - start), '-i', path],
       ...[
         '-an',
         '-vf',
@@ -164,7 +161,7 @@ export const measureVideoShifts = async () => {
       );
     } catch (error) {
       // Without ffmpeg, nothing can be measured, now or for the next visits.
-      if ((error as { code?: string }).code === 'ENOENT') return done;
+      if (isMissingTool(error)) return done;
       logger.warn(`Not measured (visit ${visit.id}): ${error instanceof Error ? error.message : error}`);
     }
     db.transaction(tx => {

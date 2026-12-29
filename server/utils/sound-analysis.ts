@@ -12,6 +12,7 @@ import {
   visitTable,
 } from '../database/schema';
 import { useDrizzle } from './drizzle';
+import { isMissingTool } from './ffmpeg';
 import { frigateRefused } from './frigate';
 import { waitingForIdentification } from './identification';
 import { getSettings } from './settings';
@@ -289,7 +290,7 @@ export const analyzePendingSounds = async (now = Date.now()) => {
       done++;
     } catch (error) {
       // Not this visit's fault, the next ones would fail as well: they all wait, without counting a try.
-      if ((error as { code?: string }).code === 'ENOENT') {
+      if (isMissingTool(error)) {
         reportFailure(new TranslatedError('jobs.reason.ffmpeg'));
         logger.warn('ffmpeg is not installed: the sound of visits is not listened to');
         break;

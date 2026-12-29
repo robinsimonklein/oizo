@@ -1,9 +1,7 @@
-import { execFile } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { mkdirSync, mkdtempSync, readdirSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { promisify } from 'node:util';
 import { consola } from 'consola';
 import sharp from 'sharp';
 import { HTTPError, type H3Event } from 'nitro/h3';
@@ -25,9 +23,9 @@ import {
   renderSignature,
   renderWeather,
 } from './video-overlay';
+import { ffmpeg, isMissingTool } from './ffmpeg';
 
 const logger = consola.withTag('export');
-const run = promisify(execFile);
 
 // Bump it when the overlay is drawn differently: the videos already made are then made again.
 const OVERLAY_VERSION = 2;
@@ -159,10 +157,9 @@ const burnOverlay = async (source: string, key: string, timeline: TimelineVisit,
     const bottom = height - margin - pill;
     // Next to its final place, never half-written there: the temporary folder may be on another volume.
     const partial = join(exportsDir(), `${hash}.part.mp4`);
-    await run(
-      'ffmpeg',
+    await ffmpeg(
       [
-        ...['-hide_banner', '-loglevel', 'error', '-y'],
+        '-y',
         ...['-i', source],
         ...['-f', 'concat', '-safe', '0', '-i', presenceList],
         ...['-f', 'concat', '-safe', '0', '-i', clockList],
@@ -224,7 +221,7 @@ export const serveVisitExport = async (
     return attachment(serveFile(target, 'video/mp4', event.req.headers.get('range'), 'private, no-store'));
   } catch (error) {
     if (error instanceof HTTPError) throw error;
-    const missing = (error as { code?: string }).code === 'ENOENT';
+    const missing = isMissingTool(error);
     logger.warn(
       missing
         ? 'ffmpeg is not installed: the video is exported without its overlay'

@@ -1,9 +1,7 @@
-import { execFile } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { mkdirSync, mkdtempSync, renameSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { promisify } from 'node:util';
 import { consola } from 'consola';
 import type { SpeciesSound } from '../../shared/utils/sound';
 import sounds from '../database/sounds.json';
@@ -11,9 +9,9 @@ import { cacheDir } from './dirs';
 import { fileExists, saveResponse } from './media-store';
 import { readSound, SAMPLE_RATE, writeSpectrogram } from './spectrogram';
 import { fetchService } from './http';
+import { ffmpeg } from './ffmpeg';
 
 const logger = consola.withTag('species-sound');
-const run = promisify(execFile);
 
 type Entry = {
   kind: SpeciesSound['kind'];
@@ -107,10 +105,9 @@ const prepare = async (entry: Entry, key: string) => {
     const audio = join(dir, `${key}.tmp.m4a`);
     if (!(await writeSpectrogram(excerpt, image, HOP))) throw new Error('the recording is too short');
     const length = excerpt.length / SAMPLE_RATE;
-    await run(
-      'ffmpeg',
+    await ffmpeg(
       [
-        ...['-hide_banner', '-loglevel', 'error', '-y', '-ss', String(entry.start), '-t', String(length)],
+        ...['-y', '-ss', String(entry.start), '-t', String(length)],
         ...['-i', recording, '-map', '0:a:0', '-map_metadata', '-1', '-ac', '1', '-ar', '44100'],
         // A cut in the middle of a song would click.
         ...['-af', `volume=${gainFor(excerpt).toFixed(1)}dB,afade=d=0.1,afade=t=out:st=${length - 0.3}:d=0.3`],
