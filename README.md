@@ -118,6 +118,10 @@ sign-in behind the proxy shares one limit. `TZ` sets the time of the nightly pur
 To build the image from the sources instead, clone the repository, run `docker build -t oizo .`, and set `image: oizo`
 in `compose.yaml`.
 
+`/health` answers `200` when Oizo runs and can read its database, `503` otherwise, without an account and without any
+detail. The image already checks it (`docker ps` shows `healthy`); a monitoring tool can too. Frigate, the broker and
+the cameras do not count: their state is in Settings, System.
+
 ### Volumes
 
 By default everything lives in `/data`:
