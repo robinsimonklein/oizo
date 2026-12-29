@@ -1,5 +1,5 @@
 import { readFile } from 'node:fs/promises';
-import { count, desc, eq, inArray } from 'drizzle-orm';
+import { count, desc, eq, inArray, min } from 'drizzle-orm';
 import type { H3Event } from 'nitro/h3';
 import {
   inaturalistBlocker,
@@ -23,6 +23,7 @@ import {
   addInaturalistSound,
   addToInaturalistProject,
   createInaturalistObservation,
+  deletedInaturalistObservations,
   deleteInaturalistObservation,
   identifyInaturalistObservation,
   inaturalistAccount,
@@ -299,4 +300,39 @@ export const removeFromInaturalist = async (event: H3Event, visitId: number, spe
     throw error;
   }
   useDrizzle().delete(inaturalistObservationTable).where(eq(inaturalistObservationTable.id, row.id)).run();
+};
+
+/** Leeway for time zones and a clock that is not iNaturalist's: reading a deletion twice changes nothing. */
+const SINCE_MARGIN = 2 * 24 * 60 * 60 * 1000;
+
+/**
+ * Forgets the observations deleted on iNaturalist itself, so that their birds can be sent again; gives how many. Only
+ * what iNaturalist says it deleted counts: a failure, or an observation that does not answer, forgets nothing. Asked
+ * since the oldest observation still kept here, every time, so that no deletion is missed after an outage.
+ */
+export const forgetDeletedObservations = async () => {
+  const db = useDrizzle();
+  const oldest = db
+    .select({ sentAt: min(inaturalistObservationTable.sentAt) })
+    .from(inaturalistObservationTable)
+    .get()?.sentAt;
+  if (!oldest || !inaturalistAccount().connected) return 0;
+
+  const deleted = new Set(await deletedInaturalistObservations(new Date(oldest.getTime() - SINCE_MARGIN)));
+  const gone = db
+    .select({ id: inaturalistObservationTable.id, observationId: inaturalistObservationTable.observationId })
+    .from(inaturalistObservationTable)
+    .all()
+    .filter(row => deleted.has(row.observationId));
+  if (!gone.length) return 0;
+  db.delete(inaturalistObservationTable)
+    .where(
+      inArray(
+        inaturalistObservationTable.id,
+        gone.map(row => row.id),
+      ),
+    )
+    .run();
+  for (const { observationId } of gone) forgetCommunity(observationId);
+  return gone.length;
 };

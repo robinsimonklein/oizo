@@ -15,12 +15,13 @@ import { useDrizzle } from '../../server/utils/drizzle';
 import { translator } from '../../server/utils/i18n';
 import { ingestDetection } from '../../server/utils/ingest';
 import {
+  forgetDeletedObservations,
   identifyOnInaturalist,
   inaturalistVisit,
   sendToInaturalist,
   visitObservations,
 } from '../../server/utils/inaturalist-observation';
-import { saveInaturalistSettings } from '../../server/utils/integrations/inaturalist';
+import { disconnectInaturalist, saveInaturalistSettings } from '../../server/utils/integrations/inaturalist';
 import { writeIntegration } from '../../server/utils/integrations/store';
 import { detectionImagePath } from '../../server/utils/media-store';
 import {
@@ -296,6 +297,55 @@ describe('export of the database', () => {
     }
     expect(identified).toEqual([{ identification: { observation_id: 1, taxon_id: 9 } }]);
     expect(told()).toBe('Great tit');
+  });
+
+  it('forgets what was deleted on iNaturalist, only when iNaturalist says so', async () => {
+    const deleted = () => Response.json({ total_results: 2, page: 1, per_page: 500, results: [999, 1] });
+    let answer: () => Response = deleted;
+    const asked: URL[] = [];
+    vi.stubGlobal('fetch', async (url: string) => {
+      asked.push(new URL(url));
+      return answer();
+    });
+    const kept = () => visitObservations(['robin', 'tit-2'], 'en').map(item => item.observationId);
+    const connect = () =>
+      writeIntegration('inaturalist', {
+        config: { accessToken: 'token', apiToken: 'jwt', apiTokenExpiresAt: Date.now() + 60_000 },
+        connectedAt: new Date(),
+      });
+    try {
+      // Nothing sent, then not connected: nothing is asked.
+      connect();
+      expect(await forgetDeletedObservations()).toBe(0);
+      disconnectInaturalist();
+      sendFromVisit('robin', 'European robin', 1);
+      sendFromVisit('tit-2', 'Great tit', 2);
+      expect(await forgetDeletedObservations()).toBe(0);
+      expect(asked).toEqual([]);
+
+      // A failure or an unexpected answer forgets nothing.
+      connect();
+      for (const failing of [
+        () => Response.json({ error: 'down' }, { status: 503 }),
+        () => Response.json({ results: null }),
+        () => new Response('<html>'),
+      ]) {
+        answer = failing;
+        await expect(forgetDeletedObservations()).rejects.toThrow();
+        expect(kept()).toHaveLength(2);
+      }
+
+      answer = deleted;
+      expect(await forgetDeletedObservations()).toBe(1);
+      expect(kept()).toEqual([2]);
+      const { pathname, searchParams } = asked.at(-1)!;
+      expect(pathname).toBe('/v1/observations/deleted');
+      // Two days before the oldest observation sent.
+      const margin = Date.now() - new Date(searchParams.get('since')!).getTime();
+      expect(margin / 86_400_000).toBeCloseTo(2, 2);
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 
   it('sends an observation into projects, and keeps it when one refuses it', async () => {

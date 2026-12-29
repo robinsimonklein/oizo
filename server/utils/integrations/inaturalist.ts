@@ -410,6 +410,16 @@ export const identifyInaturalistObservation = (observationId: number, taxonId: n
     identification: { observation_id: observationId, taxon_id: taxonId },
   });
 
+/**
+ * The observations of the connected account deleted on iNaturalist since a time. It gives 500 at most, the latest
+ * observations first, and says nothing of other accounts' ones.
+ */
+export const deletedInaturalistObservations = async (since: Date) => {
+  const query = new URLSearchParams({ since: since.toISOString() });
+  const schema = z.object({ results: z.array(z.number()) });
+  return (await inaturalistApi('GET', `observations/deleted?${query}`, schema)).results;
+};
+
 /** Removes an observation from iNaturalist. One already gone there counts as removed. */
 export const deleteInaturalistObservation = async (id: number) => {
   try {

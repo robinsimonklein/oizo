@@ -771,6 +771,14 @@ exclamation mark shows, the details name the species iNaturalist holds, and "Upd
 identification as the new species, which takes the place of the one before (`identifyOnInaturalist`); the observation
 and what others said of it stay. "Correct to..." does both at once for an administrator, since the answer came from
 iNaturalist; for an ornithologist it only corrects here.
+
+An observation deleted on iNaturalist itself is forgotten here within the hour, and its bird can be sent again
+(`inaturalist` task, `forgetDeletedObservations`). iNaturalist gives the list of what the connected account deleted
+(`observations/deleted`), asked since two days before the oldest observation still kept here, so an outage leaves no gap. Only that list
+counts: an observation that does not answer, a failed call or one sent from another iNaturalist account keeps its link.
+The list stops at 500 deletions: beyond, the oldest observations keep their link. Nothing is asked when nothing was
+sent.
+
 Connection (`server/utils/integrations/inaturalist.ts`): as for Netatmo, each installation uses its own application.
 Create one on [iNaturalist](https://www.inaturalist.org/oauth/applications/new) with the redirect URI shown in
 Settings › Integrations › iNaturalist, paste its application ID and secret, then "Connect to iNaturalist" (OAuth authorization
