@@ -2,7 +2,7 @@ import { and, asc, desc, eq, isNotNull, isNull, lt, ne, or } from 'drizzle-orm';
 import { consola } from 'consola';
 import { LEGACY_PRE_ROLL, videoSpan } from '../../shared/utils/visit';
 import { cameraTable, detectionTable, visitTable } from '../database/schema';
-import { detectionFrame, fetchBirdImage } from './crop';
+import { detectionFrame, fetchBirdImage } from './bird-image';
 import { useDrizzle } from './drizzle';
 import { frigateGet, frigateRefused } from './frigate';
 import { clipPath, DETECTION_IMAGES, detectionImagePath, saveResponse } from './media-store';

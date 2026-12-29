@@ -10,7 +10,8 @@ import {
   videoPosition,
 } from '../../shared/utils/visit';
 import { detectionTable, visitTable } from '../database/schema';
-import { greyPatch, PATCH, patchLikeness, patchOf, squareAround } from './crop';
+import { squareAround } from './crop';
+import { greyPatch, PATCH, patchLikeness, patchOf } from './image-likeness';
 import { useDrizzle } from './drizzle';
 import { detectionChanged } from './events';
 import { clipPath, detectionImagePath, fileExists } from './media-store';

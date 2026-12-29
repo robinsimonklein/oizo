@@ -11,7 +11,8 @@ import {
 import type { SentObservation } from '../../shared/utils/integrations';
 import type { Locale } from '../../shared/utils/locale';
 import { inaturalistObservationTable, speciesTable } from '../database/schema';
-import { cropToBox, fetchBirdImage } from './crop';
+import { cropToBox } from './crop';
+import { fetchBirdImage } from './bird-image';
 import { useDrizzle } from './drizzle';
 import { httpError, requestLocale, TranslatedError } from './i18n';
 import {

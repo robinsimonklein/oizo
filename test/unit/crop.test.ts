@@ -1,15 +1,7 @@
 import sharp from 'sharp';
 import { describe, expect, it } from 'vitest';
-import {
-  colorLikeness,
-  cropToBox,
-  likeness,
-  previewFrame,
-  previewImage,
-  sceneFrame,
-  sceneImage,
-  squareAround,
-} from '../../server/utils/crop';
+import { cropToBox, previewFrame, previewImage, sceneFrame, sceneImage, squareAround } from '../../server/utils/crop';
+import { colorLikeness, likeness } from '../../server/utils/image-likeness';
 
 describe('recadrage sur l’oiseau', () => {
   it('garde un carré serré autour de la boîte, avec une marge', () => {

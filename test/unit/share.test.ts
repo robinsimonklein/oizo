@@ -13,7 +13,7 @@ import {
   userTable,
   visitTable,
 } from '../../server/database/schema';
-import { resetRecordingShifts } from '../../server/utils/crop';
+import { resetRecordingShifts } from '../../server/utils/bird-image';
 import { sharePreviewImage } from '../../server/utils/detection-media';
 import { translator } from '../../server/utils/i18n';
 import { detectionImagePath } from '../../server/utils/media-store';

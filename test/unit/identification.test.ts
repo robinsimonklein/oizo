@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { detectionTable, speciesTable } from '../../server/database/schema';
 import { classifyBird } from '../../server/utils/classifier';
 import { eq } from 'drizzle-orm';
-import { resetRecordingShifts } from '../../server/utils/crop';
+import { resetRecordingShifts } from '../../server/utils/bird-image';
 import { useDrizzle } from '../../server/utils/drizzle';
 import { identificationQueue, identifyPending } from '../../server/utils/identification';
 import { ingestDetection } from '../../server/utils/ingest';

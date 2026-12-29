@@ -3,7 +3,7 @@ import { and, asc, count, eq, isNotNull, isNull, lt } from 'drizzle-orm';
 import { consola } from 'consola';
 import { cameraTable, detectionTable, speciesTable } from '../database/schema';
 import { classifyBird } from './classifier';
-import { detectionFrame, fetchBirdImage, type Frame } from './crop';
+import { detectionFrame, fetchBirdImage, type Frame } from './bird-image';
 import { useDrizzle } from './drizzle';
 import { frigateRefused } from './frigate';
 import { detectionChanged } from './events';
