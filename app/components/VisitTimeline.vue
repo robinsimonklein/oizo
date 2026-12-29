@@ -252,58 +252,17 @@
       </div>
 
       <!-- The chosen bird, under its own row, with what can be done about it alone. -->
-      <div
+      <VisitTimelineBird
         v-if="chosen && row.passages.includes(chosen)"
-        class="bg-default ring-default mt-3 flex items-center gap-3 rounded-lg p-2 ring"
-      >
-        <VisitThumbnail :base="base" :detection-id="chosen.hasSnapshot ? chosen.id : null" class="size-16!" />
-        <div class="min-w-0 grow space-y-1.5">
-          <div>
-            <p class="truncate text-sm font-medium">
-              <SpeciesName :species="chosen.species" :identifying="chosen.identifying" />
-              <UIcon
-                v-if="chosen.reviewed"
-                name="i-ph-check"
-                class="text-primary ms-1 size-4 align-[-2px]"
-                :aria-label="t('visit.confirmed')"
-              />
-            </p>
-            <p class="text-muted text-xs tabular-nums">
-              <template v-if="!hideTimes"><TimeOfDay :at="chosen.startedAt" seconds /> · </template>
-              <template v-if="chosen.leftAt">{{ formatDuration(chosen.startedAt, chosen.leftAt) }}</template>
-              <template v-if="chosen.speciesScore"> · {{ formatPercent(chosen.speciesScore) }}</template>
-            </p>
-          </div>
-          <div v-if="editable" class="flex flex-wrap gap-1.5">
-            <UButton
-              :label="t('visit.correctBird')"
-              icon="i-ph-pencil-simple"
-              color="neutral"
-              variant="subtle"
-              size="xs"
-              @click="emit('correct', chosen.id)"
-            />
-            <UButton
-              v-if="chosen.id !== visit.detections[0]?.id"
-              :label="t('visit.splitHere')"
-              icon="i-ph-scissors"
-              color="neutral"
-              variant="subtle"
-              size="xs"
-              @click="emit('split', chosen.id)"
-            />
-          </div>
-        </div>
-        <UButton
-          icon="i-ph-x"
-          color="neutral"
-          variant="ghost"
-          size="sm"
-          class="self-start"
-          :aria-label="t('common.close')"
-          @click="selected = undefined"
-        />
-      </div>
+        :bird="chosen"
+        :base="base"
+        :hide-times="hideTimes"
+        :editable="editable"
+        :splittable="chosen.id !== visit.detections[0]?.id"
+        @correct="emit('correct', chosen.id)"
+        @split="emit('split', chosen.id)"
+        @close="selected = undefined"
+      />
 
       <!-- The question about this species, when it is the one asked about (see `VisitReview`). -->
       <div v-if="row.key === asking && $slots.review" class="border-accented/60 -mx-3 mt-3 -mb-3 border-t">

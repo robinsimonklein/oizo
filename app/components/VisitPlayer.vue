@@ -228,8 +228,6 @@
 </template>
 
 <script setup lang="ts">
-import type Hls from 'hls.js';
-
 const props = defineProps<{
   src: string;
   poster?: string;
@@ -256,7 +254,7 @@ const t = useTranslate();
 
 const video = useTemplateRef('video');
 const stage = useTemplateRef('stage');
-const unavailable = ref(false);
+const { unavailable } = useVideoSource(video, () => props.src);
 const started = ref(false);
 const playing = ref(false);
 const waiting = ref(false);
@@ -358,39 +356,6 @@ const tap = () => {
 const shown = computed(() => !playing.value || !idle.value || bar.scrubbing.value || hover.value !== null);
 onBeforeUnmount(() => clearTimeout(idling));
 
-let hls: Hls | undefined;
-let destroyed = false;
-
-onMounted(async () => {
-  const element = video.value!;
-  // Safari plays HLS itself; other browsers go through hls.js, loaded only here.
-  const native = !!element.canPlayType('application/vnd.apple.mpegurl');
-  // An mp4 file copied into the application plays everywhere, without hls.js.
-  const direct = props.src.endsWith('.mp4');
-
-  if (!direct && (!native || !navigator.vendor.startsWith('Apple'))) {
-    const { default: Player } = await import('hls.js/light');
-    if (destroyed) return;
-
-    if (Player.isSupported()) {
-      hls = new Player();
-      hls.on(Player.Events.ERROR, (_event, data) => {
-        if (data.fatal) unavailable.value = true;
-      });
-      hls.loadSource(props.src);
-      hls.attachMedia(element);
-      return;
-    }
-  }
-
-  element.addEventListener('error', () => (unavailable.value = true));
-  element.src = props.src;
-});
-
-onBeforeUnmount(() => {
-  destroyed = true;
-  hls?.destroy();
-});
 // Its page kept aside while another is shown (`keepalive`): the video stops, and is found where it was left.
 onDeactivated(() => video.value?.pause());
 
