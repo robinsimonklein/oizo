@@ -7,8 +7,7 @@ import { removeSpectrograms } from './spectrogram';
 import { useDrizzle } from './drizzle';
 import { allVisitsChanged } from './events';
 import { getSettings } from './settings';
-
-const DAY = 24 * 60 * 60_000;
+import { DAY } from '../../shared/utils/time';
 
 /** Not a favorite, whatever the account. */
 const isNoFavorite = () =>

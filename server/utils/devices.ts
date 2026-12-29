@@ -21,8 +21,7 @@ import {
 } from '../../shared/utils/device';
 import { deviceMetricTable, deviceTable, deviceTrendTable } from '../database/schema';
 import { useDrizzle } from './drizzle';
-
-const MINUTE = 60_000;
+import { MINUTE } from '../../shared/utils/time';
 
 type DeviceRow = typeof deviceTable.$inferSelect;
 

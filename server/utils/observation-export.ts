@@ -23,11 +23,10 @@ import { inaturalistAccount } from './integrations/inaturalist';
 import { getSettings } from './settings';
 import { speciesName } from './species';
 import type { ZipEntry } from './zip';
+import { DAY } from '../../shared/utils/time';
 
 // The observations of a period, as exports take them (`shared/utils/export.ts`), and iNaturalist's: a CSV for its
 // importer, and the photos, which carry their time, place and species for its uploader.
-
-const DAY = 86_400_000;
 
 /** Every identified bird of the period's visits (a day around it: days are local), settled or not. */
 const birdsOf = ({ from, to, site }: Pick<ExportQuery, 'from' | 'to' | 'site'>) => {

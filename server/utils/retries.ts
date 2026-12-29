@@ -4,11 +4,11 @@ import type { JobName } from '../../shared/utils/job';
 import { detectionTable, visitTable } from '../database/schema';
 import { useDrizzle } from './drizzle';
 import { getSettings } from './settings';
+import { DAY, MINUTE } from '../../shared/utils/time';
 
 // What failed for one bird or one visit is tried again later and later, then given up. An unreachable Frigate does not
 // count: only what it refuses, or a file that cannot be read.
 
-const MINUTE = 60_000;
 /** Minutes before each new try: a passing failure is made up for at once, a long one within about a day. */
 const DELAYS = [1, 10, 2 * 60, 24 * 60];
 export const MAX_TRIES = DELAYS.length + 1;
@@ -35,7 +35,6 @@ type Work = {
   reset: () => Record<string, unknown>;
 };
 
-const DAY = 24 * 60 * MINUTE;
 /** Older failures are left as they are: Frigate rarely keeps anything that long, and they would be shown for good. */
 const isRecent = (startedAt: SQLiteColumn, now: number) => gte(startedAt, new Date(now - 30 * DAY));
 const isWantedBird = (now: number) => and(isNull(detectionTable.dismissedAt), isRecent(detectionTable.startedAt, now));

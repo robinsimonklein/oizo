@@ -10,10 +10,7 @@ import { frigateFetch } from './frigate';
 import { getSettings } from './settings';
 import { weatherBetween } from './weather';
 import { reportFailure } from './jobs';
-
-const MINUTE = 60_000;
-const HOUR = 60 * MINUTE;
-const DAY = 24 * HOUR;
+import { DAY, HOUR, MINUTE } from '../../shared/utils/time';
 
 /** Clear days a view is compared to: the reference follows the seasons, and what changes slowly in the garden. */
 export const REFERENCE_DAYS = 30;

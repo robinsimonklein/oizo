@@ -7,11 +7,11 @@ import { TranslatedError } from './i18n';
 import { storedError, storedErrorMessage } from './integrations/store';
 import { WEATHER_SOURCES, weatherSource } from './weather-sources';
 import { reportFailure } from './jobs';
+import { DAY } from '../../shared/utils/time';
 
 // Local weather stations linked to sites: their readings are fetched every 10 minutes and replace Open-Meteo's
 // values for the fields they measure (see `weather.ts`).
 
-const DAY = 24 * 60 * 60 * 1000;
 // Like Open-Meteo: a newly linked station catches up on the site's visits, 92 days at most.
 const MAX_PAST = 92 * DAY;
 // The latest period may still change: it is fetched again.

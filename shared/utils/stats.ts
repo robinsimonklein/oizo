@@ -1,6 +1,7 @@
 import { ANOMALY_BAND_KEYS, type AnomalyBand, anomalyBand, calendarDay, type ClimateNormal } from './climate';
 import { isDaylight, sunDay } from './sun';
 import { type Precipitation, precipitationOf, TEMPERATURE_BANDS, temperatureBand, type Weather } from './weather';
+import { HOUR } from './time';
 
 // Statistics computations, done in the browser: days and hours follow its time zone.
 
@@ -428,8 +429,6 @@ export const maxBirds = (visits: StatsVisit[]) => {
   }
   return { overall: maxTogether(visits), bySpecies };
 };
-
-const HOUR = 60 * 60 * 1000;
 
 /** Below this many hours, a kind of weather is too thin a sample to compare with the others. */
 export const FEW_HOURS = 5;

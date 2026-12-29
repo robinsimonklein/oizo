@@ -1,6 +1,7 @@
 import SunCalc from 'suncalc';
 import { formatGap } from './format';
 import type { Locale, Translate } from './locale';
+import { MINUTE } from './time';
 
 // Sunrise and sunset, computed locally (no online service) from the site's position.
 
@@ -78,8 +79,6 @@ export const isDaylight = (at: Date, latitude: number, longitude: number) => {
   const day = sunDay(at, latitude, longitude);
   return day ? at >= day.sunrise && at < day.sunset : false;
 };
-
-const MINUTE = 60 * 1000;
 
 /** Time left to the birds before sunrise and after sunset, when the detection is paused at night. */
 const NIGHT_PAUSE_MARGIN = 45 * MINUTE;

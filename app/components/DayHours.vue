@@ -15,8 +15,6 @@ const props = defineProps<{
 const t = useTranslate();
 const { formatHour } = useFormat();
 
-const HOUR = 3_600_000;
-
 // One label per bar while they fit, fewer beyond.
 const step = computed(() => (props.hours.length > 12 ? 3 : props.hours.length > 8 ? 2 : 1));
 const bars = computed(() =>

@@ -28,8 +28,8 @@ import { sendPush, type PushMessage } from './push';
 import { isFrigateReadOnly } from './settings';
 import { checkHealth, isUrgent } from './notification-health';
 import { reserveDrafts } from './reserve';
+import { DAY } from '../../shared/utils/time';
 
-const DAY = 24 * 3600 * 1000;
 /** Titles listed in the grouped message; the others are counted. */
 const DIGEST_NAMED = 3;
 

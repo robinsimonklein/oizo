@@ -180,7 +180,6 @@ const howToOpen = ref(false);
 const optionsOpen = ref(false);
 
 // Days are the browser's: they are only known once in it.
-const DAY = 86_400_000;
 const tz = ref('');
 const today = ref('');
 const custom = reactive({ from: '', to: '' });

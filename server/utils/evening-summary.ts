@@ -14,9 +14,8 @@ import { useDrizzle } from './drizzle';
 import { translator } from './i18n';
 import { clock, photoOf, type NotificationDraft } from './notification-rules';
 import { speciesName } from './species';
+import { HOUR, MINUTE } from '../../shared/utils/time';
 
-const MINUTE = 60 * 1000;
-const HOUR = 60 * MINUTE;
 /** Past this delay (server stopped, notifications enabled late at night), the day is no longer summed up. */
 const CATCH_UP = 3 * HOUR;
 /** The summary may come this long before sunset at the earliest, to go out ahead of the quiet hours. */

@@ -7,6 +7,7 @@ import { refreshSiteNormals } from './climate-normal';
 import { useDrizzle } from './drizzle';
 import { stationReadings } from './weather-stations';
 import { reportFailure } from './jobs';
+import { DAY, HOUR } from '../../shared/utils/time';
 
 // Open-Meteo: free and keyless for non-commercial use (https://open-meteo.com/en/terms). The forecast API
 // also keeps the last 92 days, which is enough to catch up on the visits of a site just placed.
@@ -31,7 +32,6 @@ const QUARTER_VARIABLES = [
   'weather_code',
 ];
 const QUARTER = 15 * 60 * 1000;
-const HOUR = 4 * QUARTER;
 
 type Position = { latitude: number | null; longitude: number | null };
 export type WeatherHour = Omit<typeof weatherTable.$inferInsert, 'siteId'>;
@@ -79,8 +79,6 @@ export const fetchWeather = async (latitude: number, longitude: number, pastDays
   const clouds = new Map(hourly.time.map((time, index) => [time * 1000, hourly.cloud_cover?.[index] ?? null]));
   return rowsOf(quarters, time => clouds.get(Math.floor(time / HOUR) * HOUR) ?? null);
 };
-
-const DAY = 24 * HOUR;
 
 /**
  * Updates the weather of a placed site. The first time, goes back to its oldest visit (92 days at most);

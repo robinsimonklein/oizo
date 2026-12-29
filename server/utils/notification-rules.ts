@@ -25,8 +25,8 @@ import { visitRarity } from './seasonal-rarity';
 import { getSettings } from './settings';
 import { speciesName } from './species';
 import { visitGapOf } from './visit-gap';
+import { DAY } from '../../shared/utils/time';
 
-const DAY = 24 * 3600 * 1000;
 /** A rare species coming back after less than this time does not deserve a new message. */
 const RARE_REPEAT_DAYS = 7;
 /** Older visits no longer trigger anything: the application may have been stopped. */

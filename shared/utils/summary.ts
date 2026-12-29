@@ -4,6 +4,7 @@ import type { VisitRarity } from './species';
 import { sunDay } from './sun';
 import { precipitationOf } from './weather';
 import { mainSpecies, type StatsData, type StatsVisit } from './stats';
+import { HOUR } from './time';
 
 // A site's day summary, computed without an LLM in the browser (days and hours follow its time zone).
 
@@ -17,8 +18,6 @@ export type DayWindow = {
 };
 
 type Position = { latitude: number | null; longitude: number | null };
-
-const HOUR = 60 * 60 * 1000;
 
 /**
  * From dawn to dusk (civil twilight: it is light enough for birds a while before sunrise and after sunset) when the

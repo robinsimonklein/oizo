@@ -1,11 +1,10 @@
 import { z } from 'zod';
 import { studentTail } from './camera-view';
+import { DAY } from './time';
 
 // How much is left in a feeder's seed reserve, from a zone of the camera's image that holds nothing but seeds when the
 // reserve is full. Nothing is assumed of what an empty one looks like: each part of the zone is only compared with what
 // it was when full. No threshold is set on the image itself, since it depends on the camera, the feeder and the seeds.
-
-const DAY = 24 * 3600 * 1000;
 
 const average = (values: number[]) => values.reduce((sum, value) => sum + value, 0) / values.length;
 

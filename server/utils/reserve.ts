@@ -21,9 +21,8 @@ import { translator } from './i18n';
 import { isSingleSite, type NotificationDraft, siteVariant } from './notification-rules';
 import { getSettings } from './settings';
 import { reportFailure } from './jobs';
+import { DAY, HOUR } from '../../shared/utils/time';
 
-const HOUR = 3600 * 1000;
-const DAY = 24 * HOUR;
 /** Readings an hour needs to count, out of one every 5 minutes: the median of three leaves out a passing bird. */
 const READINGS = 3;
 
