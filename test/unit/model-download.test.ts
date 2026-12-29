@@ -1,9 +1,9 @@
 import { existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { dirname } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { modelPath, renameOldModelFiles, uploadedModelPath } from '../../server/utils/classifier';
+import { uploadedModelPath } from '../../server/utils/classifier';
 import { onAppEvent } from '../../server/utils/events';
-import { MODEL_IMPORTED, type ModelId } from '../../shared/utils/model';
+import type { ModelId } from '../../shared/utils/model';
 import { translator } from '../../server/utils/i18n';
 import { MODEL_CATALOG } from '../../server/utils/model-catalog';
 import {
@@ -141,29 +141,6 @@ describe('téléchargement du modèle', () => {
     expect(() => uninstallModel('europe')).toThrow(/in use/);
     expect(modelState().models.find(model => model.id === 'europe')?.removable).toBe(false);
     expect(existsSync(uploadedModelPath('europe'))).toBe(true);
-  });
-
-  it('renomme les fichiers des modèles européens d’avant la région, avec leur version', () => {
-    const folder = dirname(uploadedModelPath('europe'));
-    mkdirSync(folder, { recursive: true });
-    const old = (name: string) => join(folder, name);
-    writeFileSync(old('birds.onnx'), 'model');
-    writeFileSync(old('birds.json'), JSON.stringify({ version: 'convnext_v2_tiny_eu-common256px' }));
-    writeFileSync(old('birds-light.onnx'), 'model');
-    // Already downloaded under its new name: the old file is left alone.
-    install('europe-accurate');
-    writeFileSync(old('birds-accurate.onnx'), 'old model');
-
-    expect(renameOldModelFiles()).toEqual(['europe-light', 'europe']);
-    expect(modelPath('europe')).toBe(uploadedModelPath('europe'));
-    expect(installedModelVersion('europe')).toBe('convnext_v2_tiny_eu-common256px');
-    expect(installedModelVersion('europe-light')).toBe(MODEL_IMPORTED);
-    expect(existsSync(old('birds.onnx')) || existsSync(old('birds.json')) || existsSync(old('birds-light.onnx'))).toBe(
-      false,
-    );
-    expect(existsSync(old('birds-accurate.onnx'))).toBe(true);
-    expect(renameOldModelFiles()).toEqual([]);
-    rmSync(old('birds-accurate.onnx'));
   });
 
   it('refuse un modèle qui n’est pas installé', () => {

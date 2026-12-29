@@ -1,11 +1,11 @@
-import { existsSync, renameSync } from 'node:fs';
+import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { useRuntimeConfig } from 'nitro/runtime-config';
 import * as ort from 'onnxruntime-node';
 import sharp from 'sharp';
-import { dataDir, modelsDir } from './dirs';
+import { modelsDir } from './dirs';
 import { TranslatedError } from './i18n';
-import { DEFAULT_MODEL, type ModelId } from '../../shared/utils/model';
+import type { ModelId } from '../../shared/utils/model';
 import { defaultSpec, type ModelSpec, modelSpec, selectedModel } from './model-catalog';
 import { modelClasses } from './model-classes';
 import { rankSpecies } from './prediction';
@@ -17,8 +17,7 @@ process.env.ORT_DISABLE_TELEMETRY ??= '1';
 
 /**
  * `OIZO_MODEL_PATH` if given (for the chosen model), otherwise the file of the model in the cache folder (see
- * `dirs.ts`), `birds-<id>.onnx`, or shipped with the application (`models/` of the Docker image). The default one may
- * also be in the old location in the data volume, under its old name, if it could not be moved at startup.
+ * `dirs.ts`), `birds-<id>.onnx`, or shipped with the application (`models/` of the Docker image).
  */
 export const modelFile = (id: ModelId) => `birds-${id}.onnx`;
 
@@ -27,34 +26,7 @@ export const modelPath = (id: ModelId = selectedModel()) => {
   if (modelPath) return String(modelPath);
 
   const candidates = [join(modelsDir(), modelFile(id)), join(process.cwd(), 'models', modelFile(id))];
-  if (id === DEFAULT_MODEL) candidates.push(join(dataDir(), 'models', 'birds.onnx'));
   return candidates.find(path => existsSync(path)) ?? candidates[0]!;
-};
-
-/** The names of the European models' files before the region was in them. */
-const OLD_FILES: [ModelId, string][] = [
-  ['europe-light', 'birds-light'],
-  ['europe', 'birds'],
-  ['europe-accurate', 'birds-accurate'],
-];
-
-/**
- * Gives the European models' files in the cache folder their names with the region (`00.storage.ts`, at startup), with
- * their recorded version. A model already there under its new name is left alone, and so is the old file. Returns the
- * renamed models.
- */
-export const renameOldModelFiles = () => {
-  const renamed: ModelId[] = [];
-  for (const [id, old] of OLD_FILES) {
-    const from = join(modelsDir(), `${old}.onnx`);
-    const to = join(modelsDir(), modelFile(id));
-    if (!existsSync(from) || existsSync(to)) continue;
-    renameSync(from, to);
-    const version = from.replace(/\.onnx$/, '.json');
-    if (existsSync(version)) renameSync(version, to.replace(/\.onnx$/, '.json'));
-    renamed.push(id);
-  }
-  return renamed;
 };
 
 export const hasModel = (id: ModelId = selectedModel()) => existsSync(modelPath(id));

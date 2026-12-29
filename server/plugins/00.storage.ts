@@ -1,4 +1,4 @@
-import { cpSync, existsSync, mkdirSync, rmSync } from 'node:fs';
+import { existsSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { consola } from 'consola';
 import { definePlugin } from 'nitro';
@@ -27,26 +27,4 @@ export default definePlugin(() => {
     logger.warn(`Could not move the cache to ${cacheDir()}, what is left stays in the data volume: ${error}`);
   }
   useStorage().mount('cache', fsDriver({ base: join(cacheDir(), 'nitro') }));
-
-  // The model used to live in the data volume: it moves to the cache folder. Copied then deleted, because the two
-  // folders may be on different volumes; the old one stays readable until the copy is finished.
-  const legacy = join(dataDir(), 'models');
-  if (existsSync(legacy) && legacy !== modelsDir() && !existsSync(modelsDir())) {
-    try {
-      cpSync(legacy, modelsDir(), { recursive: true });
-      rmSync(legacy, { recursive: true, force: true });
-      logger.info(`Model moved to ${modelsDir()}`);
-    } catch (error) {
-      rmSync(modelsDir(), { recursive: true, force: true });
-      logger.warn(`Could not move the model, the old location stays in use: ${error}`);
-    }
-  }
-
-  // The European models' files now have the region in their names, like the other ones.
-  try {
-    const renamed = renameOldModelFiles();
-    if (renamed.length) logger.info(`Model files renamed: ${renamed.map(id => `birds-${id}.onnx`).join(', ')}`);
-  } catch (error) {
-    logger.warn(`Could not rename the model files: ${error}`);
-  }
 });
