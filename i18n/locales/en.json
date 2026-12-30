@@ -460,6 +460,12 @@
       "rain": "visits in the rain",
       "rainOrSnow": "visits in rain or snow"
     },
+    "observations": {
+      "count": "1 observation on iNaturalist | 1 observation on iNaturalist | {count} observations on iNaturalist",
+      "allResearch": "All Research Grade",
+      "research": "{count} at Research Grade | {count} at Research Grade",
+      "disputed": "Disagreements on 1 observation | Disagreements on 1 observation | Disagreements on {count} observations"
+    },
     "favoriteHours": "Favorite hours",
     "monthGridCaption": "Visits by month and hour",
     "gallery": "Gallery",
@@ -1326,7 +1332,7 @@
       "noStation": "Weather of the region (Open-Meteo)"
     },
     "inaturalist": {
-      "description": "Send the birds you have checked as observations, one at a time.",
+      "description": "Send your birds as observations, one at a time.",
       "requirement": "iNaturalist only lets accounts of some standing create an application: at least two months old, with recent identifications.",
       "clientId": "Application ID",
       "clientSecret": "Secret",
@@ -1353,7 +1359,7 @@
       "projects": "Default projects",
       "projectsSaved": "Saved.",
       "sent": "No observation sent yet | 1 observation sent | {count} observations sent",
-      "howToSend": "From a visit’s page, with the iNaturalist logo next to a confirmed bird."
+      "howToSend": "From a visit’s page, with the iNaturalist logo next to a bird."
     }
   },
   "inaturalist": {
@@ -1367,6 +1373,35 @@
       "unconfirmed": "Confirm this species before sending it.",
       "noImage": "There is no image of this bird."
     },
+    "identification": "Identification",
+    "ranks": {
+      "genus": "Genus",
+      "family": "Family"
+    },
+    "sentUnder": {
+      "genus": "Sent as genus",
+      "family": "Sent as family"
+    },
+    "note": "Note",
+    "noteAdd": "Add",
+    "sound": {
+      "label": "Sound",
+      "attached": "Attached",
+      "leftOut": "Not attached",
+      "heard": "Song recognized",
+      "unheard": "No song recognized"
+    },
+    "photos": {
+      "title": "Photos",
+      "choose": "Choose the photos",
+      "chosen": "None chosen | 1 chosen | {count} chosen",
+      "close": "Close-up",
+      "wide": "In its surroundings",
+      "video": "Image from the video",
+      "more": "More images from the video",
+      "keep": "Choose a photo | Keep this photo | Keep these {count} photos",
+      "gone": "A chosen photo is no longer available."
+    },
     "send": "Send",
     "view": "View on iNaturalist",
     "remove": "Remove",
@@ -1375,6 +1410,8 @@
     "sentWithoutSound": "Observation sent, but without the sound: it could not be added.",
     "sentWithoutProjects": "Observation sent, but not added to: {projects}.",
     "projects": {
+      "label": "Projects",
+      "none": "None",
       "add": "Add to projects",
       "choose": "Choose projects",
       "noMatch": "No project found.",
@@ -1386,7 +1423,7 @@
       "open": "exact position",
       "private": "private position"
     },
-    "soundAttach": "Add the song heard",
+    "soundAttach": "Attach the sound",
     "soundUnavailable": "The sound of this visit is no longer available.",
     "community": {
       "research": "Research Grade",
@@ -1400,7 +1437,10 @@
       "opposing": "No disagreement | 1 disagreement | {count} disagreements",
       "others": "and 1 other | and 1 other | and {count} others",
       "faves": "Faves:",
-      "comments": "Comments:"
+      "comments": "Comments:",
+      "opinions": "No opinion | 1 opinion | {count} opinions",
+      "confirm": "Confirm {species}",
+      "answer": "Answer: {species}"
     },
     "toldOtherwise": "On iNaturalist: {species}",
     "update": "Update iNaturalist",

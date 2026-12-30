@@ -1,11 +1,21 @@
 import { defineHandler, readValidatedBody } from 'nitro/h3';
 import { z } from 'zod';
-import { inaturalistProjectsSchema } from '../../../../../shared/utils/inaturalist';
+import { inaturalistProjectsSchema, MAX_NOTE, MAX_PHOTOS, TAXON_RANKS } from '../../../../../shared/utils/inaturalist';
 
-// Whether to add the passage where the sound model heard the species: only when the person left it checked. And the
+// How precisely to name the bird, the person's own note, the photos they chose, whether to add its sound, and the
 // projects to add the observation to.
 const bodySchema = z
-  .object({ sound: z.boolean().optional(), projects: inaturalistProjectsSchema.optional() })
+  .object({
+    rank: z.enum(TAXON_RANKS).optional(),
+    note: z.string().max(MAX_NOTE).optional(),
+    photos: z
+      .array(z.union([z.enum(['close', 'wide']), z.number().int().nonnegative()]))
+      .min(1)
+      .max(MAX_PHOTOS)
+      .optional(),
+    sound: z.boolean().optional(),
+    projects: inaturalistProjectsSchema.optional(),
+  })
   .optional();
 
 /** Sends one species of a visit to iNaturalist, in the name of the connected account. */

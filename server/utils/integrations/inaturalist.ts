@@ -286,6 +286,19 @@ export const inaturalistApi = async <S extends z.ZodType>(
   return parsed.data;
 };
 
+/**
+ * What anyone can read, without the account: it stays readable once it is disconnected, and a failure says nothing of
+ * the connection.
+ */
+const publicApi = async <S extends z.ZodType>(path: string, schema: S): Promise<z.infer<S>> => {
+  const response = await fetch(`${API}/${path}`, {
+    headers: { accept: 'application/json', 'user-agent': AGENT },
+    signal: AbortSignal.timeout(10_000),
+  });
+  if (!response.ok) throw new TranslatedError('errors.inaturalistApi', { status: response.status, message: '' });
+  return schema.parse(await response.json());
+};
+
 const taxaSchema = z.object({
   results: z.array(
     z.object({
@@ -303,6 +316,32 @@ export const inaturalistTaxon = async (scientificName: string) => {
   const query = new URLSearchParams({ q: scientificName, rank: 'species', is_active: 'true', per_page: '10' });
   const { results } = await inaturalistApi('GET', `taxa?${query}`, taxaSchema);
   return pickTaxon(scientificName, results);
+};
+
+const ancestorsSchema = z.object({
+  results: z.array(
+    z.object({
+      ancestors: z
+        .array(
+          z.object({
+            id: z.number(),
+            name: z.string(),
+            rank: z.string(),
+            preferred_common_name: z.string().nullish(),
+          }),
+        )
+        .optional(),
+    }),
+  ),
+});
+
+/** What a species belongs to at iNaturalist, from the widest taxon to its genus. Empty when it names it otherwise. */
+export const publicTaxonAncestors = async (scientificName: string, locale: string) => {
+  const query = new URLSearchParams({ q: scientificName, rank: 'species', is_active: 'true', per_page: '10' });
+  const id = pickTaxon(scientificName, (await publicApi(`taxa?${query}`, taxaSchema)).results);
+  if (!id) return [];
+  const { results } = await publicApi(`taxa/${id}?${new URLSearchParams({ locale })}`, ancestorsSchema);
+  return results[0]?.ancestors ?? [];
 };
 
 const createdSchema = z.object({ id: z.number() });
@@ -356,18 +395,10 @@ const publicObservationSchema = z.object({
 });
 export type PublicObservation = z.infer<typeof publicObservationSchema>;
 
-/**
- * Observations as anyone sees them, without the account: they stay readable once it is disconnected, and a failure says
- * nothing of the connection.
- */
+/** Observations as anyone sees them. */
 export const publicObservations = async (ids: number[], locale: string) => {
   const query = new URLSearchParams({ id: ids.join(','), per_page: String(ids.length), locale });
-  const response = await fetch(`${API}/observations?${query}`, {
-    headers: { accept: 'application/json', 'user-agent': AGENT },
-    signal: AbortSignal.timeout(10_000),
-  });
-  if (!response.ok) throw new TranslatedError('errors.inaturalistApi', { status: response.status, message: '' });
-  return z.object({ results: z.array(publicObservationSchema) }).parse(await response.json()).results;
+  return (await publicApi(`observations?${query}`, z.object({ results: z.array(publicObservationSchema) }))).results;
 };
 
 const PROJECTS_PER_PAGE = 200;

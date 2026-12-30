@@ -2,7 +2,7 @@ import { index, integer, primaryKey, real, snakeCase, text, unique } from 'drizz
 import type { Role } from '../../shared/utils/account';
 import type { AccountLinkKind } from '../../shared/utils/account-link';
 import type { DeviceKind, DeviceReport } from '../../shared/utils/device';
-import type { InaturalistProject } from '../../shared/utils/inaturalist';
+import type { InaturalistProject, TaxonRank } from '../../shared/utils/inaturalist';
 import type { ReserveView, ReserveZone } from '../../shared/utils/reserve';
 
 // better-auth tables (https://better-auth.com/docs/concepts/database), with the fields of the
@@ -646,6 +646,10 @@ export const inaturalistObservationTable = snakeCase.table(
     sentAt: integer({ mode: 'timestamp_ms' }).notNull(),
     // The projects of iNaturalist that took it, with their names then.
     projects: text({ mode: 'json' }).$type<InaturalistProject[]>().notNull().default([]),
+    // The rank iNaturalist was told: the species, or only its genus or family for a bird one is not sure of, with that
+    // taxon's scientific name (empty for a species). `speciesId` is then what the bird was taken for here.
+    taxonRank: text().$type<TaxonRank>().notNull().default('species'),
+    taxonName: text(),
   },
   t => [index('inaturalist_observation_detection_id_idx').on(t.detectionId)],
 );

@@ -205,6 +205,8 @@ describe('visit timeline', () => {
     detectionId: 'a',
     speciesId: 1,
     name: 'Great tit',
+    taxonRank: 'species' as TaxonRank,
+    taxonName: null as string | null,
     url: 'https://example.org/42',
     sentAt: '2026-12-08T12:00:00.000Z',
     projects: [{ id: 1, title: 'Bird Feeders' }],
@@ -223,8 +225,8 @@ describe('visit timeline', () => {
       global: STUBS,
       props: { visit: mine, editable: true, publishable: true },
     });
-    // The blue tit is not confirmed.
-    expect(admin.findAll('button[data-publish]')).toHaveLength(1);
+    // The blue tit is not confirmed: it can still be sent under its genus.
+    expect(admin.findAll('button[data-publish]')).toHaveLength(2);
     await admin.find('button[data-publish]').trigger('click');
     expect(admin.emitted('publish')?.[0]?.[0]).toMatchObject({ id: 1 });
 
@@ -246,6 +248,7 @@ describe('visit timeline', () => {
     const adopt = vi.fn(async () => {});
     const community = {
       observationId: 42,
+      taxonRank: 'species' as TaxonRank,
       grade: 'needs_id' as const,
       faves: 1,
       comments: 2,
@@ -287,5 +290,45 @@ describe('visit timeline', () => {
     await other.find('button[data-published]').trigger('click');
     expect(other.find('[data-told-otherwise]').exists()).toBe(true);
     expect(other.find('button[data-reidentify]').exists()).toBe(false);
+  });
+
+  it('confirms a bird sent under its genus as the community answers, then only offers to tell the species', async () => {
+    const adopt = vi.fn(async () => {});
+    const reidentify = vi.fn(async () => {});
+    const [great] = mine.species;
+    const unsure = { ...mine, species: [{ ...great!, reviewed: false, sure: false, toReview: true }] };
+    const observations = [{ ...observation, taxonRank: 'genus' as const, taxonName: 'Parus' }];
+    const community = {
+      observationId: 42,
+      taxonRank: 'genus' as const,
+      grade: 'needs_id' as const,
+      faves: 0,
+      comments: 0,
+      identifications: [] as ReturnType<typeof said>[],
+    };
+    const timeline = await mountSuspended(VisitTimeline, {
+      global: STUBS,
+      props: { visit: unsure, editable: true, observations, community: [community], adopt, reidentify },
+    });
+    await timeline.find('button[data-published]').trigger('click');
+    expect(timeline.find('[data-sent-under]').text()).toBe('Sent as genus Parus');
+    expect(timeline.find('[data-verdict]').text()).toBe('Needs ID');
+    expect(timeline.text()).toContain('No opinion');
+    expect(timeline.find('button[data-adopt]').exists()).toBe(false);
+    expect(timeline.find('button[data-reidentify]').exists()).toBe(false);
+
+    const answered = [said('ana', 'Great tit', 'Parus major', 1), said('leo', 'Great tit', 'Parus major', 1)];
+    await timeline.setProps({ community: [{ ...community, identifications: answered }] });
+    expect(timeline.find('[data-answer]').exists()).toBe(true);
+    expect(timeline.find('[data-verdict]').text()).toBe('Great tit');
+    expect(timeline.text()).toContain('2 opinions');
+    expect(timeline.find('button[data-adopt]').text()).toBe('Confirm Great tit');
+    await timeline.find('button[data-adopt]').trigger('click');
+    expect(adopt).toHaveBeenCalledWith(expect.objectContaining({ id: 1 }), 1);
+
+    await timeline.setProps({ visit: { ...mine, species: [great!] } });
+    expect(timeline.find('[data-answer]').exists()).toBe(false);
+    expect(timeline.find('button[data-adopt]').exists()).toBe(false);
+    expect(timeline.find('button[data-reidentify]').exists()).toBe(true);
   });
 });

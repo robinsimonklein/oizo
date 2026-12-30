@@ -1,5 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { detectionTable, siteTable, speciesTable, weatherTable } from '../../server/database/schema';
+import {
+  detectionTable,
+  inaturalistObservationTable,
+  siteTable,
+  speciesTable,
+  weatherTable,
+} from '../../server/database/schema';
 import { useDrizzle } from '../../server/utils/drizzle';
 import { ingestDetection } from '../../server/utils/ingest';
 import { findSeenSpecies, listSeenSpecies } from '../../server/utils/seen-species';
@@ -63,6 +69,25 @@ describe('carnet', () => {
 
     expect(findSeenSpecies(idOf('Eurasian magpie'))?.gallery.map(image => image.detectionId)).toEqual(['a', 'b', 'e']);
     expect(listSeenSpecies()[0]?.coverId).toBe('a');
+  });
+
+  it('gives the observations of its birds on iNaturalist, as they are named now', () => {
+    const magpie = idOf('Eurasian magpie');
+    const robin = idOf('European robin');
+    const send = (observationId: number, detectionId: string) =>
+      useDrizzle()
+        .insert(inaturalistObservationTable)
+        .values({ observationId, detectionId, speciesId: magpie, sentAt: at(3000) })
+        .run();
+    send(1, 'a');
+    send(2, 'b');
+    // Sent as a magpie, corrected to a robin since.
+    send(3, 'c');
+
+    expect(findSeenSpecies(magpie)?.observations).toEqual([2, 1]);
+    expect(findSeenSpecies(robin)?.observations).toEqual([3]);
+    const [site] = useDrizzle().select().from(siteTable).all();
+    expect(findSeenSpecies(magpie, site!.id)?.observations).toEqual([2, 1]);
   });
 
   it('ignore une espèce jamais venue', () => {

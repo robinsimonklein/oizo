@@ -3,10 +3,10 @@ import { mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { eq } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { observationBody, OBSERVATION_NOTE, OBSERVATION_SOUND_NOTE } from '../../shared/utils/inaturalist';
 import { cameraTable, siteTable, speciesTable, visitSoundTable, visitTable } from '../../server/database/schema';
 import { useDrizzle } from '../../server/utils/drizzle';
 import {
+  birdSoundClip,
   cutInaturalistSound,
   inaturalistSoundClip,
   MAX_SOUND_SECONDS,
@@ -56,6 +56,11 @@ describe('passage sent with an observation', () => {
     expect(clip.end - clip.start).toBe(MAX_SOUND_SECONDS);
     // Centered on the best window (30 to 33 s).
     expect((clip.start + clip.end) / 2).toBe(31.5);
+  });
+
+  it('starts with the arrival of a bird nobody heard, for as long as it stayed', () => {
+    expect(birdSoundClip({ start: 5, end: 9 })).toEqual({ start: 5 - SOUND_MARGIN, end: 9 + SOUND_MARGIN });
+    expect(birdSoundClip({ start: 0.5, end: 90 })).toEqual({ start: 0, end: MAX_SOUND_SECONDS });
   });
 
   it('offers nothing when the species was not heard', () => {
@@ -127,22 +132,5 @@ describe('sound of a visit', () => {
 
   it('has nothing to cut once the video is gone', async () => {
     expect(await cutInaturalistSound(visitId, { start: 0, end: 3, score: 0.7 })).toBeNull();
-  });
-});
-
-describe('sound on iNaturalist', () => {
-  it('is told of in the observation', () => {
-    const body = (withSound: boolean) =>
-      observationBody({
-        taxonId: 1,
-        scientificName: 'Parus major',
-        observedAt: new Date(0),
-        latitude: 48,
-        longitude: 7,
-        geoprivacy: 'obscured',
-        withSound,
-      }).observation.description;
-    expect(body(false)).toBe(OBSERVATION_NOTE);
-    expect(body(true)).toBe(`${OBSERVATION_NOTE} ${OBSERVATION_SOUND_NOTE}`);
   });
 });

@@ -460,6 +460,12 @@
       "rain": "Besuche bei Regen",
       "rainOrSnow": "Besuche bei Regen oder Schnee"
     },
+    "observations": {
+      "count": "1 Beobachtung auf iNaturalist | 1 Beobachtung auf iNaturalist | {count} Beobachtungen auf iNaturalist",
+      "allResearch": "Alle mit Forschungsqualität",
+      "research": "{count} mit Forschungsqualität | {count} mit Forschungsqualität",
+      "disputed": "Unstimmigkeiten bei 1 Beobachtung | Unstimmigkeiten bei 1 Beobachtung | Unstimmigkeiten bei {count} Beobachtungen"
+    },
     "favoriteHours": "Lieblingszeiten",
     "monthGridCaption": "Besuche nach Monat und Uhrzeit",
     "gallery": "Galerie",
@@ -1326,7 +1332,7 @@
       "noStation": "Wetter der Region (Open-Meteo)"
     },
     "inaturalist": {
-      "description": "Senden Sie die Vögel, die Sie geprüft haben, einzeln als Beobachtungen.",
+      "description": "Senden Sie Ihre Vögel einzeln als Beobachtungen.",
       "requirement": "iNaturalist lässt nur etablierte Konten eine Anwendung erstellen: mindestens zwei Monate alt, mit Bestimmungen aus letzter Zeit.",
       "clientId": "Anwendungs-ID",
       "clientSecret": "Secret",
@@ -1353,7 +1359,7 @@
       "projects": "Standardprojekte",
       "projectsSaved": "Gespeichert.",
       "sent": "Noch keine Beobachtung gesendet | 1 Beobachtung gesendet | {count} Beobachtungen gesendet",
-      "howToSend": "Auf der Seite eines Besuchs, mit dem iNaturalist-Logo neben einem bestätigten Vogel."
+      "howToSend": "Auf der Seite eines Besuchs, mit dem iNaturalist-Logo neben einem Vogel."
     }
   },
   "inaturalist": {
@@ -1367,6 +1373,35 @@
       "unconfirmed": "Bestätigen Sie diese Art vor dem Senden.",
       "noImage": "Von diesem Vogel gibt es kein Bild."
     },
+    "identification": "Bestimmung",
+    "ranks": {
+      "genus": "Gattung",
+      "family": "Familie"
+    },
+    "sentUnder": {
+      "genus": "Gesendet als Gattung",
+      "family": "Gesendet als Familie"
+    },
+    "note": "Notiz",
+    "noteAdd": "Hinzufügen",
+    "sound": {
+      "label": "Ton",
+      "attached": "Angehängt",
+      "leftOut": "Nicht angehängt",
+      "heard": "Gesang erkannt",
+      "unheard": "Kein Gesang erkannt"
+    },
+    "photos": {
+      "title": "Fotos",
+      "choose": "Fotos auswählen",
+      "chosen": "Keines ausgewählt | 1 ausgewählt | {count} ausgewählt",
+      "close": "Nahaufnahme",
+      "wide": "In der Umgebung",
+      "video": "Bild aus dem Video",
+      "more": "Weitere Bilder aus dem Video",
+      "keep": "Wählen Sie ein Foto | Dieses Foto behalten | Diese {count} Fotos behalten",
+      "gone": "Ein ausgewähltes Foto ist nicht mehr verfügbar."
+    },
     "send": "Senden",
     "view": "Auf iNaturalist ansehen",
     "remove": "Entfernen",
@@ -1375,6 +1410,8 @@
     "sentWithoutSound": "Beobachtung gesendet, aber ohne Ton: Er konnte nicht hinzugefügt werden.",
     "sentWithoutProjects": "Beobachtung gesendet, aber nicht hinzugefügt zu: {projects}.",
     "projects": {
+      "label": "Projekte",
+      "none": "Keine",
       "add": "Zu Projekten hinzufügen",
       "choose": "Projekte auswählen",
       "noMatch": "Kein Projekt gefunden.",
@@ -1386,7 +1423,7 @@
       "open": "genaue Position",
       "private": "private Position"
     },
-    "soundAttach": "Gehörten Gesang anhängen",
+    "soundAttach": "Ton anhängen",
     "soundUnavailable": "Der Ton dieses Besuchs ist nicht mehr verfügbar.",
     "community": {
       "research": "Forschungsqualität",
@@ -1400,7 +1437,10 @@
       "opposing": "Kein Widerspruch | 1 Widerspruch | {count} Widersprüche",
       "others": "und 1 weitere Person | und 1 weitere Person | und {count} weitere",
       "faves": "Stimmen:",
-      "comments": "Kommentare:"
+      "comments": "Kommentare:",
+      "opinions": "Keine Meinung | 1 Meinung | {count} Meinungen",
+      "confirm": "{species} bestätigen",
+      "answer": "Antwort: {species}"
     },
     "toldOtherwise": "Auf iNaturalist: {species}",
     "update": "iNaturalist aktualisieren",

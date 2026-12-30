@@ -3,6 +3,7 @@ import { detectionTable, favoriteTable, visitTable } from '../database/schema';
 import { MAX_TRIES } from './retries';
 import { clipPath, DETECTION_IMAGES, detectionImagePath, removeFile } from './media-store';
 import { removeInaturalistSounds } from './inaturalist-sound';
+import { removeInaturalistPhotos } from './inaturalist-video';
 import { removeSpectrograms } from './spectrogram';
 import { useDrizzle } from './drizzle';
 import { allVisitsChanged } from './events';
@@ -72,6 +73,7 @@ export const purgeOldVisits = (now = Date.now()) => {
     removeFile(clipPath(id));
     removeSpectrograms(id);
     removeInaturalistSounds(id);
+    removeInaturalistPhotos(id);
   }
   if (count) allVisitsChanged();
   return count;
@@ -114,6 +116,7 @@ export const purgeOldClips = (now = Date.now()) => {
     removeFile(clipPath(id));
     removeSpectrograms(id);
     removeInaturalistSounds(id);
+    removeInaturalistPhotos(id);
   }
   return old.length;
 };

@@ -9,7 +9,7 @@ mockNuxtImport('useToast', () => () => ({ add: toast }));
 
 const FEEDERS = { id: 13915, title: 'Bird Feeders' };
 const GARDENS = { id: 2, title: 'Garden birds' };
-const window_ = (sent: InaturalistProject[] | null) => ({
+const window_ = (sent: InaturalistProject[] | null, bird = {}) => ({
   connected: true,
   login: 'gardener',
   geoprivacy: 'obscured',
@@ -23,7 +23,10 @@ const window_ = (sent: InaturalistProject[] | null) => ({
       coverId: null,
       coverBox: null,
       blocker: null,
-      sound: null,
+      confirmed: true,
+      lookalikes: [] as string[],
+      heard: false,
+      ...bird,
       sent: sent && {
         observationId: 42,
         url: 'https://example.org/42',
@@ -35,6 +38,7 @@ const window_ = (sent: InaturalistProject[] | null) => ({
 });
 const posted = vi.fn();
 registerEndpoint('/api/visits/7/inaturalist', () => window_(null));
+registerEndpoint('/api/visits/7/inaturalist/1/taxa', () => []);
 registerEndpoint('/api/integrations/inaturalist/projects', () => [FEEDERS, GARDENS]);
 registerEndpoint('/api/visits/7/inaturalist/1', {
   method: 'POST',
@@ -56,11 +60,70 @@ it('sends into the default projects, and names the one that refused the observat
   [...document.querySelectorAll('button')].find(button => button.textContent?.trim() === 'Send')!.click();
   await vi.waitFor(() => expect(toast).toHaveBeenCalled());
   await flushPromises();
-  expect(posted).toHaveBeenCalledWith({ sound: false, projects: [FEEDERS, GARDENS] });
+  expect(posted).toHaveBeenCalledWith({ rank: 'species', sound: false, projects: [FEEDERS, GARDENS] });
   expect(toast).toHaveBeenCalledExactlyOnceWith(
     expect.objectContaining({ title: expect.stringContaining('Garden birds'), color: 'warning' }),
   );
   // Sent: the page takes over, and the window closes.
   expect(mounted.emitted('sent')).toHaveLength(1);
   expect(mounted.emitted('update:species')).toEqual([[undefined]]);
+});
+
+it('opens a bird nobody confirmed on its genus, and sends it with a note and the photos chosen', async () => {
+  const UNSURE = {
+    coverId: 'a',
+    coverBox: [0.4, 0.4, 0.2, 0.2],
+    confirmed: false,
+    scientificName: 'Poecile montanus',
+    lookalikes: ['Willow tit', 'Marsh tit'],
+  };
+  registerEndpoint('/api/visits/8/inaturalist', () => window_(null, UNSURE));
+  registerEndpoint('/api/visits/8/inaturalist/1/taxa', () => [
+    { rank: 'genus', id: 144351, name: 'Poecile', commonName: null },
+    { rank: 'family', id: 13547, name: 'Paridae', commonName: 'Tits' },
+  ]);
+  registerEndpoint('/api/visits/8/inaturalist/1/photos', () => [1000, 2000]);
+  registerEndpoint('/api/visits/8/inaturalist/1', {
+    method: 'POST',
+    handler: async event => {
+      posted(await readBody(event));
+      return { ...window_([]), sound: null, refusedBy: [] };
+    },
+  });
+  posted.mockClear();
+  toast.mockClear();
+  mounted = await mountSuspended(InaturalistModal, { props: { visitId: 8 } });
+  await mounted.setProps({ species: { id: 1 } as VisitSpecies });
+  const row = (label: string) => document.querySelector<HTMLElement>(`[data-option="${label}"]`)!;
+  await vi.waitFor(() => expect(row('Identification')?.textContent).toContain('Family Paridae'));
+  expect(row('Identification').querySelector('button')!.textContent).toContain('Genus Poecile');
+  expect(row('Identification').querySelector('button')!.textContent).toContain('Willow tit, Marsh tit');
+  // The species waits for a person to confirm it.
+  expect(row('Identification').querySelector<HTMLButtonElement>('[role="radio"]')!.disabled).toBe(true);
+
+  row('Note').querySelector('button')!.click();
+  await vi.waitFor(() => expect(row('Note').querySelector('textarea')).toBeTruthy());
+  const note = row('Note').querySelector('textarea')!;
+  note.value = 'Marsh or willow?';
+  note.dispatchEvent(new Event('input'));
+
+  // Another moment of the video, instead of the bird in its surroundings.
+  document.querySelector<HTMLElement>('[data-choose-photos]')!.click();
+  await vi.waitFor(() => expect(document.querySelectorAll('[aria-label="Image from the video"]')).toHaveLength(2));
+  document.querySelector<HTMLElement>('[aria-label="In its surroundings"]')!.click();
+  await vi.waitFor(() => expect(document.querySelectorAll('[aria-pressed="true"]')).toHaveLength(1));
+  document.querySelectorAll<HTMLElement>('[aria-label="Image from the video"]')[1]!.click();
+  await vi.waitFor(() => expect(document.querySelectorAll('[aria-pressed="true"]')).toHaveLength(2));
+  document.querySelector<HTMLElement>('[data-keep]')!.click();
+  await vi.waitFor(() => expect(document.querySelector('[data-send]')).toBeTruthy());
+
+  document.querySelector<HTMLElement>('[data-send]')!.click();
+  await vi.waitFor(() => expect(posted).toHaveBeenCalled());
+  expect(posted).toHaveBeenCalledWith({
+    rank: 'genus',
+    note: 'Marsh or willow?',
+    photos: ['close', 2000],
+    sound: false,
+    projects: [FEEDERS, GARDENS],
+  });
 });

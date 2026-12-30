@@ -14,8 +14,5 @@ export default defineHandler(async event => {
     visit.detections.map(item => item.id),
     locale,
   );
-  return inaturalistCommunity(
-    sent.map(item => item.observationId),
-    locale,
-  );
+  return inaturalistCommunity(sent, locale);
 });

@@ -2,17 +2,19 @@ import { mkdirSync, renameSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { and, eq, gte } from 'drizzle-orm';
 import { consola } from 'consola';
-import type { SoundClip } from '../../shared/utils/inaturalist';
+import type { BirdPassage, SoundClip } from '../../shared/utils/inaturalist';
 import { visitSoundTable } from '../database/schema';
 import { cacheDir } from './dirs';
 import { useDrizzle } from './drizzle';
 import { fileExists } from './media-store';
 import { HEARD_SCORE } from './sound-analysis';
+import { birdPassage } from './inaturalist-video';
 import { withVisitVideo } from './visit-video';
 import { ffmpeg } from './ffmpeg';
 
-// The sound sent with an observation: a short passage of the visit's video where the sound model heard the species a
-// person confirmed. Offered only then, so that a doubtful sound (another bird, a voice, the wind) is never published.
+// The sound sent with an observation: a short passage of the visit's video, where the sound model heard the species,
+// otherwise while the bird was there. It goes by itself only in the first case: the other may be another bird, a voice or
+// the wind, and is only sent when a person asks for it, once listened to.
 
 const logger = consola.withTag('inaturalist');
 
@@ -71,6 +73,21 @@ export const inaturalistSoundClip = (visitId: number, speciesId: number) =>
       .all(),
   );
 
+/** The passage of a bird nobody heard: from its arrival, as long as it stayed, with the margin of a song. */
+export const birdSoundClip = ({ start, end }: BirdPassage): BirdPassage => {
+  const round = (seconds: number) => Math.round(seconds * 10) / 10;
+  const from = Math.max(0, start - SOUND_MARGIN);
+  return { start: round(from), end: round(Math.min(end + SOUND_MARGIN, from + MAX_SOUND_SECONDS)) };
+};
+
+/** The sound to send with a species of a visit, cut from its video (see `cutInaturalistSound`). */
+export const inaturalistSound = async (visitId: number, speciesId: number, detectionId: string | null) => {
+  const heard = inaturalistSoundClip(visitId, speciesId);
+  if (heard) return cutInaturalistSound(visitId, heard);
+  const passage = detectionId ? await birdPassage(visitId, detectionId).catch(() => null) : null;
+  return passage && cutInaturalistSound(visitId, birdSoundClip(passage));
+};
+
 const soundsDir = (visitId: number) => join(cacheDir(), 'inaturalist-sounds', String(visitId));
 
 /** Forgets the passages cut from a visit's video, with it. */
@@ -82,7 +99,7 @@ export const removeInaturalistSounds = (visitId: number) =>
  * the window to play it and the sending to use the same file. Null when the video or its sound is no longer there, or
  * ffmpeg is missing.
  */
-export const cutInaturalistSound = async (visitId: number, clip: SoundClip) => {
+export const cutInaturalistSound = async (visitId: number, clip: BirdPassage) => {
   const path = join(soundsDir(visitId), `${clip.start}-${clip.end}.m4a`);
   if (fileExists(path)) return path;
   const visit = await useDrizzle().query.visitTable.findFirst({

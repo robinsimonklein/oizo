@@ -3,8 +3,9 @@ import {
   inaturalistBlocker,
   inaturalistUrl,
   observationBody,
-  OBSERVATION_NOTE,
+  observationNote,
   pickTaxon,
+  toldStands,
 } from '../../shared/utils/inaturalist';
 import { asc } from 'drizzle-orm';
 import { inaturalistObservationTable, speciesTable } from '../../server/database/schema';
@@ -86,6 +87,37 @@ describe('iNaturalist observation', () => {
     expect(inaturalistBlocker({ endedAt: '2026-12-01T10:00:00Z' }, species)).toBeNull();
   });
 
+  it('lets a species nobody confirmed be sent under a wider rank, once the visit is over and with an image', () => {
+    const over = { endedAt: '2026-12-01T10:00:00Z' };
+    const species = { toReview: true, reviewed: false, coverId: 'a' };
+    expect(inaturalistBlocker(over, species, 'genus')).toBeNull();
+    expect(inaturalistBlocker(over, species, 'species')).toBe('toReview');
+    expect(inaturalistBlocker({ endedAt: null }, species, 'genus')).toBe('inProgress');
+    expect(inaturalistBlocker(over, { ...species, coverId: null }, 'family')).toBe('noImage');
+  });
+
+  it('puts the own note first, then says only what is known of the bird and of its sound', () => {
+    const plain = observationNote({});
+    expect(plain).toContain('then checked by the observer');
+    expect(plain).not.toContain('sound');
+    expect(observationNote({ note: '  Marsh or willow?  ' })).toBe(`Marsh or willow?\n\n${plain}`);
+    expect(observationNote({ sound: 'heard' })).toContain('heard the same species');
+
+    const genus = observationNote({ rank: 'genus', sound: 'heard' });
+    expect(genus).toContain('only sure of the genus');
+    expect(genus).not.toMatch(/checked by the observer|same species/);
+    expect(observationNote({ sound: 'unheard' })).toContain('may be of another bird');
+  });
+
+  it('still holds a genus told for another species of it, not for another genus', () => {
+    const told = { speciesId: 1, taxonRank: 'genus' as const, taxonName: 'Poecile' };
+    expect(toldStands(told, { id: 2, scientificName: 'Poecile palustris' })).toBe(true);
+    expect(toldStands(told, { id: 3, scientificName: 'Parus major' })).toBe(false);
+    expect(
+      toldStands({ ...told, taxonRank: 'species', taxonName: null }, { id: 2, scientificName: 'Poecile palustris' }),
+    ).toBe(false);
+  });
+
   it('says the time with its offset, the privacy of the position and how the photo was taken', () => {
     const body = observationBody({
       taxonId: 13094,
@@ -94,6 +126,7 @@ describe('iNaturalist observation', () => {
       latitude: 48.1,
       longitude: -1.6,
       geoprivacy: 'obscured',
+      description: observationNote({}),
     });
     expect(body.observation).toEqual({
       taxon_id: 13094,
@@ -102,7 +135,7 @@ describe('iNaturalist observation', () => {
       latitude: 48.1,
       longitude: -1.6,
       geoprivacy: 'obscured',
-      description: OBSERVATION_NOTE,
+      description: observationNote({}),
     });
     expect(inaturalistUrl(42)).toBe('https://www.inaturalist.org/observations/42');
   });
