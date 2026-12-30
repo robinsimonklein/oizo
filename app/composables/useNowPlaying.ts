@@ -1,3 +1,5 @@
+const ICON = { src: '/icon-512.png', sizes: '512x512', type: 'image/png' };
+
 export type NowPlaying = {
   title: string;
   /** A second line: where it is. */
@@ -16,15 +18,19 @@ export const useNowPlaying = (media: Readonly<Ref<HTMLMediaElement | null | unde
   const say = () => {
     if (!('mediaSession' in navigator) || typeof MediaMetadata === 'undefined') return;
     const { title, subtitle, image } = info();
-    mine = new MediaMetadata({
+    // One image at a time: of several, WebKit takes the one closest to 512 pixels, which is the icon, and it does not go
+    // on to the next when the first cannot be loaded.
+    const metadata = new MediaMetadata({
       title,
       artist: subtitle ?? 'Oizo',
-      artwork: [
-        ...(image ? [{ src: image, sizes: '480x480', type: 'image/jpeg' }] : []),
-        { src: '/icon-512.png', sizes: '512x512', type: 'image/png' },
-      ],
+      artwork: [image ? { src: image, type: 'image/jpeg' } : ICON],
     });
-    navigator.mediaSession.metadata = mine;
+    mine = metadata;
+    navigator.mediaSession.metadata = metadata;
+    if (!image) return;
+    const attempt = new Image();
+    attempt.onerror = () => (metadata.artwork = [ICON]);
+    attempt.src = image;
   };
   // Another may have spoken since: what it says stays.
   const forget = () => {

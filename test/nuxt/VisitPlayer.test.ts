@@ -256,12 +256,28 @@ describe('visit player', () => {
       expect(session.metadata).toBeNull();
       await video.trigger('playing');
       expect(session.metadata).toMatchObject({ title: 'Great tit', artist: 'Feeder' });
-      expect(session.metadata!.artwork.map(image => image.src)).toEqual([
-        '/api/detections/a/crop.jpg',
-        '/icon-512.png',
-      ]);
+      // Alone: an iPhone would prefer the icon, for its size.
+      expect(session.metadata!.artwork.map(image => image.src)).toEqual(['/api/detections/a/crop.jpg']);
       player.unmount();
       expect(session.metadata).toBeNull();
+    });
+
+    it('shows the application’s icon when the image cannot be loaded', async () => {
+      const images: { src?: string; onerror?: () => void }[] = [];
+      vi.stubGlobal(
+        'Image',
+        class {
+          src = '';
+          onerror?: () => void;
+          constructor() {
+            images.push(this);
+          }
+        },
+      );
+      const { video } = await mount({ visit: withPhoto });
+      await video.trigger('playing');
+      images.find(image => image.src?.endsWith('/a/crop.jpg'))!.onerror!();
+      expect(session.metadata!.artwork.map(image => image.src)).toEqual(['/icon-512.png']);
     });
 
     it('asks the shared link for the image, without naming the site', async () => {

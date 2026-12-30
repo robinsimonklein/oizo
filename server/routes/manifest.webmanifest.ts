@@ -13,6 +13,9 @@ export default defineHandler(event => {
     short_name: 'Oizo',
     description: t('app.description'),
     lang: INTL_LOCALES[locale],
+    // What browsers deduce from `start_url` without them: the applications already installed stay the same.
+    id: '/',
+    scope: '/',
     start_url: '/',
     display: 'standalone',
     background_color: '#244331',

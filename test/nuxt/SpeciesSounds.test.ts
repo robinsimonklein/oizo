@@ -118,7 +118,7 @@ describe('species sounds', () => {
     const [song, other] = list.findAll('li button');
     await song!.trigger('click');
     await vi.waitFor(() => expect(session.metadata).toMatchObject({ title: 'Great tit', artist: 'Song' }));
-    expect(session.metadata!.artwork.map(image => image.src)).toEqual(['/api/detections/c/crop.jpg', '/icon-512.png']);
+    expect(session.metadata!.artwork.map(image => image.src)).toEqual(['/api/detections/c/crop.jpg']);
     await other!.trigger('click');
     await vi.waitFor(() => expect(session.metadata).toMatchObject({ artist: 'Recording' }));
     list.unmount();
