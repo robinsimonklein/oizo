@@ -3,12 +3,7 @@ import { join } from 'node:path';
 import { and, eq, gte } from 'drizzle-orm';
 import { consola } from 'consola';
 import { z } from 'zod';
-import {
-  type BirdPassage,
-  type InaturalistSound,
-  MAX_SOUND_SECONDS,
-  type SoundClip,
-} from '../../shared/utils/inaturalist';
+import type { BirdPassage, InaturalistSound, SoundClip } from '../../shared/utils/inaturalist';
 import { visitSoundTable } from '../database/schema';
 import { cacheDir } from './dirs';
 import { useDrizzle } from './drizzle';
@@ -27,6 +22,8 @@ const logger = consola.withTag('inaturalist');
 export const SOUND_MARGIN = 1.5;
 /** The longest passage proposed around the best window when the species was heard for longer. */
 export const MAX_SONG_SECONDS = 15;
+/** The passage proposed when the species was not heard, from the beginning of a longer video. */
+export const UNHEARD_SECONDS = 30;
 
 /**
  * The passage to send, from the windows where the species was heard (in seconds of the video, `HEARD_SCORE` or more):
@@ -100,7 +97,7 @@ const probeSchema = z.object({
 
 /**
  * The sound a species of a visit can go with: the length of the video, and the passage proposed. That is where the
- * species was heard, otherwise the whole video, or its beginning when it is longer than what is sent: Frigate often
+ * species was heard, otherwise the whole video, or its first `UNHEARD_SECONDS`: Frigate often
  * sees a bird after it called on its arrival, so when it saw it says little of when to listen. Null without sound.
  */
 export const inaturalistSoundOffer = async (visitId: number, speciesId: number): Promise<InaturalistSound | null> => {
@@ -111,7 +108,7 @@ export const inaturalistSoundOffer = async (visitId: number, speciesId: number):
   ).catch((error: Error) => logger.warn(`Could not read the sound (visit ${visitId}): ${error.message}`));
   if (!found?.streams.length) return null;
   const { duration } = found.format;
-  const { start, end } = inaturalistSoundClip(visitId, speciesId) ?? { start: 0, end: MAX_SOUND_SECONDS };
+  const { start, end } = inaturalistSoundClip(visitId, speciesId) ?? { start: 0, end: UNHEARD_SECONDS };
   // Rounded down: a passage does not go past the video.
   return { duration, passage: { start, end: Math.min(end, Math.floor(duration * 10) / 10) } };
 };

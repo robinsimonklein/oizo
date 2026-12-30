@@ -14,7 +14,7 @@ export const inaturalistPhotoUrl = (
 
 /**
  * A passage once its start, its end or the whole of it is moved to a moment of a sound `duration` long, in seconds. An
- * end that reaches the other, or goes too far from it, takes it along.
+ * end that reaches the other takes it along.
  */
 export const movePassage = (
   { start, end }: BirdPassage,
@@ -32,8 +32,8 @@ export const movePassage = (
   }
   if (part === 'start') {
     const from = round(within(to, 0, last - shortest));
-    return { start: from, end: round(within(end, from + shortest, from + MAX_SOUND_SECONDS)) };
+    return { start: from, end: round(Math.max(end, from + shortest)) };
   }
   const until = round(within(to, shortest, last));
-  return { start: round(within(start, until - MAX_SOUND_SECONDS, until - shortest)), end: until };
+  return { start: round(Math.min(start, until - shortest)), end: until };
 };

@@ -191,8 +191,7 @@ export const MAX_NOTE = 2000;
 
 /** The sound a species of a visit can go with: the length of the video it is cut from, and the passage proposed. */
 export type InaturalistSound = { duration: number; passage: BirdPassage };
-/** The longest passage sent, and the shortest, in seconds: long enough to find a call, short enough to be listened to. */
-export const MAX_SOUND_SECONDS = 30;
+/** The shortest passage that can be chosen, in seconds. There is no longest: iNaturalist only limits a file to 20 MB. */
 export const MIN_SOUND_SECONDS = 1;
 
 /** A passage of a visit's video, in seconds, and the sound model's best score for the species in it. */

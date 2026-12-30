@@ -1,17 +1,10 @@
 import { defineHandler, readValidatedBody } from 'nitro/h3';
 import { z } from 'zod';
-import {
-  inaturalistProjectsSchema,
-  MAX_NOTE,
-  MAX_PHOTOS,
-  MAX_SOUND_SECONDS,
-  TAXON_RANKS,
-} from '../../../../../shared/utils/inaturalist';
+import { inaturalistProjectsSchema, MAX_NOTE, MAX_PHOTOS, TAXON_RANKS } from '../../../../../shared/utils/inaturalist';
 
 const passageSchema = z
   .object({ start: z.number().nonnegative(), end: z.number() })
-  // A tenth more: the ends are rounded.
-  .refine(({ start, end }) => end > start && end - start <= MAX_SOUND_SECONDS + 0.1);
+  .refine(({ start, end }) => end > start);
 
 // How precisely to name the bird, the person's own note, the photos they chose, whether to add its sound (and which
 // passage), and the projects to add the observation to.

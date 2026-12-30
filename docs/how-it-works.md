@@ -757,7 +757,7 @@ A sound can go with the photo (`server/utils/inaturalist-sound.ts`). It does by 
 species in that visit (a window at `HEARD_SCORE` or more, see "Media"), and can be left out. Otherwise it is left out
 unless the person attaches it, since it may be another bird or a voice in the garden. The "Sound" line opens on the
 spectrogram of the whole visit (`InaturalistPassage`), with a handle at each end of the passage to send: either end moves,
-or the whole passage, from 1 to 30 seconds, and it can be listened to. Moving it attaches it. A plain band stands for the
+or the whole passage, of a second or more, and it can be listened to. Moving it attaches it. A plain band stands for the
 spectrogram until it is drawn, or when it cannot be.
 
 The passage proposed, when the species was heard, is the stretch of overlapping windows around the best one, whenever

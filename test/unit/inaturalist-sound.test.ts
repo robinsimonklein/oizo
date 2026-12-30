@@ -13,11 +13,11 @@ import {
   MAX_SONG_SECONDS,
   SOUND_MARGIN,
   soundClipOf,
+  UNHEARD_SECONDS,
 } from '../../server/utils/inaturalist-sound';
 import { clipPath } from '../../server/utils/media-store';
 import { HEARD_SCORE } from '../../server/utils/sound-analysis';
 import { seedSpecies } from '../../server/utils/species';
-import { MAX_SOUND_SECONDS } from '../../shared/utils/inaturalist';
 import { emptyDatabase } from '../helpers';
 
 const db = () => useDrizzle();
@@ -142,7 +142,7 @@ describe('sound of a visit', () => {
     record(40);
     expect((await inaturalistSoundOffer(visitId, speciesId('European robin')))!.passage).toEqual({
       start: 0,
-      end: MAX_SOUND_SECONDS,
+      end: UNHEARD_SECONDS,
     });
     record(2, false);
     expect(await inaturalistSoundOffer(visitId, tit)).toBeNull();
