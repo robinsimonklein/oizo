@@ -29,7 +29,6 @@ import {
   inaturalistAccount,
   inaturalistTaxon,
 } from './integrations/inaturalist';
-import { forgetCommunity } from './inaturalist-community';
 import { cutInaturalistSound, inaturalistSoundClip, removeInaturalistSounds } from './inaturalist-sound';
 import { detectionImagePath, fileExists } from './media-store';
 import { getSettings } from './settings';
@@ -78,7 +77,10 @@ export const visitObservations = (detectionIds: string[], locale: Locale): Visit
 /** The observations sent of a species' birds, as they are named here now, on a site or on all; the latest first. */
 export const speciesObservations = (speciesId: number, siteId?: number) =>
   useDrizzle()
-    .select({ observationId: inaturalistObservationTable.observationId })
+    .select({
+      observationId: inaturalistObservationTable.observationId,
+      speciesId: inaturalistObservationTable.speciesId,
+    })
     .from(inaturalistObservationTable)
     .innerJoin(detectionTable, eq(detectionTable.id, inaturalistObservationTable.detectionId))
     .innerJoin(visitTable, eq(visitTable.id, detectionTable.visitId))
@@ -86,8 +88,7 @@ export const speciesObservations = (speciesId: number, siteId?: number) =>
       and(eq(detectionTable.speciesId, speciesId), siteId === undefined ? undefined : eq(visitTable.siteId, siteId)),
     )
     .orderBy(desc(detectionTable.startedAt))
-    .all()
-    .map(row => row.observationId);
+    .all();
 
 // How many of the latest observations the settings show.
 const LATEST = 3;
@@ -299,7 +300,6 @@ export const identifyOnInaturalist = async (event: H3Event, visitId: number, spe
     .set({ speciesId })
     .where(eq(inaturalistObservationTable.id, row.id))
     .run();
-  forgetCommunity(row.observationId);
 };
 
 /** Takes an observation of a visit back from iNaturalist. */
@@ -347,6 +347,5 @@ export const forgetDeletedObservations = async () => {
       ),
     )
     .run();
-  for (const { observationId } of gone) forgetCommunity(observationId);
   return gone.length;
 };

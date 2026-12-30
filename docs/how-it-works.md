@@ -773,9 +773,7 @@ corrected by itself.
 
 The species' page counts its birds' observations in one line under "At your place", on the selected site, with how many
 are at Research Grade or disputed (`SpeciesObservations`). It leads to the observation, or to iNaturalist's search on
-all of them, and does not show for a species without any. Each observation is kept in memory on its own, rather than
-with Nitro's cached functions: both pages ask for several at once, in one request for those missing, and a change made
-here forgets a single one.
+all of them, and does not show for a species without any.
 
 A bird corrected here after it was sent stays as it was on iNaturalist until an administrator says otherwise: the
 exclamation mark shows, the details name the species iNaturalist holds, and "Update iNaturalist" adds the account's

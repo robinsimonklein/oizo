@@ -209,7 +209,7 @@ export const findSeenSpecies = (
         }
       : null,
     habits: speciesHabits(speciesId, siteId),
-    observations: speciesObservations(speciesId, siteId),
+    observations: speciesObservations(speciesId, siteId).map(item => item.observationId),
     sounds: speciesSounds(species.scientificName, `/api/species/${speciesId}/sounds`),
     hasRange: hasRange(species.scientificName),
   };

@@ -1,15 +1,32 @@
 import { inArray } from 'drizzle-orm';
+import { defineCachedFunction } from 'nitro/cache';
 import type { InaturalistCommunity } from '../../shared/utils/inaturalist';
 import type { Locale } from '../../shared/utils/locale';
 import { speciesTable } from '../database/schema';
 import { useDrizzle } from './drizzle';
-import { type PublicObservation, publicObservations } from './integrations/inaturalist';
+import { publicObservations } from './integrations/inaturalist';
 import { speciesName } from './species';
 
-// What iNaturalist's community says of the observations sent: read when a visit's page asks, and kept a few minutes so
-// that going from one visit to the next does not ask again.
-const KEPT = 5 * 60 * 1000;
-const known = new Map<string, { at: number; observation: PublicObservation }>();
+/** An observation sent, and the species iNaturalist was told. */
+export type ObservationTold = { observationId: number; speciesId: number };
+
+// What iNaturalist's community says of the observations sent: read when a page asks, and kept a few minutes so that
+// going from one to the next does not ask again. The species told is part of the key: a bird corrected there is asked
+// about anew. Neither a failure nor an answer that lacks one (just sent, not there yet) is kept.
+const askedObservations = defineCachedFunction(
+  (sent: ObservationTold[], locale: Locale) =>
+    publicObservations(
+      sent.map(item => item.observationId),
+      locale,
+    ),
+  {
+    name: 'inaturalist-community',
+    maxAge: 5 * 60,
+    validate: ({ value }, { args: [sent] }) => value?.length === sent.length,
+    getKey: (sent, locale) =>
+      [locale, ...sent.map(({ observationId, speciesId }) => `${observationId}-${speciesId}`)].join(':'),
+  },
+);
 
 /** iNaturalist's rank of a species; below are its subspecies, above its genus, its family... */
 const SPECIES_RANK = 10;
@@ -21,16 +38,13 @@ const speciesOf = ({ name, rank_level: rank }: { name: string; rank_level: numbe
 };
 
 /** What the community says of observations. Those iNaturalist no longer has, or cannot tell about now, are left out. */
-export const inaturalistCommunity = async (ids: number[], locale: Locale): Promise<InaturalistCommunity[]> => {
-  const now = Date.now();
-  for (const [key, { at }] of known) if (now - at > KEPT) known.delete(key);
-  const missing = ids.filter(id => !known.has(`${locale}:${id}`));
-  if (missing.length) {
-    // iNaturalist away, the visit's page still says what was sent.
-    const found = await publicObservations(missing, locale).catch(() => []);
-    for (const observation of found) known.set(`${locale}:${observation.id}`, { at: now, observation });
-  }
-  const observations = ids.flatMap(id => known.get(`${locale}:${id}`)?.observation ?? []);
+export const inaturalistCommunity = async (
+  sent: ObservationTold[],
+  locale: Locale,
+): Promise<InaturalistCommunity[]> => {
+  if (!sent.length) return [];
+  // iNaturalist away, the page still says what was sent.
+  const observations = await askedObservations(sent, locale).catch(() => []);
 
   // Under the names used here, when the species is one of ours.
   const names = observations.flatMap(({ identifications }) =>
@@ -61,9 +75,4 @@ export const inaturalistCommunity = async (ids: number[], locale: Locale): Promi
         };
       }),
   }));
-};
-
-/** Asks iNaturalist again next time, about one observation that just changed there, or all. */
-export const forgetCommunity = (observationId?: number) => {
-  for (const key of known.keys()) if (!observationId || key.endsWith(`:${observationId}`)) known.delete(key);
 };
