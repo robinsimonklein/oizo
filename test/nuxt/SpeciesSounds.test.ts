@@ -1,5 +1,6 @@
 import { mountSuspended } from '@nuxt/test-utils/runtime';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { nextTick } from 'vue';
 import SpeciesSounds from '~/components/SpeciesSounds.vue';
 import type { SpeciesSound } from '#shared/utils/sound';
 
@@ -26,7 +27,11 @@ class FakeAudio extends EventTarget {
     this.src = src;
     played.push(this);
   }
-  play = vi.fn(async () => void this.dispatchEvent(new Event('playing')));
+  // As a browser does, once the press is dealt with.
+  play = vi.fn(async () => {
+    await nextTick();
+    this.dispatchEvent(new Event('playing'));
+  });
   pause = vi.fn(() => void this.dispatchEvent(new Event('pause')));
   removeAttribute = vi.fn();
 }
@@ -37,7 +42,10 @@ beforeEach(() => {
 });
 afterEach(() => vi.unstubAllGlobals());
 
-const mount = () => mountSuspended(SpeciesSounds, { props: { sounds: [sound('song', 'a'), sound(null, 'b')] } });
+const mount = () =>
+  mountSuspended(SpeciesSounds, {
+    props: { sounds: [sound('song', 'a'), sound(null, 'b')], species: 'Great tit', coverId: 'c' },
+  });
 
 describe('species sounds', () => {
   it('says what each recording is and how long, and downloads nothing yet', async () => {
@@ -50,7 +58,9 @@ describe('species sounds', () => {
   });
 
   it('tells apart several recordings of the same thing', async () => {
-    const list = await mountSuspended(SpeciesSounds, { props: { sounds: [sound(null, 'a'), sound(null, 'b')] } });
+    const list = await mountSuspended(SpeciesSounds, {
+      props: { sounds: [sound(null, 'a'), sound(null, 'b')], species: 'Great tit' },
+    });
     expect(list.findAll('li').map(row => row.find('p').text())).toEqual(['Recording 1', 'Recording 2']);
   });
 
@@ -93,5 +103,26 @@ describe('species sounds', () => {
     await button.trigger('click');
     expect(played).toHaveLength(2);
     expect(list.find('[role=status]').exists()).toBe(false);
+  });
+
+  it('tells the system’s player the species and the recording, until the page is left', async () => {
+    const session: { metadata: MediaMetadata | null } = { metadata: null };
+    vi.stubGlobal(
+      'MediaMetadata',
+      vi.fn(function (this: object, init: MediaMetadataInit) {
+        Object.assign(this, init);
+      }),
+    );
+    Object.defineProperty(navigator, 'mediaSession', { value: session, configurable: true });
+    const list = await mount();
+    const [song, other] = list.findAll('li button');
+    await song!.trigger('click');
+    await vi.waitFor(() => expect(session.metadata).toMatchObject({ title: 'Great tit', artist: 'Song' }));
+    expect(session.metadata!.artwork.map(image => image.src)).toEqual(['/api/detections/c/crop.jpg', '/icon-512.png']);
+    await other!.trigger('click');
+    await vi.waitFor(() => expect(session.metadata).toMatchObject({ artist: 'Recording' }));
+    list.unmount();
+    expect(session.metadata).toBeNull();
+    Reflect.deleteProperty(navigator, 'mediaSession');
   });
 });

@@ -7,10 +7,10 @@ export type NowPlaying = {
 };
 
 /**
- * What the system's player says of a video (an iPhone's lock screen, a keyboard's media keys), from the moment it plays
+ * What the system's player says of a video or a sound (an iPhone's lock screen, a keyboard's media keys), from the moment it plays
  * until its page is left. Without it, an iPhone shows the page's SVG icon, whose transparent corners it paints white.
  */
-export const useNowPlaying = (video: Readonly<Ref<HTMLVideoElement | null>>, info: () => NowPlaying) => {
+export const useNowPlaying = (media: Readonly<Ref<HTMLMediaElement | null | undefined>>, info: () => NowPlaying) => {
   let mine: MediaMetadata | undefined;
 
   const say = () => {
@@ -26,14 +26,14 @@ export const useNowPlaying = (video: Readonly<Ref<HTMLVideoElement | null>>, inf
     });
     navigator.mediaSession.metadata = mine;
   };
-  // Another video may have spoken since: what it says stays.
+  // Another may have spoken since: what it says stays.
   const forget = () => {
     if (mine && navigator.mediaSession.metadata === mine) navigator.mediaSession.metadata = null;
     mine = undefined;
   };
 
-  // Again after another video spoke, but not each time this one resumes: its image would load again.
-  useEventListener(video, 'playing', () => {
+  // Again after another spoke, but not each time this one resumes: its image would load again.
+  useEventListener(media, 'playing', () => {
     if (!mine || navigator.mediaSession.metadata !== mine) say();
   });
   // A species corrected or identified while its video plays.

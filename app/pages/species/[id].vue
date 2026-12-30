@@ -133,7 +133,12 @@
         </section>
         <USkeleton v-else-if="extrasPending" class="h-24 w-full" />
 
-        <SpeciesSounds v-if="species.sounds.length" :sounds="species.sounds" />
+        <SpeciesSounds
+          v-if="species.sounds.length"
+          :sounds="species.sounds"
+          :species="species.name"
+          :cover-id="species.coverId"
+        />
 
         <LazySpeciesRangeMap
           v-if="species.hasRange"

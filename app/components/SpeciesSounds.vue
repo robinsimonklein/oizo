@@ -88,7 +88,12 @@ import { useRafFn } from '@vueuse/core';
 
 // What the species sounds like: a few reference recordings (song, call…), each with its author and license, one played
 // at a time, its spectrogram going by meanwhile. Nothing is downloaded before a press.
-const props = defineProps<{ sounds: SpeciesSound[] }>();
+const props = defineProps<{
+  sounds: SpeciesSound[];
+  /** The species, named by the system's player, with the image of its best bird here. */
+  species: string;
+  coverId?: string | null;
+}>();
 
 const t = useTranslate();
 // Numbered when several hold the same thing.
@@ -111,14 +116,20 @@ const current = ref(0);
 const length = ref(1);
 const isPlaying = (index: number) => opened.value === index && state.value === 'playing';
 
-let audio: HTMLAudioElement | undefined;
+const audio = shallowRef<HTMLAudioElement>();
+const { forget } = useNowPlaying(audio, () => ({
+  title: props.species,
+  subtitle: opened.value === null ? undefined : labels.value[opened.value],
+  image: props.coverId ? `/api/detections/${props.coverId}/crop.jpg` : undefined,
+}));
 // Asked at each frame. Some browsers only move the time they give a few times a second: the frames between go on from
 // the last one, for the spectrogram to go by smoothly.
 let given = { time: 0, at: 0 };
 const follow = useRafFn(
   ({ timestamp }) => {
-    if (!audio) return;
-    if (audio.currentTime !== given.time) given = { time: audio.currentTime, at: timestamp };
+    if (!audio.value) return;
+    const time = audio.value.currentTime;
+    if (time !== given.time) given = { time, at: timestamp };
     const ahead = Math.min((timestamp - given.at) / 1000, 0.3);
     current.value = Math.min(given.time + ahead, length.value);
   },
@@ -126,9 +137,9 @@ const follow = useRafFn(
 );
 const stop = () => {
   follow.pause();
-  audio?.pause();
-  audio?.removeAttribute('src');
-  audio = undefined;
+  audio.value?.pause();
+  audio.value?.removeAttribute('src');
+  audio.value = undefined;
   grabbed.value = null;
   opened.value = null;
   state.value = 'paused';
@@ -138,14 +149,14 @@ const load = (index: number) => {
   stop();
   const sound = props.sounds[index]!;
   const element = new Audio(sound.audio);
-  audio = element;
+  audio.value = element;
   opened.value = index;
   state.value = 'loading';
   current.value = 0;
   length.value = sound.duration;
   // Events of a recording left for another one are ignored.
   const on = (event: string, handler: () => void) =>
-    element.addEventListener(event, () => audio === element && handler());
+    element.addEventListener(event, () => audio.value === element && handler());
   on('loadedmetadata', () => Number.isFinite(element.duration) && (length.value = element.duration));
   on('playing', () => {
     state.value = 'playing';
@@ -164,20 +175,20 @@ const load = (index: number) => {
 };
 // Refused by the browser, it waits for another press; a recording that cannot be had says so by its `error`.
 const play = () =>
-  audio?.play().catch(() => {
-    if (state.value === 'loading') state.value = audio?.error ? 'failed' : 'paused';
+  audio.value?.play().catch(() => {
+    if (state.value === 'loading') state.value = audio.value?.error ? 'failed' : 'paused';
   });
 const toggle = (index: number) => {
-  if (isPlaying(index)) return audio?.pause();
+  if (isPlaying(index)) return audio.value?.pause();
   if (opened.value !== index || state.value === 'failed') load(index);
   void play();
 };
 
 const seek = (seconds: number) => {
-  if (!audio) return;
+  if (!audio.value) return;
   // Not to the very end, which would stop it.
   current.value = Math.min(Math.max(seconds, 0), length.value - 0.05);
-  audio.currentTime = current.value;
+  audio.value.currentTime = current.value;
 };
 
 // Dragged as a strip of paper: to the left, later.
@@ -192,6 +203,9 @@ const drag = (event: PointerEvent) => {
 };
 
 // Another species: its recordings are others.
-watch(() => props.sounds.map(sound => sound.audio).join(), stop);
+watch(
+  () => props.sounds.map(sound => sound.audio).join(),
+  () => (stop(), forget()),
+);
 onBeforeUnmount(stop);
 </script>
