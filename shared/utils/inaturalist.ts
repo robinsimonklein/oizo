@@ -246,38 +246,26 @@ export const inaturalistBlocker = (
   return null;
 };
 
-const PICTURE_NOTE = 'Photographed by a fixed camera at a garden feeder, recorded with Oizo.';
-const SOUND_NOTE = "The sound was recorded by the feeder's microphone during the same visit";
-
 /**
- * Said with every observation, after the person's own note: how the pictures were taken and who named the bird, then,
- * when a sound goes with it, where it comes from and whether the sound model heard the species told there.
+ * Said with every observation, in the sender's language, after the person's own note: how the pictures were taken and
+ * who named the bird, then, when a sound goes with it, where it comes from and whether the sound model heard the species
+ * told there.
  */
-export const observationNote = ({
-  rank = 'species',
-  note,
-  sound,
-}: {
-  rank?: TaxonRank;
-  note?: string;
-  sound?: 'heard' | 'unheard' | null;
-}) => {
-  const named =
-    rank === 'species'
-      ? 'The species was suggested by an image classifier, then checked by the observer before sending.'
-      : `The observer is only sure of the ${rank}.`;
-  const said = [
-    PICTURE_NOTE,
-    named,
-    ...(sound
-      ? [
-          sound === 'heard' && rank === 'species'
-            ? `${SOUND_NOTE}; a sound classifier heard the same species there.`
-            : `${SOUND_NOTE}; it may be of another bird.`,
-        ]
-      : []),
-  ].join(' ');
-  return note?.trim() ? `${note.trim()}\n\n${said}` : said;
+export const observationNote = (
+  t: Translate,
+  {
+    rank = 'species',
+    note,
+    sound,
+  }: {
+    rank?: TaxonRank;
+    note?: string;
+    sound?: 'heard' | 'unheard' | null;
+  } = {},
+) => {
+  const said = [t('export.description.camera'), t(`inaturalist.said.${rank}`)];
+  if (sound) said.push(t(`inaturalist.said.${sound === 'heard' && rank === 'species' ? 'heard' : 'unheard'}`));
+  return [note?.trim(), said.join(' ')].filter(Boolean).join('\n\n');
 };
 
 /** The observation as iNaturalist's API takes it. */

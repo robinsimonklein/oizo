@@ -1384,6 +1384,13 @@
     },
     "note": "Note",
     "noteAdd": "Ajouter",
+    "said": {
+      "species": "L’espèce a été proposée par un classifieur d’images, puis vérifiée par l’observateur avant l’envoi.",
+      "genus": "Seul le genre est certain pour l’observateur.",
+      "family": "Seule la famille est certaine pour l’observateur.",
+      "heard": "Le son a été enregistré par le micro de la mangeoire pendant la même visite ; un classifieur de sons y a entendu la même espèce.",
+      "unheard": "Le son a été enregistré par le micro de la mangeoire pendant la même visite ; il peut venir d’un autre oiseau."
+    },
     "sound": {
       "label": "Son",
       "attached": "Joint",

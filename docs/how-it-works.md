@@ -726,9 +726,9 @@ projects. As it opens, it is ready to send: a confirmed bird takes two presses.
 
 An observation carries the species (iNaturalist's taxon, found by scientific name; a species iNaturalist names
 otherwise is refused rather than guessed), the time of the bird whose image represents the species, the site's
-position, a note (`observationNote`: the person's own text first, then that the photo comes from a feeder camera, and
-that the species was checked by the observer or that only the genus or family is sure) and two
-photos, from the best frame Frigate has at full size, otherwise from the copied snapshot (`observationPhotos`). The bird
+position, a note (`observationNote`, in the language of who sends it: the person's own text first, then that the photo
+comes from a feeder camera, and that the species was checked by the observer or that only the genus or family is sure)
+and two photos, from the best frame Frigate has at full size, otherwise from the copied snapshot (`observationPhotos`). The bird
 close comes first, since iNaturalist shrinks what it receives and shows the first photo in its lists; then the bird in
 its surroundings, framed as the cards of the home page, for its size and posture. That second one is never the whole
 image, which may show the house while the position is obscured, and is left out when the bird fills the image. The "+"

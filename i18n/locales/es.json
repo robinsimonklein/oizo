@@ -1384,6 +1384,13 @@
     },
     "note": "Nota",
     "noteAdd": "Añadir",
+    "said": {
+      "species": "La especie fue propuesta por un clasificador de imágenes y comprobada por la persona observadora antes del envío.",
+      "genus": "La persona observadora solo está segura del género.",
+      "family": "La persona observadora solo está segura de la familia.",
+      "heard": "El sonido fue grabado por el micrófono del comedero durante la misma visita; un clasificador de sonidos oyó en él la misma especie.",
+      "unheard": "El sonido fue grabado por el micrófono del comedero durante la misma visita; puede ser de otra ave."
+    },
     "sound": {
       "label": "Sonido",
       "attached": "Adjunto",

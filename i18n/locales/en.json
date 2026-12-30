@@ -1384,6 +1384,13 @@
     },
     "note": "Note",
     "noteAdd": "Add",
+    "said": {
+      "species": "The species was suggested by an image classifier, then checked by the observer before sending.",
+      "genus": "The observer is only sure of the genus.",
+      "family": "The observer is only sure of the family.",
+      "heard": "The sound was recorded by the feeder's microphone during the same visit; a sound classifier heard the same species there.",
+      "unheard": "The sound was recorded by the feeder's microphone during the same visit; it may be of another bird."
+    },
     "sound": {
       "label": "Sound",
       "attached": "Attached",

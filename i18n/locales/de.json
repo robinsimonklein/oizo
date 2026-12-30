@@ -1384,6 +1384,13 @@
     },
     "note": "Notiz",
     "noteAdd": "Hinzufügen",
+    "said": {
+      "species": "Die Art wurde von einem Bildklassifikator vorgeschlagen und vor dem Senden von der beobachtenden Person geprüft.",
+      "genus": "Die beobachtende Person ist sich nur bei der Gattung sicher.",
+      "family": "Die beobachtende Person ist sich nur bei der Familie sicher.",
+      "heard": "Der Ton wurde vom Mikrofon am Futterhaus während desselben Besuchs aufgenommen; ein Klangklassifikator hat darin dieselbe Art gehört.",
+      "unheard": "Der Ton wurde vom Mikrofon am Futterhaus während desselben Besuchs aufgenommen; er kann von einem anderen Vogel stammen."
+    },
     "sound": {
       "label": "Ton",
       "attached": "Angehängt",

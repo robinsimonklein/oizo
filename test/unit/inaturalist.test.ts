@@ -97,16 +97,19 @@ describe('iNaturalist observation', () => {
   });
 
   it('puts the own note first, then says only what is known of the bird and of its sound', () => {
-    const plain = observationNote({});
+    const plain = observationNote(translator());
     expect(plain).toContain('then checked by the observer');
     expect(plain).not.toContain('sound');
-    expect(observationNote({ note: '  Marsh or willow?  ' })).toBe(`Marsh or willow?\n\n${plain}`);
-    expect(observationNote({ sound: 'heard' })).toContain('heard the same species');
+    expect(observationNote(translator(), { note: '  Marsh or willow?  ' })).toBe(`Marsh or willow?\n\n${plain}`);
+    expect(observationNote(translator(), { sound: 'heard' })).toContain('heard the same species');
 
-    const genus = observationNote({ rank: 'genus', sound: 'heard' });
+    const genus = observationNote(translator(), { rank: 'genus', sound: 'heard' });
     expect(genus).toContain('only sure of the genus');
     expect(genus).not.toMatch(/checked by the observer|same species/);
-    expect(observationNote({ sound: 'unheard' })).toContain('may be of another bird');
+    expect(observationNote(translator(), { sound: 'unheard' })).toContain('may be of another bird');
+
+    const french = observationNote(translator('fr'), { rank: 'family', sound: 'unheard' });
+    expect(french).toMatch(/^Photographié par une caméra fixe .* Seule la famille est certaine .*d’un autre oiseau\.$/);
   });
 
   it('still holds a genus told for another species of it, not for another genus', () => {
@@ -126,7 +129,7 @@ describe('iNaturalist observation', () => {
       latitude: 48.1,
       longitude: -1.6,
       geoprivacy: 'obscured',
-      description: observationNote({}),
+      description: observationNote(translator()),
     });
     expect(body.observation).toEqual({
       taxon_id: 13094,
@@ -135,7 +138,7 @@ describe('iNaturalist observation', () => {
       latitude: 48.1,
       longitude: -1.6,
       geoprivacy: 'obscured',
-      description: observationNote({}),
+      description: observationNote(translator()),
     });
     expect(inaturalistUrl(42)).toBe('https://www.inaturalist.org/observations/42');
   });

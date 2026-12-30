@@ -21,7 +21,7 @@ import type { Locale } from '../../shared/utils/locale';
 import { detectionTable, inaturalistObservationTable, speciesTable, visitTable } from '../database/schema';
 import { fetchObservationPhotos, observationPhotos } from './bird-image';
 import { useDrizzle } from './drizzle';
-import { httpError, requestLocale, TranslatedError } from './i18n';
+import { httpError, requestLocale, TranslatedError, translatorFor } from './i18n';
 import {
   addInaturalistSound,
   addToInaturalistProject,
@@ -329,7 +329,11 @@ export const sendToInaturalist = async (
         latitude,
         longitude,
         geoprivacy: account.geoprivacy,
-        description: observationNote({ rank, note, sound: soundPath ? (heard ? 'heard' : 'unheard') : null }),
+        description: observationNote(translatorFor(event), {
+          rank,
+          note,
+          sound: soundPath ? (heard ? 'heard' : 'unheard') : null,
+        }),
       }),
       photos,
     );
