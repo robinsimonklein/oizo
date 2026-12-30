@@ -6,6 +6,7 @@ import type { InaturalistCommunity } from '../../shared/utils/inaturalist';
 
 const said = (observationId: number, grade: InaturalistCommunity['grade'], ...species: string[]) => ({
   observationId,
+  taxonRank: 'species' as const,
   grade,
   faves: 0,
   comments: 0,

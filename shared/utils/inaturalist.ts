@@ -30,6 +30,16 @@ export const inaturalistProjectsSchema = z
 /** Where projects are found and joined on iNaturalist. */
 export const INATURALIST_PROJECTS_URL = 'https://www.inaturalist.org/projects';
 
+/**
+ * How precisely a bird is named to iNaturalist: a species vouches for it, a wider rank asks its community which one it
+ * is, without swaying it.
+ */
+export const TAXON_RANKS = ['species', 'genus', 'family'] as const;
+export type TaxonRank = (typeof TAXON_RANKS)[number];
+
+/** A species' genus or family at iNaturalist, with its common name when it has one in the language asked. */
+export type WiderTaxon = { rank: Exclude<TaxonRank, 'species'>; id: number; name: string; commonName: string | null };
+
 /** Why a species of a visit cannot be sent (yet). */
 export type InaturalistBlocker = 'inProgress' | 'toReview' | 'unconfirmed' | 'noImage';
 
@@ -40,6 +50,9 @@ export type VisitObservation = {
   detectionId: string | null;
   speciesId: number;
   name: string;
+  /** Sent under its genus or family only: its rank, and that taxon's scientific name. */
+  taxonRank: TaxonRank;
+  taxonName: string | null;
   url: string;
   sentAt: string;
   /** The projects that took it. */
@@ -78,6 +91,8 @@ export type CommunityIdentification = {
 /** What iNaturalist's community says of an observation. */
 export type InaturalistCommunity = {
   observationId: number;
+  /** The rank it was sent under. */
+  taxonRank: TaxonRank;
   grade: 'research' | 'needs_id' | 'casual';
   faves: number;
   comments: number;
@@ -85,11 +100,42 @@ export type InaturalistCommunity = {
 };
 
 /**
+ * Whether what iNaturalist was told still holds for the bird as it is named here. A species has to be the same, a genus
+ * has to hold it; a family is taken as holding, since nothing here tells which one a species is of.
+ */
+export const toldStands = (
+  told: { speciesId: number; taxonRank: TaxonRank; taxonName: string | null },
+  species: { id: number | null; scientificName: string | null },
+) =>
+  told.speciesId === species.id ||
+  told.taxonRank === 'family' ||
+  (told.taxonRank === 'genus' && !!told.taxonName && !!species.scientificName?.startsWith(`${told.taxonName} `));
+
+/**
  * The community's opinion next to the species a bird has here now, which may have been corrected since it was sent.
  * It is disputed once more people see something else than confirm it: a single voice is enough when no one confirmed. A
- * lone disagreement among confirmations is only counted.
+ * lone disagreement among confirmations is only counted. One sent under a wider rank asked which species it is: any
+ * species is an answer, never a disagreement.
  */
-export const communityOpinion = ({ grade, identifications }: InaturalistCommunity, scientificName: string | null) => {
+export const communityOpinion = (
+  { grade, taxonRank, identifications }: InaturalistCommunity,
+  scientificName: string | null,
+) => {
+  if (taxonRank !== 'species') {
+    const named = identifications.filter(item => item.scientificName);
+    const votes = (item: CommunityIdentification) =>
+      named.filter(other => other.scientificName === item.scientificName).length;
+    const [answer] = [...named].sort((a, b) => votes(b) - votes(a));
+    const none: CommunityIdentification[] = [];
+    return {
+      agreeing: none,
+      opposing: none,
+      disputed: false,
+      suggested: null,
+      research: grade === 'research',
+      answer: answer ? { ...answer, votes: votes(answer) } : null,
+    };
+  }
   const agreeing = identifications.filter(item => item.scientificName === scientificName);
   const opposing = identifications.filter(item =>
     item.scientificName ? item.scientificName !== scientificName : item.disagrees,
@@ -105,6 +151,8 @@ export const communityOpinion = ({ grade, identifications }: InaturalistCommunit
     /** The species most of them see, when it has more voices than the one here. */
     suggested: suggested && votes(suggested) > agreeing.length ? suggested : null,
     research: grade === 'research' && !disputed,
+    /** The species most of them name, for an observation that asked. */
+    answer: null,
   };
 };
 
@@ -116,13 +164,30 @@ export type InaturalistSpecies = {
   /** The image that would be sent: the detection it comes from, and its bird's box. */
   coverId: string | null;
   coverBox: Box | null;
-  /** Empty: it can be sent. */
+  /** Why it cannot be sent at all; empty when it can, at least under a wider rank. */
   blocker: InaturalistBlocker | null;
+  /** A person confirmed the species: it can be sent as such. */
+  confirmed: boolean;
+  /** The species of its genus the model hesitated between, itself included; empty when there is no other. */
+  lookalikes: string[];
   /** The observation already sent, and the projects that took it. */
   sent: { observationId: number; url: string; sentAt: string; projects: InaturalistProject[] } | null;
-  /** The passage where the sound model heard this species, offered with the photo; null when it did not. */
-  sound: SoundClip | null;
+  /** The sound model heard this species: the sound then goes with the photo unless the person leaves it out. */
+  heard: boolean;
 };
+
+/** When a bird is in its visit's video, in seconds. */
+export type BirdPassage = { start: number; end: number };
+
+/**
+ * A photo of an observation: the bird close, or in its surroundings, both from its best image, or the moment of the
+ * visit's video it is taken at, in milliseconds.
+ */
+export type InaturalistPhoto = 'close' | 'wide' | number;
+export const MAX_PHOTOS = 10;
+
+/** The note a person adds to an observation. */
+export const MAX_NOTE = 2000;
 
 /** A passage of a visit's video, in seconds, and the sound model's best score for the species in it. */
 export type SoundClip = { start: number; end: number; score: number };
@@ -131,7 +196,14 @@ export type SoundClip = { start: number; end: number; score: number };
 export type InaturalistSoundResult = 'sent' | 'failed' | null;
 
 /** What a person asks to add to an observation, and what became of it: the observation itself is sent in any case. */
-export type InaturalistExtras = { sound?: boolean; projects?: InaturalistProject[] };
+export type InaturalistExtras = {
+  rank?: TaxonRank;
+  note?: string;
+  /** In this order; the bird close then in its surroundings when it is not said. */
+  photos?: InaturalistPhoto[];
+  sound?: boolean;
+  projects?: InaturalistProject[];
+};
 export type InaturalistSending = {
   sound: InaturalistSoundResult;
   /** The projects that could not take the observation. */
@@ -153,35 +225,65 @@ export type InaturalistVisit = {
 
 /**
  * Why a species cannot be sent: the visit goes on, the species waits for a person's answer (to review, or sure for the
- * model but not confirmed by a person yet: an observation vouches for a person's word), or it has no image.
+ * model but not confirmed by a person yet: an observation vouches for a person's word), or it has no image. Under a
+ * wider rank, the species may stay unsure: it is the genus or the family that the person vouches for.
  */
 export const inaturalistBlocker = (
   visit: { endedAt: string | Date | null },
   species: { toReview: boolean; reviewed: boolean; coverId: string | null },
+  rank: TaxonRank = 'species',
 ): InaturalistBlocker | null => {
   if (!visit.endedAt) return 'inProgress';
-  if (species.toReview) return 'toReview';
-  if (!species.reviewed) return 'unconfirmed';
+  if (rank === 'species' && species.toReview) return 'toReview';
+  if (rank === 'species' && !species.reviewed) return 'unconfirmed';
   if (!species.coverId) return 'noImage';
   return null;
 };
 
-/** Said with every observation: how the picture was taken, and who named the bird. */
-export const OBSERVATION_NOTE =
-  'Photographed by a fixed camera at a garden feeder, recorded with Oizo. The species was suggested by an image classifier, then checked by the observer before sending.';
-/** Added when a sound goes with it: where it comes from, and why it is this bird's. */
-export const OBSERVATION_SOUND_NOTE =
-  "The sound was recorded by the feeder's microphone during the same visit; a sound classifier heard the same species there.";
+const PICTURE_NOTE = 'Photographed by a fixed camera at a garden feeder, recorded with Oizo.';
+const SOUND_NOTE = "The sound was recorded by the feeder's microphone during the same visit";
+
+/**
+ * Said with every observation, after the person's own note: how the pictures were taken and who named the bird, then,
+ * when a sound goes with it, where it comes from and whether the sound model heard the species told there.
+ */
+export const observationNote = ({
+  rank = 'species',
+  note,
+  sound,
+}: {
+  rank?: TaxonRank;
+  note?: string;
+  sound?: 'heard' | 'unheard' | null;
+}) => {
+  const named =
+    rank === 'species'
+      ? 'The species was suggested by an image classifier, then checked by the observer before sending.'
+      : `The observer is only sure of the ${rank}.`;
+  const said = [
+    PICTURE_NOTE,
+    named,
+    ...(sound
+      ? [
+          sound === 'heard' && rank === 'species'
+            ? `${SOUND_NOTE}; a sound classifier heard the same species there.`
+            : `${SOUND_NOTE}; it may be of another bird.`,
+        ]
+      : []),
+  ].join(' ');
+  return note?.trim() ? `${note.trim()}\n\n${said}` : said;
+};
 
 /** The observation as iNaturalist's API takes it. */
 export const observationBody = (input: {
   taxonId: number;
+  /** Of the species, or of the wider taxon it is sent under. */
   scientificName: string;
   observedAt: Date;
   latitude: number;
   longitude: number;
   geoprivacy: Geoprivacy;
-  withSound?: boolean;
+  description: string;
 }) => ({
   observation: {
     taxon_id: input.taxonId,
@@ -191,7 +293,7 @@ export const observationBody = (input: {
     latitude: input.latitude,
     longitude: input.longitude,
     geoprivacy: input.geoprivacy,
-    description: input.withSound ? `${OBSERVATION_NOTE} ${OBSERVATION_SOUND_NOTE}` : OBSERVATION_NOTE,
+    description: input.description,
   },
 });
 

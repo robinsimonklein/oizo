@@ -1,14 +1,14 @@
 import { inArray } from 'drizzle-orm';
 import { defineCachedFunction } from 'nitro/cache';
-import type { InaturalistCommunity } from '../../shared/utils/inaturalist';
+import type { InaturalistCommunity, TaxonRank } from '../../shared/utils/inaturalist';
 import type { Locale } from '../../shared/utils/locale';
 import { speciesTable } from '../database/schema';
 import { useDrizzle } from './drizzle';
 import { publicObservations } from './integrations/inaturalist';
 import { speciesName } from './species';
 
-/** An observation sent, and the species iNaturalist was told. */
-export type ObservationTold = { observationId: number; speciesId: number };
+/** An observation sent, and what iNaturalist was told: the species, or only its genus or family. */
+export type ObservationTold = { observationId: number; speciesId: number; taxonRank: TaxonRank };
 
 // What iNaturalist's community says of the observations sent: read when a page asks, and kept a few minutes so that
 // going from one to the next does not ask again. The species told is part of the key: a bird corrected there is asked
@@ -24,7 +24,10 @@ const askedObservations = defineCachedFunction(
     maxAge: 5 * 60,
     validate: ({ value }, { args: [sent] }) => value?.length === sent.length,
     getKey: (sent, locale) =>
-      [locale, ...sent.map(({ observationId, speciesId }) => `${observationId}-${speciesId}`)].join(':'),
+      [
+        locale,
+        ...sent.map(({ observationId, speciesId, taxonRank }) => `${observationId}-${speciesId}-${taxonRank}`),
+      ].join(':'),
   },
 );
 
@@ -56,6 +59,7 @@ export const inaturalistCommunity = async (
 
   return observations.map(observation => ({
     observationId: observation.id,
+    taxonRank: sent.find(item => item.observationId === observation.id)?.taxonRank ?? 'species',
     grade: observation.quality_grade,
     faves: observation.faves_count,
     comments: observation.comments_count,

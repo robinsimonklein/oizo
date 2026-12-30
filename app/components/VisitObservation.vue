@@ -1,27 +1,27 @@
 <template>
   <div class="border-default mt-3 space-y-2.5 border-t pt-3">
     <!-- Corrected here after it was sent: iNaturalist still holds the species before. -->
-    <div v-if="observation.speciesId !== species.id" class="space-y-2.5" data-told-otherwise>
+    <div v-if="!stands" class="space-y-2.5" data-told-otherwise>
       <p class="flex items-center gap-2">
         <UIcon name="i-ph-warning-circle-fill" class="text-warning size-5 shrink-0" />
         <span class="text-highlighted font-medium">
-          {{ t('inaturalist.toldOtherwise', { species: observation.name }) }}
+          {{ t('inaturalist.toldOtherwise', { species: observation.taxonName ?? observation.name }) }}
         </span>
       </p>
-      <UButton
-        v-if="reidentify && species.reviewed"
-        :label="t('inaturalist.update')"
-        block
-        loading-auto
-        data-reidentify
-        @click="reidentify?.()"
-      />
     </div>
+    <!-- Sent under its genus or family, to ask which species it is. -->
+    <p v-else-if="observation.taxonRank !== 'species'" class="flex items-center gap-2" data-sent-under>
+      <UIcon name="i-ph-tree-structure" class="text-primary size-5 shrink-0" />
+      <span class="text-highlighted min-w-0 grow font-medium">
+        {{ t(`inaturalist.sentUnder.${observation.taxonRank}`) }} <i>{{ observation.taxonName }}</i>
+      </span>
+    </p>
     <!-- What the community says, once iNaturalist answered: without it, the observation and its link still stand. -->
     <template v-if="community && opinion">
       <p class="flex items-center gap-2">
         <UIcon v-if="opinion.disputed" name="i-ph-warning-circle-fill" class="text-warning size-5 shrink-0" />
         <UIcon v-else-if="opinion.research" name="i-ph-seal-check-fill" class="text-primary size-5 shrink-0" />
+        <UIcon v-else-if="asks" name="i-ph-chat-circle" class="text-primary size-5 shrink-0" />
         <span class="text-highlighted min-w-0 grow font-medium" data-verdict>{{ verdict }}</span>
         <span class="text-muted shrink-0 text-xs">{{ counts }}</span>
       </p>
@@ -65,15 +65,28 @@
       </span>
     </p>
 
-    <!-- Never corrected by itself: a person looks at the bird again first. -->
+    <!-- Settled here since: iNaturalist is told the species when asked. -->
     <UButton
-      v-if="editable && opinion?.suggested?.speciesId"
-      :variant="observation.speciesId === species.id ? 'solid' : 'outline'"
-      :label="t('inaturalist.community.adopt', { species: opinion.suggested.name })"
+      v-if="reidentify && species.reviewed && (!stands || asks)"
+      :label="t('inaturalist.update')"
+      block
+      loading-auto
+      data-reidentify
+      @click="reidentify?.()"
+    />
+    <!-- Never corrected nor confirmed by itself: a person looks at the bird again first. -->
+    <UButton
+      v-if="editable && proposed"
+      :variant="stands && !(asks && species.reviewed) ? 'solid' : 'outline'"
+      :label="
+        t(`inaturalist.community.${proposed.speciesId === species.id ? 'confirm' : 'adopt'}`, {
+          species: proposed.name,
+        })
+      "
       block
       loading-auto
       data-adopt
-      @click="adopt?.(opinion!.suggested!.speciesId!)"
+      @click="adopt?.(proposed!.speciesId!)"
     />
     <div class="flex flex-wrap gap-1.5">
       <UButton
@@ -109,7 +122,7 @@ const props = defineProps<{
   community?: InaturalistCommunity;
   /** The species can be corrected as the community says. */
   editable?: boolean;
-  /** Gives the birds the community's species. */
+  /** Gives the birds the community's species, or confirms it as theirs. */
   adopt?: (_speciesId: number) => Promise<void>;
   /** Tells iNaturalist the species the bird has here now, for who may. */
   reidentify?: () => Promise<void>;
@@ -121,15 +134,28 @@ const t = useTranslate();
 const { formatShortDay } = useFormat();
 
 const opinion = computed(() => props.community && communityOpinion(props.community, props.species.scientificName));
+const stands = computed(() => toldStands(props.observation, props.species));
+const asks = computed(() => props.observation.taxonRank !== 'species');
+// The species the community gives, when it is one of the application's and not already what the bird is here.
+const proposed = computed(() => {
+  const given = opinion.value?.answer ?? opinion.value?.suggested;
+  if (!given?.speciesId) return null;
+  return given.speciesId === props.species.id && props.species.reviewed ? null : given;
+});
 const verdict = computed(() => {
-  const { suggested, disputed, research } = opinion.value!;
+  const { answer, suggested, disputed, research } = opinion.value!;
+  if (answer) return answer.name;
   if (suggested) return t('inaturalist.community.suggested', { species: suggested.name });
   if (disputed) return t('inaturalist.community.disputed');
   if (research) return t('inaturalist.community.research');
   return t(props.community!.grade === 'casual' ? 'inaturalist.community.casual' : 'inaturalist.community.needsId');
 });
 const counts = computed(() => {
-  const { agreeing, opposing } = opinion.value!;
+  const { agreeing, opposing, answer } = opinion.value!;
+  if (asks.value)
+    return t('inaturalist.community.opinions', {
+      count: answer?.votes ?? props.community!.identifications.length,
+    });
   return [
     ...(agreeing.length || !opposing.length ? [t('inaturalist.community.agreeing', { count: agreeing.length })] : []),
     ...(opposing.length ? [t('inaturalist.community.opposing', { count: opposing.length })] : []),

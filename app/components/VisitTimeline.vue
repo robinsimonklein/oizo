@@ -122,10 +122,18 @@
                 class="text-primary absolute -end-1.5 -bottom-1.5 size-3.5"
                 :aria-label="t('inaturalist.community.research')"
               />
+              <!-- Sent under its genus or family to ask which species it is: someone answered. -->
+              <UIcon
+                v-else-if="published.get(row.key)!.answer"
+                name="i-ph-chat-circle-fill"
+                class="text-primary absolute -end-1.5 -bottom-1.5 size-3.5"
+                :aria-label="published.get(row.key)!.answer"
+                data-answer
+              />
             </span>
           </UButton>
           <UTooltip
-            v-else-if="publishable && row.group?.id && !inaturalistBlocker(visit, row.group)"
+            v-else-if="publishable && row.group?.id && !inaturalistBlocker(visit, row.group, 'genus')"
             :text="t('inaturalist.action')"
           >
             <UButton
@@ -346,7 +354,7 @@ const props = defineProps<{
   /** The birds already on iNaturalist, and what its community says of them. */
   observations?: VisitObservation[];
   community?: InaturalistCommunity[];
-  /** The birds confirmed can be sent to iNaturalist. */
+  /** The birds can be sent to iNaturalist. */
   publishable?: boolean;
   /** Gives a species' birds the one iNaturalist's community sees. */
   adopt?: (_group: VisitSpecies, _speciesId: number) => Promise<void>;
@@ -433,13 +441,16 @@ const published = computed(
         const community = props.community?.find(item => item.observationId === observation.observationId);
         const opinion = community && communityOpinion(community, group.scientificName);
         // Corrected here since, or seen otherwise there: worth a look.
-        const attention =
-          observation.speciesId !== group.id
-            ? t('inaturalist.toldOtherwise', { species: observation.name })
-            : opinion?.disputed
-              ? t('inaturalist.community.disputed')
-              : undefined;
-        return [[key, { observation, community, opinion, attention }] as const];
+        const attention = !toldStands(observation, group)
+          ? t('inaturalist.toldOtherwise', { species: observation.taxonName ?? observation.name })
+          : opinion?.disputed
+            ? t('inaturalist.community.disputed')
+            : undefined;
+        const answer =
+          opinion?.answer && !group.reviewed
+            ? t('inaturalist.community.answer', { species: opinion.answer.name })
+            : undefined;
+        return [[key, { observation, community, opinion, attention, answer }] as const];
       }),
     ),
 );

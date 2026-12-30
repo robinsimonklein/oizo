@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { communityOpinion } from '../../shared/utils/inaturalist';
+import { communityOpinion, type TaxonRank } from '../../shared/utils/inaturalist';
 import { inaturalistCommunity } from '../../server/utils/inaturalist-community';
 import { seedSpecies } from '../../server/utils/species';
 import { emptyDatabase } from '../helpers';
@@ -23,9 +23,9 @@ const answerWith = (body: unknown, status = 200) => {
 };
 // Told as another species each time, so that nothing kept from a previous answer comes back.
 let told = 0;
-const anew = () => [{ observationId: 42, speciesId: ++told }];
-const opinionOf = async (scientificName: string) =>
-  communityOpinion((await inaturalistCommunity(anew(), 'fr'))[0]!, scientificName);
+const anew = (taxonRank: TaxonRank = 'species') => [{ observationId: 42, speciesId: ++told, taxonRank }];
+const opinionOf = async (scientificName: string, taxonRank?: TaxonRank) =>
+  communityOpinion((await inaturalistCommunity(anew(taxonRank), 'fr'))[0]!, scientificName);
 
 beforeEach(() => {
   emptyDatabase();
@@ -89,9 +89,29 @@ describe('what the community of iNaturalist says', () => {
     expect(await opinionOf('Parus major')).toMatchObject({ disputed: true, suggested: null });
   });
 
+  it('answers one sent under its genus with the species most of them name, never disputing it', async () => {
+    const genus = { taxon: { name: 'Parus', rank_level: 20, preferred_common_name: null } };
+    answerWith(answer(identification('ana', 'Parus', genus)));
+    expect(await opinionOf('Parus major', 'genus')).toMatchObject({ disputed: false, answer: null });
+
+    answerWith(
+      answer(
+        identification('zoe', 'Periparus ater'),
+        identification('ana', 'Poecile palustris'),
+        identification('leo', 'Poecile palustris'),
+      ),
+    );
+    expect(await opinionOf('Poecile montanus', 'genus')).toMatchObject({
+      disputed: false,
+      opposing: [],
+      suggested: null,
+      answer: { name: 'Mésange nonnette', votes: 2 },
+    });
+  });
+
   it('asks again when one is missing from the answer', async () => {
     const fetching = answerWith(answer());
-    const sent = [...anew(), { observationId: 43, speciesId: 1 }];
+    const sent = [...anew(), { observationId: 43, speciesId: 1, taxonRank: 'species' as const }];
     expect(await inaturalistCommunity(sent, 'fr')).toHaveLength(1);
     expect(await inaturalistCommunity(sent, 'fr')).toHaveLength(1);
     expect(fetching).toHaveBeenCalledTimes(2);
