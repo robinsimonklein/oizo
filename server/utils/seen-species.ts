@@ -7,6 +7,7 @@ import { weatherAt } from './weather';
 import { getSettings } from './settings';
 import { detectionTable, siteTable, speciesTable, visitSpeciesTable, visitTable } from '../database/schema';
 import { useDrizzle } from './drizzle';
+import { speciesObservations } from './inaturalist-observation';
 import { nameColumn } from './species';
 import { hasRange } from './species-range';
 import { speciesSounds } from './species-sound';
@@ -208,6 +209,7 @@ export const findSeenSpecies = (
         }
       : null,
     habits: speciesHabits(speciesId, siteId),
+    observations: speciesObservations(speciesId, siteId),
     sounds: speciesSounds(species.scientificName, `/api/species/${speciesId}/sounds`),
     hasRange: hasRange(species.scientificName),
   };

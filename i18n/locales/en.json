@@ -460,6 +460,12 @@
       "rain": "visits in the rain",
       "rainOrSnow": "visits in rain or snow"
     },
+    "observations": {
+      "count": "1 observation on iNaturalist | 1 observation on iNaturalist | {count} observations on iNaturalist",
+      "allResearch": "All Research Grade",
+      "research": "{count} at Research Grade | {count} at Research Grade",
+      "disputed": "Disagreements on 1 observation | Disagreements on 1 observation | Disagreements on {count} observations"
+    },
     "favoriteHours": "Favorite hours",
     "monthGridCaption": "Visits by month and hour",
     "gallery": "Gallery",

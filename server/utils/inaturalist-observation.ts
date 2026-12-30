@@ -1,5 +1,5 @@
 import { readFile } from 'node:fs/promises';
-import { count, desc, eq, inArray, min } from 'drizzle-orm';
+import { and, count, desc, eq, inArray, min } from 'drizzle-orm';
 import type { H3Event } from 'nitro/h3';
 import {
   inaturalistBlocker,
@@ -15,7 +15,7 @@ import {
 } from '../../shared/utils/inaturalist';
 import type { SentObservation } from '../../shared/utils/integrations';
 import type { Locale } from '../../shared/utils/locale';
-import { inaturalistObservationTable, speciesTable } from '../database/schema';
+import { detectionTable, inaturalistObservationTable, speciesTable, visitTable } from '../database/schema';
 import { fetchObservationPhotos, observationPhotos } from './bird-image';
 import { useDrizzle } from './drizzle';
 import { httpError, requestLocale, TranslatedError } from './i18n';
@@ -74,6 +74,20 @@ export const visitObservations = (detectionIds: string[], locale: Locale): Visit
     projects,
   }));
 };
+
+/** The observations sent of a species' birds, as they are named here now, on a site or on all; the latest first. */
+export const speciesObservations = (speciesId: number, siteId?: number) =>
+  useDrizzle()
+    .select({ observationId: inaturalistObservationTable.observationId })
+    .from(inaturalistObservationTable)
+    .innerJoin(detectionTable, eq(detectionTable.id, inaturalistObservationTable.detectionId))
+    .innerJoin(visitTable, eq(visitTable.id, detectionTable.visitId))
+    .where(
+      and(eq(detectionTable.speciesId, speciesId), siteId === undefined ? undefined : eq(visitTable.siteId, siteId)),
+    )
+    .orderBy(desc(detectionTable.startedAt))
+    .all()
+    .map(row => row.observationId);
 
 // How many of the latest observations the settings show.
 const LATEST = 3;

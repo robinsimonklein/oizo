@@ -1,19 +1,20 @@
 <template>
-  <section v-if="tiles.length" class="space-y-2">
+  <section v-if="tiles.length || $slots.default" class="space-y-2">
     <h3 class="text-highlighted text-sm font-medium">{{ t('species.habits.title') }}</h3>
-    <ul class="grid grid-cols-3 gap-2">
+    <ul v-if="tiles.length" class="grid grid-cols-3 gap-2">
       <li v-for="tile in tiles" :key="tile.icon" class="bg-muted flex flex-col rounded-lg p-3">
         <UIcon :name="tile.icon" class="size-5.5" :style="{ color: tile.color }" />
         <span class="text-highlighted mt-1.5 font-semibold tabular-nums sm:text-lg">{{ tile.value }}</span>
         <span class="text-muted text-xs">{{ tile.label }}</span>
       </li>
     </ul>
+    <slot />
   </section>
 </template>
 
 <script setup lang="ts">
 // When and in what weather a species comes, as three tiles; one whose data is missing (no position, no weather) is left
-// out, and the whole section without any.
+// out, and the whole section without any nor anything under them (its observations on iNaturalist).
 const props = defineProps<{ habits: SpeciesHabits }>();
 
 const t = useTranslate();

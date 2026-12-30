@@ -69,7 +69,14 @@
 
         <SpeciesRecentVisits :species-id="species.id" :total="species.visits" />
 
-        <SpeciesHabits :habits="species.habits" />
+        <SpeciesHabits :habits="species.habits">
+          <SpeciesObservations
+            v-if="species.observations.length"
+            :species-id="species.id"
+            :scientific-name="species.scientificName"
+            :observations="species.observations"
+          />
+        </SpeciesHabits>
 
         <section class="space-y-2">
           <h3 class="text-highlighted text-sm font-medium">{{ t('species.favoriteHours') }}</h3>

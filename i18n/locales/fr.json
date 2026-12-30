@@ -460,6 +460,12 @@
       "rain": "visites sous la pluie",
       "rainOrSnow": "visites sous la pluie ou la neige"
     },
+    "observations": {
+      "count": "1 observation sur iNaturalist | 1 observation sur iNaturalist | {count} observations sur iNaturalist",
+      "allResearch": "Toutes en Qualité Recherche",
+      "research": "{count} en Qualité Recherche | {count} en Qualité Recherche",
+      "disputed": "Désaccords sur 1 observation | Désaccords sur 1 observation | Désaccords sur {count} observations"
+    },
     "favoriteHours": "Horaires favoris",
     "monthGridCaption": "Visites par mois et par heure",
     "gallery": "Galerie",

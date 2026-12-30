@@ -46,4 +46,10 @@ describe('habitudes d’une espèce', () => {
   it('disparaît sans position ni météo', async () => {
     expect(await tiles({ afterSunrise: null, temperature: null, wet: null })).toEqual([]);
   });
+
+  it('keeps what goes under its tiles without them', async () => {
+    const habits = { afterSunrise: null, temperature: null, wet: null };
+    const wrapper = await mountSuspended(SpeciesHabits, { props: { habits }, slots: { default: () => 'line' } });
+    expect(wrapper.text()).toBe('At your placeline');
+  });
 });

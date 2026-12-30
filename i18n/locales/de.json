@@ -460,6 +460,12 @@
       "rain": "Besuche bei Regen",
       "rainOrSnow": "Besuche bei Regen oder Schnee"
     },
+    "observations": {
+      "count": "1 Beobachtung auf iNaturalist | 1 Beobachtung auf iNaturalist | {count} Beobachtungen auf iNaturalist",
+      "allResearch": "Alle mit Forschungsqualität",
+      "research": "{count} mit Forschungsqualität | {count} mit Forschungsqualität",
+      "disputed": "Unstimmigkeiten bei 1 Beobachtung | Unstimmigkeiten bei 1 Beobachtung | Unstimmigkeiten bei {count} Beobachtungen"
+    },
     "favoriteHours": "Lieblingszeiten",
     "monthGridCaption": "Besuche nach Monat und Uhrzeit",
     "gallery": "Galerie",

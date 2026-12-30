@@ -761,14 +761,21 @@ a split, each part of the visit keeps the observations of its own birds, so the 
 is for administrators only, and one iNaturalist account serves the whole installation.
 
 What the community says (`server/utils/inaturalist-community.ts`) is read from iNaturalist's public API, without the
-account, when a visit's page shows an observation, and kept five minutes in memory: the grade, who identified it, the
-number of faves and comments. When iNaturalist does not answer, the page shows what was sent without it. The
+account, when a visit's or a species' page shows an observation, and kept five minutes in memory: the grade, who
+identified it, the number of faves and comments. When iNaturalist does not answer, the page shows what was sent
+without it. The
 identifications are read next to the species the bird has here now (`communityOpinion`), a subspecies counting as its
 species and a mere genus as no opinion, unless its author said they disagree. A seal marks Research Grade. An
 exclamation mark says that more people see something else than confirm it, so a single opposite opinion is enough when no
 one confirmed, while a lone one among confirmations is only counted in the details. When they agree on a species the
 application knows, "Correct to..." gives it to the birds of the row, for those who may correct. Nothing is ever
 corrected by itself.
+
+The species' page counts its birds' observations in one line under "At your place", on the selected site, with how many
+are at Research Grade or disputed (`SpeciesObservations`). It leads to the observation, or to iNaturalist's search on
+all of them, and does not show for a species without any. Each observation is kept in memory on its own, rather than
+with Nitro's cached functions: both pages ask for several at once, in one request for those missing, and a change made
+here forgets a single one.
 
 A bird corrected here after it was sent stays as it was on iNaturalist until an administrator says otherwise: the
 exclamation mark shows, the details name the species iNaturalist holds, and "Update iNaturalist" adds the account's

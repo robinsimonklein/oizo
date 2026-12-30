@@ -40,6 +40,8 @@ export type SpeciesDetail = SeenSpecies & {
    */
   presence: { site: string | null; months: MonthPresence[] } | null;
   habits: SpeciesHabits;
+  /** Its birds' observations on iNaturalist, by their identifiers there, the latest first. */
+  observations: number[];
   /** Its reference recordings (song, call…); empty without any. */
   sounds: SpeciesSound[];
   /** Whether there is a map of where it lives (`SpeciesRange`). */

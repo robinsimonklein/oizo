@@ -15,6 +15,10 @@ export const DEFAULT_GEOPRIVACY: Geoprivacy = 'obscured';
 /** The page of an observation on iNaturalist. */
 export const inaturalistUrl = (observationId: number) => `https://www.inaturalist.org/observations/${observationId}`;
 
+/** Several observations on iNaturalist, in its search: casual ones too, and wherever its visitor's own place is. */
+export const inaturalistListUrl = (observationIds: number[]) =>
+  `https://www.inaturalist.org/observations?${new URLSearchParams({ id: observationIds.join(','), verifiable: 'any', place_id: 'any' })}`;
+
 /** A project of iNaturalist the connected account joined, to which its observations can be added. */
 export type InaturalistProject = { id: number; title: string };
 
