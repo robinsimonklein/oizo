@@ -14,7 +14,7 @@
         <UAlert v-if="!data.placed" color="warning" variant="subtle" :title="t('inaturalist.notPlaced')" />
         <p v-if="bird.blocker" class="text-muted text-sm">{{ t(`inaturalist.blocker.${bird.blocker}`) }}</p>
 
-        <!-- What will be seen there; the way to other photos stays in sight beside many. -->
+        <!-- What will be seen there, then the way to other photos. -->
         <div v-if="bird.coverId" class="flex h-28 gap-2 overflow-x-auto" data-vaul-no-drag data-photos>
           <img
             v-for="photo in photos"
@@ -27,7 +27,7 @@
           <button
             v-if="bird.coverBox"
             type="button"
-            class="border-accented text-muted bg-default hover:bg-elevated active:bg-elevated outline-primary/25 sticky end-0 flex h-full w-16 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-dashed -outline-offset-3 focus-visible:outline-3"
+            class="border-accented text-muted hover:bg-elevated active:bg-elevated outline-primary/25 flex h-full w-16 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-dashed -outline-offset-3 focus-visible:outline-3"
             :aria-label="t('inaturalist.photos.choose')"
             data-choose-photos
             @click="picking = true"
