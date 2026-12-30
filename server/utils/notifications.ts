@@ -1,4 +1,4 @@
-import { and, eq, gt, gte, inArray, isNull, lt, ne } from 'drizzle-orm';
+import { and, eq, gt, gte, inArray, isNull, lt, notInArray } from 'drizzle-orm';
 import { DEFAULT_LOCALE, isLocale } from '../../shared/utils/locale';
 import {
   DEFAULT_QUIET_END,
@@ -113,13 +113,20 @@ export const enqueue = (
   return created;
 };
 
-/** True when the account was told about this page by something else than a visit's own notification. */
+/**
+ * True when the account was told about this page by something else than a visit's own notification. What iNaturalist
+ * says of a visit does not announce it.
+ */
 const isAnnounced = (userId: string, url: string) =>
   !!useDrizzle()
     .select({ id: notificationTable.id })
     .from(notificationTable)
     .where(
-      and(eq(notificationTable.userId, userId), eq(notificationTable.url, url), ne(notificationTable.type, 'visit')),
+      and(
+        eq(notificationTable.userId, userId),
+        eq(notificationTable.url, url),
+        notInArray(notificationTable.type, ['visit', 'inaturalist']),
+      ),
     )
     .limit(1)
     .get();

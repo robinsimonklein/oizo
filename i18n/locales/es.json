@@ -248,6 +248,10 @@
         "label": "Semillas a punto de agotarse",
         "description": "La reserva de semillas está casi vacía o vacía."
       },
+      "inaturalist": {
+        "label": "iNaturalist",
+        "description": "Otra especie propuesta, una respuesta a una duda o un comentario sobre una observación enviada (administradores)."
+      },
       "health": {
         "label": "Estado del sistema",
         "description": "Cámara silenciosa u obstruida, detección bloqueada, Frigate o MQTT caídos (administradores)."
@@ -349,6 +353,12 @@
       "eveningSummary": {
         "body": "Hoy: {visits}, {species}.",
         "peak": "Más movimiento entre las {from} y las {to}."
+      },
+      "inaturalist": {
+        "disagreement": "{login} ve otra especie en iNaturalist: {species}.",
+        "doubt": "{login} no está de acuerdo con esta especie en iNaturalist.",
+        "answer": "{login} responde en iNaturalist: {species}.",
+        "comment": "{login} en iNaturalist: «{text}»"
       }
     },
     "durations": {

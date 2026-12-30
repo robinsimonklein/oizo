@@ -11,6 +11,7 @@ export const NOTIFICATION_TYPES = [
   'rare',
   'to_review',
   'seeds',
+  'inaturalist',
   'health',
 ] as const;
 export type NotificationType = (typeof NOTIFICATION_TYPES)[number];
@@ -20,8 +21,10 @@ export type NotificationType = (typeof NOTIFICATION_TYPES)[number];
 /** Types received as long as the account has chosen nothing: all but every single visit, for the curious only. */
 export const DEFAULT_TYPES: NotificationType[] = NOTIFICATION_TYPES.filter(type => type !== 'visit');
 /** Whether an account of this role can receive a type: only what it can act on, or see. */
-export const receivesType = (type: NotificationType, role: string | null | undefined) =>
-  type === 'health' ? roleOf(role) === 'admin' : type === 'to_review' ? canEdit(role) : true;
+export const receivesType = (type: NotificationType, role: string | null | undefined) => {
+  if (type === 'health' || type === 'inaturalist') return roleOf(role) === 'admin';
+  return type === 'to_review' ? canEdit(role) : true;
+};
 
 /** Default quiet hours: 10 pm to 7 am. */
 export const DEFAULT_QUIET_START = 22 * 60;

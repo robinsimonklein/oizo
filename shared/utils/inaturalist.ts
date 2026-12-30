@@ -111,6 +111,12 @@ export const toldStands = (
   told.taxonRank === 'family' ||
   (told.taxonRank === 'genus' && !!told.taxonName && !!species.scientificName?.startsWith(`${told.taxonName} `));
 
+/** Whether someone sees another bird than this species: another species, or a wider name given to disagree. */
+export const opposes = (
+  item: Pick<CommunityIdentification, 'scientificName' | 'disagrees'>,
+  scientificName: string | null,
+) => (item.scientificName ? item.scientificName !== scientificName : item.disagrees);
+
 /**
  * The community's opinion next to the species a bird has here now, which may have been corrected since it was sent.
  * It is disputed once more people see something else than confirm it: a single voice is enough when no one confirmed. A
@@ -137,9 +143,7 @@ export const communityOpinion = (
     };
   }
   const agreeing = identifications.filter(item => item.scientificName === scientificName);
-  const opposing = identifications.filter(item =>
-    item.scientificName ? item.scientificName !== scientificName : item.disagrees,
-  );
+  const opposing = identifications.filter(item => opposes(item, scientificName));
   const votes = (item: CommunityIdentification) =>
     opposing.filter(other => other.scientificName === item.scientificName).length;
   const [suggested] = opposing.filter(item => item.scientificName).sort((a, b) => votes(b) - votes(a));

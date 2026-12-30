@@ -810,6 +810,15 @@ bubble on the logo says there is one, the details name the species most people g
 confirmed here in another way offers "Update iNaturalist", which gives the observation its species. The exclamation mark
 only shows when the bird was corrected to a species outside the genus told.
 
+Administrators are notified of what others say of the observations sent (`inaturalist-reactions` task, every hour,
+`server/utils/inaturalist-reactions.ts`): another species than the one the bird has here, or a disagreement without a
+species; the species of a bird sent under its genus or family, unless a person settled on it here already; a comment,
+with its first words. The notification opens the visit. A confirmation, a genus that holds the species, a species
+someone already gave, and what the observer or the connected account wrote are not notified. The observations are read
+from the public API, 100 per request and one request a second at most (iNaturalist asks for less than 60 a minute).
+Each keeps the time of the latest reaction looked at (`inaturalist_observation.reactions_seen_at`), so nothing is said
+twice, and an outage only delays. An observation whose bird was deleted here is not followed.
+
 An observation deleted on iNaturalist itself is forgotten here within the hour, and its bird can be sent again
 (`inaturalist` task, `forgetDeletedObservations`). iNaturalist gives the list of what the connected account deleted
 (`observations/deleted`), asked since two days before the oldest observation still kept here, so an outage leaves no gap. Only that list
@@ -922,6 +931,8 @@ gap) and queues a notification for each subscribed account that chose that type:
   visit is neither a new species, nor rare, nor the first of the season;
 - **Visits to review**: at least 5 waiting, once a day;
 - **Seeds running out**: the reserve of a feeder is low, then empty, once each until it is filled (see Seed reserve);
+- **iNaturalist** (administrators): someone reacted to an observation sent (see "What the community says" under Sending
+  to iNaturalist);
 - **Health** (administrators): MQTT cut, Frigate unreachable, a silent camera, a camera no longer analyzed or not back from its night pause, for
   more than 10 minutes, one alert per outage. A camera is silent when it is attached to a site and enabled in Frigate's configuration, but
   Frigate receives no frame from its stream (`camera_fps` at 0 in `/api/stats`, checked every 5 minutes with Frigate).

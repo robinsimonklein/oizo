@@ -163,8 +163,8 @@ export default defineNuxtConfig({
       '*/10 * * * *': ['weather-stations', 'species-colors'],
       // Automatic gap between two visits of each site.
       '7 * * * *': ['visit-gap'],
-      // Observations deleted on iNaturalist itself.
-      '37 * * * *': ['inaturalist'],
+      // Observations deleted on iNaturalist itself, and what its community says of the others.
+      '37 * * * *': ['inaturalist', 'inaturalist-reactions'],
       '15 4 * * *': ['purge'],
     },
   },

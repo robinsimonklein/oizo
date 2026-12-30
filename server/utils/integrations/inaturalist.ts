@@ -381,8 +381,19 @@ const publicObservationSchema = z.object({
   quality_grade: z.enum(['research', 'needs_id', 'casual']),
   comments_count: z.number(),
   faves_count: z.number(),
+  user: z.object({ login: z.string() }),
+  comments: z.array(
+    z.object({
+      id: z.number(),
+      created_at: z.string(),
+      body: z.string(),
+      hidden: z.boolean().optional(),
+      user: z.object({ login: z.string() }),
+    }),
+  ),
   identifications: z.array(
     z.object({
+      id: z.number(),
       created_at: z.string(),
       current: z.boolean(),
       own_observation: z.boolean(),

@@ -5,6 +5,7 @@ import { seedSpecies } from '../../server/utils/species';
 import { emptyDatabase } from '../helpers';
 
 const identification = (login: string, name: string, extra = {}) => ({
+  id: 1,
   created_at: '2026-12-09T12:00:00+01:00',
   current: true,
   own_observation: false,
@@ -14,7 +15,17 @@ const identification = (login: string, name: string, extra = {}) => ({
   ...extra,
 });
 const answer = (...identifications: ReturnType<typeof identification>[]) => ({
-  results: [{ id: 42, quality_grade: 'needs_id', comments_count: 2, faves_count: 1, identifications }],
+  results: [
+    {
+      id: 42,
+      user: { login: 'me' },
+      quality_grade: 'needs_id',
+      comments_count: 2,
+      faves_count: 1,
+      comments: [],
+      identifications,
+    },
+  ],
 });
 const answerWith = (body: unknown, status = 200) => {
   const fetching = vi.fn(async (_url: string) => Response.json(body, { status }));
