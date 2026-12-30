@@ -32,7 +32,13 @@ import {
   inaturalistAccount,
   inaturalistTaxon,
 } from './integrations/inaturalist';
-import { inaturalistSound, inaturalistSoundClip, removeInaturalistSounds } from './inaturalist-sound';
+import {
+  cutInaturalistSound,
+  heardWithin,
+  inaturalistSoundClip,
+  inaturalistSoundOffer,
+  removeInaturalistSounds,
+} from './inaturalist-sound';
 import { widerTaxa } from './inaturalist-taxa';
 import { removeInaturalistPhotos, videoPhotos } from './inaturalist-video';
 import { detectionImagePath, fileExists } from './media-store';
@@ -273,7 +279,7 @@ const sendToProjects = async (observationId: number, projects: InaturalistProjec
 
 /**
  * Sends a species of a visit to iNaturalist, as the connected account: under its own name or a wider `rank`, with the
- * person's note and the photos they chose, with its sound (see `inaturalistSound`) when `sound`, and into `projects`.
+ * person's note and the photos they chose, with its sound when `sound` (this passage, or the one proposed), and into `projects`.
  * The last two are added once the observation stands on its photos, the projects at the end since their rules may ask for
  * a sound: when one fails, the observation stays and the answer says what is missing.
  */
@@ -311,8 +317,9 @@ export const sendToInaturalist = async (
         : (await widerTaxa(group.scientificName, requestLocale(event))).find(taxon => taxon.rank === rank);
     const taxonId = rank === 'species' ? await inaturalistTaxon(group.scientificName) : wider?.id;
     if (!taxonId) throw httpError(event, 409, 'errors.inaturalistTaxon', { species: group.scientificName });
-    const soundPath = sound ? await inaturalistSound(visitId, speciesId, detection.id) : null;
-    const heard = !!inaturalistSoundClip(visitId, speciesId);
+    const passage = sound === true ? (await inaturalistSoundOffer(visitId, speciesId))?.passage : sound || undefined;
+    const soundPath = passage ? await cutInaturalistSound(visitId, passage) : null;
+    const heard = !!passage && heardWithin(visitId, speciesId, passage);
 
     const observationId = await createInaturalistObservation(
       observationBody({

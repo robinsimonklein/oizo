@@ -1389,7 +1389,10 @@
       "attached": "Joint",
       "leftOut": "Non joint",
       "heard": "Chant reconnu",
-      "unheard": "Aucun chant reconnu"
+      "unheard": "Aucun chant reconnu",
+      "start": "Début du passage",
+      "end": "Fin du passage",
+      "listen": "Écouter"
     },
     "photos": {
       "title": "Photos",

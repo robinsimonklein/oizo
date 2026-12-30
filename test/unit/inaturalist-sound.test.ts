@@ -6,12 +6,14 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { cameraTable, siteTable, speciesTable, visitSoundTable, visitTable } from '../../server/database/schema';
 import { useDrizzle } from '../../server/utils/drizzle';
 import {
-  birdSoundClip,
   cutInaturalistSound,
+  heardWithin,
   inaturalistSoundClip,
-  MAX_SOUND_SECONDS,
+  inaturalistSoundOffer,
+  MAX_SONG_SECONDS,
   SOUND_MARGIN,
   soundClipOf,
+  UNHEARD_SECONDS,
 } from '../../server/utils/inaturalist-sound';
 import { clipPath } from '../../server/utils/media-store';
 import { HEARD_SCORE } from '../../server/utils/sound-analysis';
@@ -53,14 +55,9 @@ describe('passage sent with an observation', () => {
       score: index === 20 ? 0.9 : 0.3,
     }));
     const clip = soundClipOf(song)!;
-    expect(clip.end - clip.start).toBe(MAX_SOUND_SECONDS);
+    expect(clip.end - clip.start).toBe(MAX_SONG_SECONDS);
     // Centered on the best window (30 to 33 s).
     expect((clip.start + clip.end) / 2).toBe(31.5);
-  });
-
-  it('starts with the arrival of a bird nobody heard, for as long as it stayed', () => {
-    expect(birdSoundClip({ start: 5, end: 9 })).toEqual({ start: 5 - SOUND_MARGIN, end: 9 + SOUND_MARGIN });
-    expect(birdSoundClip({ start: 0.5, end: 90 })).toEqual({ start: 0, end: MAX_SOUND_SECONDS });
   });
 
   it('offers nothing when the species was not heard', () => {
@@ -110,17 +107,51 @@ describe('sound of a visit', () => {
     expect(inaturalistSoundClip(visitId, speciesId('Common chaffinch'))).toBeNull();
   });
 
-  it.skipIf(!hasFfmpeg)('cuts the passage from the video, its sound copied as M4A', async () => {
+  it('is said to hold the species only where it was heard', () => {
+    heard('Great tit', 6, 0.7);
+    const tit = speciesId('Great tit');
+    expect(heardWithin(visitId, tit, { start: 4, end: 10 })).toBe(true);
+    expect(heardWithin(visitId, tit, { start: 8, end: 9 })).toBe(true);
+    expect(heardWithin(visitId, tit, { start: 0, end: 6.5 })).toBe(false);
+    expect(heardWithin(visitId, speciesId('European robin'), { start: 4, end: 10 })).toBe(false);
+  });
+
+  const record = (seconds: number, sound = true) => {
     const video = clipPath(visitId);
     mkdirSync(dirname(video), { recursive: true });
     execFileSync('ffmpeg', [
       ...['-hide_banner', '-loglevel', 'error', '-y'],
-      ...['-f', 'lavfi', '-i', 'testsrc=size=64x48:rate=10:duration=12'],
-      ...['-f', 'lavfi', '-i', 'sine=frequency=4000:sample_rate=24000:duration=12'],
-      ...['-c:v', 'libx264', '-c:a', 'aac', '-shortest', video],
+      ...['-f', 'lavfi', '-i', `testsrc=size=64x48:rate=10:duration=${seconds}`],
+      ...(sound ? ['-f', 'lavfi', '-i', `sine=frequency=4000:sample_rate=24000:duration=${seconds}`] : []),
+      ...['-c:v', 'libx264', ...(sound ? ['-c:a', 'aac'] : []), '-shortest', video],
     ]);
+  };
 
-    const path = (await cutInaturalistSound(visitId, { start: 4.5, end: 10.5, score: 0.7 }))!;
+  it.skipIf(!hasFfmpeg)('is proposed where the species was heard, otherwise from the beginning', async () => {
+    const tit = speciesId('Great tit');
+    record(12);
+    expect(await inaturalistSoundOffer(visitId, tit)).toEqual({
+      duration: expect.closeTo(12, 0),
+      passage: { start: 0, end: expect.closeTo(12, 0) },
+    });
+    heard('Great tit', 9, 0.7);
+    const offer = (await inaturalistSoundOffer(visitId, tit))!;
+    expect(offer.passage.start).toBe(9 - SOUND_MARGIN);
+    expect(offer.passage.end).toBeLessThanOrEqual(offer.duration);
+
+    record(40);
+    expect((await inaturalistSoundOffer(visitId, speciesId('European robin')))!.passage).toEqual({
+      start: 0,
+      end: UNHEARD_SECONDS,
+    });
+    record(2, false);
+    expect(await inaturalistSoundOffer(visitId, tit)).toBeNull();
+  });
+
+  it.skipIf(!hasFfmpeg)('cuts the passage from the video, its sound copied as M4A', async () => {
+    record(12);
+
+    const path = (await cutInaturalistSound(visitId, { start: 4.5, end: 10.5 }))!;
     const probe = JSON.parse(
       execFileSync('ffprobe', ['-v', 'error', '-show_streams', '-show_format', '-of', 'json', path], {
         encoding: 'utf8',
@@ -131,6 +162,6 @@ describe('sound of a visit', () => {
   });
 
   it('has nothing to cut once the video is gone', async () => {
-    expect(await cutInaturalistSound(visitId, { start: 0, end: 3, score: 0.7 })).toBeNull();
+    expect(await cutInaturalistSound(visitId, { start: 0, end: 3 })).toBeNull();
   });
 });

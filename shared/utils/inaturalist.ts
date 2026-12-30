@@ -176,7 +176,7 @@ export type InaturalistSpecies = {
   heard: boolean;
 };
 
-/** When a bird is in its visit's video, in seconds. */
+/** A passage of a visit's video, in seconds. */
 export type BirdPassage = { start: number; end: number };
 
 /**
@@ -188,6 +188,11 @@ export const MAX_PHOTOS = 10;
 
 /** The note a person adds to an observation. */
 export const MAX_NOTE = 2000;
+
+/** The sound a species of a visit can go with: the length of the video it is cut from, and the passage proposed. */
+export type InaturalistSound = { duration: number; passage: BirdPassage };
+/** The shortest passage that can be chosen, in seconds. There is no longest: iNaturalist only limits a file to 20 MB. */
+export const MIN_SOUND_SECONDS = 1;
 
 /** A passage of a visit's video, in seconds, and the sound model's best score for the species in it. */
 export type SoundClip = { start: number; end: number; score: number };
@@ -201,7 +206,8 @@ export type InaturalistExtras = {
   note?: string;
   /** In this order; the bird close then in its surroundings when it is not said. */
   photos?: InaturalistPhoto[];
-  sound?: boolean;
+  /** The passage to add, or the one proposed. */
+  sound?: boolean | BirdPassage;
   projects?: InaturalistProject[];
 };
 export type InaturalistSending = {

@@ -1389,7 +1389,10 @@
       "attached": "Adjunto",
       "leftOut": "No adjunto",
       "heard": "Canto reconocido",
-      "unheard": "Ningún canto reconocido"
+      "unheard": "Ningún canto reconocido",
+      "start": "Inicio del fragmento",
+      "end": "Final del fragmento",
+      "listen": "Escuchar"
     },
     "photos": {
       "title": "Fotos",
