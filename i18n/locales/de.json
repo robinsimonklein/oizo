@@ -355,10 +355,10 @@
         "peak": "Am meisten los zwischen {from} und {to}."
       },
       "inaturalist": {
-        "disagreement": "{login} sieht auf iNaturalist eine andere Art: {species}.",
-        "doubt": "{login} stimmt dieser Art auf iNaturalist nicht zu.",
-        "answer": "{login} antwortet auf iNaturalist: {species}.",
-        "comment": "{login} auf iNaturalist: „{text}“"
+        "disagreement": "Eher {species}? ({login}, iNaturalist)",
+        "doubt": "Art angezweifelt ({login}, iNaturalist)",
+        "answer": "Antwort: {species} ({login}, iNaturalist)",
+        "comment": "„{text}“ ({login}, iNaturalist)"
       }
     },
     "durations": {

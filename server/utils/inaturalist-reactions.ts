@@ -24,8 +24,9 @@ import { speciesName } from './species';
 const BATCH = 100;
 /** Between two requests: iNaturalist asks for one a second at most. */
 const PAUSE = 1000;
-/** A comment is cut beyond this: the body of a notification holds on about four lines. */
-const COMMENT_LENGTH = 140;
+// An iPhone shows about four short lines, the title aside: what is said comes first, then who said it, both cut.
+const COMMENT_LENGTH = 80;
+const LOGIN_LENGTH = 20;
 
 /** The observations sent whose bird is still here, with the species it has now. */
 const watched = () =>
@@ -58,6 +59,9 @@ export const commentText = (body: string) => {
   if (text.length <= COMMENT_LENGTH) return text;
   return `${text.slice(0, COMMENT_LENGTH).replace(/\s+\S*$/, '')}…`;
 };
+
+/** A login on iNaturalist, which can hold 40 characters. */
+const shortLogin = (login: string) => (login.length > LOGIN_LENGTH ? `${login.slice(0, LOGIN_LENGTH - 1)}…` : login);
 
 const time = (item: { created_at: string }) => new Date(item.created_at).getTime();
 
@@ -118,16 +122,19 @@ const reactionDrafts = (
     ...news.map(({ id, user: { login }, scientificName }) =>
       draft(`identification:${id}`, locale => {
         const t = translator(locale);
-        if (!scientificName) return t('notifications.messages.inaturalist.doubt', { login });
+        if (!scientificName) return t('notifications.messages.inaturalist.doubt', { login: shortLogin(login) });
         const key = `notifications.messages.inaturalist.${asks ? 'answer' : 'disagreement'}`;
-        return t(key, { login, species: nameOf(scientificName, locale) });
+        return t(key, { login: shortLogin(login), species: nameOf(scientificName, locale) });
       }),
     ),
     ...observation.comments
       .filter(item => fromOthers(item) && time(item) > seenAt)
       .map(({ id, body, user: { login } }) =>
         draft(`comment:${id}`, locale =>
-          translator(locale)('notifications.messages.inaturalist.comment', { login, text: commentText(body) }),
+          translator(locale)('notifications.messages.inaturalist.comment', {
+            login: shortLogin(login),
+            text: commentText(body),
+          }),
         ),
       ),
   ];

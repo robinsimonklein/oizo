@@ -151,7 +151,7 @@ describe('reactions on iNaturalist', () => {
       {
         userId: 'admin',
         title: 'Mésange boréale',
-        body: 'ana voit une autre espèce sur iNaturalist : Mésange nonnette.',
+        body: 'Plutôt Mésange nonnette ? (ana, iNaturalist)',
         url: `/visits/${visitId}`,
       },
     ]);
@@ -180,7 +180,7 @@ describe('reactions on iNaturalist', () => {
   it('notifies a genus given to disagree', async () => {
     answer([names('ana', 'Poecile', 1, { disagreement: true })]);
     await watchInaturalistReactions(NOW);
-    expect(bodies()).toEqual(['ana n’est pas d’accord avec cette espèce sur iNaturalist.']);
+    expect(bodies()).toEqual(['Espèce contestée (ana, iNaturalist)']);
   });
 
   it('leaves out what the observer and the connected account wrote', async () => {
@@ -197,7 +197,7 @@ describe('reactions on iNaturalist', () => {
     const confirmed = names('ana', 'Poecile montanus', 1);
     answer([confirmed]);
     await watchInaturalistReactions(NOW);
-    expect(queued()).toMatchObject([{ title: 'Poecile', body: 'ana répond sur iNaturalist : Mésange boréale.' }]);
+    expect(queued()).toMatchObject([{ title: 'Poecile', body: 'Réponse : Mésange boréale (ana, iNaturalist)' }]);
 
     db().delete(notificationTable).run();
     sentUnder({ reactionsSeenAt: null });
@@ -212,7 +212,14 @@ describe('reactions on iNaturalist', () => {
       [said('leo', 5, { body: 'Old' }), said('leo', 6, { body: 'Avez-vous\n<b>le chant</b> ?' })],
     );
     await watchInaturalistReactions(NOW);
-    expect(bodies()).toEqual(['leo sur iNaturalist : « Avez-vous le chant ? »']);
+    expect(bodies()).toEqual(['« Avez-vous le chant ? » (leo, iNaturalist)']);
+  });
+
+  it('stays short with a long login and a long comment', async () => {
+    answer([], [said('a'.repeat(40), 1, { body: 'word '.repeat(60) })]);
+    await watchInaturalistReactions(NOW);
+    expect(bodies()[0]!.length).toBeLessThanOrEqual(125);
+    expect(bodies()[0]).toMatch(/word… » \(a{19}…, iNaturalist\)$/);
   });
 
   it('catches up after a failure', async () => {
@@ -239,7 +246,7 @@ describe('reactions on iNaturalist', () => {
 
   it('cuts a long comment between two words', () => {
     const text = commentText('word '.repeat(60));
-    expect(text.length).toBeLessThanOrEqual(141);
+    expect(text.length).toBeLessThanOrEqual(81);
     expect(text).toMatch(/word…$/);
   });
 });

@@ -355,10 +355,10 @@
         "peak": "Le plus de passage entre {from} et {to}."
       },
       "inaturalist": {
-        "disagreement": "{login} voit une autre espèce sur iNaturalist : {species}.",
-        "doubt": "{login} n’est pas d’accord avec cette espèce sur iNaturalist.",
-        "answer": "{login} répond sur iNaturalist : {species}.",
-        "comment": "{login} sur iNaturalist : « {text} »"
+        "disagreement": "Plutôt {species} ? ({login}, iNaturalist)",
+        "doubt": "Espèce contestée ({login}, iNaturalist)",
+        "answer": "Réponse : {species} ({login}, iNaturalist)",
+        "comment": "« {text} » ({login}, iNaturalist)"
       }
     },
     "durations": {

@@ -355,10 +355,10 @@
         "peak": "Más movimiento entre las {from} y las {to}."
       },
       "inaturalist": {
-        "disagreement": "{login} ve otra especie en iNaturalist: {species}.",
-        "doubt": "{login} no está de acuerdo con esta especie en iNaturalist.",
-        "answer": "{login} responde en iNaturalist: {species}.",
-        "comment": "{login} en iNaturalist: «{text}»"
+        "disagreement": "¿Más bien {species}? ({login}, iNaturalist)",
+        "doubt": "Especie en duda ({login}, iNaturalist)",
+        "answer": "Respuesta: {species} ({login}, iNaturalist)",
+        "comment": "«{text}» ({login}, iNaturalist)"
       }
     },
     "durations": {

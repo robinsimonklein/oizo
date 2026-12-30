@@ -355,10 +355,10 @@
         "peak": "Busiest between {from} and {to}."
       },
       "inaturalist": {
-        "disagreement": "{login} sees another species on iNaturalist: {species}.",
-        "doubt": "{login} disagrees with this species on iNaturalist.",
-        "answer": "{login} answers on iNaturalist: {species}.",
-        "comment": "{login} on iNaturalist: “{text}”"
+        "disagreement": "Rather {species}? ({login}, iNaturalist)",
+        "doubt": "Species disputed ({login}, iNaturalist)",
+        "answer": "Answer: {species} ({login}, iNaturalist)",
+        "comment": "“{text}” ({login}, iNaturalist)"
       }
     },
     "durations": {

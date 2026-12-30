@@ -989,6 +989,8 @@ is expanded. So the texts are written for iOS first:
 - times are those of the event in the recipient's time zone (their notification settings), since iOS only shows when
   the notification arrived, which can be hours later after quiet hours;
 - with a single site, the texts leave its name out ("Back after 19 days away…"), which only takes room;
+- what iNaturalist's community says comes before who said it ("Rather Marsh tit? (ana, iNaturalist)"), with a comment
+  cut at 80 characters and a login at 20;
 - the reminder of visits to review names the two species the model hesitates on most, and counts the others.
 
 Where the device can (Android, Windows), a visit's notification also shows the crop of the visit's best detection of
