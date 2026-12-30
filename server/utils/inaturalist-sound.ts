@@ -2,30 +2,35 @@ import { mkdirSync, renameSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { and, eq, gte } from 'drizzle-orm';
 import { consola } from 'consola';
-import type { BirdPassage, SoundClip } from '../../shared/utils/inaturalist';
+import { z } from 'zod';
+import {
+  type BirdPassage,
+  type InaturalistSound,
+  MAX_SOUND_SECONDS,
+  type SoundClip,
+} from '../../shared/utils/inaturalist';
 import { visitSoundTable } from '../database/schema';
 import { cacheDir } from './dirs';
 import { useDrizzle } from './drizzle';
 import { fileExists } from './media-store';
 import { HEARD_SCORE } from './sound-analysis';
-import { birdPassage } from './inaturalist-video';
 import { withVisitVideo } from './visit-video';
-import { ffmpeg } from './ffmpeg';
+import { ffmpeg, ffprobe } from './ffmpeg';
 
-// The sound sent with an observation: a short passage of the visit's video, where the sound model heard the species,
-// otherwise while the bird was there. It goes by itself only in the first case: the other may be another bird, a voice or
-// the wind, and is only sent when a person asks for it, once listened to.
+// The sound sent with an observation: a passage of the visit's video, which the person can move. It goes by itself only
+// where the sound model heard the species: elsewhere it may be another bird, a voice or the wind, and is only sent when a
+// person asks for it, once listened to.
 
 const logger = consola.withTag('inaturalist');
 
 /** Sound kept on each side of what the model heard: a song is often cut by a window's edge. */
 export const SOUND_MARGIN = 1.5;
-/** The longest passage sent: around the best window when the species was heard for longer. */
-export const MAX_SOUND_SECONDS = 15;
+/** The longest passage proposed around the best window when the species was heard for longer. */
+export const MAX_SONG_SECONDS = 15;
 
 /**
  * The passage to send, from the windows where the species was heard (in seconds of the video, `HEARD_SCORE` or more):
- * the stretch of overlapping windows around the best one, with a margin, at most `MAX_SOUND_SECONDS` centered on the
+ * the stretch of overlapping windows around the best one, with a margin, at most `MAX_SONG_SECONDS` centered on the
  * best window. Null when nothing was heard.
  */
 export const soundClipOf = (windows: { start: number; end: number; score: number }[]): SoundClip | null => {
@@ -48,44 +53,67 @@ export const soundClipOf = (windows: { start: number; end: number; score: number
   }
   start = Math.max(0, start - SOUND_MARGIN);
   end += SOUND_MARGIN;
-  if (end - start > MAX_SOUND_SECONDS) {
+  if (end - start > MAX_SONG_SECONDS) {
     const middle = (best.start + best.end) / 2;
-    start = Math.max(0, middle - MAX_SOUND_SECONDS / 2);
-    end = start + MAX_SOUND_SECONDS;
+    start = Math.max(0, middle - MAX_SONG_SECONDS / 2);
+    end = start + MAX_SONG_SECONDS;
   }
   const round = (seconds: number) => Math.round(seconds * 10) / 10;
   return { start: round(start), end: round(end), score: best.score };
 };
 
+const heardWindows = (visitId: number, speciesId: number) =>
+  useDrizzle()
+    .select({ start: visitSoundTable.start, end: visitSoundTable.end, score: visitSoundTable.score })
+    .from(visitSoundTable)
+    .where(
+      and(
+        eq(visitSoundTable.visitId, visitId),
+        eq(visitSoundTable.speciesId, speciesId),
+        gte(visitSoundTable.score, HEARD_SCORE),
+      ),
+    )
+    .all();
+
 /** The passage of a visit where the sound model heard a species, if it did (and listened at all). */
 export const inaturalistSoundClip = (visitId: number, speciesId: number) =>
-  soundClipOf(
-    useDrizzle()
-      .select({ start: visitSoundTable.start, end: visitSoundTable.end, score: visitSoundTable.score })
-      .from(visitSoundTable)
-      .where(
-        and(
-          eq(visitSoundTable.visitId, visitId),
-          eq(visitSoundTable.speciesId, speciesId),
-          gte(visitSoundTable.score, HEARD_SCORE),
-        ),
-      )
-      .all(),
-  );
+  soundClipOf(heardWindows(visitId, speciesId));
 
-/** The passage of a bird nobody heard: from its arrival, as long as it stayed, with the margin of a song. */
-export const birdSoundClip = ({ start, end }: BirdPassage): BirdPassage => {
-  const round = (seconds: number) => Math.round(seconds * 10) / 10;
-  const from = Math.max(0, start - SOUND_MARGIN);
-  return { start: round(from), end: round(Math.min(end + SOUND_MARGIN, from + MAX_SOUND_SECONDS)) };
-};
+/** Whether the sound model heard a species in this passage: the middle of a window it was heard in is there. */
+export const heardWithin = (visitId: number, speciesId: number, { start, end }: BirdPassage) =>
+  heardWindows(visitId, speciesId).some(window => {
+    const middle = (window.start + window.end) / 2;
+    // A passage shorter than a window may be anywhere in it.
+    return (middle >= start && middle <= end) || (start >= window.start && end <= window.end);
+  });
 
-/** The sound to send with a species of a visit, cut from its video (see `cutInaturalistSound`). */
-export const inaturalistSound = async (visitId: number, speciesId: number, detectionId: string | null) => {
-  const heard = inaturalistSoundClip(visitId, speciesId);
-  if (heard) return cutInaturalistSound(visitId, heard);
-  const passage = detectionId ? await birdPassage(visitId, detectionId).catch(() => null) : null;
-  return passage && cutInaturalistSound(visitId, birdSoundClip(passage));
+const loadVisit = (id: number) =>
+  useDrizzle().query.visitTable.findFirst({
+    where: { id },
+    with: { detections: { with: { camera: true } } },
+  });
+
+const probeSchema = z.object({
+  streams: z.array(z.object({})).default([]),
+  format: z.object({ duration: z.coerce.number().positive() }),
+});
+
+/**
+ * The sound a species of a visit can go with: the length of the video, and the passage proposed. That is where the
+ * species was heard, otherwise the whole video, or its beginning when it is longer than what is sent: Frigate often
+ * sees a bird after it called on its arrival, so when it saw it says little of when to listen. Null without sound.
+ */
+export const inaturalistSoundOffer = async (visitId: number, speciesId: number): Promise<InaturalistSound | null> => {
+  const visit = await loadVisit(visitId);
+  if (!visit) return null;
+  const found = await withVisitVideo(visit, path =>
+    ffprobe(path, 'stream=index:format=duration', probeSchema, 'a:0'),
+  ).catch((error: Error) => logger.warn(`Could not read the sound (visit ${visitId}): ${error.message}`));
+  if (!found?.streams.length) return null;
+  const { duration } = found.format;
+  const { start, end } = inaturalistSoundClip(visitId, speciesId) ?? { start: 0, end: MAX_SOUND_SECONDS };
+  // Rounded down: a passage does not go past the video.
+  return { duration, passage: { start, end: Math.min(end, Math.floor(duration * 10) / 10) } };
 };
 
 const soundsDir = (visitId: number) => join(cacheDir(), 'inaturalist-sounds', String(visitId));
@@ -102,10 +130,7 @@ export const removeInaturalistSounds = (visitId: number) =>
 export const cutInaturalistSound = async (visitId: number, clip: BirdPassage) => {
   const path = join(soundsDir(visitId), `${clip.start}-${clip.end}.m4a`);
   if (fileExists(path)) return path;
-  const visit = await useDrizzle().query.visitTable.findFirst({
-    where: { id: visitId },
-    with: { detections: { with: { camera: true } } },
-  });
+  const visit = await loadVisit(visitId);
   if (!visit) return null;
   try {
     mkdirSync(soundsDir(visitId), { recursive: true });

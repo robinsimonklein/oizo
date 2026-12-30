@@ -755,11 +755,18 @@ iNaturalist's uploader, which offers them for all the photos at once.
 
 A sound can go with the photo (`server/utils/inaturalist-sound.ts`). It does by itself when the sound model heard the
 species in that visit (a window at `HEARD_SCORE` or more, see "Media"), and can be left out. Otherwise it is left out
-unless the person attaches it, since it may be another bird or a voice in the garden: the passage then starts with the
-bird's arrival, for as long as it stayed, at most 15 seconds, and the observation's note says that it may be of another
-bird. A player lets one listen to it first. When the species was heard, the passage is the stretch of overlapping windows around the best one, whenever
+unless the person attaches it, since it may be another bird or a voice in the garden. The "Sound" line opens on the
+spectrogram of the whole visit (`InaturalistPassage`), with a handle at each end of the passage to send: either end moves,
+or the whole passage, from 1 to 30 seconds, and it can be listened to. Moving it attaches it. A plain band stands for the
+spectrogram until it is drawn, or when it cannot be.
+
+The passage proposed, when the species was heard, is the stretch of overlapping windows around the best one, whenever
 it was in the visit (birds often sing as they arrive or leave), with 1.5 seconds on each side, at most 15 seconds
-centered on the best window. It is cut from the visit's video (its copy, otherwise Frigate's cut) with its AAC sound
+centered on the best window. When it was not, it is the whole video, or its first 30 seconds: Frigate often sees a bird
+after it called on its arrival, so the time it was seen is no guide. The observation's note says that the species was
+heard only if it was within the passage sent, otherwise that the sound may be of another bird.
+
+The passage is cut from the visit's video (its copy, otherwise Frigate's cut) with its AAC sound
 copied as is into an M4A file (`observation_sounds`, which takes WAV, MP3 and M4A), kept in the cache folder
 (`inaturalist-sounds/`) until sent and removed with the video. The sound is added once the observation stands on its
 photo: when the video is gone or iNaturalist refuses the sound, the observation stays and the window says the sound is

@@ -77,7 +77,7 @@
             </template>
           </InaturalistOption>
 
-          <!-- Goes with it by itself only when the sound model heard the species. Its length is asked at once, so that a
+          <!-- Goes with it by itself only when the sound model heard the species. Its passage is asked at once, so that a
                sound that cannot be had is known before sending: the row then goes, or says so when it was heard. -->
           <InaturalistOption
             v-if="bird.coverId && (bird.heard || !soundGone)"
@@ -87,19 +87,23 @@
               soundGone ? t('inaturalist.soundUnavailable') : t(`inaturalist.sound.${bird.heard ? 'heard' : 'unheard'}`)
             "
           >
-            <template #value>{{ t(`inaturalist.sound.${withSound ? 'attached' : 'leftOut'}`) }}</template>
-            <div class="space-y-2.5">
+            <template #value>
+              {{ t(`inaturalist.sound.${withSound ? 'attached' : 'leftOut'}`) }}
+              <template v-if="withSound && passage">· {{ secondsText(passage.end - passage.start) }}</template>
+            </template>
+            <template #default="{ open: choosing }">
               <USwitch v-model="withSound" :label="t('inaturalist.soundAttach')" :disabled="soundGone" />
-              <audio
-                v-if="!soundGone"
+              <!-- Moving it is asking for it. -->
+              <InaturalistPassage
+                v-if="choosing && passage && sound"
+                :model-value="passage"
                 :src="`${base}/sound.m4a`"
-                controls
-                data-vaul-no-drag
-                preload="metadata"
-                class="h-8 w-full"
-                @error="((soundGone = true), (withSound = false))"
+                :visit-id="visitId"
+                :duration="sound.duration"
+                class="mt-3"
+                @update:model-value="((passage = $event), (withSound = true))"
               />
-            </div>
+            </template>
           </InaturalistOption>
 
           <InaturalistOption
@@ -169,8 +173,6 @@ const note = ref('');
 const photos = ref<InaturalistPhoto[]>([]);
 const withSound = ref(false);
 const projects = ref<InaturalistProject[]>([]);
-// The sound could not be played.
-const soundGone = ref(false);
 
 // One choice open at a time, or the photos instead of them all.
 const opened = ref<string>();
@@ -188,12 +190,23 @@ const { data: taxa, execute: askTaxa } = useFetch<WiderTaxon[]>(() => `${base.va
   default: () => [],
 });
 
+// The passage of the visit's sound that would go, and the length of the whole.
+const {
+  data: sound,
+  error: soundError,
+  execute: askSound,
+  clear: forgetSound,
+} = useFetch<InaturalistSound>(() => `${base.value}/sound`, { immediate: false, watch: false, server: false });
+const passage = ref<BirdPassage>();
+const soundGone = computed(() => !!soundError.value);
+
 watch(species, async value => {
   if (!value) return;
   speciesId.value = value.id;
   opened.value = undefined;
   picking.value = false;
-  soundGone.value = false;
+  forgetSound();
+  passage.value = undefined;
   note.value = '';
   taxa.value = [];
   await refresh();
@@ -202,8 +215,16 @@ watch(species, async value => {
   photos.value = defaultPhotos(bird.value);
   withSound.value = bird.value.heard;
   projects.value = data.value?.projects ?? [];
-  await askTaxa();
+  await Promise.all([askTaxa(), bird.value.coverId && loadSound(value)]);
 });
+
+const loadSound = async (asked: VisitSpecies) => {
+  await askSound();
+  // Another bird was opened meanwhile.
+  if (species.value !== asked) return;
+  if (soundGone.value) withSound.value = false;
+  else passage.value = sound.value?.passage;
+};
 
 // A species' scientific name starts with its genus: shown before iNaturalist answers.
 const taxonOf = (wanted: TaxonRank) =>
@@ -226,6 +247,15 @@ const chooseRank = (value: unknown) => {
   opened.value = undefined;
 };
 
+const { locale } = useI18n();
+const secondsText = (seconds: number) =>
+  new Intl.NumberFormat(locale.value, {
+    style: 'unit',
+    unit: 'second',
+    unitDisplay: 'short',
+    maximumFractionDigits: 1,
+  }).format(seconds);
+
 const description = computed(() => {
   const { login, geoprivacy } = data.value ?? {};
   if (!login || !geoprivacy) return undefined;
@@ -237,7 +267,8 @@ const send = async () => {
   const chosen = photos.value.join() !== defaultPhotos(bird.value!).join();
   const body: InaturalistExtras = {
     rank: rank.value,
-    sound: withSound.value,
+    // Before its passage is known, the server takes the one it would propose.
+    sound: withSound.value && (passage.value ?? true),
     projects: projects.value,
     ...(note.value.trim() && { note: note.value.trim() }),
     ...(chosen && { photos: photos.value }),

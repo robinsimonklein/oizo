@@ -127,3 +127,32 @@ it('opens a bird nobody confirmed on its genus, and sends it with a note and the
     projects: [FEEDERS, GARDENS],
   });
 });
+
+it('sends the passage of the sound that was chosen, attached once moved', async () => {
+  registerEndpoint('/api/visits/9/inaturalist', () => window_(null, { coverId: 'a' }));
+  registerEndpoint('/api/visits/9/inaturalist/1/taxa', () => []);
+  registerEndpoint('/api/visits/9/inaturalist/1/sound', () => ({ duration: 12, passage: { start: 0, end: 12 } }));
+  registerEndpoint('/api/visits/9/sound', () => ({ spectrogram: null, listened: true, heard: [], trial: null }));
+  registerEndpoint('/api/visits/9/inaturalist/1', {
+    method: 'POST',
+    handler: async event => {
+      posted(await readBody(event));
+      return { ...window_([]), sound: 'sent', refusedBy: [] };
+    },
+  });
+  posted.mockClear();
+  mounted = await mountSuspended(InaturalistModal, { props: { visitId: 9 } });
+  await mounted.setProps({ species: { id: 1 } as VisitSpecies });
+  const row = () => document.querySelector<HTMLElement>('[data-option="Sound"]')!;
+  await vi.waitFor(() => expect(row()?.textContent).toContain('Not attached'));
+  row().querySelector('button')!.click();
+  await vi.waitFor(() => expect(row().querySelector('[data-edge="start"]')).toBeTruthy());
+
+  row()
+    .querySelector('[data-edge="start"]')!
+    .dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+  await vi.waitFor(() => expect(row().textContent).toContain('11.8 sec'));
+  document.querySelector<HTMLElement>('[data-send]')!.click();
+  await vi.waitFor(() => expect(posted).toHaveBeenCalled());
+  expect(posted.mock.calls[0]![0]).toMatchObject({ sound: { start: 0.2, end: 12 } });
+});

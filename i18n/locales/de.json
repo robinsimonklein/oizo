@@ -1389,7 +1389,10 @@
       "attached": "Angehängt",
       "leftOut": "Nicht angehängt",
       "heard": "Gesang erkannt",
-      "unheard": "Kein Gesang erkannt"
+      "unheard": "Kein Gesang erkannt",
+      "start": "Anfang des Ausschnitts",
+      "end": "Ende des Ausschnitts",
+      "listen": "Anhören"
     },
     "photos": {
       "title": "Fotos",

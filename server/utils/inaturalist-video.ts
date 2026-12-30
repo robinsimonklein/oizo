@@ -54,16 +54,6 @@ const passageIn = async (visit: VideoVisit, detectionId: string, duration: numbe
   return { start, end: Math.max(at(presenceEnd(row) ?? endedAt), start) };
 };
 
-/** Where a bird is in its visit's video, in seconds. Null without a video. */
-export const birdPassage = async (visitId: number, detectionId: string) => {
-  const visit = await loadVisit(visitId);
-  if (!visit) return null;
-  const passage = await withVisitVideo(visit, async path =>
-    passageIn(visit, detectionId, (await probeVideo(path)).duration),
-  );
-  return passage ?? null;
-};
-
 const photosDir = (visitId: number) => join(cacheDir(), 'inaturalist-photos', String(visitId));
 const photoPath = (visitId: number, detectionId: string, at: number) =>
   join(photosDir(visitId), `${detectionId}-${at}.jpg`);
