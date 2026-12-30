@@ -96,134 +96,122 @@
             <span v-else-if="row.group?.score" :class="DETAIL">{{ formatPercent(row.group.score) }}</span>
           </p>
         </div>
-        <!-- On iNaturalist: green once there, for everyone, and marked with what its community says. Gray, it sends. -->
-        <button
-          v-if="published.has(row.key)"
-          type="button"
-          class="hover:bg-elevated outline-primary/25 flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-md focus-visible:outline-3"
-          :class="opened === row.key ? 'bg-elevated' : ''"
-          :aria-label="t('visit.onInaturalist')"
-          :aria-expanded="opened === row.key"
-          data-published
-          @click="opened = opened === row.key ? undefined : row.key"
-        >
-          <!-- Its mark on its corner, so that the name keeps its room on a phone. -->
-          <span class="relative">
-            <img :src="INTEGRATION_LOGOS.inaturalist" alt="" class="size-5 object-contain" />
-            <UIcon
-              v-if="published.get(row.key)!.attention"
-              name="i-ph-warning-circle-fill"
-              class="text-warning absolute -end-1.5 -bottom-1.5 size-3.5"
-              :aria-label="published.get(row.key)!.attention"
-            />
-            <UIcon
-              v-else-if="published.get(row.key)!.opinion?.research"
-              name="i-ph-seal-check-fill"
-              class="text-primary absolute -end-1.5 -bottom-1.5 size-3.5"
-              :aria-label="t('inaturalist.community.research')"
-            />
-          </span>
-        </button>
-        <UTooltip
-          v-else-if="publishable && row.group?.id && !inaturalistBlocker(visit, row.group)"
-          :text="t('inaturalist.action')"
-        >
+        <div class="flex shrink-0 items-center gap-2 empty:hidden" data-actions>
+          <!-- On iNaturalist: green once there, for everyone, and marked with what its community says. Gray, it sends. -->
           <UButton
-            color="neutral"
-            variant="ghost"
-            size="xs"
-            class="shrink-0 max-md:p-2"
-            :aria-label="t('inaturalist.action')"
-            data-publish
-            @click="emit('publish', row.group)"
+            v-if="published.has(row.key)"
+            v-bind="ACTION"
+            :class="opened === row.key ? 'bg-elevated' : ''"
+            :aria-label="t('visit.onInaturalist')"
+            :aria-expanded="opened === row.key"
+            data-published
+            @click="opened = opened === row.key ? undefined : row.key"
           >
-            <img
-              :src="INTEGRATION_LOGOS.inaturalist"
-              alt=""
-              class="size-5 shrink-0 object-contain opacity-60 grayscale dark:opacity-80"
-            />
-          </UButton>
-        </UTooltip>
-        <UButton
-          v-if="row.group?.toReview && editable && !visit.identifying && row.key !== asking"
-          :label="t('review.open')"
-          color="warning"
-          variant="subtle"
-          size="xs"
-          data-review
-          @click="ask(row)"
-        />
-        <span
-          v-else-if="row.group?.toReview"
-          class="text-warning flex shrink-0 items-center gap-1.5 text-xs font-medium"
-        >
-          <UIcon name="i-ph-seal-question-fill" class="size-4 shrink-0" />
-          {{ t('visits.toReview') }}
-        </span>
-        <template v-else-if="row.group?.id">
-          <!-- A species only sure for the model offers to be confirmed, quietly: it waits for nothing. -->
-          <UTooltip v-if="!row.group.reviewed && editable && !visit.identifying" :text="t('visit.confirmSpeciesHint')">
-            <UButton
-              icon="i-ph-check-circle"
-              color="neutral"
-              variant="ghost"
-              size="xs"
-              class="max-md:p-2"
-              :aria-label="t('visit.confirmSpecies')"
-              data-confirm
-              @click="emit('confirm', row.group)"
-            />
-          </UTooltip>
-          <template v-if="editable">
-            <UButton
-              v-if="row.passages.length < 2"
-              icon="i-ph-pencil-simple"
-              color="neutral"
-              variant="ghost"
-              size="xs"
-              class="max-md:p-2"
-              :aria-label="t('visit.changeSpecies')"
-              @click="emit('change', row.group)"
-            />
-            <!-- Several birds: all of them, or the one that is in fact another species. -->
-            <UPopover v-else :content="{ align: 'end' }">
-              <UButton
-                icon="i-ph-pencil-simple"
-                color="neutral"
-                variant="ghost"
-                size="xs"
-                class="max-md:p-2"
-                :aria-label="t('visit.changeSpecies')"
+            <!-- Its mark on its corner, so that the name keeps its room on a phone. -->
+            <span class="relative">
+              <img :src="INTEGRATION_LOGOS.inaturalist" alt="" class="size-5 object-contain" />
+              <UIcon
+                v-if="published.get(row.key)!.attention"
+                name="i-ph-warning-circle-fill"
+                class="text-warning absolute -end-1.5 -bottom-1.5 size-3.5"
+                :aria-label="published.get(row.key)!.attention"
               />
-              <template #content="{ close }">
-                <div class="w-64 max-w-[calc(100vw-2rem)] p-1">
-                  <button type="button" :class="CHOICE" @click="(close(), emit('change', row.group))">
-                    <UIcon name="i-ph-pencil-simple" class="text-dimmed mx-2 size-4" />
-                    {{ t('visit.changeAll', { count: row.passages.length }) }}
-                  </button>
-                  <USeparator class="my-1" />
-                  <p class="text-muted px-1.5 py-1 text-xs">{{ t('visit.changeOne') }}</p>
-                  <button
-                    v-for="passage in row.passages"
-                    :key="passage.id"
-                    type="button"
-                    :class="CHOICE"
-                    data-bird
-                    @click="(close(), pick(passage), emit('correct', passage.id))"
-                  >
-                    <VisitThumbnail :detection-id="passage.hasSnapshot ? passage.id : null" class="size-8!" />
-                    <span class="tabular-nums">
-                      <TimeOfDay :at="passage.startedAt" seconds />
-                      <template v-if="passage.leftAt">
-                        <span class="text-muted"> · {{ formatDuration(passage.startedAt, passage.leftAt) }}</span>
-                      </template>
-                    </span>
-                  </button>
-                </div>
-              </template>
-            </UPopover>
+              <UIcon
+                v-else-if="published.get(row.key)!.opinion?.research"
+                name="i-ph-seal-check-fill"
+                class="text-primary absolute -end-1.5 -bottom-1.5 size-3.5"
+                :aria-label="t('inaturalist.community.research')"
+              />
+            </span>
+          </UButton>
+          <UTooltip
+            v-else-if="publishable && row.group?.id && !inaturalistBlocker(visit, row.group)"
+            :text="t('inaturalist.action')"
+          >
+            <UButton
+              v-bind="ACTION"
+              :aria-label="t('inaturalist.action')"
+              data-publish
+              @click="emit('publish', row.group)"
+            >
+              <img
+                :src="INTEGRATION_LOGOS.inaturalist"
+                alt=""
+                class="size-5 shrink-0 object-contain opacity-60 grayscale dark:opacity-80"
+              />
+            </UButton>
+          </UTooltip>
+          <UButton
+            v-if="row.group?.toReview && editable && !visit.identifying && row.key !== asking"
+            :label="t('review.open')"
+            color="warning"
+            variant="subtle"
+            size="xs"
+            data-review
+            @click="ask(row)"
+          />
+          <span
+            v-else-if="row.group?.toReview"
+            class="text-warning flex shrink-0 items-center gap-1.5 text-xs font-medium"
+          >
+            <UIcon name="i-ph-seal-question-fill" class="size-4 shrink-0" />
+            {{ t('visits.toReview') }}
+          </span>
+          <template v-else-if="row.group?.id">
+            <!-- A species only sure for the model offers to be confirmed, quietly: it waits for nothing. -->
+            <UTooltip
+              v-if="!row.group.reviewed && editable && !visit.identifying"
+              :text="t('visit.confirmSpeciesHint')"
+            >
+              <UButton
+                icon="i-ph-check-circle"
+                v-bind="ACTION"
+                :aria-label="t('visit.confirmSpecies')"
+                data-confirm
+                @click="emit('confirm', row.group)"
+              />
+            </UTooltip>
+            <template v-if="editable">
+              <UButton
+                v-if="row.passages.length < 2"
+                icon="i-ph-pencil-simple"
+                v-bind="ACTION"
+                :aria-label="t('visit.changeSpecies')"
+                @click="emit('change', row.group)"
+              />
+              <!-- Several birds: all of them, or the one that is in fact another species. -->
+              <UPopover v-else :content="{ align: 'end' }">
+                <UButton icon="i-ph-pencil-simple" v-bind="ACTION" :aria-label="t('visit.changeSpecies')" />
+                <template #content="{ close }">
+                  <div class="w-64 max-w-[calc(100vw-2rem)] p-1">
+                    <button type="button" :class="CHOICE" @click="(close(), emit('change', row.group))">
+                      <UIcon name="i-ph-pencil-simple" class="text-dimmed mx-2 size-4" />
+                      {{ t('visit.changeAll', { count: row.passages.length }) }}
+                    </button>
+                    <USeparator class="my-1" />
+                    <p class="text-muted px-1.5 py-1 text-xs">{{ t('visit.changeOne') }}</p>
+                    <button
+                      v-for="passage in row.passages"
+                      :key="passage.id"
+                      type="button"
+                      :class="CHOICE"
+                      data-bird
+                      @click="(close(), pick(passage), emit('correct', passage.id))"
+                    >
+                      <VisitThumbnail :detection-id="passage.hasSnapshot ? passage.id : null" class="size-8!" />
+                      <span class="tabular-nums">
+                        <TimeOfDay :at="passage.startedAt" seconds />
+                        <template v-if="passage.leftAt">
+                          <span class="text-muted"> · {{ formatDuration(passage.startedAt, passage.leftAt) }}</span>
+                        </template>
+                      </span>
+                    </button>
+                  </div>
+                </template>
+              </UPopover>
+            </template>
           </template>
-        </template>
+        </div>
       </div>
 
       <!--
@@ -416,6 +404,13 @@ const undoable = (speciesId: number) => reviewedOf(speciesId).some(detection => 
 // A part of the line under a name, with a dot before it unless it comes first.
 const DETAIL =
   "relative whitespace-nowrap not-first:before:absolute not-first:before:-start-2.5 not-first:before:w-2.5 not-first:before:text-center not-first:before:content-['·']";
+// The actions of a row, all of one size whatever they draw.
+const ACTION = {
+  color: 'neutral',
+  variant: 'ghost',
+  class: 'size-9 shrink-0 justify-center p-0',
+  ui: { leadingIcon: 'size-5' },
+} as const;
 const CHOICE =
   'hover:bg-elevated flex w-full cursor-pointer items-center gap-2 rounded-md p-1.5 text-start text-sm max-md:min-h-11 max-md:text-base';
 
