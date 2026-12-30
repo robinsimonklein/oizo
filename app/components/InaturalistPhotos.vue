@@ -34,13 +34,6 @@
       class="justify-start"
       @click="more = true"
     />
-    <UButton
-      :label="t('inaturalist.photos.keep', { count: photos.length })"
-      :disabled="!photos.length"
-      block
-      data-keep
-      @click="emit('done')"
-    />
   </div>
 </template>
 
@@ -53,7 +46,6 @@ const { base, bird } = defineProps<{
   bird: InaturalistSpecies;
 }>();
 const photos = defineModel<InaturalistPhoto[]>({ required: true });
-const emit = defineEmits<{ done: [] }>();
 const t = useTranslate();
 
 // A few moments at first; all of them take longer to cut.

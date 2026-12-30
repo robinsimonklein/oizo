@@ -8,7 +8,7 @@
       <UAlert v-if="error" color="error" variant="subtle" :title="t('inaturalist.loadFailed')" />
       <LoadingSkeleton v-else-if="!data || !bird" kind="rows" :count="1" />
 
-      <InaturalistPhotos v-else-if="picking" v-model="photos" :base="base" :bird="bird" @done="picking = false" />
+      <InaturalistPhotos v-else-if="picking" v-model="photos" :base="base" :bird="bird" />
 
       <div v-else class="space-y-4">
         <UAlert v-if="!data.placed" color="warning" variant="subtle" :title="t('inaturalist.notPlaced')" />
@@ -113,17 +113,31 @@
             <InaturalistProjects v-model="projects" :label="t('inaturalist.projects.add')" empty-link />
           </InaturalistOption>
         </ul>
-
-        <UButton
-          :label="t('inaturalist.send')"
-          icon="i-ph-paper-plane-tilt"
-          block
-          :disabled="!!bird.blocker || !data.placed"
-          loading-auto
-          data-send
-          @click="send"
-        />
       </div>
+    </template>
+    <template v-if="bird && !error" #footer="{ sheet }">
+      <UButton
+        v-if="picking"
+        key="keep"
+        :label="t('inaturalist.photos.keep', { count: photos.length })"
+        :disabled="!photos.length"
+        :class="{ 'ms-auto': !sheet }"
+        v-bind="sheet ? SHEET_BUTTON : {}"
+        data-keep
+        @click="picking = false"
+      />
+      <UButton
+        v-else
+        key="send"
+        :label="t('inaturalist.send')"
+        icon="i-ph-paper-plane-tilt"
+        :disabled="!!bird.blocker || !data?.placed"
+        :class="{ 'ms-auto': !sheet }"
+        v-bind="sheet ? SHEET_BUTTON : {}"
+        loading-auto
+        data-send
+        @click="send"
+      />
     </template>
   </ResponsiveModal>
 </template>
