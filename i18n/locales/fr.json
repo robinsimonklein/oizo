@@ -735,6 +735,10 @@
       "description": "Une position approximative suffit pour avoir la météo, le lever et le coucher du soleil, et les espèces de votre région.",
       "action": "Placer sur la carte"
     },
+    "invite": {
+      "hint": "Sa météo s’affichera ici",
+      "description": "Sa météo et ses heures de soleil s’afficheront ici. Une position approximative suffit."
+    },
     "placeModal": {
       "title": "Où se trouve {site} ?",
       "description": "Votre commune ou votre rue suffit.",

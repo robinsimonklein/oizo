@@ -735,6 +735,10 @@
       "description": "Basta con una posición aproximada para tener el tiempo, la salida y la puesta del sol y las especies de tu región.",
       "action": "Colocar en el mapa"
     },
+    "invite": {
+      "hint": "Su tiempo aparecerá aquí",
+      "description": "Su tiempo y sus horas de sol aparecerán aquí. Basta con una posición aproximada."
+    },
     "placeModal": {
       "title": "¿Dónde está {site}?",
       "description": "Basta con tu localidad o tu calle.",

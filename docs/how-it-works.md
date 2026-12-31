@@ -45,9 +45,9 @@ site yet and, unless told otherwise, puts the new site where the first one is. A
 camera and no visit left. The site selector filters Today, Visits, Species and Statistics; it
 only appears from two sites. The "System" screen says whether every component works (Frigate, MQTT, model, storage).
 
-**Site position**: a site is placed on a map in the wizard, on the site's page in Settings, and from the reminder that
-Today and Statistics show while a site in view has none (an administrator places it right there, one site after the
-other). The map is MapLibre with [OpenFreeMap](https://openfreemap.org) tiles (free, keyless), loaded only on the
+**Site position**: a site is placed on a map in the wizard, on the site's page in Settings, from the
+reminder that Statistics shows while a site in view has none (an administrator places it right there, one site after
+the other), and from the invitation on Today. The map is MapLibre with [OpenFreeMap](https://openfreemap.org) tiles (free, keyless), loaded only on the
 screens that show it (`LazySiteMap`). A search finds a town or an address ([Photon](https://photon.komoot.io), asked by
 the server: `/api/places`); "Use my position" takes the device's (https or localhost only); "Same place as" copies
 another site's; the coordinates can still be typed, behind "Enter coordinates". The position is optional and never guessed: without one, the map
@@ -455,11 +455,13 @@ recently active one), with the birds that are there written over it, or that nob
 line (`WeatherStrip`), which leads to the weather page: the sky as a colored icon (Meteocons), the temperature and the
 wind. At dawn and dusk (from civil dawn to half an hour after sunrise, and the reverse in the evening, `twilightAt`), the
 light of the sky shows in its corner, on the side of the sun, and the time of the sunrise or sunset replaces the wind.
-Without a position there is no such line.
+Without a position, an administrator finds an invitation to place the site there (`SitePositionInvite`), and the others
+nothing. It is about the site whose weather the page follows: another one gets it once selected.
 
 On a wide screen (the `detail` breakpoint, 1100 px), the day goes under the camera, and all of the weather stands next to
 them in a card (`SiteWeather`, the content of the weather page) instead of the line. It stays in view as the day is
-read, up to its end when it is taller than the window. Without a position, there is a single column.
+read, up to its end when it is taller than the window. Without a position, the invitation is a card in its place, or there is a single
+column for who cannot place the site.
 
 **The day** (`shared/utils/day.ts`, computed in the browser, whose time zone it follows) goes from midnight to midnight,
 as in the visits list, so both give the same count. Until civil dawn it is still the day before, unless a bird already

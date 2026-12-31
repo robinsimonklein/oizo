@@ -16,7 +16,6 @@
           :actions="[{ label: t('today.configure'), to: '/welcome', color: 'warning', variant: 'solid' }]"
         />
         <PhoneSetupBanner class="mb-4" />
-        <SitePositionBanner class="mb-4" />
 
         <!-- The day and the sun follow the browser's clock and time zone: nothing of it is rendered by the server. -->
         <ClientOnly>
@@ -24,9 +23,11 @@
                end when it is taller than the window. -->
           <div
             class="mx-auto grid max-w-3xl grid-cols-1 gap-y-6"
-            :class="{ 'detail:max-w-none detail:grid-cols-[minmax(0,5fr)_minmax(0,3fr)] detail:gap-x-8': placed }"
+            :class="{
+              'detail:max-w-none detail:grid-cols-[minmax(0,5fr)_minmax(0,3fr)] detail:gap-x-8': placed || unplaced,
+            }"
           >
-            <div class="flex flex-col gap-4 empty:hidden" :class="{ 'detail:col-span-2': placed }">
+            <div class="flex flex-col gap-4 empty:hidden" :class="{ 'detail:col-span-2': placed || unplaced }">
               <SeedReserveAlert />
             </div>
             <div class="min-w-0 space-y-6">
@@ -44,6 +45,7 @@
                   <WeatherStrip v-if="weatherLoaded" :site="placed" :weather="weather ?? null" :now="now" />
                   <USkeleton v-else class="h-13.5 rounded-xl" />
                 </template>
+                <SitePositionInvite v-else-if="unplaced && !wide" :site="unplaced" @place="placing = true" />
               </section>
 
               <div class="min-w-0 space-y-6" :data-visits="ready ? current.length : undefined">
@@ -113,7 +115,15 @@
               />
               <USkeleton v-else class="h-160 rounded-xl" />
             </section>
+            <SitePositionInvite
+              v-else-if="unplaced && wide"
+              :site="unplaced"
+              class="sticky top-0 self-start"
+              card
+              @place="placing = true"
+            />
           </div>
+          <SitePositionModal v-if="isAdmin && place" v-model:open="placing" :site="place" @saved="placing = false" />
         </ClientOnly>
       </div>
     </template>
@@ -148,6 +158,14 @@ const selected = computed(() => sites.value.find(item => item.id === site.value)
 // The site of each visit is named while several are shown together.
 const manySites = computed(() => !selected.value && sites.value.length > 1);
 const { place, placed, weather, loaded: weatherLoaded } = useSiteWeather();
+
+// Without a position, an administrator is invited to place it, where its weather would be. Among several sites, the one
+// followed is only known with the cameras.
+const placing = ref(false);
+const unplaced = computed(() => {
+  const known = !!selected.value || sites.value.length === 1 || !!cameras.value.length || loaded.value;
+  return isAdmin.value && known && !placed.value ? place.value : undefined;
+});
 
 // On a wide screen, the whole weather, and how tall it is.
 const wide = useDetailScreen();

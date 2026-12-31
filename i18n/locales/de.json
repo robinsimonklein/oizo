@@ -735,6 +735,10 @@
       "description": "Ein ungefährer Standort genügt für das Wetter, Sonnenauf- und -untergang und die Arten deiner Region.",
       "action": "Auf der Karte platzieren"
     },
+    "invite": {
+      "hint": "Das Wetter erscheint dann hier",
+      "description": "Das Wetter und die Sonnenzeiten erscheinen dann hier. Ein ungefährer Standort genügt."
+    },
     "placeModal": {
       "title": "Wo ist {site}?",
       "description": "Dein Ort oder deine Straße genügt.",

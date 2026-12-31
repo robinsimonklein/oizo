@@ -1,3 +1,4 @@
+import type { Site } from '../../shared/utils/site';
 import { choosePassword, createLink } from './support/account-links';
 import { expect, test, text } from './support/fixtures';
 
@@ -28,6 +29,24 @@ test('an observer looks without correcting, and follows its role at once', async
   // Only an administrator invites.
   const refused = await context.request.post('/api/account-links', { data: { kind: 'invitation', role: 'admin' } });
   expect(refused.status()).toBe(403);
+
+  // Only an administrator is invited to place a site.
+  const sites = (await (await page.request.get('/api/sites')).json()) as Site[];
+  const place = (list: Site[], position?: { latitude: null; longitude: null }) =>
+    Promise.all(
+      list.map(async site => {
+        const { id, name, type, latitude, longitude } = site;
+        const data = { name, type, latitude, longitude, ...position };
+        expect((await page.request.put(`/api/sites/${id}`, { data })).ok()).toBe(true);
+      }),
+    );
+  await place(sites, { latitude: null, longitude: null });
+  await theirs.reload();
+  await expect(theirs.locator('[data-visits]')).toBeVisible();
+  await expect(theirs.locator('[data-place-site]')).toHaveCount(0);
+  await goto('/', { waitUntil: 'hydration' });
+  await expect(page.locator('[data-place-site]')).toBeVisible();
+  await place(sites);
 
   // The visits, without anything to review; the favorites are its own.
   await theirs.goto('/visits/review');

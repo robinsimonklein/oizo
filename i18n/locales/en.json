@@ -735,6 +735,10 @@
       "description": "A rough position is enough to get the weather, sunrise and sunset, and the species of your region.",
       "action": "Place on the map"
     },
+    "invite": {
+      "hint": "Its weather will show here",
+      "description": "Its weather and its sunrise and sunset will show here. A rough position is enough."
+    },
     "placeModal": {
       "title": "Where is {site}?",
       "description": "Your town or your street is enough.",
