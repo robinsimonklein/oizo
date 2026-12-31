@@ -81,9 +81,24 @@ test('invites to place the sites until every one has a position', async ({ page,
   await expect(page.getByRole('region', { name: text('today.now') })).toBeVisible();
   await expect(banner).toBeHidden();
 
-  // Placed, it has its weather, one line that leads to a page and back.
+  // Placed, it has its weather: all of it next to the day on a wide screen, where its page leads back here.
+  const weather = page.getByRole('region', { name: text('weather.title') });
+  await expect(weather).toBeVisible();
+  await expect(page.locator('[data-weather-strip]')).toHaveCount(0);
+  await goto('/weather', { waitUntil: 'commit' });
+  await expect(page).toHaveURL(/\/$/);
+  await expect(weather).toBeVisible();
+
+  // On a narrower one, a line that leads to a page and back, or home once there is room.
+  await page.setViewportSize({ width: 800, height: 900 });
+  await expect(weather).toHaveCount(0);
   await page.locator('[data-weather-strip]').click();
   await expect(page).toHaveURL(/\/weather$/);
   await page.getByRole('link', { name: text('common.back') }).click();
   await expect(page).toHaveURL(/\/$/);
+  await page.locator('[data-weather-strip]').click();
+  await expect(page).toHaveURL(/\/weather$/);
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await expect(page).toHaveURL(/\/$/);
+  await expect(weather).toBeVisible();
 });

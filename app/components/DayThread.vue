@@ -1,5 +1,5 @@
 <template>
-  <ol data-thread>
+  <ol class="detail:max-w-xl" data-thread>
     <li v-for="(entry, index) in entries" :key="keyOf(entry)" class="flex gap-2.5">
       <TimeOfDay
         :at="entry.kind === 'sunrise' ? entry.at : entry.visits[0]!.startedAt"

@@ -1,5 +1,5 @@
 <template>
-  <NuxtLink :to="`/visits/${visit.id}`" class="group block" data-highlight>
+  <NuxtLink :to="`/visits/${visit.id}`" class="group detail:max-w-md block" data-highlight>
     <div class="relative flex aspect-5/3 items-center overflow-hidden rounded-xl">
       <VisitThumbnail :detection-id="cover" scene class="transition-transform group-hover:scale-105" />
     </div>

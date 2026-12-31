@@ -5,7 +5,7 @@
     </template>
 
     <template #body>
-      <div>
+      <div class="detail:mx-auto detail:w-full detail:max-w-7xl">
         <UAlert
           v-if="unconfigured"
           color="warning"
@@ -20,75 +20,99 @@
 
         <!-- The day and the sun follow the browser's clock and time zone: nothing of it is rendered by the server. -->
         <ClientOnly>
-          <!-- On a wide screen, the camera stays in view next to the day as it is read. -->
+          <!-- On a wide screen, the whole weather stands next to the camera and the day, and stays in view: up to its
+               end when it is taller than the window. -->
           <div
-            class="detail:max-w-none detail:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] detail:gap-x-8 mx-auto grid max-w-3xl grid-cols-1 gap-y-6"
+            class="mx-auto grid max-w-3xl grid-cols-1 gap-y-6"
+            :class="{ 'detail:max-w-none detail:grid-cols-[minmax(0,5fr)_minmax(0,3fr)] detail:gap-x-8': placed }"
           >
-            <div class="detail:col-span-2 flex flex-col gap-4 empty:hidden"><SeedReserveAlert /></div>
-            <section class="detail:sticky detail:top-0 space-y-2.5 self-start" :aria-label="t('today.now')">
-              <CameraSnapshot>
-                <p
-                  v-if="activity"
-                  class="bg-default/90 text-highlighted flex max-w-full items-center gap-2 rounded-md px-2.5 py-1 text-sm backdrop-blur"
-                >
-                  <span v-if="activity.live" class="bg-primary size-2 shrink-0 animate-pulse rounded-full" />
-                  <span class="truncate">{{ activity.text }}</span>
-                </p>
-              </CameraSnapshot>
-              <template v-if="placed">
-                <WeatherStrip v-if="weatherLoaded" :site="placed" :weather="weather ?? null" :now="now" />
-                <USkeleton v-else class="h-13.5 rounded-xl" />
-              </template>
-            </section>
-
-            <div class="min-w-0 space-y-6" :data-visits="ready ? current.length : undefined">
-              <UAlert v-if="error" color="error" variant="subtle" :title="t('visits.loadFailed')" />
-              <LoadingSkeleton v-else-if="!ready" kind="thread" :count="4" />
-              <template v-else>
-                <header class="space-y-1">
-                  <p class="text-muted text-sm">
-                    <template v-if="day.over"><DayLabel :at="day.from" /> · </template>
-                    <NuxtTime
-                      :datetime="day.from"
-                      :locale="intlLocale"
-                      weekday="long"
-                      day="numeric"
-                      month="long"
-                      class="inline-block first-letter:uppercase"
-                    />
-                    <template v-if="selected"> · {{ selected.name }}</template>
-                  </p>
-                  <template v-if="headline">
-                    <h2 class="text-highlighted text-2xl leading-tight font-semibold tracking-tight text-balance">
-                      {{ headline.title }}
-                    </h2>
-                    <p v-if="headline.line" class="text-[0.9375rem]">{{ headline.line }}</p>
-                  </template>
-                </header>
-
-                <DayThread v-if="current.length" :entries="entries" :site="manySites" />
-                <template v-else>
-                  <!-- Nobody yet: the day before in a few lines, or the last visit known when it had none. -->
-                  <DayRecap
-                    v-if="!day.over && before.length"
-                    :day="previous"
-                    :visits="before"
-                    :standouts="standouts"
-                    :site="manySites"
-                  />
-                  <section v-else-if="lastVisit" class="space-y-1">
-                    <h2 v-if="!day.over" class="text-highlighted text-[1.0625rem] font-semibold">
-                      {{ t('today.noneYesterday') }}
-                    </h2>
-                    <ULink :to="`/visits/${lastVisit.id}`" class="text-toned inline-flex items-center gap-1 text-sm">
-                      <span>{{ lastKnown }}</span>
-                      <UIcon name="i-ph-caret-right" class="size-4 shrink-0" />
-                    </ULink>
-                  </section>
-                  <UEmpty v-else icon="i-ph-bird" :description="t('visits.none')" />
-                </template>
-              </template>
+            <div class="flex flex-col gap-4 empty:hidden" :class="{ 'detail:col-span-2': placed }">
+              <SeedReserveAlert />
             </div>
+            <div class="min-w-0 space-y-6">
+              <section class="space-y-2.5" :aria-label="t('today.now')">
+                <CameraSnapshot>
+                  <p
+                    v-if="activity"
+                    class="bg-default/90 text-highlighted flex max-w-full items-center gap-2 rounded-md px-2.5 py-1 text-sm backdrop-blur"
+                  >
+                    <span v-if="activity.live" class="bg-primary size-2 shrink-0 animate-pulse rounded-full" />
+                    <span class="truncate">{{ activity.text }}</span>
+                  </p>
+                </CameraSnapshot>
+                <template v-if="placed && !wide">
+                  <WeatherStrip v-if="weatherLoaded" :site="placed" :weather="weather ?? null" :now="now" />
+                  <USkeleton v-else class="h-13.5 rounded-xl" />
+                </template>
+              </section>
+
+              <div class="min-w-0 space-y-6" :data-visits="ready ? current.length : undefined">
+                <UAlert v-if="error" color="error" variant="subtle" :title="t('visits.loadFailed')" />
+                <LoadingSkeleton v-else-if="!ready" kind="thread" :count="4" />
+                <template v-else>
+                  <header class="space-y-1">
+                    <p class="text-muted text-sm">
+                      <template v-if="day.over"><DayLabel :at="day.from" /> · </template>
+                      <NuxtTime
+                        :datetime="day.from"
+                        :locale="intlLocale"
+                        weekday="long"
+                        day="numeric"
+                        month="long"
+                        class="inline-block first-letter:uppercase"
+                      />
+                      <template v-if="selected"> · {{ selected.name }}</template>
+                    </p>
+                    <template v-if="headline">
+                      <h2 class="text-highlighted text-2xl leading-tight font-semibold tracking-tight text-balance">
+                        {{ headline.title }}
+                      </h2>
+                      <p v-if="headline.line" class="text-[0.9375rem]">{{ headline.line }}</p>
+                    </template>
+                  </header>
+
+                  <DayThread v-if="current.length" :entries="entries" :site="manySites" />
+                  <template v-else>
+                    <!-- Nobody yet: the day before in a few lines, or the last visit known when it had none. -->
+                    <DayRecap
+                      v-if="!day.over && before.length"
+                      :day="previous"
+                      :visits="before"
+                      :standouts="standouts"
+                      :site="manySites"
+                    />
+                    <section v-else-if="lastVisit" class="space-y-1">
+                      <h2 v-if="!day.over" class="text-highlighted text-[1.0625rem] font-semibold">
+                        {{ t('today.noneYesterday') }}
+                      </h2>
+                      <ULink :to="`/visits/${lastVisit.id}`" class="text-toned inline-flex items-center gap-1 text-sm">
+                        <span>{{ lastKnown }}</span>
+                        <UIcon name="i-ph-caret-right" class="size-4 shrink-0" />
+                      </ULink>
+                    </section>
+                    <UEmpty v-else icon="i-ph-bird" :description="t('visits.none')" />
+                  </template>
+                </template>
+              </div>
+            </div>
+
+            <section
+              v-if="placed && wide"
+              ref="aside"
+              class="sticky self-start"
+              :style="{ top: `min(0px, calc(100dvh - 7rem - ${asideHeight}px))` }"
+              :aria-label="t('weather.title')"
+              data-weather
+            >
+              <SiteWeather
+                v-if="weatherLoaded"
+                :site="placed"
+                :weather="weather ?? null"
+                :visits="loaded ? visits : null"
+                card
+              />
+              <USkeleton v-else class="h-160 rounded-xl" />
+            </section>
           </div>
         </ClientOnly>
       </div>
@@ -124,6 +148,10 @@ const selected = computed(() => sites.value.find(item => item.id === site.value)
 // The site of each visit is named while several are shown together.
 const manySites = computed(() => !selected.value && sites.value.length > 1);
 const { place, placed, weather, loaded: weatherLoaded } = useSiteWeather();
+
+// On a wide screen, the whole weather, and how tall it is.
+const wide = useDetailScreen();
+const { height: asideHeight } = useElementSize(useTemplateRef('aside'));
 
 // The day shown (today, or the day before until dawn) and the one before it.
 // The visits are asked for from the earliest day this can lead to.

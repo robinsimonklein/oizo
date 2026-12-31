@@ -454,8 +454,12 @@ The home page tells the day as a thread. At its top, always, the camera of the s
 recently active one), with the birds that are there written over it, or that nobody is. Under it, the weather in one
 line (`WeatherStrip`), which leads to the weather page: the sky as a colored icon (Meteocons), the temperature and the
 wind. At dawn and dusk (from civil dawn to half an hour after sunrise, and the reverse in the evening, `twilightAt`), the
-light of the sky shows in its corner, on the side of the sun, and the time of the sunrise or sunset replaces the wind. Without a position there is no
-such line. On a wide screen, the camera and the weather stay in view next to the day.
+light of the sky shows in its corner, on the side of the sun, and the time of the sunrise or sunset replaces the wind.
+Without a position there is no such line.
+
+On a wide screen (the `detail` breakpoint, 1100 px), the day goes under the camera, and all of the weather stands next to
+them in a card (`SiteWeather`, the content of the weather page) instead of the line. It stays in view as the day is
+read, up to its end when it is taller than the window. Without a position, there is a single column.
 
 **The day** (`shared/utils/day.ts`, computed in the browser, whose time zone it follows) goes from midnight to midnight,
 as in the visits list, so both give the same count. Until civil dawn it is still the day before, unless a bird already
@@ -729,7 +733,8 @@ the eye sees a line where a linear one stops.
 
 ### Weather page
 
-`/weather`, opened from the home page, is about the site whose camera the home page shows: the temperature and the sky
+`/weather`, opened from the home page (on a wide screen it leads back there, where `SiteWeather` already shows all of
+it), is about the site whose camera the home page shows: the temperature and the sky
 in large with the gap with the seasonal normal, then the next hours. At dawn and dusk (`twilightAt`), the time of the
 sunrise or sunset replaces that gap, and a light glow colors the top corner on the side of the sun (`twilightGlow`,
 which the home page's line uses too): the left in the morning, the right in the evening.
