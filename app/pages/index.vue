@@ -69,7 +69,13 @@
                 <DayThread v-if="current.length" :entries="entries" :site="manySites" />
                 <template v-else>
                   <!-- Nobody yet: the day before in a few lines, or the last visit known when it had none. -->
-                  <DayRecap v-if="!day.over && before.length" :day="previous" :visits="before" :site="manySites" />
+                  <DayRecap
+                    v-if="!day.over && before.length"
+                    :day="previous"
+                    :visits="before"
+                    :standouts="standouts"
+                    :site="manySites"
+                  />
                   <section v-else-if="lastVisit" class="space-y-1">
                     <h2 v-if="!day.over" class="text-highlighted text-[1.0625rem] font-semibold">
                       {{ t('today.noneYesterday') }}
@@ -133,14 +139,27 @@ const {
   server: false,
   default: () => [],
 });
-const loaded = useLoaded(status);
+// The species new, back or rare in these visits.
+const {
+  data: standouts,
+  status: standoutsStatus,
+  refresh: refreshStandouts,
+} = useFetch<Standout[]>('/api/visits/standouts', {
+  key: 'today-standouts',
+  query: { since, site },
+  server: false,
+  default: () => [],
+});
+const visitsLoaded = useLoaded(status);
+const standoutsLoaded = useLoaded(standoutsStatus);
+const loaded = computed(() => visitsLoaded.value && standoutsLoaded.value);
 
 const started = computed(() => visitsBetween(visits.value, daysBefore(now.value, 0), now.value).length > 0);
 const day = computed(() => shownDay(now.value, placed.value, started.value));
 const previous = computed(() => daysBefore(day.value.from));
 const current = computed(() => visitsBetween(visits.value, day.value.from, day.value.to));
 const before = computed(() => visitsBetween(visits.value, previous.value, day.value.from));
-const entries = computed(() => dayThread(current.value, day.value.sunrise, now.value));
+const entries = computed(() => dayThread(current.value, day.value.sunrise, now.value, standouts.value));
 
 // Without any visit yet, what the last days say: when the first bird usually comes, and the last visit known.
 const waiting = computed(() => loaded.value && !error.value && !current.value.length);
@@ -241,6 +260,7 @@ useRefresh(() => (now.value = new Date()), 30_000);
 useVisitEvents(() => {
   now.value = new Date();
   refresh();
+  refreshStandouts();
   if (waiting.value) refreshPast();
 });
 </script>

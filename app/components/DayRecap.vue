@@ -8,7 +8,7 @@
       <p class="text-sm">{{ span }}</p>
     </header>
 
-    <VisitHighlight v-if="highlight" :visit="highlight" :badge="visits.length > 1" time :site="site" />
+    <VisitHighlight v-if="highlight" :visit="highlight.visit" :reason="reason" time :site="site" />
 
     <!-- Of a single visit, the highlight has said it all. -->
     <ul
@@ -43,6 +43,8 @@ const props = defineProps<{
   day: Date;
   /** Its visits, one at least. */
   visits: Visit[];
+  /** The species that stand out among them. */
+  standouts: Standout[];
   /** Names the site, when several are shown. */
   site?: boolean;
 }>();
@@ -53,7 +55,12 @@ const t = useTranslate();
 const { formatTime } = useFormat();
 
 const wholeDay = computed(() => ({ path: '/visits', query: { day: dayKey(props.day) } }));
-const highlight = computed(() => dayHighlight(props.visits));
+const highlight = computed(() => dayHighlight(props.visits, props.standouts));
+// The only visit of a day stands out from nothing, unless one of its species does.
+const reason = computed(() => {
+  const found = highlight.value?.reason;
+  return found && (props.visits.length > 1 || isStandout(found)) ? found : null;
+});
 const species = computed(() => speciesOfVisits(props.visits));
 // One more than fits is not hidden behind "+ 1 species", which takes the same room.
 const shown = computed(() => (species.value.length > MOST_SPECIES ? MOST_SPECIES - 1 : MOST_SPECIES));

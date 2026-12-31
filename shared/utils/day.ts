@@ -1,5 +1,6 @@
 import { sunDay } from './sun';
 import { DAY, MINUTE } from './time';
+import { newSince } from './stats';
 import type { Visit } from './visit';
 
 // A day of visits as the home page tells it: which day to show, its thread, what stood out, and what to expect in the
@@ -72,23 +73,71 @@ const namedSpecies = ({ species }: Pick<Visit, 'species'>) => species.filter(({ 
 export const visitCover = ({ species, coverId }: Pick<Visit, 'species' | 'coverId'>) =>
   species.find(item => item.coverId)?.coverId ?? coverId;
 
-/**
- * The highlight of a day: the visit with the most species, once one has several, otherwise the longest one. A visit in
- * progress has not said it all, and one without an image has nothing to show.
- */
-export const dayHighlight = <V extends DayVisit>(visits: V[]): V | null =>
-  visits
-    .filter(visit => visit.endedAt && visitCover(visit))
-    .toSorted((a, b) => namedSpecies(b) - namedSpecies(a) || lengthOf(b) - lengthOf(a))[0] ?? null;
+/** What makes a species of a visit stand out on its site, from the strongest. */
+const STANDOUTS = ['new', 'back', 'rare'] as const;
+export type StandoutKind = (typeof STANDOUTS)[number];
+/** `previousAt`: the visit before with this species on the site, null for its first one. */
+export type Standout = { visitId: number; speciesId: number; kind: StandoutKind; previousAt: string | null };
 
-/** Why a visit is the highlight: birds of several species at once, one after the other, or its length. */
-export const highlightReason = (visit: DayVisit): 'together' | 'several' | 'longest' => {
-  if (namedSpecies(visit) < 2) return 'longest';
-  // More birds at once than any of its species had: two species at least were there at the same time.
-  return visit.birds > Math.max(...visit.species.map(({ birds }) => birds)) ? 'together' : 'several';
+/** A species not seen on a site for this long is back, and no longer just passing by again. */
+export const LONG_ABSENCE = 21 * DAY;
+
+/**
+ * How a species seen at `at` stands out: `previous` is the last time it came on the site, `first` the site's very first
+ * visit (while the feeder settles, no species is told as new), `rare` whether it is rare in the sector at that date.
+ */
+export const standoutOf = (at: Date, previous: Date | null, first: Date, rare: boolean): StandoutKind | null => {
+  if (!previous && newSince(at, first.toISOString()) <= at) return 'new';
+  if (previous && at.getTime() - previous.getTime() >= LONG_ABSENCE) return 'back';
+  return rare ? 'rare' : null;
 };
 
-/** Below this many visits, a day has nothing to stand out from. */
+/** How long a species was away: in weeks, then in months. */
+export const absenceOf = (from: string, to: string): { unit: 'weeks' | 'months'; count: number } => {
+  const days = (Date.parse(to) - Date.parse(from)) / DAY;
+  return days < 60 ? { unit: 'weeks', count: Math.floor(days / 7) } : { unit: 'months', count: Math.floor(days / 30) };
+};
+
+/** Why a visit is the highlight, from the strongest: one of its species, several of them, or its length. */
+const REASONS = [...STANDOUTS, 'together', 'several', 'longest'] as const;
+export type HighlightReason =
+  | { kind: StandoutKind; species: string; coverId: string | null; previousAt: string | null }
+  | { kind: 'together' | 'several' | 'longest' };
+
+/** Whether a reason comes from a species: it then stands on its own, however few visits the day had. */
+export const isStandout = (reason: HighlightReason) => 'species' in reason;
+
+const reasonOf = (visit: DayVisit, standouts: Standout[]): HighlightReason => {
+  const [strongest] = standouts
+    .flatMap(({ visitId, speciesId, kind, previousAt }) => {
+      // Not one still doubtful: a new species is first of all a likely mistake.
+      const found =
+        visitId === visit.id && visit.species.find(({ id, sure, toReview }) => id === speciesId && sure && !toReview);
+      return found ? [{ kind, species: found.name ?? '', coverId: found.coverId, previousAt }] : [];
+    })
+    .toSorted((a, b) => STANDOUTS.indexOf(a.kind) - STANDOUTS.indexOf(b.kind));
+  if (strongest) return strongest;
+  if (namedSpecies(visit) < 2) return { kind: 'longest' };
+  // More birds at once than any of its species had: two species at least were there at the same time.
+  return { kind: visit.birds > Math.max(...visit.species.map(({ birds }) => birds)) ? 'together' : 'several' };
+};
+
+export type Highlight<V> = { visit: V; reason: HighlightReason };
+
+/**
+ * The highlight of a day: the visit with the strongest reason, the longest one of those that share it. A visit in
+ * progress has not said it all, and one without an image has nothing to show.
+ */
+export const dayHighlight = <V extends DayVisit>(visits: V[], standouts: Standout[]): Highlight<V> | null =>
+  visits
+    .filter(visit => visit.endedAt && visitCover(visit))
+    .map(visit => ({ visit, reason: reasonOf(visit, standouts) }))
+    .toSorted(
+      (a, b) =>
+        REASONS.indexOf(a.reason.kind) - REASONS.indexOf(b.reason.kind) || lengthOf(b.visit) - lengthOf(a.visit),
+    )[0] ?? null;
+
+/** Below this many visits, a day has nothing to stand out from, unless a species does by itself. */
 const HIGHLIGHT_FROM = 3;
 
 /** Passages of a species closer than this, one's end to the next one's start, are told together. */
@@ -100,7 +149,8 @@ export type ThreadEntry<V> =
       /** One visit, or close passages of the same species, the latest first. */
       visits: V[];
       live: boolean;
-      highlight: boolean;
+      /** Why it is the highlight of the day, null when it is not. */
+      highlight: HighlightReason | null;
       /** The very first visit of the day. */
       first: boolean;
     }
@@ -113,11 +163,17 @@ const soleSpecies = ({ species }: DayVisit) => (species.length === 1 ? species[0
  * The thread of a day, newest first: the visits in progress, then the others, with close passages of the same single
  * species on a site told together, and the sunrise at its time once it is past.
  */
-export const dayThread = <V extends DayVisit>(visits: V[], sunrise: Date | null, now: Date): ThreadEntry<V>[] => {
+export const dayThread = <V extends DayVisit>(
+  visits: V[],
+  sunrise: Date | null,
+  now: Date,
+  standouts: Standout[],
+): ThreadEntry<V>[] => {
   const ordered = visits.toSorted(
     (a, b) => Number(!b.endedAt) - Number(!a.endedAt) || Date.parse(b.startedAt) - Date.parse(a.startedAt),
   );
-  const highlight = ordered.length >= HIGHLIGHT_FROM ? dayHighlight(ordered) : null;
+  const best = dayHighlight(ordered, standouts);
+  const highlight = best && (ordered.length >= HIGHLIGHT_FROM || isStandout(best.reason)) ? best : null;
   const first = ordered.length
     ? ordered.reduce((earliest, visit) => (visit.startedAt < earliest.startedAt ? visit : earliest))
     : null;
@@ -130,7 +186,7 @@ export const dayThread = <V extends DayVisit>(visits: V[], sunrise: Date | null,
       sunShown = true;
     }
     const entry = entries.at(-1);
-    if (entry?.kind === 'visits' && !entry.live && !entry.highlight && visit !== highlight) {
+    if (entry?.kind === 'visits' && !entry.live && !entry.highlight && visit !== highlight?.visit) {
       const next = entry.visits.at(-1)!;
       const species = soleSpecies(visit);
       const close = Date.parse(next.startedAt) - Date.parse(visit.endedAt!) <= CLOSE;
@@ -144,7 +200,7 @@ export const dayThread = <V extends DayVisit>(visits: V[], sunrise: Date | null,
       kind: 'visits',
       visits: [visit],
       live: !visit.endedAt,
-      highlight: visit === highlight,
+      highlight: visit === highlight?.visit ? highlight.reason : null,
       first: visit === first,
     });
   }

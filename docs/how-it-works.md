@@ -466,8 +466,22 @@ the same time.
 
 **The thread** (`dayThread`) goes from the latest visit to the first, a visit in progress on top, with the sunrise at its
 time. Passages of the same single species on a site less than 30 minutes apart are told together, with up to three
-photos. From three visits on, one of them is the highlight of the day, shown in large: the one with the most species,
-otherwise the longest (`dayHighlight`); a visit in progress or without an image cannot be it.
+photos.
+
+One visit at most is the highlight of the day (`dayHighlight`), shown in large with the reason under its photo. The first
+reason that applies wins, and the longest visit of those that share it:
+
+1. a species seen for the first time on the site (from 7 days after the site's very first visit on: before, every
+   species is a first);
+2. a species back on the site after 3 weeks or more (`LONG_ABSENCE`);
+3. a species rare in the site's sector at that date (`shared/utils/rarity.ts`);
+4. several species, together, then one after the other;
+5. the longest visit.
+
+The first three come from `/api/visits/standouts`, each visit being judged on its own site, and count from the first
+visit of the day; the other two need three visits. Only the visit that brought a new or returning species is told as
+such, not the next ones. A species that is still doubtful (neither confirmed by a person nor sure for the model) is no
+reason, a visit in progress or without an image cannot be the highlight.
 
 **Before the first visit**, the title says when the first bird usually comes: the median of the first visits of the last
 14 days, rounded to ten minutes, once at least 5 of them had one (`usualFirstVisit`). Ten minutes past that time, it

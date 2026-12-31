@@ -1,16 +1,19 @@
 import { describe, expect, it } from 'vitest';
 import {
+  absenceOf,
   dayHighlight,
   daysBefore,
   dayThread,
   firstVisitOutlook,
-  highlightReason,
   isEvening,
   shownDay,
   speciesOfVisits,
+  standoutOf,
   twilightAt,
   usualFirstVisit,
   visitsBetween,
+  type Standout,
+  type StandoutKind,
 } from '../../shared/utils/day';
 
 // Uplengen: on 9 December 2026, sun from 8:35 to 16:10 (Paris time), light from about 7:50 to 16:55.
@@ -28,11 +31,23 @@ const visit = (from: string, to: string | null, names: Name[], extra: { siteId?:
   endedAt: to && on(to).toISOString(),
   birds: 1,
   coverId: 'visit',
-  species: names.map(name => ({ id: SPECIES[name], name, birds: 1, score: 0.9, coverId: name })),
+  species: names.map(name => ({
+    id: SPECIES[name],
+    name,
+    scientificName: null,
+    birds: 1,
+    detections: 1,
+    score: 0.9,
+    sure: true,
+    reviewed: false,
+    toReview: false,
+    coverId: name,
+    coverBox: null,
+  })),
   ...extra,
 });
 const thread = (visits: ReturnType<typeof visit>[], now = on('12:00'), sunrise: Date | null = null) =>
-  dayThread(visits, sunrise, now).map(entry =>
+  dayThread(visits, sunrise, now, []).map(entry =>
     entry.kind === 'sunrise' ? 'sunrise' : entry.visits.map(({ id }) => visits.findIndex(item => item.id === id)),
   );
 
@@ -90,24 +105,98 @@ describe('the day shown', () => {
 });
 
 describe('the highlight', () => {
-  it('prefers several species, otherwise the longest visit', () => {
-    const short = visit('09:00', '09:02', ['tit', 'robin']);
-    const long = visit('10:00', '10:20', ['tit']);
-    const longer = visit('11:00', '11:30', ['robin']);
-    expect(dayHighlight([short, long, longer])).toBe(short);
-    expect(dayHighlight([long, longer])).toBe(longer);
+  type TestVisit = ReturnType<typeof visit>;
+  const standout = (of: TestVisit, name: Name, kind: StandoutKind, previousAt: string | null = null): Standout => ({
+    visitId: of.id,
+    speciesId: SPECIES[name],
+    kind,
+    previousAt,
   });
+  const kindOf = (item: TestVisit, standouts: Standout[] = []) => dayHighlight([item], standouts)?.reason.kind;
 
   it('leaves out a visit in progress, or without an image', () => {
     const live = visit('10:00', null, ['tit', 'robin']);
     const blind = { ...visit('09:00', '09:30', []), coverId: null };
-    expect(dayHighlight([live, blind])).toBeNull();
+    expect(dayHighlight([live, blind], [])).toBeNull();
   });
 
-  it('says why', () => {
-    expect(highlightReason(visit('09:00', '09:10', ['tit']))).toBe('longest');
-    expect(highlightReason(visit('09:00', '09:10', ['tit', 'robin'], { birds: 1 }))).toBe('several');
-    expect(highlightReason(visit('09:00', '09:10', ['tit', 'robin'], { birds: 2 }))).toBe('together');
+  it('takes the strongest reason: new, back, rare, several species, the longest', () => {
+    const longest = visit('08:00', '08:50', ['tit']);
+    const several = visit('09:00', '09:20', ['tit', 'robin'], { birds: 1 });
+    const together = visit('09:30', '09:40', ['tit', 'robin'], { birds: 2 });
+    const rare = visit('10:00', '10:03', ['robin']);
+    const back = visit('11:00', '11:02', ['tit']);
+    const fresh = visit('12:00', '12:01', ['tit', 'nuthatch']);
+    const standouts = [
+      standout(rare, 'robin', 'rare'),
+      standout(back, 'tit', 'back', '2026-10-01T09:00:00.000Z'),
+      standout(fresh, 'tit', 'rare'),
+      standout(fresh, 'nuthatch', 'new'),
+    ];
+    const best = [];
+    for (const left = [longest, several, together, rare, back, fresh]; left.length;) {
+      const { visit: found, reason } = dayHighlight(left, standouts)!;
+      best.push(reason.kind);
+      left.splice(left.indexOf(found), 1);
+    }
+    expect(best).toEqual(['new', 'back', 'rare', 'together', 'several', 'longest']);
+    expect(dayHighlight([fresh], standouts)!.reason).toEqual({
+      kind: 'new',
+      species: 'nuthatch',
+      coverId: 'nuthatch',
+      previousAt: null,
+    });
+  });
+
+  it('prefers the longest visit for the same reason', () => {
+    const [short, long] = [visit('09:00', '09:02', ['tit']), visit('10:00', '10:20', ['robin'])];
+    expect(dayHighlight([short, long], [])!.visit).toBe(long);
+    const standouts = [standout(short, 'tit', 'new'), standout(long, 'robin', 'new')];
+    expect(dayHighlight([short, long], standouts)!.visit).toBe(long);
+  });
+
+  it('never announces a doubtful species', () => {
+    const unsure = visit('09:00', '09:10', ['tit']);
+    const toReview = visit('10:00', '10:10', ['tit']);
+    unsure.species[0]!.sure = false;
+    toReview.species[0]!.toReview = true;
+    for (const item of [unsure, toReview]) expect(kindOf(item, [standout(item, 'tit', 'new')])).toBe('longest');
+  });
+
+  it('needs three visits, unless a species stands out', () => {
+    const visits = [visit('09:00', '09:10', ['tit']), visit('10:00', '10:10', ['robin'])];
+    const highlights = (standouts: Standout[]) =>
+      dayThread(visits, null, on('12:00'), standouts).map(entry => entry.kind === 'visits' && entry.highlight?.kind);
+    expect(highlights([])).toEqual([undefined, undefined]);
+    expect(highlights([standout(visits[0]!, 'tit', 'rare')])).toEqual([undefined, 'rare']);
+  });
+});
+
+describe('a species that stands out', () => {
+  const first = on('09:00', '2026-01-01');
+  const now = on('09:00', '2026-06-22');
+
+  it('is new, back from three weeks on, or rare', () => {
+    expect(standoutOf(now, null, first, true)).toBe('new');
+    expect(standoutOf(now, on('09:00', '2026-06-01'), first, true)).toBe('back');
+    expect(standoutOf(now, on('09:01', '2026-06-01'), first, true)).toBe('rare');
+    expect(standoutOf(now, on('09:01', '2026-06-01'), first, false)).toBeNull();
+  });
+
+  it('is not new while the feeder settles', () => {
+    expect(standoutOf(on('09:00', '2026-01-07'), null, first, false)).toBeNull();
+    expect(standoutOf(on('09:00', '2026-01-08'), null, first, false)).toBe('new');
+  });
+
+  it('was away for weeks, then months', () => {
+    const away = (days: number) =>
+      absenceOf(first.toISOString(), new Date(first.getTime() + days * 86_400_000).toISOString());
+    expect([21, 59, 60, 400].map(away)).toEqual([
+      { unit: 'weeks', count: 3 },
+      { unit: 'weeks', count: 8 },
+      { unit: 'months', count: 2 },
+      { unit: 'months', count: 13 },
+    ]);
   });
 });
 
@@ -119,7 +208,7 @@ describe('the thread', () => {
       visit('11:00', '11:05', ['robin']),
     ];
     expect(thread(visits)).toEqual([[1], [2], [0]]);
-    expect(dayThread(visits, null, on('12:00'))[0]).toMatchObject({ live: true, highlight: false });
+    expect(dayThread(visits, null, on('12:00'), [])[0]).toMatchObject({ live: true, highlight: null });
   });
 
   it('tells close passages of the same single species together', () => {
@@ -147,12 +236,14 @@ describe('the thread', () => {
       visit('09:30', '09:32', ['tit']),
     ];
     expect(thread(visits)).toEqual([[2], [1], [0]]);
-    expect(dayThread(visits, null, on('12:00'))[1]).toMatchObject({ highlight: true });
+    expect(dayThread(visits, null, on('12:00'), [])[1]).toMatchObject({ highlight: { kind: 'longest' } });
   });
 
   it('has no highlight with only two visits', () => {
     const visits = [visit('09:00', '09:05', ['tit']), visit('11:00', '11:05', ['robin'])];
-    expect(dayThread(visits, null, on('12:00')).some(entry => entry.kind === 'visits' && entry.highlight)).toBe(false);
+    expect(dayThread(visits, null, on('12:00'), []).some(entry => entry.kind === 'visits' && entry.highlight)).toBe(
+      false,
+    );
   });
 
   it('places the sunrise at its time, once it is past', () => {

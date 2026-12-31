@@ -1066,10 +1066,18 @@
     "range": "Von {from} bis {to}",
     "visitsRange": "{visits}, von {from} bis {to}",
     "visitsAt": "{visits}, um {at}",
-    "highlight": "Höhepunkt",
-    "together": "Gemeinsam",
-    "several": "Mehrere Arten",
-    "longest": "Der längste",
+    "reason": {
+      "new": "Neue Art",
+      "back": {
+        "weeks": "Nach {count} Woche zurück | Nach {count} Wochen zurück",
+        "months": "Nach {count} Monat zurück | Nach {count} Monaten zurück"
+      },
+      "rare": "Hier zu dieser Jahreszeit selten",
+      "together": "Mehrere Arten gemeinsam",
+      "several": "Mehrere Arten",
+      "longest": "Der längste Besuch",
+      "of": "{text}: {species}"
+    },
     "firstOfDay": "Erster Besuch des Tages",
     "passages": "{count} Besuche seit {time}",
     "expected": "Erster Vogel gegen {time}?",

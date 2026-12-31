@@ -26,7 +26,7 @@
           {{ t('today.conditions.sunrise') }}
         </p>
 
-        <VisitHighlight v-else-if="entry.highlight" :visit="entry.visits[0]!" badge :site="site" />
+        <VisitHighlight v-else-if="entry.highlight" :visit="entry.visits[0]!" :reason="entry.highlight" :site="site" />
 
         <!-- Close passages of one species: a photo of each of the latest, leading to its own visit. -->
         <template v-else-if="entry.visits.length > 1">
