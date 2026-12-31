@@ -5,12 +5,13 @@
  */
 export const useReviewCount = () => {
   const { mayEdit } = useUserSession();
-  const { data, refresh } = useFetch<{ count: number }>('/api/visits/review-count', {
+  const site = useSiteQuery();
+  const { data, refresh } = useKeptFetch<{ count: number }>('/api/visits/review-count', {
     key: 'review-count',
-    query: { site: useSiteQuery() },
-    server: false,
+    query: { site },
     dedupe: 'defer',
     immediate: mayEdit.value,
+    kept: { as: 'review-count', by: () => [site.value] },
   });
   // An observer who may now edit has something to review.
   watch(mayEdit, value => value && refresh());

@@ -72,6 +72,7 @@ export default defineAppConfig({
     // On a phone, a tab answers over 44 px too.
     tabs: { slots: { trigger: 'max-md:after:absolute max-md:after:inset-x-0 max-md:after:-inset-y-2' } },
     // On a phone, rows of 44 px to touch, and an opening that visibly comes out of the button.
+    skeleton: { base: 'animate-skeleton' },
     dropdownMenu: {
       slots: {
         content:

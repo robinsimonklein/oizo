@@ -5,6 +5,19 @@
   --font-sans: 'Geist', sans-serif;
   /* From 1100 px, the detail view is shown next to the list. */
   --breakpoint-detail: 68.75rem;
+  /* A skeleton keeps its room at once but only shows after a moment: a quick answer never makes it blink. */
+  --animate-skeleton: skeleton-in 200ms 150ms both, pulse 2s 350ms cubic-bezier(0.4, 0, 0.6, 1) infinite;
+
+  @keyframes skeleton-in {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes pulse {
+    50% {
+      opacity: 0.5;
+    }
+  }
 }
 
 :root {

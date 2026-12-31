@@ -7,7 +7,11 @@ export default defineNuxtPlugin(async nuxtApp => {
   if (import.meta.server) return fetchSession();
 
   keepSession();
-  if (!restoreSession()) return fetchSession();
+  if (!restoreSession()) {
+    // Signed out while the application was closed: what it kept goes too.
+    forgetKept();
+    return fetchSession();
+  }
 
   // Unreachable server (offline, restarting): the kept session stays until the next answer.
   const router = useRouter();

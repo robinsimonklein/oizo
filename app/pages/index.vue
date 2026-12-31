@@ -110,7 +110,7 @@
                 v-if="weatherLoaded"
                 :site="placed"
                 :weather="weather ?? null"
-                :visits="loaded ? visits : null"
+                :visits="known ? visits : null"
                 card
               />
               <USkeleton v-else class="h-160 rounded-xl" />
@@ -144,16 +144,20 @@ const { data: settings } = useFetch<PublicSettings>('/api/settings', {
   server: false,
   immediate: isAdmin.value,
 });
-const unconfigured = computed(
-  () => isAdmin.value && settings.value && !(settings.value.mqttUrl && settings.value.frigateUrl),
-);
+// Kept as last known, so that the reminder does not push the page down once the settings are there.
+const lastUnconfigured = useKept<boolean>('unconfigured');
+const unconfigured = computed(() => {
+  if (!isAdmin.value) return false;
+  return settings.value ? !(settings.value.mqttUrl && settings.value.frigateUrl) : lastUnconfigured.value;
+});
+watch(settings, value => value && (lastUnconfigured.value = unconfigured.value));
 
 // In the browser: the day depends on its clock and time zone.
 const now = ref(new Date());
 
 const site = useSiteQuery();
 const { data: sites } = useSites();
-const cameras = useCameras();
+const { cameras } = useCameras();
 const selected = computed(() => sites.value.find(item => item.id === site.value));
 // The site of each visit is named while several are shown together.
 const manySites = computed(() => !selected.value && sites.value.length > 1);
@@ -178,24 +182,28 @@ const {
   data: visits,
   error,
   status,
+  known: visitsKnown,
   refresh,
-} = useFetch<Visit[]>('/api/visits', {
+} = useKeptFetch<Visit[]>('/api/visits', {
   key: 'today-visits',
   query: { since, site },
-  server: false,
   default: () => [],
+  kept: { as: 'today-visits', by: () => [since.value, site.value] },
 });
 // The species new, back or rare in these visits.
 const {
   data: standouts,
   status: standoutsStatus,
+  known: standoutsKnown,
   refresh: refreshStandouts,
-} = useFetch<Standout[]>('/api/visits/standouts', {
+} = useKeptFetch<Standout[]>('/api/visits/standouts', {
   key: 'today-standouts',
   query: { since, site },
-  server: false,
   default: () => [],
+  kept: { as: 'today-standouts', by: () => [since.value, site.value] },
 });
+const known = computed(() => visitsKnown.value && standoutsKnown.value);
+// What the server itself has said since the page opened.
 const visitsLoaded = useLoaded(status);
 const standoutsLoaded = useLoaded(standoutsStatus);
 const loaded = computed(() => visitsLoaded.value && standoutsLoaded.value);
@@ -209,6 +217,9 @@ const entries = computed(() => dayThread(current.value, day.value.sunrise, now.v
 
 // Without any visit yet, what the last days say: when the first bird usually comes, and the last visit known.
 const waiting = computed(() => loaded.value && !error.value && !current.value.length);
+const lastPast = useKept<{ usual: number | null; last: Visit | null }>('today-past', {
+  by: () => [day.value.from.getTime(), site.value],
+});
 const {
   data: past,
   status: pastStatus,
@@ -216,6 +227,8 @@ const {
 } = useAsyncData(
   'today-past',
   async () => {
+    // Before the visits have answered, what the device kept stays.
+    if (!loaded.value) return lastPast.value ?? null;
     if (!waiting.value) return null;
     const [stats, latest] = await Promise.all([
       $fetch<StatsData>('/api/stats', {
@@ -227,12 +240,18 @@ const {
       }),
       $fetch<Visit[]>('/api/visits', { query: { site: site.value, before: day.value.from.toISOString(), limit: 1 } }),
     ]);
-    return { usual: usualFirstVisit(stats.visits, day.value.from), last: latest[0] ?? null };
+    const answer = { usual: usualFirstVisit(stats.visits, day.value.from), last: latest[0] ?? null };
+    lastPast.value = answer;
+    return answer;
   },
   { server: false, watch: [waiting, site, () => day.value.from.getTime()] },
 );
 // Nothing is said of the wait before they have answered (or failed): the page would change under the eyes.
-const ready = computed(() => loaded.value && (!waiting.value || !!past.value || pastStatus.value === 'error'));
+const ready = computed(() => {
+  if (!known.value) return false;
+  if (current.value.length || past.value) return true;
+  return loaded.value && (!waiting.value || pastStatus.value === 'error');
+});
 const lastVisit = computed(() => past.value?.last ?? null);
 
 const lastKnown = computed(() => {
@@ -292,6 +311,8 @@ const dayLine = computed(() => {
 // Over the camera's image: the birds there on its site. Nothing without any: the image says it, and Frigate may have
 // missed one.
 const activity = computed(() => {
+  // Said of now: never from what the device kept.
+  if (!visitsLoaded.value) return null;
   const there = visits.value.find(visit => !visit.endedAt && visit.siteId === place.value?.id);
   if (!there) return null;
   const names = there.species.flatMap(item => item.name ?? []);

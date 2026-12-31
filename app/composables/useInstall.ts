@@ -42,7 +42,8 @@ export const useInstall = () => {
 
   /** How it is done here; null where there is nothing to install (computer, installed application, plain http). */
   const guide = ref<InstallGuide | null>(null);
-  onMounted(() => {
+  // Before the first drawing: what depends on it does not push the page once there.
+  onBeforeMount(() => {
     if (window.isSecureContext && !isStandalone()) {
       guide.value = installGuide(navigator.userAgent, navigator.maxTouchPoints);
     }

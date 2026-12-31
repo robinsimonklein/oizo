@@ -19,7 +19,8 @@
                 </p>
                 <h2 class="text-highlighted mt-1 text-2xl font-semibold tracking-tight text-balance sm:text-3xl">
                   <template v-if="headline">{{ headline }}</template>
-                  <USkeleton v-else class="h-8 w-64" />
+                  <!-- As tall as the title: two lines on a phone. -->
+                  <span v-else class="block h-16 sm:h-9"><USkeleton class="h-8 w-64 max-w-full" /></span>
                 </h2>
               </div>
               <UTabs v-model="period" :items="periods" :content="false" size="sm" />
@@ -29,6 +30,7 @@
             <p v-if="before" class="text-muted text-sm" data-comparison>
               {{ t('stats.comparedWith', { range: formatDayRange(before.window.from, before.window.to) }) }}
             </p>
+            <p v-else-if="comparing && visits.length" class="text-sm" aria-hidden="true">&nbsp;</p>
           </section>
 
           <UAlert v-if="error" color="error" variant="subtle" :title="t('stats.loadFailed')" />
@@ -58,7 +60,8 @@
                       :rarity="item.rarity"
                     >
                       {{ t('summary.visits', { count: item.visits })
-                      }}<template v-if="item.change"><br />{{ item.change }}</template>
+                      }}<template v-if="item.change"><br />{{ item.change }}</template
+                      ><template v-else-if="comparing"><br />&nbsp;</template>
                     </SpeciesPortrait>
                   </li>
                 </ul>
@@ -143,7 +146,12 @@ const since = computed(() => periodStart(period.value, now.value).toISOString())
 const site = useSiteQuery();
 const { data: sites } = useSites();
 const selected = computed(() => sites.value.find(item => item.id === site.value));
-const { data, error, refresh } = useFetch<StatsData>('/api/stats', { query: { since, site }, server: false });
+const { data, error, refresh } = useKeptFetch<StatsData>('/api/stats', {
+  key: 'stats',
+  query: { since, site },
+  // The period the page opens on.
+  kept: { as: 'stats', by: () => (period.value === 'season' ? [since.value, site.value] : null) },
+});
 
 const firstVisitAt = computed(() => data.value?.firstVisitAt ?? null);
 // The first day shown: not before the first visit ever.
@@ -163,7 +171,7 @@ const comparisonKey = computed(() =>
     ? [comparison.value.from.toISOString(), comparison.value.to.toISOString(), site.value ?? ''].join('/')
     : null,
 );
-const { data: compared } = useAsyncData(
+const { data: compared, status: comparedStatus } = useKeptAsyncData(
   'stats-compared',
   async () => {
     const [window, key] = [comparison.value, comparisonKey.value];
@@ -173,7 +181,14 @@ const { data: compared } = useAsyncData(
     });
     return { key, stats };
   },
-  { watch: [comparisonKey], server: false },
+  {
+    watch: [comparisonKey],
+    kept: { as: 'stats-compared', by: () => (period.value === 'season' ? [comparisonKey.value] : null) },
+  },
+);
+// Until it answers, the room of what it adds.
+const comparing = computed(
+  () => !!comparison.value && compared.value?.key !== comparisonKey.value && comparedStatus.value !== 'error',
 );
 
 useRefresh(() => (now.value = new Date()), 60_000);

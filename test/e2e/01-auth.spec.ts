@@ -24,9 +24,14 @@ test.describe('signed out', () => {
     await expect(page).toHaveURL(/\/$/);
     await expect(page.getByRole('region', { name: text('today.now') })).toBeVisible();
 
+    // What the device kept of the garden leaves it with the account.
+    const kept = () =>
+      page.evaluate(() => Object.keys(localStorage).filter(key => key.startsWith('oizo:kept:')).length);
+    await expect.poll(kept).toBeGreaterThan(0);
     await page.getByRole('link', { name: text('nav.settings') }).click();
     await page.getByRole('button', { name: text('account.signOut') }).click();
     await expect(page).toHaveURL(/\/login$/);
+    expect(await kept()).toBe(0);
     await goto('/', { waitUntil: 'hydration' });
     await expect(page).toHaveURL(/\/login$/);
   });

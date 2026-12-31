@@ -75,6 +75,34 @@ test.describe('on an iPhone, in the browser', () => {
     await expect(page).toHaveURL(/\/settings$/);
     await expect.poll(scrolled).toBe(200);
   });
+
+  test('keeps the visits aside while the settings are shown', async ({ page, goto }) => {
+    await goto('/visits', { waitUntil: 'hydration' });
+    const list = page.locator('#dashboard-panel-visits');
+    await expect(list.locator('a[href^="/visits/"]').first()).toBeVisible();
+    // Marked: a list built again would come back without it.
+    await list.evaluate(element => element.setAttribute('data-same', ''));
+
+    const tabs = page.getByRole('navigation', { name: text('nav.main') });
+    await tabs.getByRole('link', { name: text('nav.settings') }).click();
+    await expect(page).toHaveURL(/\/settings$/);
+    await tabs.getByRole('link', { name: text('nav.visits') }).click();
+    await expect(list).toHaveAttribute('data-same', '');
+  });
+
+  test('shows what it last knew before the server has answered', async ({ page, goto }) => {
+    await goto('/visits', { waitUntil: 'hydration' });
+    const first = page.locator('#dashboard-panel-visits a[href^="/visits/"]').first();
+    await expect(first).toBeVisible();
+
+    // The server no longer answers about the visits.
+    await page.route(/\/api\/visits(\?|\/\d+$)/, () => {});
+    await page.reload();
+    await expect(first).toBeVisible();
+    // A visit opens on what the list says of it.
+    await first.click();
+    await expect(page.locator('#dashboard-panel-visit-detail h2').first()).toBeVisible();
+  });
 });
 
 test('does not offer it on a computer', async ({ page, goto }) => {

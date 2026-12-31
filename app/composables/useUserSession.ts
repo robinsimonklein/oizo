@@ -75,14 +75,23 @@ export const useUserSession = () => {
   /** Settled once the server has answered about the session kept on the device, if it was asked. */
   const confirmed = () => confirming;
 
-  /** Keeps the session on the device as it changes: signed in, account changed, signed out. */
-  const keepSession = () =>
+  /**
+   * Keeps the session on the device as it changes: signed in, account changed, signed out. The answers kept with it
+   * (`useKept`) go with the account they were given to.
+   */
+  const keepSession = () => {
     watch(
       session,
       value =>
         value ? localStorage.setItem(STORAGE_KEY, JSON.stringify(value)) : localStorage.removeItem(STORAGE_KEY),
       { deep: true },
     );
+    watch(
+      () => user.value?.id,
+      (_, previous) => previous && forgetKept(),
+      { flush: 'sync' },
+    );
+  };
 
   return {
     user,

@@ -71,25 +71,43 @@
       </div>
     </div>
 
-    <!-- A visit: when and where, who came, then its video. -->
-    <div v-else-if="kind === 'visit'" class="mx-auto w-full max-w-3xl space-y-7">
-      <div class="space-y-2">
-        <USkeleton class="h-4 w-64 max-w-full" />
-        <USkeleton class="h-8 w-48" />
-      </div>
-      <USkeleton class="aspect-video w-full rounded-lg" />
+    <!-- A visit's heading: when and where, who came. -->
+    <div v-else-if="kind === 'heading'" class="flex h-14 flex-col justify-between">
+      <USkeleton class="h-4 w-64 max-w-full" />
+      <USkeleton class="h-8 w-48" />
+    </div>
+
+    <!-- A visit under its video: its sound, folded, then its species. -->
+    <div v-else-if="kind === 'visit'" class="space-y-7">
+      <USkeleton v-if="sound" class="h-9.5 rounded-lg" />
       <div class="space-y-3">
         <USkeleton class="h-4 w-24" />
         <USkeleton v-for="index in count" :key="index" class="h-12 w-full" />
       </div>
     </div>
 
-    <!-- A species: its portrait large and round, its names under it. -->
+    <!-- A species' profile: its portrait large and round, its names under it, its badges. -->
     <div v-else-if="kind === 'species'" class="flex flex-col items-center gap-4">
       <USkeleton class="size-44 rounded-full sm:size-52" />
-      <USkeleton class="h-7 w-40" />
-      <USkeleton class="h-4 w-32" />
-      <USkeleton v-for="index in count" :key="index" class="mt-4 h-20 w-full" />
+      <div class="flex h-14 flex-col items-center justify-between">
+        <USkeleton class="h-7 w-40" />
+        <USkeleton class="h-4 w-32" />
+      </div>
+      <USkeleton class="h-6 w-32" />
+    </div>
+
+    <!-- A row of cards, as "Latest visits": its title, then images with two lines under each. -->
+    <div v-else-if="kind === 'cards'" class="space-y-2">
+      <USkeleton class="h-5 w-32" />
+      <div class="-me-4 flex gap-3 overflow-hidden sm:-me-6">
+        <div v-for="index in count" :key="index" class="w-40 shrink-0">
+          <USkeleton class="aspect-4/3 w-full rounded-lg" />
+          <div class="mt-1.5 flex h-9 flex-col justify-between py-0.5">
+            <USkeleton class="h-4 w-24" />
+            <USkeleton class="h-3 w-32" />
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 </template>
@@ -98,7 +116,12 @@
 // What a page will show, drawn in gray while its data arrives: the same shapes and sizes, so that nothing jumps when it
 // does, and never the "nothing here" message of an empty list.
 withDefaults(
-  defineProps<{ kind: 'rows' | 'thread' | 'portraits' | 'figures' | 'charts' | 'visit' | 'species'; count?: number }>(),
+  defineProps<{
+    kind: 'rows' | 'thread' | 'portraits' | 'figures' | 'charts' | 'heading' | 'visit' | 'species' | 'cards';
+    count?: number;
+    /** A visit whose sound probably has something to show. */
+    sound?: boolean;
+  }>(),
   { count: 6 },
 );
 

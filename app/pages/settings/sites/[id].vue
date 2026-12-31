@@ -290,7 +290,7 @@ const nightHint = computed(() => {
 const { panel, closePanel } = usePanel<'cameras' | 'species' | 'weather' | 'share'>();
 
 // The seed reserve seen by a feeder's camera.
-const watched = useCameras();
+const { cameras: watched } = useCameras();
 const reserveOf = (id: number) => watched.value.find(camera => camera.id === id)?.reserve ?? null;
 const reserveCameraId = ref<number>();
 const reserveCamera = computed(() => site.value?.cameras.find(camera => camera.id === reserveCameraId.value));

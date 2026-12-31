@@ -98,6 +98,7 @@
       </div>
     </div>
   </section>
+  <USkeleton v-else-if="expected && !loaded" class="h-9.5 rounded-lg" />
 </template>
 
 <script setup lang="ts">
@@ -112,11 +113,17 @@ const props = defineProps<{
 const emit = defineEmits<{ scrub: [seconds: number] }>();
 
 const t = useTranslate();
-const { data } = useFetch<VisitSound>(() => `${props.base}/sound`, {
-  server: false,
+const { data, known: loaded } = useKeptFetch<VisitSound>(() => `${props.base}/sound`, {
   lazy: true,
   watch: [() => props.version],
+  kept: { as: `sound:${props.base}`, session: true, by: () => [props.base, props.version] },
 });
+// Whether a visit has a sound depends on the camera having a microphone: its room is kept if the last one had, not
+// through a shared link, which knows of no other.
+const { loggedIn } = useUserSession();
+const lastSound = useKept<boolean>('visit-sound');
+const expected = computed(() => loggedIn.value && (lastSound.value ?? true));
+watch(data, value => value && (lastSound.value = !!value.spectrogram));
 const spectrogram = computed(() => data.value?.spectrogram ?? null);
 const heard = computed(() => data.value?.heard ?? []);
 const trial = computed(() => data.value?.trial ?? null);

@@ -31,7 +31,7 @@ const t = useTranslate();
 const toast = useToast();
 const { mayEdit } = useUserSession();
 const site = useSite();
-const cameras = useCameras();
+const { cameras } = useCameras();
 const short = computed(() =>
   cameras.value.filter(
     ({ siteId, reserve }) =>

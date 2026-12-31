@@ -1290,8 +1290,10 @@ The service worker (see "Moving to a new version") keeps that shell and the vers
 (Workbox's precache): opening the application, or any of its pages, takes them from there at once. The shell changes
 with the build, so it is listed with the files, and comes again with each version. The largest libraries, which few
 pages use (MapLibre for the sites' map, hls.js for videos outside Safari), are left out of the list (their files are
-named `on-demand-…`, `vite` in `nuxt.config.ts`): they are kept once a page has fetched them. The data never is: the
-page always asks the server for it. The server sends the files compressed (`compressPublicAssets`), and once fetched,
+named `on-demand-…`, `vite` in `nuxt.config.ts`): they are kept once a page has fetched them, as are the interface's
+texts in the languages read. The icons are part of the scripts (`icon` in `nuxt.config.ts`; an icon whose name is put
+together by the code is listed there), and the font is in the list: neither arrives after the page. The worker keeps no
+data: the page always asks the server for it, and shows what it last knew meanwhile (below). The server sends the files compressed (`compressPublicAssets`), and once fetched,
 the browser keeps them under their name: a new version only brings the files that changed. The account the device was signed in
 with is kept too (`localStorage`, without its token, the `httpOnly` cookie stays the proof), so that the pages open
 without waiting for the server, which confirms the session behind them; signed out meanwhile, the page asks for the
@@ -1315,8 +1317,17 @@ and of the sites. The review's buttons are 44 px high, without the keyboard's hi
 
 Nothing jumps while data arrives:
 
-- until a page's first answer, a skeleton of the same shapes and sizes stands in for its content
-  (`LoadingSkeleton`), never the message of an empty list;
+- a main tab opens on the last answer this device got, which the server's new one replaces (`useKeptFetch`, Nuxt's `useFetch` with an addon). It is kept in
+  `localStorage` (the list of visits as it opens, today, the species, the season's statistics, the sites and cameras, the
+  weather for an hour), for the account, language, site and build it was given to: a new version never reads
+  what an older one kept, and signing out, or a session found to have ended, erases all of it. What is said of the
+  present moment (a bird there right now, a camera that sees nothing) waits for the server;
+- a visit or a species opens on what the list it comes from already says (time, names, picture), and the rest follows.
+  Opened again before the application closes, it is found whole (kept in memory only);
+- without any answer yet, a skeleton of the same shapes and sizes stands in for the content (`LoadingSkeleton`), never
+  the message of an empty list. It takes its room at once but only shows after 150 ms (`--animate-skeleton`), so that a
+  quick answer does not make it blink. What comes later than the rest (a visit's sound, a species' badges and latest
+  visits) has its room kept too;
 - the four main tabs (Today, Visits, Species, Statistics) are kept aside when another is shown (`keepalive`), and found
   again as they were left, scroll and filters included. Kept aside, they ask nothing and stop their live view and
   videos; shown again, they fetch their data behind what they show (`useActive`, `useRefresh`, `useEvents`).
@@ -1348,7 +1359,7 @@ An open page does not move to a new version by reloading at any moment. An insta
 again: the phone brings back the page it kept, sometimes for days. So the service worker tells the page.
 
 The worker (`/sw.js`, built from `service-worker/sw.js` by `@vite-pwa/nuxt`, `pwa` in `nuxt.config.ts`) carries the
-list of the application's scripts and styles and the build's identifier, which the build writes in it: it changes with
+list of the application's scripts, styles and font and the build's identifier, which the build writes in it: it changes with
 every build. It keeps that version's scripts and styles and the application's shell (see "Pages and their shell");
 media, data and shared links always come from the server. The browser fetches it again on each load, and the page
 asks for it each time it is shown again (`app/plugins/update.client.ts`). A new worker fetches what changed while the

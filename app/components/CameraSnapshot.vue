@@ -42,7 +42,8 @@
       @load="failed = false"
       @error="failed = true"
     />
-    <div v-if="!camera || unavailable" class="absolute flex items-center gap-2">
+    <!-- Not before the cameras are known: there may well be one. -->
+    <div v-if="camera ? unavailable : loaded" class="absolute flex items-center gap-2">
       <UIcon name="i-ph-video-camera-slash" class="size-6" />
       <span class="text-sm">{{ t('camera.unavailable') }}</span>
     </div>
@@ -118,7 +119,7 @@
 
 <script setup lang="ts">
 const t = useTranslate();
-const cameras = useCameras();
+const { cameras, loaded } = useCameras();
 const site = useSite();
 // The camera of the selected site, otherwise the most recently active one (the API sorts them that way).
 const camera = computed(() => cameras.value.find(item => item.siteId === site.value) ?? cameras.value[0]);

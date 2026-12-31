@@ -13,8 +13,8 @@ precacheAndRoute(files);
 cleanupOutdatedCaches();
 
 // A page of the application: its shell, from the device. Not a shared link (rendered on the server, for the previews
-// of messaging apps), nor the API, the health check or a file. Its data is never kept: the page asks the server for
-// it. In development, there is no shell in the list: everything comes from the server.
+// of messaging apps), nor the API, the health check or a file. Its data is not the worker's business: the page asks
+// the server for it, and keeps the last answers itself (`app/composables/useKeptFetch.ts`). In development, there is no shell in the list: everything comes from the server.
 if (files.some(file => file.url === '/')) {
   registerRoute(
     new NavigationRoute(createHandlerBoundToURL('/'), {
@@ -27,6 +27,12 @@ if (files.some(file => file.url === '/')) {
 registerRoute(
   ({ url, sameOrigin }) => sameOrigin && url.pathname.startsWith('/_nuxt/on-demand-'),
   new CacheFirst({ cacheName: 'oizo-on-demand', plugins: [new ExpirationPlugin({ maxEntries: 10 })] }),
+);
+
+// The interface's texts, one file per language, under an address that changes with them: only the ones read are kept.
+registerRoute(
+  ({ url, sameOrigin }) => sameOrigin && url.pathname.startsWith('/_i18n/'),
+  new CacheFirst({ cacheName: 'oizo-texts', plugins: [new ExpirationPlugin({ maxEntries: 4 })] }),
 );
 
 // A new worker waits until the page says when to move to the new version (`app/plugins/update.client.ts`).

@@ -113,6 +113,9 @@ import type { ComponentPublicInstance } from 'vue';
 
 // A main tab: kept aside when another is shown, and found again as it was left (see `useRefresh`).
 definePageMeta({ keepalive: true });
+// Nuxt gives no name to a page with an index child, and an unnamed page is not kept aside once a page that is not kept
+// (the settings, the weather) has been shown.
+defineOptions({ name: 'VisitsPage' });
 const t = useTranslate();
 const { formatDate, formatGap } = useFormat();
 const route = useRoute();
@@ -165,8 +168,9 @@ const {
   data: visits,
   error,
   status,
+  known: loaded,
   refresh,
-} = useFetch<Visit[]>('/api/visits', {
+} = useKeptFetch<Visit[]>('/api/visits', {
   key: 'visits',
   query: {
     species: speciesId,
@@ -176,12 +180,16 @@ const {
     review: computed(() => (filter.value === 'review' ? '1' : undefined)),
     favorite: computed(() => (filter.value === 'starred' ? '1' : undefined)),
   },
-  server: false,
   default: () => [],
+  // The list as it opens is kept on the device; not one narrowed down, nor what was scrolled to.
+  kept: {
+    as: 'visits',
+    by: () =>
+      filter.value === 'all' && !speciesId.value && !before.value && size.value === PAGE ? [site.value] : null,
+  },
 });
 
 useVisitEvents(() => refresh());
-const loaded = useLoaded(status);
 
 watch([filter, speciesId, until, site], () => (size.value = PAGE));
 // A full answer may have older visits behind it.
