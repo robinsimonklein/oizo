@@ -36,7 +36,7 @@
               <template v-if="site"> · {{ entry.visits[0]!.site }}</template>
             </ThreadLabel>
           </NuxtLink>
-          <div class="mt-2 grid max-w-md grid-cols-3 gap-1.5">
+          <div class="detail:max-w-none mt-2 grid max-w-md grid-cols-3 gap-1.5">
             <NuxtLink
               v-for="visit in entry.visits.slice(0, MOST_PHOTOS)"
               :key="visit.id"

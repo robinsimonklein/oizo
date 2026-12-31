@@ -1,5 +1,5 @@
 <template>
-  <section class="space-y-3.5" data-recap>
+  <section class="detail:max-w-xl space-y-3.5" data-recap>
     <header>
       <div class="flex items-baseline justify-between gap-3">
         <h2 class="text-highlighted text-[1.0625rem] font-semibold"><DayLabel :at="day" /></h2>
