@@ -1,7 +1,7 @@
 <template>
   <UDashboardPanel id="species-detail" class="detail:w-[30rem] detail:flex-none">
     <template #header>
-      <AppNavbar :title="species?.name ?? t('species.title')" back="/species" back-until="detail">
+      <AppNavbar :title="shown?.name ?? t('species.title')" back="/species" back-until="detail">
         <UButton
           to="/species"
           icon="i-ph-x"
@@ -16,27 +16,37 @@
     <template #body>
       <UAlert v-if="error" color="error" variant="subtle" :title="t('species.detailLoadFailed')" />
 
-      <div v-else-if="species" class="space-y-8">
+      <div v-else class="space-y-8">
         <!-- A profile: its portrait large and round, as in the species list, its names under it. -->
-        <section class="flex flex-col items-center gap-4 text-center">
+        <LoadingSkeleton v-if="!shown" kind="species" />
+        <section v-else class="flex flex-col items-center gap-4 text-center">
           <div
             class="bg-elevated text-dimmed flex size-44 shrink-0 items-center justify-center overflow-hidden rounded-full sm:size-52"
             data-portrait
+            :style="
+              shown.coverId && {
+                // The notebook's own image, already there, until the larger one is.
+                background: `center / cover url('/api/detections/${shown.coverId}/crop.jpg?w=320&f=webp')`,
+              }
+            "
           >
             <img
-              v-if="species.coverId"
-              :src="`/api/detections/${species.coverId}/crop.jpg?w=640&f=webp`"
-              :alt="species.name"
+              v-if="shown.coverId"
+              :src="`/api/detections/${shown.coverId}/crop.jpg?w=640&f=webp`"
+              :alt="shown.name"
               class="size-full object-cover"
             />
             <UIcon v-else name="i-ph-bird" class="size-12" />
           </div>
           <div class="min-w-0">
-            <h2 class="text-highlighted text-2xl font-semibold tracking-tight text-balance">{{ species.name }}</h2>
-            <p class="text-muted italic">{{ species.scientificName }}</p>
+            <h2 class="text-highlighted text-2xl font-semibold tracking-tight text-balance">{{ shown.name }}</h2>
+            <p class="text-muted italic">{{ shown.scientificName }}</p>
           </div>
-          <div v-if="!species.sure || rarity || iucn || migration" class="flex flex-wrap justify-center gap-1.5">
-            <UBadge v-if="!species.sure" :label="t('visits.toReview')" color="warning" variant="subtle" />
+          <div
+            v-if="!shown.sure || rarity || iucn || migration || !extrasKnown"
+            class="flex min-h-6 flex-wrap justify-center gap-1.5"
+          >
+            <UBadge v-if="!shown.sure" :label="t('visits.toReview')" color="warning" variant="subtle" />
             <UBadge
               v-if="rarity"
               :label="t(`rarity.${rarity}Here`)"
@@ -51,140 +61,146 @@
               variant="subtle"
             />
             <UBadge v-if="migration" :label="migration" color="neutral" variant="subtle" />
+            <USkeleton v-if="!extrasKnown" class="h-6 w-32" />
           </div>
         </section>
 
         <section class="space-y-3">
-          <KeyFigures :figures="figures" />
-          <p class="text-muted text-sm">
+          <KeyFigures v-if="species" :figures="figures" />
+          <LoadingSkeleton v-else kind="figures" :count="3" />
+          <p v-if="shown" class="text-muted text-sm">
             <i18n-t keypath="species.firstSeen" scope="global" tag="span">
-              <template #day><DayLabel :at="species.firstSeen" /></template>
+              <template #day><DayLabel :at="shown.firstSeen" /></template>
             </i18n-t>
             ·
             <i18n-t keypath="species.lastSeen" scope="global" tag="span">
-              <template #day><DayLabel :at="species.lastSeen" /></template>
+              <template #day><DayLabel :at="shown.lastSeen" /></template>
             </i18n-t>
           </p>
+          <USkeleton v-else class="h-5 w-64" />
         </section>
 
-        <SpeciesRecentVisits :species-id="species.id" :total="species.visits" />
+        <SpeciesRecentVisits :key="String(id)" :species-id="Number(id)" :total="shown?.visits ?? 0" />
 
-        <SpeciesHabits :habits="species.habits">
-          <SpeciesObservations
-            v-if="species.observations.length"
-            :species-id="species.id"
-            :scientific-name="species.scientificName"
-            :observations="species.observations"
-          />
-        </SpeciesHabits>
+        <template v-if="species">
+          <SpeciesHabits :habits="species.habits">
+            <SpeciesObservations
+              v-if="species.observations.length"
+              :species-id="species.id"
+              :scientific-name="species.scientificName"
+              :observations="species.observations"
+            />
+          </SpeciesHabits>
 
-        <section class="space-y-2">
-          <h3 class="text-highlighted text-sm font-medium">{{ t('species.favoriteHours') }}</h3>
-          <MonthHourGrid :grid="monthHourGrid(species.history)" />
-        </section>
+          <section class="space-y-2">
+            <h3 class="text-highlighted text-sm font-medium">{{ t('species.favoriteHours') }}</h3>
+            <MonthHourGrid :grid="monthHourGrid(species.history)" />
+          </section>
 
-        <!-- After what was seen here: what GBIF says of the sector, then of the species in general. -->
-        <section v-if="species.presence" class="space-y-2">
-          <h3 class="text-highlighted text-sm font-medium">
-            {{
-              species.presence.site ? t('rarity.presenceSite', { site: species.presence.site }) : t('rarity.presence')
-            }}
-          </h3>
-          <SpeciesPresence :months="species.presence.months" />
-        </section>
+          <!-- After what was seen here: what GBIF says of the sector, then of the species in general. -->
+          <section v-if="species.presence" class="space-y-2">
+            <h3 class="text-highlighted text-sm font-medium">
+              {{
+                species.presence.site ? t('rarity.presenceSite', { site: species.presence.site }) : t('rarity.presence')
+              }}
+            </h3>
+            <SpeciesPresence :months="species.presence.months" />
+          </section>
 
-        <section v-if="extras?.info?.extract || landmarks.length || diet" class="space-y-3">
-          <h3 class="text-highlighted text-sm font-medium">{{ t('species.about') }}</h3>
-          <div v-if="extras?.info?.extract" class="space-y-1.5">
-            <div class="flex gap-3">
-              <img
-                v-if="extras.info.imageUrl"
-                :src="extras.info.imageUrl"
-                :alt="t('species.referencePhoto', { species: species.name })"
-                referrerpolicy="no-referrer"
-                class="size-24 shrink-0 rounded-md object-cover"
-              />
-              <p class="text-default line-clamp-6 text-sm">{{ extras.info.extract }}</p>
-            </div>
-            <ULink
-              v-if="extras.info.wikipediaUrl"
-              :to="extras.info.wikipediaUrl"
-              target="_blank"
-              class="text-muted text-sm underline"
-            >
-              {{ t('species.readMore') }}
-            </ULink>
-          </div>
-          <dl
-            v-if="landmarks.length"
-            class="border-default grid grid-cols-2 gap-x-4 gap-y-2 text-sm"
-            :class="{ 'border-t pt-3': extras?.info?.extract }"
-          >
-            <div v-for="item in landmarks" :key="item.label">
-              <dt class="text-muted text-xs">{{ item.label }}</dt>
-              <dd class="text-highlighted font-medium">{{ item.value }}</dd>
-            </div>
-          </dl>
-          <div v-if="diet" class="bg-muted rounded-md px-3 py-2 text-sm">
-            <p class="text-highlighted font-medium">{{ t('species.atFeeder') }}</p>
-            <p class="text-default">{{ diet.feeding }}</p>
-            <p class="text-muted mt-1 text-xs">{{ t('species.feedingNote') }}</p>
-          </div>
-        </section>
-        <USkeleton v-else-if="extrasPending" class="h-24 w-full" />
-
-        <SpeciesSounds
-          v-if="species.sounds.length"
-          :sounds="species.sounds"
-          :species="species.name"
-          :cover-id="species.coverId"
-        />
-
-        <LazySpeciesRangeMap
-          v-if="species.hasRange"
-          :key="species.id"
-          :species-id="species.id"
-          :species="species.name"
-        />
-
-        <section v-if="species.gallery.length" class="space-y-2">
-          <h3 class="text-highlighted text-sm font-medium">{{ t('species.gallery') }}</h3>
-          <ul class="grid grid-cols-4 gap-1.5">
-            <li v-for="image in species.gallery" :key="image.detectionId" class="group relative">
-              <ULink :to="`/visits/${image.visitId}`" :aria-label="t('species.seeVisit')">
-                <VisitThumbnail
-                  :detection-id="image.detectionId"
-                  fill
-                  :class="{
-                    'ring-inverted ring-2 ring-offset-1 ring-offset-(--ui-bg)': species.pinnedId === image.detectionId,
-                  }"
+          <section v-if="extras?.info?.extract || landmarks.length || diet" class="space-y-3">
+            <h3 class="text-highlighted text-sm font-medium">{{ t('species.about') }}</h3>
+            <div v-if="extras?.info?.extract" class="space-y-1.5">
+              <div class="flex gap-3">
+                <img
+                  v-if="extras.info.imageUrl"
+                  :src="extras.info.imageUrl"
+                  :alt="t('species.referencePhoto', { species: species.name })"
+                  referrerpolicy="no-referrer"
+                  class="size-24 shrink-0 rounded-md object-cover"
                 />
+                <p class="text-default line-clamp-6 text-sm">{{ extras.info.extract }}</p>
+              </div>
+              <ULink
+                v-if="extras.info.wikipediaUrl"
+                :to="extras.info.wikipediaUrl"
+                target="_blank"
+                class="text-muted text-sm underline"
+              >
+                {{ t('species.readMore') }}
               </ULink>
-              <!-- Shown on hover, always on the pinned image and on touch screens; not for observers. -->
-              <UButton
-                v-if="mayEdit"
-                :icon="species.pinnedId === image.detectionId ? 'i-ph-push-pin-slash' : 'i-ph-push-pin'"
-                :aria-label="t(species.pinnedId === image.detectionId ? 'species.unpin' : 'species.pin')"
-                :color="species.pinnedId === image.detectionId ? 'primary' : 'neutral'"
-                variant="solid"
-                size="xs"
-                class="absolute right-1 bottom-1"
-                :class="
-                  species.pinnedId === image.detectionId
-                    ? ''
-                    : 'opacity-0 group-focus-within:opacity-80 group-hover:opacity-80 pointer-coarse:opacity-80'
-                "
-                @click="pin(species.pinnedId === image.detectionId ? null : image.detectionId)"
-              />
-            </li>
-          </ul>
-        </section>
+            </div>
+            <dl
+              v-if="landmarks.length"
+              class="border-default grid grid-cols-2 gap-x-4 gap-y-2 text-sm"
+              :class="{ 'border-t pt-3': extras?.info?.extract }"
+            >
+              <div v-for="item in landmarks" :key="item.label">
+                <dt class="text-muted text-xs">{{ item.label }}</dt>
+                <dd class="text-highlighted font-medium">{{ item.value }}</dd>
+              </div>
+            </dl>
+            <div v-if="diet" class="bg-muted rounded-md px-3 py-2 text-sm">
+              <p class="text-highlighted font-medium">{{ t('species.atFeeder') }}</p>
+              <p class="text-default">{{ diet.feeding }}</p>
+              <p class="text-muted mt-1 text-xs">{{ t('species.feedingNote') }}</p>
+            </div>
+          </section>
+          <USkeleton v-else-if="!extrasKnown" class="h-24 w-full" />
 
-        <p v-if="extras" class="text-dimmed text-xs">
-          {{ t('species.sources') }}
-        </p>
+          <SpeciesSounds
+            v-if="species.sounds.length"
+            :sounds="species.sounds"
+            :species="species.name"
+            :cover-id="species.coverId"
+          />
+
+          <LazySpeciesRangeMap
+            v-if="species.hasRange"
+            :key="species.id"
+            :species-id="species.id"
+            :species="species.name"
+          />
+
+          <section v-if="species.gallery.length" class="space-y-2">
+            <h3 class="text-highlighted text-sm font-medium">{{ t('species.gallery') }}</h3>
+            <ul class="grid grid-cols-4 gap-1.5">
+              <li v-for="image in species.gallery" :key="image.detectionId" class="group relative">
+                <ULink :to="`/visits/${image.visitId}`" :aria-label="t('species.seeVisit')">
+                  <VisitThumbnail
+                    :detection-id="image.detectionId"
+                    fill
+                    :class="{
+                      'ring-inverted ring-2 ring-offset-1 ring-offset-(--ui-bg)':
+                        species.pinnedId === image.detectionId,
+                    }"
+                  />
+                </ULink>
+                <!-- Shown on hover, always on the pinned image and on touch screens; not for observers. -->
+                <UButton
+                  v-if="mayEdit"
+                  :icon="species.pinnedId === image.detectionId ? 'i-ph-push-pin-slash' : 'i-ph-push-pin'"
+                  :aria-label="t(species.pinnedId === image.detectionId ? 'species.unpin' : 'species.pin')"
+                  :color="species.pinnedId === image.detectionId ? 'primary' : 'neutral'"
+                  variant="solid"
+                  size="xs"
+                  class="absolute right-1 bottom-1"
+                  :class="
+                    species.pinnedId === image.detectionId
+                      ? ''
+                      : 'opacity-0 group-focus-within:opacity-80 group-hover:opacity-80 pointer-coarse:opacity-80'
+                  "
+                  @click="pin(species.pinnedId === image.detectionId ? null : image.detectionId)"
+                />
+              </li>
+            </ul>
+          </section>
+
+          <p v-if="extras" class="text-dimmed text-xs">
+            {{ t('species.sources') }}
+          </p>
+        </template>
+        <LoadingSkeleton v-else kind="charts" :count="2" />
       </div>
-      <LoadingSkeleton v-else kind="species" :count="2" />
     </template>
   </UDashboardPanel>
 </template>
@@ -199,19 +215,31 @@ const site = useSiteQuery();
 const {
   data: species,
   error,
+  status,
   refresh,
 } = useFetch<SpeciesDetail>(() => `/api/species/${id.value}`, {
   query: { site },
   server: false,
 });
+useKept(`species:${id.value}`, { data: species, status }, { session: true, params: () => [site.value] });
+// Opened from the notebook, which already has its portrait and names: only the rest is waited for.
+const { data: notebook } = useNuxtData<SeenSpecies[]>('species');
+const lastNotebook = useKeptAnswer<SeenSpecies[]>('species').read([site.value]);
+const shown = computed<SeenSpecies | undefined>(
+  () =>
+    species.value ??
+    [notebook.value, lastNotebook].flatMap(list => list ?? []).find(item => item.id === Number(id.value)),
+);
 // Loaded separately: the first open queries Wikidata and Wikipedia.
-const { data: extras, pending: extrasPending } = useFetch<SpeciesExtras>(() => `/api/species/${id.value}/info`, {
+const { data: extras, status: extrasStatus } = useFetch<SpeciesExtras>(() => `/api/species/${id.value}/info`, {
   server: false,
 });
 
+const extrasKnown = useKept(`species-info:${id.value}`, { data: extras, status: extrasStatus }, { session: true });
+
 // Only an uncommon or rare species in its sector is marked.
 const rarity = computed(() => {
-  const level = species.value?.rarity?.level;
+  const level = shown.value?.rarity?.level;
   return level && level !== 'common' ? level : null;
 });
 const iucn = computed(() => {
@@ -251,7 +279,7 @@ const pin = async (detectionId: string | null) => {
     toast.add({ title: t('species.pinFailed'), color: 'error' });
   }
 };
-useHead({ title: () => species.value?.name ?? t('species.title') });
+useHead({ title: () => shown.value?.name ?? t('species.title') });
 
 const figures = computed(() => {
   const ended = (species.value?.history ?? []).filter(visit => visit.endedAt);

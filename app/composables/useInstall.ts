@@ -42,7 +42,7 @@ export const useInstall = () => {
 
   /** How it is done here; null where there is nothing to install (computer, installed application, plain http). */
   const guide = ref<InstallGuide | null>(null);
-  onMounted(() => {
+  onceInBrowser(() => {
     if (window.isSecureContext && !isStandalone()) {
       guide.value = installGuide(navigator.userAgent, navigator.maxTouchPoints);
     }

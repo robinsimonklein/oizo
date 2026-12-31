@@ -119,18 +119,20 @@ const route = useRoute();
 const inDetail = computed(() => route.path.replace(/\/$/, '') !== '/species');
 const openId = computed(() => ('id' in route.params ? String(route.params.id) : null));
 
+const site = useSiteQuery();
 const {
   data: species,
   error,
   status,
   refresh,
 } = useFetch<SeenSpecies[]>('/api/species', {
-  query: { site: useSiteQuery() },
+  key: 'species',
+  query: { site },
   server: false,
   default: () => [],
 });
 useVisitEvents(() => refresh());
-const loaded = useLoaded(status);
+const loaded = useKept('species', { data: species, status }, { params: () => [site.value] });
 
 const sort = ref('visits');
 const sorts = computed(() => [

@@ -9,7 +9,7 @@
             <span v-if="when.day" class="max-sm:hidden">{{ when.day }} · </span>{{ when.time }}
           </span>
         </template>
-        <template v-if="visit">
+        <template v-if="shown">
           <!-- To the visit above or below in the list, as it is filtered. -->
           <UButton
             icon="i-ph-caret-up"
@@ -29,14 +29,14 @@
           />
           <USeparator orientation="vertical" class="h-5 md:mx-1" />
           <UButton
-            :icon="visit.favorite ? 'i-ph-star-fill' : 'i-ph-star'"
-            :color="visit.favorite ? 'warning' : 'neutral'"
-            :variant="visit.favorite ? 'soft' : 'ghost'"
-            :aria-label="t(visit.favorite ? 'visit.removeFavorite' : 'visit.addFavorite')"
-            :aria-pressed="visit.favorite"
+            :icon="shown.favorite ? 'i-ph-star-fill' : 'i-ph-star'"
+            :color="shown.favorite ? 'warning' : 'neutral'"
+            :variant="shown.favorite ? 'soft' : 'ghost'"
+            :aria-label="t(shown.favorite ? 'visit.removeFavorite' : 'visit.addFavorite')"
+            :aria-pressed="shown.favorite"
             @click="toggleFavorite"
           />
-          <VisitShareButton :key="visit.id" :visit-id="visit.id" />
+          <VisitShareButton :key="shown.id" :visit-id="shown.id" />
           <!-- The species of the visits to merge with are cut short rather than running off a phone's screen. -->
           <UDropdownMenu
             :items="menu"
@@ -60,88 +60,101 @@
       />
       <UAlert v-else-if="error" color="error" variant="subtle" :title="t('visit.loadFailed')" />
 
-      <div v-else-if="visit" class="mx-auto w-full max-w-3xl space-y-7">
+      <div v-else class="mx-auto w-full max-w-3xl space-y-7">
         <!-- When and where above, as the day on the today page; then who came. -->
-        <header>
+        <header v-if="shown">
           <p class="text-muted text-sm tabular-nums">
-            <DayLabel :at="visit.startedAt" /> · <TimeOfDay :at="visit.startedAt" />
-            <template v-if="visit.endedAt">
-              → <TimeOfDay :at="visit.endedAt" /> · {{ formatDuration(visit.startedAt, visit.endedAt) }}
+            <DayLabel :at="shown.startedAt" /> · <TimeOfDay :at="shown.startedAt" />
+            <template v-if="shown.endedAt">
+              → <TimeOfDay :at="shown.endedAt" /> · {{ formatDuration(shown.startedAt, shown.endedAt) }}
             </template>
             <template v-else> · {{ lowercase(t('visits.inProgress')) }}</template>
-            · {{ visit.site }}
+            · {{ shown.site }}
           </p>
           <h2 class="text-highlighted mt-1 text-2xl font-semibold tracking-tight text-balance">
-            <VisitSpeciesNames :species="visit.species" :identifying="visit.identifying" />
+            <VisitSpeciesNames :species="shown.species" :identifying="shown.identifying" />
           </h2>
         </header>
+        <LoadingSkeleton v-else kind="heading" />
 
-        <!-- Pinned at the top while the species below are looked at and corrected: the video gives their context. -->
-        <VideoDock>
-          <VisitPlayer
-            ref="player"
-            v-model:playback="playback"
-            :visit="visit"
-            :site="visit.site"
-            :highlight="toReview && keyOf(toReview)"
-            :src="`/api/visits/${visit.id}/video/${visit.clip ? 'clip.mp4' : 'index.m3u8'}`"
-            :poster="
-              visit.coverId
-                ? img(`/api/detections/${visit.coverId}/snapshot.jpg`, { width: 960, format: 'webp' })
-                : undefined
-            "
-            :frame="visit.coverBox"
-            :length="length"
-          />
-        </VideoDock>
-
-        <VisitSound
-          v-if="visit.endedAt"
-          :base="`/api/visits/${visit.id}`"
-          :version="`${visit.endedAt}:${visit.clip}`"
-          :playback="playback"
-          @scrub="seconds => player?.scrub(seconds)"
-        />
-
-        <!-- Its species, each with its birds along the video: there they are reviewed and corrected. -->
-        <VisitTimeline
-          v-model:selected="selected"
-          v-model:reviewing="reviewing"
-          :visit="visit"
-          :playback="playback"
-          :asking="toReview && keyOf(toReview)"
-          :editable="mayEdit"
-          :observations="visit.observations"
-          :community="community"
-          :publishable="visit.publishable"
-          :adopt="adopt"
-          :reidentify="visit.publishable ? reidentify : undefined"
-          :unpublish="visit.publishable ? unpublish : undefined"
-          title
-          @seek="seconds => player?.seek(seconds)"
-          @scrub="seconds => player?.scrub(seconds)"
-          @change="group => (changing = group)"
-          @confirm="confirmSpecies"
-          @unconfirm="unconfirmSpecies"
-          @correct="id => (correcting = id)"
-          @split="split"
-          @publish="group => (publishing = group)"
-        >
-          <template v-if="toReview" #review>
-            <VisitReview
-              :key="String(toReview.id)"
+        <template v-if="visit">
+          <!-- Pinned at the top while the species below are looked at and corrected: the video gives their context. -->
+          <VideoDock>
+            <VisitPlayer
+              ref="player"
+              v-model:playback="playback"
               :visit="visit"
-              :group="toReview"
-              @reviewed="onSpeciesReviewed"
-              @play="seconds => player?.seek(seconds)"
-              @dismiss="dismissGroup(toReview.id)"
+              :site="visit.site"
+              :highlight="toReview && keyOf(toReview)"
+              :src="`/api/visits/${visit.id}/video/${visit.clip ? 'clip.mp4' : 'index.m3u8'}`"
+              :poster="poster"
+              :frame="visit.coverBox"
+              :length="length"
             />
-          </template>
-        </VisitTimeline>
+          </VideoDock>
 
-        <VisitConditions :weather="visit.weather" :sun="visit.sun" :at="visit.startedAt" :place="place" />
+          <VisitSound
+            v-if="visit.endedAt"
+            :base="`/api/visits/${visit.id}`"
+            :version="`${visit.endedAt}:${visit.clip}`"
+            :playback="playback"
+            @scrub="seconds => player?.scrub(seconds)"
+          />
+
+          <!-- Its species, each with its birds along the video: there they are reviewed and corrected. -->
+          <VisitTimeline
+            v-model:selected="selected"
+            v-model:reviewing="reviewing"
+            :visit="visit"
+            :playback="playback"
+            :asking="toReview && keyOf(toReview)"
+            :editable="mayEdit"
+            :observations="visit.observations"
+            :community="community"
+            :publishable="visit.publishable"
+            :adopt="adopt"
+            :reidentify="visit.publishable ? reidentify : undefined"
+            :unpublish="visit.publishable ? unpublish : undefined"
+            title
+            @seek="seconds => player?.seek(seconds)"
+            @scrub="seconds => player?.scrub(seconds)"
+            @change="group => (changing = group)"
+            @confirm="confirmSpecies"
+            @unconfirm="unconfirmSpecies"
+            @correct="id => (correcting = id)"
+            @split="split"
+            @publish="group => (publishing = group)"
+          >
+            <template v-if="toReview" #review>
+              <VisitReview
+                :key="String(toReview.id)"
+                :visit="visit"
+                :group="toReview"
+                @reviewed="onSpeciesReviewed"
+                @play="seconds => player?.seek(seconds)"
+                @dismiss="dismissGroup(toReview.id)"
+              />
+            </template>
+          </VisitTimeline>
+
+          <VisitConditions :weather="visit.weather" :sun="visit.sun" :at="visit.startedAt" :place="place" />
+        </template>
+        <template v-else>
+          <!-- Where the player comes, with the image it opens on. -->
+          <img
+            v-if="poster"
+            :src="poster"
+            alt=""
+            class="aspect-video max-h-[max(14rem,calc(100dvh-16rem))] w-full rounded-lg bg-black object-contain"
+          />
+          <USkeleton v-else class="aspect-video max-h-[max(14rem,calc(100dvh-16rem))] w-full rounded-lg" />
+          <LoadingSkeleton
+            kind="visit"
+            :count="shown?.species.length || 1"
+            :sound="!!shown?.endedAt && soundExpected"
+          />
+        </template>
       </div>
-      <LoadingSkeleton v-else kind="visit" :count="2" />
 
       <InaturalistModal v-if="visit?.publishable" v-model:species="publishing" :visit-id="visit.id" @sent="refresh" />
       <VideoExportModal v-model:open="videoOpen" :phase="videoPhase" @share="shareVideo" />
@@ -180,25 +193,53 @@ const t = useTranslate();
 const { formatDuration, formatList, formatShortDay, formatTime, lowercase } = useFormat();
 const route = useRoute();
 
-const { data: visit, error, refresh } = useFetch<VisitDetail>(`/api/visits/${route.params.id}`, { server: false });
+const {
+  data: visit,
+  error,
+  status,
+  refresh,
+} = useFetch<VisitDetail>(`/api/visits/${route.params.id}`, { server: false });
+// Opened again, it is found as it was; not a visit in progress, which has moved on since.
+useKept(
+  `visit:${route.params.id}`,
+  { data: visit, status },
+  { session: true, params: () => (visit.value && !visit.value.endedAt ? null : []) },
+);
+// Opened from a list, which already says when, who and what it looks like: only the rest is waited for.
+const site = useSiteQuery();
+const { data: listed } = useNuxtData<Visit[]>('visits');
+const { data: recent } = useNuxtData<Visit[]>('today-visits');
+const lastListed = useKeptAnswer<Visit[]>('visits').read([site.value]);
+const shown = computed<Visit | undefined>(
+  () =>
+    visit.value ??
+    [recent.value, listed.value, lastListed]
+      .flatMap(list => list ?? [])
+      .find(item => item.id === Number(route.params.id)),
+);
+const poster = computed(() =>
+  shown.value?.coverId
+    ? img(`/api/detections/${shown.value.coverId}/snapshot.jpg`, { width: 960, format: 'webp' })
+    : undefined,
+);
+const { expected: soundExpected } = useSoundExpected();
 // The detail view updates itself when the visit changes: a new bird, a bird that left, a species found.
 useVisitEvents(event => (!event || concernsVisit(event, Number(route.params.id))) && refresh());
 
 // The bar says when: "Visit" alone would say nothing the page does not.
 const { locale } = useI18n();
 const when = computed(() => {
-  if (!visit.value) return { day: null, time: t('visit.title') };
-  const at = visit.value.startedAt;
+  if (!shown.value) return { day: null, time: t('visit.title') };
+  const at = shown.value.startedAt;
   const day = describeDay(locale.value, at).relative ? formatDay(locale.value, at) : formatShortDay(at);
   return { day, time: formatTime(at) };
 });
-useHead({ title: () => (visit.value ? visitSpeciesLabel(t, formatList, visit.value) : t('visit.title')) });
+useHead({ title: () => (shown.value ? visitSpeciesLabel(t, formatList, shown.value) : t('visit.title')) });
 
 // The visits above and below this one in the list alongside, as it is filtered.
-const { data: listed } = useNuxtData<Visit[]>('visits');
 const neighbors = computed(() => {
   const list = listed.value ?? [];
-  const index = list.findIndex(item => item.id === visit.value?.id);
+  const index = list.findIndex(item => item.id === shown.value?.id);
   return index < 0 ? {} : { newer: list[index - 1]?.id, older: list[index + 1]?.id };
 });
 
@@ -294,17 +335,18 @@ const {
 } = useVideoExport();
 
 const menu = computed<DropdownMenuItem[][]>(() => {
+  if (!visit.value) return [];
   return [
     [
       {
         label: t('visit.saveVideo'),
         icon: 'i-ph-download-simple',
         // A visit in progress has no whole video yet.
-        disabled: !visit.value!.endedAt || savingVideo.value,
+        disabled: !visit.value.endedAt || savingVideo.value,
         onSelect: () => void saveVideo(visit.value!),
       },
     ],
-    ...(mayEdit.value ? editing(visit.value!) : []),
+    ...(mayEdit.value ? editing(visit.value) : []),
     // No visit to merge with: no group, rather than two lines in a row.
   ].filter(group => group.length);
 });

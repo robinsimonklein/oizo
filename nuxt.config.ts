@@ -4,6 +4,12 @@ import { imagetools } from 'vite-imagetools';
 /** The service worker in development (`pwa.devOptions`), off unless asked. */
 const devServiceWorker = process.env.OIZO_DEV_SERVICE_WORKER === 'true';
 
+/** The weather's icons (`skyDrawing` in `shared/utils/weather.ts`). */
+const SKY_ICONS = [
+  ...['clear-day', 'clear-night', 'partly-cloudy-day', 'partly-cloudy-night'],
+  ...['overcast', 'fog', 'drizzle', 'rain', 'snow', 'thunderstorms'],
+].map(name => `meteocons:${name}-fill`);
+
 // https://nuxt.com/docs/api/configuration/nuxt-config
 export default defineNuxtConfig({
   compatibilityDate: '2025-07-15',
@@ -28,7 +34,7 @@ export default defineNuxtConfig({
     updateViaCache: 'none',
     buildSW: {
       swSrc: 'service-worker/sw.js',
-      globPatterns: ['_nuxt/**/*.{js,css}'],
+      globPatterns: ['_nuxt/**/*.{js,css,woff2}'],
       // The map and the video player are only fetched when a page needs them (see `vite` below).
       globIgnores: ['_nuxt/on-demand-*'],
     },
@@ -76,6 +82,16 @@ export default defineNuxtConfig({
     defaultLocale: 'en',
     strategy: 'no_prefix',
     detectBrowserLanguage: { useCookie: true, cookieKey: 'oizo-locale', fallbackLocale: 'en' },
+  },
+  // Every icon the application uses is in its scripts: none appears after its text, and none is asked of Iconify's
+  // servers. The scan reads their names in the code; the weather's, put together there, are listed.
+  icon: {
+    fallbackToApi: false,
+    clientBundle: {
+      scan: { globInclude: ['app/**/*.{vue,ts}', 'shared/**/*.ts'] },
+      icons: SKY_ICONS,
+      sizeLimitKb: 512,
+    },
   },
   // Images are resized by `/api/detections/…` (behind the session), not by a public `/_ipx`.
   image: {

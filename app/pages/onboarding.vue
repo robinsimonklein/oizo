@@ -95,7 +95,8 @@ const wanted = (item: Step) => {
   return offer.due.value;
 };
 const step = ref<Step>();
-watch(push.ready, () => (step.value = STEPS.find(wanted)), { once: true });
+// Once every one of them has looked at the browser.
+onMounted(() => (step.value = STEPS.find(wanted)));
 
 type Screen = {
   icon?: string;

@@ -98,6 +98,7 @@
       </div>
     </div>
   </section>
+  <USkeleton v-else-if="expected && !loaded" class="h-9.5 rounded-lg" />
 </template>
 
 <script setup lang="ts">
@@ -112,11 +113,18 @@ const props = defineProps<{
 const emit = defineEmits<{ scrub: [seconds: number] }>();
 
 const t = useTranslate();
-const { data } = useFetch<VisitSound>(() => `${props.base}/sound`, {
+const { data, status } = useFetch<VisitSound>(() => `${props.base}/sound`, {
   server: false,
   lazy: true,
   watch: [() => props.version],
 });
+const loaded = useKept(
+  `sound:${props.base}`,
+  { data, status },
+  { session: true, params: () => [props.base, props.version] },
+);
+const { expected, learn } = useSoundExpected();
+watch(status, value => value === 'success' && learn(!!data.value?.spectrogram));
 const spectrogram = computed(() => data.value?.spectrogram ?? null);
 const heard = computed(() => data.value?.heard ?? []);
 const trial = computed(() => data.value?.trial ?? null);

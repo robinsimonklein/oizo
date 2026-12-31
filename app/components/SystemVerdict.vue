@@ -36,7 +36,7 @@ const props = defineProps<{ devices: Device[]; jobs: JobsState | undefined }>();
 
 const t = useTranslate();
 const { formatList, formatPercent, formatTemperature } = useFormat();
-const cameras = useCameras();
+const { cameras } = useCameras();
 const { data: status, error: statusError, refresh } = useAppStatus();
 useEvents(['status'], () => refresh());
 // Frigate going silent is not an event.

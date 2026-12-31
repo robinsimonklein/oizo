@@ -5,7 +5,7 @@
 export const useSiteWeather = () => {
   const site = useSite();
   const { data: sites } = useSites();
-  const cameras = useCameras();
+  const { cameras } = useCameras();
 
   const place = computed(
     () =>
@@ -27,7 +27,13 @@ export const useSiteWeather = () => {
     async () => (placed.value ? await $fetch<Weather | null>(`/api/sites/${placed.value.id}/weather`) : null),
     { server: false, watch: [() => placed.value?.id] },
   );
+  // The weather of an hour ago says more than a gray block; an older one would be wrong.
+  const loaded = useKept(
+    'site-weather',
+    { data: weather, status },
+    { params: () => (placed.value ? [placed.value.id] : null), maxAge: 60 * 60_000 },
+  );
   useRefresh(refresh, 5 * 60_000);
 
-  return { place, placed, weather, loaded: useLoaded(status) };
+  return { place, placed, weather, loaded };
 };

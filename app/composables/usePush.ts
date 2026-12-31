@@ -66,7 +66,7 @@ export const usePush = () => {
       new Promise<never>((_resolve, reject) => setTimeout(() => reject(new Error('No service worker')), 10_000)),
     ]);
 
-  onMounted(async () => {
+  onceInBrowser(async () => {
     supported.value = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
     insecure.value = !window.isSecureContext;
     needsInstall.value =

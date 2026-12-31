@@ -5,13 +5,15 @@
  */
 export const useReviewCount = () => {
   const { mayEdit } = useUserSession();
-  const { data, refresh } = useFetch<{ count: number }>('/api/visits/review-count', {
+  const site = useSiteQuery();
+  const { data, status, refresh } = useFetch<{ count: number }>('/api/visits/review-count', {
     key: 'review-count',
-    query: { site: useSiteQuery() },
+    query: { site },
     server: false,
     dedupe: 'defer',
     immediate: mayEdit.value,
   });
+  useKept('review-count', { data, status }, { params: () => [site.value] });
   // An observer who may now edit has something to review.
   watch(mayEdit, value => value && refresh());
   // A visit in progress changes every few seconds: one question once it is quiet is enough.
