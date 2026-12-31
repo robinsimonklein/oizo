@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { birdMarks, smoothCurve } from '../../shared/utils/day-weather';
+import { birdMarks, smoothCurve, visitTemperatures } from '../../shared/utils/day-weather';
 
 describe('the temperature curve', () => {
   const points = [
@@ -35,4 +35,13 @@ it('gathers the birds too close to stand side by side', () => {
   ]);
   expect(marks[0]!.at.getUTCMinutes()).toBe(0);
   expect(marks[0]!.species.map(({ id }) => id)).toEqual([2, 1]);
+});
+
+it('reads how warm it was when the birds came', () => {
+  const time = (hour: number) => new Date(Date.UTC(2026, 11, 9, hour));
+  const hours = [1, 2, 4, 3].map((temperature, index) => ({ at: time(8 + index), temperature }));
+  const visits = [9, 10].map(hour => ({ startedAt: time(hour).toISOString() }));
+  expect(visitTemperatures(visits, hours)).toEqual([2, 4]);
+  expect(visitTemperatures([], hours)).toBeNull();
+  expect(visitTemperatures(visits, [])).toBeNull();
 });

@@ -6,62 +6,41 @@
 
     <template #body>
       <!-- The day, its hours and the sun follow the browser's clock and time zone. -->
-      <div class="mx-auto w-full max-w-3xl space-y-6">
-        <UEmpty v-if="sitesLoaded && !placed" icon="i-ph-map-pin" :description="t('weather.unplaced')" />
+      <div class="relative isolate">
+        <!-- At dawn and dusk, the light of the sky behind the current weather: up to the edges of the page. -->
+        <div
+          v-if="twilight && weather"
+          class="pointer-events-none absolute -top-4 -z-10 h-43 w-75 sm:-top-6 sm:w-120"
+          :class="twilight === 'dawn' ? '-left-4 sm:-left-6' : '-right-4 sm:-right-6'"
+          :style="{ background: twilightGlow(twilight, '100% 100%') }"
+          aria-hidden="true"
+          :data-twilight="twilight"
+        />
+        <div class="mx-auto w-full max-w-3xl space-y-6.5 pt-2">
+          <UEmpty v-if="sitesLoaded && !placed" icon="i-ph-map-pin" :description="t('weather.unplaced')" />
 
-        <template v-if="placed">
-          <section class="space-y-4">
-            <p v-if="sites.length > 1" class="text-muted text-center text-sm">{{ placed.name }}</p>
-            <SunArc
-              v-if="sun"
-              :sunrise="sun.sunrise"
-              :sunset="sun.sunset"
-              :at="now"
-              :altitude="sunAltitude(now, placed.latitude, placed.longitude)"
-              tall
-              class="mx-auto max-w-md"
-            >
-              <template #middle>
-                <div v-if="weather" class="flex items-center gap-1.5">
-                  <UIcon v-if="sky" :name="skyDrawing(sky.kind, isNight(now))" class="size-10 shrink-0" />
-                  <span v-if="weather.temperature !== null" class="text-highlighted text-2xl font-semibold">
-                    {{ formatTemperature(weather.temperature) }}
-                  </span>
-                  <span v-if="sky" class="text-sm">{{ t(`weather.sky.${sky.kind}`) }}</span>
-                </div>
-              </template>
-              {{ moment }}
-            </SunArc>
-            <!-- Neither sunrise nor sunset near the poles: the weather alone. -->
-            <p
-              v-else-if="weather && weather.temperature !== null"
-              class="text-highlighted text-center text-2xl font-semibold"
-            >
-              {{ formatTemperature(weather.temperature) }}
-            </p>
-
-            <div v-if="seasonal || stationSource" class="flex flex-wrap items-center justify-center gap-x-2 text-sm">
-              <UTooltip v-if="seasonal" :text="seasonal.detail">
-                <span>{{ seasonal.label }}</span>
-              </UTooltip>
-              <UTooltip v-if="stationSource" :text="stationSource.detail">
-                <span class="text-muted">{{ t('weather.via', { source: stationSource.label }) }}</span>
-              </UTooltip>
-            </div>
-          </section>
-
-          <template v-if="weather">
-            <dl class="border-default grid grid-cols-3 gap-3 border-y py-3.5">
-              <div v-for="fact in facts" :key="fact.label" class="flex flex-col">
-                <UIcon :name="fact.icon" class="text-toned size-5" />
-                <dt class="text-muted order-last text-[0.8125rem]">{{ fact.label }}</dt>
-                <dd class="text-highlighted mt-0.5 text-[1.0625rem] font-semibold tabular-nums">{{ fact.value }}</dd>
+          <template v-if="placed && weather">
+            <section class="flex items-center justify-between gap-4">
+              <div class="min-w-0">
+                <p v-if="sites.length > 1" class="text-muted mb-2 text-sm">{{ placed.name }}</p>
+                <p
+                  v-if="weather.temperature !== null"
+                  class="text-highlighted text-[4.25rem] leading-none font-semibold tracking-[-0.04em]"
+                >
+                  {{ formatDegrees(weather.temperature) }}
+                </p>
+                <p v-if="sky" class="text-highlighted mt-1 text-[1.0625rem] font-medium">
+                  {{ t(`weather.sky.${sky.kind}`) }}
+                </p>
+                <p v-if="sunTime" class="text-sm">{{ sunTime }}</p>
+                <UTooltip v-else-if="seasonal" :text="seasonal.detail">
+                  <p class="w-fit text-sm">{{ seasonal.label }}</p>
+                </UTooltip>
+                <UTooltip v-if="stationSource" :text="stationSource.detail">
+                  <p class="text-muted w-fit text-sm">{{ t('weather.via', { source: stationSource.label }) }}</p>
+                </UTooltip>
               </div>
-            </dl>
-
-            <section v-if="curve.length > 2" class="space-y-1.5">
-              <h2 class="text-highlighted text-[1.0625rem] font-semibold">{{ t('weather.curve') }}</h2>
-              <DayCurve :hours="curve" :visits="visits" :now="now" />
+              <UIcon v-if="sky" :name="skyDrawing(sky.kind, isNight(now))" class="size-33 shrink-0" />
             </section>
 
             <section v-if="next.length" class="space-y-2.5">
@@ -82,9 +61,23 @@
                 </li>
               </ol>
             </section>
+
+            <section class="space-y-0.5">
+              <h2 class="text-highlighted text-[1.0625rem] font-semibold">{{ t('weather.birds') }}</h2>
+              <p v-if="visitsLoaded" class="text-sm">{{ birds }}</p>
+              <DayCurve v-if="curve.length > 2" :hours="curve" :visits="visits" :now="now" />
+            </section>
+
+            <dl class="divide-default border-default divide-y border-t">
+              <div v-for="fact in facts" :key="fact.label" class="flex min-h-11 items-center gap-2.5">
+                <UIcon :name="fact.icon" class="text-toned size-5 shrink-0" />
+                <dt class="grow text-sm">{{ fact.label }}</dt>
+                <dd class="text-highlighted font-medium tabular-nums">{{ fact.value }}</dd>
+              </div>
+            </dl>
           </template>
-          <UEmpty v-else-if="loaded" icon="i-ph-cloud-slash" :description="t('weather.none')" />
-        </template>
+          <UEmpty v-else-if="placed && loaded" icon="i-ph-cloud-slash" :description="t('weather.none')" />
+        </div>
       </div>
     </template>
   </UDashboardPanel>
@@ -97,11 +90,12 @@ const {
   formatDegrees,
   formatHour,
   formatList,
+  formatNumber,
   formatPercent,
   formatRainfall,
   formatTemperature,
+  formatTime,
   formatWind,
-  sunMomentLabel,
 } = useFormat();
 
 const now = ref(new Date());
@@ -146,7 +140,11 @@ const { data: normal, refresh: refreshNormal } = useAsyncData(
 useRefresh(() => Promise.all([hourly.refresh(), refreshNormal()]), 15 * 60_000);
 
 // The birds of the site whose weather it is.
-const { data: visits, refresh: refreshVisits } = useAsyncData(
+const {
+  data: visits,
+  status: visitsStatus,
+  refresh: refreshVisits,
+} = useAsyncData(
   'weather-visits',
   async () =>
     placed.value
@@ -154,6 +152,7 @@ const { data: visits, refresh: refreshVisits } = useAsyncData(
       : [],
   { server: false, default: () => [], watch: [() => placed.value?.id, () => today.value.getTime()] },
 );
+const visitsLoaded = useLoaded(visitsStatus);
 useVisitEvents(() => {
   now.value = new Date();
   refreshVisits();
@@ -165,9 +164,12 @@ const isNight = (at: Date) => {
   return !!day && (at < day.sunrise || at >= day.sunset);
 };
 const sun = computed(() => sunOf(now.value));
-const moment = computed(() => {
-  const found = placed.value && sunMoment(now.value, placed.value.latitude, placed.value.longitude);
-  return found ? sunMomentLabel({ ...found, minutes: Math.max(1, found.minutes) }) : '';
+const twilight = computed(() => placed.value && twilightAt(now.value, placed.value));
+const sunTime = computed(() => {
+  if (!twilight.value || !sun.value) return null;
+  return twilight.value === 'dawn'
+    ? t('weather.sunriseAt', { time: formatTime(sun.value.sunrise) })
+    : t('weather.sunsetAt', { time: formatTime(sun.value.sunset) });
 });
 const sky = computed(() => skyOf(weather.value?.weatherCode ?? null));
 
@@ -195,6 +197,16 @@ const facts = computed(() => {
       label: t('today.conditions.rain'),
       value: rainfall.value === null ? '–' : formatRainfall(rainfall.value),
     },
+    // Neither sunrise nor sunset near the poles.
+    ...(sun.value
+      ? [
+          {
+            icon: 'i-ph-sun-horizon',
+            label: t('weather.sun'),
+            value: `${formatTime(sun.value.sunrise)} – ${formatTime(sun.value.sunset)}`,
+          },
+        ]
+      : []),
   ];
 });
 
@@ -233,6 +245,18 @@ const curve = computed(() => {
       ? [{ at, temperature }]
       : [],
   );
+});
+
+// How many visits, and how warm it was when they came.
+const birds = computed(() => {
+  if (!visits.value.length) return t('weather.noBirds');
+  const count = t('summary.visits', { count: visits.value.length });
+  const range = visitTemperatures(visits.value, curve.value);
+  if (!range) return count;
+  const [min, max] = range.map(Math.round) as [number, number];
+  return min === max
+    ? t('weather.birdsAt', { visits: count, at: formatTemperature(min) })
+    : t('weather.birdsRange', { visits: count, min: formatNumber(min), max: formatTemperature(max) });
 });
 
 const next = computed(() =>

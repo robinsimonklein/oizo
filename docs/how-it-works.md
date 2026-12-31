@@ -134,7 +134,7 @@ the page that goes on passing under it, and goes back to its place when the page
 moves are animated): the birds are corrected with their context in view. On a phone, too small for both, the video
 instead stays at the top of the page, as wide as it, and what passes under it fades out over a few pixels. Small, the player only keeps its progress bar,
 play and full screen. The page heads the video with when and where the visit took place, and ends with the weather and the sun's
-course when it began, drawn as on the weather page; arrows in its bar go to the visit above or below in the list, as it
+course when it began; arrows in its bar go to the visit above or below in the list, as it
 is filtered. The visits list goes day by day, each with its visits per hour, and says the hour or more without any bird
 between two visits. It lists the latest 100 and goes on as its end is reached ("Older visits"), 100 at a time
 (`/api/visits?limit=…`, up to 1,000); the calendar button (`DayPicker`: Nuxt UI's calendar, in a sheet on a phone) goes back to a day (`?day=2026-12-08`, the browser's day),
@@ -453,8 +453,8 @@ sites). Once the notebook spans several years, its heading says how many species
 The home page tells the day as a thread. At its top, always, the camera of the selected site (otherwise the most
 recently active one), with the birds that are there written over it, or that nobody is. Under it, the weather in one
 line (`WeatherStrip`), which leads to the weather page: the sky as a colored icon (Meteocons), the temperature and the
-wind. At dawn and dusk (from civil dawn to half an hour after sunrise, and the reverse in the evening, `twilightAt`), it
-takes the colors of the sky, and the time of the sunrise or sunset replaces the wind. Without a position there is no
+wind. At dawn and dusk (from civil dawn to half an hour after sunrise, and the reverse in the evening, `twilightAt`), the
+light of the sky shows in its corner, on the side of the sun, and the time of the sunrise or sunset replaces the wind. Without a position there is no
 such line. On a wide screen, the camera and the weather stay in view next to the day.
 
 **The day** (`shared/utils/day.ts`, computed in the browser, whose time zone it follows) goes from midnight to midnight,
@@ -705,22 +705,28 @@ anemometer. Tokens are kept in the database; Netatmo rotates the refresh token o
 Sunrise and sunset are computed locally (`suncalc`): a visit is placed "25 min after sunrise", and the stats give the
 usual time of the first bird relative to sunrise. A moment is said relative to the nearer of the two around it: after
 sunrise until the middle of the day, then before sunset; after sunset until the middle of the night (halfway to the
-next sunrise, not midnight), then before sunrise. The weather page says the same of the current moment.
+next sunrise, not midnight), then before sunrise.
 
-### Weather page
-
-`/weather`, opened from the home page, is about the site whose camera the home page shows. The sun is on its arc
-(`SunArc`, as on a visit's page), with the temperature and the sky in the middle. Around sunrise and sunset the sky
+A visit's page draws the sun on its arc at the moment the visit began (`SunArc`). Around sunrise and sunset the sky
 lights up behind the arc, from the horizon and around the sun, with colors that follow its actual height (`suncalc`): an
 ember glow under a night blue in twilight, amber then gold under a day blue while it is low, with a touch of rose in
 between (more at dawn than at dusk), nothing at night or once it is 10° high. Every fade follows a smooth curve, since
-the eye sees a line where a linear one stops. Then come the gap with the seasonal normal, the wind, the humidity and the
-rain since midnight.
+the eye sees a line where a linear one stops.
 
-The day's temperature is a curve from dawn to dusk, solid until now and dashed for the forecast, with the day's birds
-along it at the time they came; those too close to stand side by side share one portrait and a count (`birdMarks`). The
-next hours follow. All of it comes from the `weather` table (`/api/sites/:id/weather/hours`), stations included for the
-hours that are past: the `weather` task's request covers the next day too, so that the evening has hours to show.
+### Weather page
+
+`/weather`, opened from the home page, is about the site whose camera the home page shows: the temperature and the sky
+in large with the gap with the seasonal normal, then the next hours. At dawn and dusk (`twilightAt`), the time of the
+sunrise or sunset replaces that gap, and a light glow colors the top corner on the side of the sun (`twilightGlow`,
+which the home page's line uses too): the left in the morning, the right in the evening.
+
+The birds of the day follow: how many visits and how warm it was when they came (`visitTemperatures`), then the day's
+temperature as a curve from dawn to dusk, solid until now and dashed for the forecast, with the birds along it at the
+time they came; those too close to stand side by side share one portrait and a count (`birdMarks`). The wind, the
+humidity, the rain since midnight and the sunrise and sunset end the page.
+
+All of it comes from the `weather` table (`/api/sites/:id/weather/hours`), stations included for the hours that are past:
+the `weather` task's request covers the next day too, so that the evening has hours to show.
 
 ## Sending to iNaturalist
 

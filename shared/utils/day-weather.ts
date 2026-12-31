@@ -73,3 +73,14 @@ export const birdMarks = (visits: Pick<Visit, 'startedAt' | 'species' | 'coverId
     };
   });
 };
+
+/** The lowest and highest temperatures of a day's curve at the times its visits began, null without an hour to read. */
+export const visitTemperatures = (
+  visits: Pick<Visit, 'startedAt'>[],
+  hours: { at: Date; temperature: number }[],
+): [number, number] | null => {
+  if (!visits.length || !hours.length) return null;
+  const { at } = smoothCurve(hours.map(hour => ({ x: hour.at.getTime(), y: hour.temperature })));
+  const temperatures = visits.map(({ startedAt }) => at(Date.parse(startedAt)));
+  return [Math.min(...temperatures), Math.max(...temperatures)];
+};

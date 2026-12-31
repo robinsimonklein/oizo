@@ -1,9 +1,8 @@
 <template>
   <NuxtLink
     to="/weather"
-    class="hover:border-accented text-default flex h-13.5 items-center gap-2 rounded-xl border ps-2 pe-3 text-sm transition-colors"
-    :class="light ? 'border-(--ui-text-highlighted)/8' : 'border-default'"
-    :style="light"
+    class="hover:border-accented text-default border-default flex h-13.5 items-center gap-2 rounded-xl border ps-2 pe-3 text-sm transition-colors"
+    :style="twilight && { background: twilightGlow(twilight, '46% 170%', 0.75) }"
     :aria-label="label"
     data-weather-strip
   >
@@ -26,8 +25,8 @@
 </template>
 
 <script setup lang="ts">
-// The weather of a placed site in one line, leading to its page. At dawn and dusk, it takes the colors of the sky, and
-// the time of the sunrise or sunset replaces the wind.
+// The weather of a placed site in one line, leading to its page. At dawn and dusk, the light of the sky
+// shows in the corner of the sun, and the time of the sunrise or sunset replaces the wind.
 const props = defineProps<{
   site: { latitude: number; longitude: number };
   weather: Weather | null;
@@ -47,17 +46,6 @@ const sun = computed(() => {
   return twilight.value === 'dawn'
     ? { at: day.value.sunrise, label: t('today.conditions.sunrise') }
     : { at: day.value.sunset, label: t('today.conditions.sunset') };
-});
-
-// Pastel, from the side of the sun: the east on the left, the west on the right.
-const veil = (color: string, percent: number) => `color-mix(in oklab, var(--sky-${color}) ${percent}%, transparent)`;
-const light = computed(() => {
-  if (!twilight.value) return undefined;
-  const [angle, near, middle, far] =
-    twilight.value === 'dawn'
-      ? ['100deg', veil('amber', 42), veil('rose', 26), veil('blue', 20)]
-      : ['260deg', veil('ember', 36), veil('rose', 20), veil('night', 22)];
-  return { background: `linear-gradient(${angle}, ${near}, ${middle} 43%, ${far}) border-box` };
 });
 
 // All of it in words, as a link is read by its name alone.
