@@ -20,7 +20,8 @@
     "loading": "Cargando…"
   },
   "format": {
-    "hour": "{hour}:00"
+    "hour": "{hour}:00",
+    "clock": "{hour}:{minute}"
   },
   "errors": {
     "visitNotFound": "Visita no encontrada.",
@@ -133,6 +134,18 @@
     }
   },
   "weather": {
+    "title": "El tiempo de hoy",
+    "sun": "Sol",
+    "birds": "Las aves del día",
+    "noBirds": "Ninguna por ahora",
+    "birdsRange": "{visits}, entre {min} y {max}",
+    "birdsAt": "{visits}, a {at}",
+    "sunriseAt": "Salida del sol a las {time}",
+    "sunsetAt": "Puesta del sol a las {time}",
+    "curveLabel": "Temperatura del día, de {min} a {max}",
+    "nextHours": "Próximas horas",
+    "none": "Aún no hay datos del tiempo para este lugar.",
+    "unplaced": "Coloca el lugar en el mapa para ver su tiempo.",
     "sky": {
       "clear": "Cielo despejado",
       "partly": "Claros",
@@ -722,6 +735,10 @@
       "description": "Basta con una posición aproximada para tener el tiempo, la salida y la puesta del sol y las especies de tu región.",
       "action": "Colocar en el mapa"
     },
+    "invite": {
+      "hint": "Su tiempo aparecerá aquí",
+      "description": "Su tiempo y sus horas de sol aparecerán aquí. Basta con una posición aproximada."
+    },
     "placeModal": {
       "title": "¿Dónde está {site}?",
       "description": "Basta con tu localidad o tu calle.",
@@ -1033,10 +1050,8 @@
   "today": {
     "unconfigured": "Frigate aún no está enlazado con Oizo.",
     "configure": "Configurar",
-    "latest": "Últimas visitas",
     "now": "Ahora mismo",
     "conditions": {
-      "title": "Condiciones: {site}",
       "wind": "Viento",
       "humidity": "Humedad",
       "rain": "Lluvia de hoy",
@@ -1044,14 +1059,39 @@
       "sunset": "Atardecer"
     },
     "peak": "Pico entre {from} y {to} ({visits})",
-    "species": "Especies del día",
-    "allVisits": "Todas las visitas",
-    "lastVisit": "Última visita hace {gap}",
     "compared": {
-      "same": "las mismas que el día anterior",
-      "more": "{count} más que el día anterior",
-      "fewer": "{count} menos que el día anterior"
-    }
+      "same": "Las mismas que ayer",
+      "more": "{count} más que ayer",
+      "fewer": "{count} menos que ayer"
+    },
+    "nobody": "Nadie por ahora",
+    "lastIsThere": "La última sigue en curso",
+    "lastAgo": "La última, hace {gap}",
+    "range": "De {from} a {to}",
+    "visitsRange": "{visits}, de {from} a {to}",
+    "visitsAt": "{visits}, a las {at}",
+    "reason": {
+      "new": "Nueva especie",
+      "back": {
+        "weeks": "De vuelta tras {count} semana | De vuelta tras {count} semanas",
+        "months": "De vuelta tras {count} mes | De vuelta tras {count} meses"
+      },
+      "rare": "Rara aquí en esta época",
+      "together": "Varias especies juntas",
+      "several": "Varias especies",
+      "longest": "La visita más larga",
+      "of": "{text}: {species}"
+    },
+    "firstOfDay": "Primera visita del día",
+    "passages": "{count} visitas desde las {time}",
+    "expected": "¿Primer pájaro hacia las {time}?",
+    "expectedHint": "Es su hora habitual.",
+    "late": "Aún ningún pájaro hoy",
+    "lateHint": "El primero suele venir hacia las {time}.",
+    "noBird": "Ningún pájaro hoy",
+    "wholeDay": "Todo el día",
+    "noneYesterday": "Ninguna visita ayer",
+    "lastKnown": "La última: {species}, {day} a las {time}"
   },
   "stats": {
     "loadFailed": "No se han podido cargar las estadísticas.",

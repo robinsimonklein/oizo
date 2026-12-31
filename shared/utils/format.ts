@@ -206,12 +206,25 @@ export const formatMass = (locale: Locale, grams: number) =>
     ? unit(locale, 'kilogram', { maximumFractionDigits: 1 }).format(grams / 1000)
     : unit(locale, 'gram', { maximumFractionDigits: 0 }).format(grams);
 
+/** A temperature where the unit goes without saying: "3°". */
+export const formatDegrees = (locale: Locale, temperature: number) =>
+  // `+ 0`: never "-0°".
+  `${formatNumber(locale, Math.round(temperature) + 0)}°`;
+
 /** Rainfall in millimeters. */
 export const formatRainfall = (locale: Locale, millimeters: number) =>
   unit(locale, 'millimeter', { maximumFractionDigits: 1 }).format(millimeters);
 
 /** The hour of a bar or a grid column: "6 h" in French, "6:00" in English (see `format.hour`). */
 export const formatHour = (t: Translate, hour: number) => t('format.hour', { hour });
+
+/** A time of day said in a sentence, in minutes after midnight: "8 h 50" in French, "8:50" in English. */
+export const formatClock = (t: Translate, minutes: number) => {
+  const hour = Math.floor(minutes / 60);
+  return minutes % 60
+    ? t('format.clock', { hour, minute: String(minutes % 60).padStart(2, '0') })
+    : formatHour(t, hour);
+};
 
 /** "a, b and c" ("a, b et c"). */
 export const formatList = (locale: Locale, items: string[]) =>

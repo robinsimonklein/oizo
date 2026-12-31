@@ -167,6 +167,8 @@ describe('météo des sites', () => {
     answerOpenMeteo(new Date('2026-11-29T00:00:00Z'), 24, 4);
     await refreshSiteWeather(site, now);
     expect(requests[0]!.searchParams.get('past_days')).toBe('12');
+    // Tomorrow's hours too, for the evening.
+    expect(requests[0]!.searchParams.get('forecast_days')).toBe('2');
     expect(weatherAt(site.id, new Date('2026-11-29T09:10:00Z'))).toMatchObject({ temperature: 4, weatherCode: 3 });
 
     // Hours already known are replaced (a forecast becomes an observation).

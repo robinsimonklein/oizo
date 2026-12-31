@@ -177,7 +177,7 @@ import type { DropdownMenuItem } from '@nuxt/ui';
 const img = useImage();
 
 const t = useTranslate();
-const { formatDuration, formatList, formatShortDay, lowercase } = useFormat();
+const { formatDuration, formatList, formatShortDay, formatTime, lowercase } = useFormat();
 const route = useRoute();
 
 const { data: visit, error, refresh } = useFetch<VisitDetail>(`/api/visits/${route.params.id}`, { server: false });
@@ -190,7 +190,7 @@ const when = computed(() => {
   if (!visit.value) return { day: null, time: t('visit.title') };
   const at = visit.value.startedAt;
   const day = describeDay(locale.value, at).relative ? formatDay(locale.value, at) : formatShortDay(at);
-  return { day, time: formatTime(locale.value, at) };
+  return { day, time: formatTime(at) };
 });
 useHead({ title: () => (visit.value ? visitSpeciesLabel(t, formatList, visit.value) : t('visit.title')) });
 
@@ -317,7 +317,7 @@ const mergeItems = ({ startedAt, newer, older }: VisitDetail): DropdownMenuItem[
   ].flatMap(({ neighbor, icon, keepCurrent }) =>
     neighbor && dayKey(new Date(neighbor.startedAt)) === dayKey(new Date(startedAt))
       ? {
-          label: t('visit.mergeWith', { time: formatTime(locale.value, neighbor.startedAt) }),
+          label: t('visit.mergeWith', { time: formatTime(neighbor.startedAt) }),
           description: visitSpeciesLabel(t, formatList, neighbor),
           icon,
           onSelect: () => void merge(neighbor.id, keepCurrent),

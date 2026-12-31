@@ -17,9 +17,9 @@ export const NAV_ITEMS: {
   { key: 'settings', icon: 'i-ph-gear', activeIcon: 'i-ph-gear-fill', to: '/settings' },
 ];
 
-/** Whether `path` is inside the section an entry leads to. */
+/** Whether `path` is inside the section an entry leads to; the weather page belongs to the home page. */
 export const isNavActive = (to: string, path: string) =>
-  to === '/' ? path === '/' : path === to || path.startsWith(`${to}/`);
+  to === '/' ? path === '/' || path === '/weather' : path === to || path.startsWith(`${to}/`);
 
 /** The entries an account sees. */
 export const navItemsFor = (isAdmin: boolean) => NAV_ITEMS.filter(item => !item.admin || isAdmin);

@@ -36,7 +36,7 @@ test('says in the same language that an address leads nowhere, and leads home', 
   await expect(page.getByRole('heading', { name: text('errorPage.missing') })).toBeVisible();
   await page.getByRole('button', { name: text('errorPage.home') }).click();
   await expect(page).toHaveURL(/\/$/);
-  await expect(page.getByRole('heading', { name: text('today.latest') })).toBeVisible();
+  await expect(page.getByRole('region', { name: text('today.now') })).toBeVisible();
 });
 
 test('saves the language chosen in the settings on the account', async ({ page, goto }) => {
@@ -54,7 +54,7 @@ test('saves the language chosen in the settings on the account', async ({ page, 
   await page.getByLabel(text('auth.username')).fill(ADMIN.username);
   await page.getByLabel(text('auth.password'), { exact: true }).fill(ADMIN.password);
   await page.getByRole('button', { name: text('auth.signIn') }).click();
-  await expect(page.getByRole('heading', { name: text('today.latest', {}, 'fr') })).toBeVisible();
+  await expect(page.getByRole('region', { name: text('today.now', {}, 'fr') })).toBeVisible();
 
   // Back to English for the next files.
   await goto('/settings/notifications', { waitUntil: 'hydration' });

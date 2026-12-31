@@ -20,7 +20,8 @@
     "loading": "Loading…"
   },
   "format": {
-    "hour": "{hour}:00"
+    "hour": "{hour}:00",
+    "clock": "{hour}:{minute}"
   },
   "errors": {
     "visitNotFound": "Visit not found.",
@@ -133,6 +134,18 @@
     }
   },
   "weather": {
+    "title": "Today’s weather",
+    "sun": "Sun",
+    "birds": "Birds of the day",
+    "noBirds": "None yet",
+    "birdsRange": "{visits}, between {min} and {max}",
+    "birdsAt": "{visits}, at {at}",
+    "sunriseAt": "Sunrise at {time}",
+    "sunsetAt": "Sunset at {time}",
+    "curveLabel": "Temperature of the day, from {min} to {max}",
+    "nextHours": "Next hours",
+    "none": "No weather for this site yet.",
+    "unplaced": "Place the site on the map to see its weather.",
     "sky": {
       "clear": "Clear sky",
       "partly": "Sunny spells",
@@ -722,6 +735,10 @@
       "description": "A rough position is enough to get the weather, sunrise and sunset, and the species of your region.",
       "action": "Place on the map"
     },
+    "invite": {
+      "hint": "Its weather will show here",
+      "description": "Its weather and its sunrise and sunset will show here. A rough position is enough."
+    },
     "placeModal": {
       "title": "Where is {site}?",
       "description": "Your town or your street is enough.",
@@ -1033,10 +1050,8 @@
   "today": {
     "unconfigured": "Frigate is not linked to Oizo yet.",
     "configure": "Set up",
-    "latest": "Latest visits",
     "now": "Right now",
     "conditions": {
-      "title": "Conditions: {site}",
       "wind": "Wind",
       "humidity": "Humidity",
       "rain": "Rain today",
@@ -1044,14 +1059,39 @@
       "sunset": "Sunset"
     },
     "peak": "Peak between {from} and {to} ({visits})",
-    "species": "Species of the day",
-    "allVisits": "All visits",
-    "lastVisit": "Last visit {gap} ago",
     "compared": {
-      "same": "the same as the day before",
-      "more": "{count} more than the day before",
-      "fewer": "{count} fewer than the day before"
-    }
+      "same": "As many as yesterday",
+      "more": "{count} more than yesterday",
+      "fewer": "{count} fewer than yesterday"
+    },
+    "nobody": "Nobody right now",
+    "lastIsThere": "The last one is still here",
+    "lastAgo": "The last one, {gap} ago",
+    "range": "From {from} to {to}",
+    "visitsRange": "{visits}, from {from} to {to}",
+    "visitsAt": "{visits}, at {at}",
+    "reason": {
+      "new": "New species",
+      "back": {
+        "weeks": "Back after {count} week | Back after {count} weeks",
+        "months": "Back after {count} month | Back after {count} months"
+      },
+      "rare": "Rare here at this time of year",
+      "together": "Several species together",
+      "several": "Several species",
+      "longest": "The longest visit",
+      "of": "{text}: {species}"
+    },
+    "firstOfDay": "First visit of the day",
+    "passages": "{count} visits since {time}",
+    "expected": "First bird around {time}?",
+    "expectedHint": "That is its usual time.",
+    "late": "No bird yet today",
+    "lateHint": "The first one usually comes around {time}.",
+    "noBird": "No bird today",
+    "wholeDay": "The whole day",
+    "noneYesterday": "No visits yesterday",
+    "lastKnown": "The last one: {species}, {day} at {time}"
   },
   "stats": {
     "loadFailed": "Could not load the statistics.",

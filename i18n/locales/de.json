@@ -20,7 +20,8 @@
     "loading": "Wird geladen…"
   },
   "format": {
-    "hour": "{hour} Uhr"
+    "hour": "{hour} Uhr",
+    "clock": "{hour}:{minute} Uhr"
   },
   "errors": {
     "visitNotFound": "Besuch nicht gefunden.",
@@ -133,6 +134,18 @@
     }
   },
   "weather": {
+    "title": "Wetter heute",
+    "sun": "Sonne",
+    "birds": "Vögel des Tages",
+    "noBirds": "Noch keine",
+    "birdsRange": "{visits}, zwischen {min} und {max}",
+    "birdsAt": "{visits}, bei {at}",
+    "sunriseAt": "Sonnenaufgang um {time}",
+    "sunsetAt": "Sonnenuntergang um {time}",
+    "curveLabel": "Temperatur des Tages, von {min} bis {max}",
+    "nextHours": "Nächste Stunden",
+    "none": "Noch kein Wetter für diese Stelle.",
+    "unplaced": "Platziere die Stelle auf der Karte, um ihr Wetter zu sehen.",
     "sky": {
       "clear": "Klarer Himmel",
       "partly": "Sonnige Abschnitte",
@@ -722,6 +735,10 @@
       "description": "Ein ungefährer Standort genügt für das Wetter, Sonnenauf- und -untergang und die Arten deiner Region.",
       "action": "Auf der Karte platzieren"
     },
+    "invite": {
+      "hint": "Das Wetter erscheint dann hier",
+      "description": "Das Wetter und die Sonnenzeiten erscheinen dann hier. Ein ungefährer Standort genügt."
+    },
     "placeModal": {
       "title": "Wo ist {site}?",
       "description": "Dein Ort oder deine Straße genügt.",
@@ -1033,10 +1050,8 @@
   "today": {
     "unconfigured": "Frigate ist noch nicht mit Oizo verbunden.",
     "configure": "Einrichten",
-    "latest": "Letzte Besuche",
     "now": "Im Moment",
     "conditions": {
-      "title": "Bedingungen: {site}",
       "wind": "Wind",
       "humidity": "Luftfeuchtigkeit",
       "rain": "Regen heute",
@@ -1044,14 +1059,39 @@
       "sunset": "Sonnenuntergang"
     },
     "peak": "Höhepunkt zwischen {from} und {to} ({visits})",
-    "species": "Arten des Tages",
-    "allVisits": "Alle Besuche",
-    "lastVisit": "Letzter Besuch vor {gap}",
     "compared": {
-      "same": "genauso viele wie am Vortag",
-      "more": "{count} mehr als am Vortag",
-      "fewer": "{count} weniger als am Vortag"
-    }
+      "same": "Genauso viele wie gestern",
+      "more": "{count} mehr als gestern",
+      "fewer": "{count} weniger als gestern"
+    },
+    "nobody": "Gerade niemand da",
+    "lastIsThere": "Der letzte läuft noch",
+    "lastAgo": "Der letzte vor {gap}",
+    "range": "Von {from} bis {to}",
+    "visitsRange": "{visits}, von {from} bis {to}",
+    "visitsAt": "{visits}, um {at}",
+    "reason": {
+      "new": "Neue Art",
+      "back": {
+        "weeks": "Nach {count} Woche zurück | Nach {count} Wochen zurück",
+        "months": "Nach {count} Monat zurück | Nach {count} Monaten zurück"
+      },
+      "rare": "Hier zu dieser Jahreszeit selten",
+      "together": "Mehrere Arten gemeinsam",
+      "several": "Mehrere Arten",
+      "longest": "Der längste Besuch",
+      "of": "{text}: {species}"
+    },
+    "firstOfDay": "Erster Besuch des Tages",
+    "passages": "{count} Besuche seit {time}",
+    "expected": "Erster Vogel gegen {time}?",
+    "expectedHint": "Das ist seine übliche Zeit.",
+    "late": "Heute noch kein Vogel",
+    "lateHint": "Der erste kommt meist gegen {time}.",
+    "noBird": "Heute kein Vogel",
+    "wholeDay": "Der ganze Tag",
+    "noneYesterday": "Gestern kein Besuch",
+    "lastKnown": "Der letzte: {species}, {day} um {time}"
   },
   "stats": {
     "loadFailed": "Die Statistik konnte nicht geladen werden.",

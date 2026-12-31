@@ -37,11 +37,6 @@
           </span>
         </li>
       </ol>
-      <div
-        v-if="marker != null"
-        class="border-primary absolute inset-y-0 border-l border-dashed"
-        :style="{ left: `${marker}%` }"
-      />
     </div>
     <div class="text-muted mt-1 flex text-xs tabular-nums" :class="gap" aria-hidden="true">
       <span
@@ -86,8 +81,6 @@ const props = withDefaults(
     caption: string;
     /** Tinted stretches, in % of the width. */
     bands?: { left: number; width: number }[];
-    /** A dashed line, in % of the width: the present time. */
-    marker?: number | null;
     /**
      * Bars for things side by side (days, kinds of weather) rather than a span of time: no wider than 3rem, centered in
      * their slot, like their label.
@@ -95,7 +88,7 @@ const props = withDefaults(
     centered?: boolean;
     height?: string;
   }>(),
-  { bands: () => [], marker: null, centered: false, height: 'h-28' },
+  { bands: () => [], centered: false, height: 'h-28' },
 );
 
 const total = (bar: StackedBar) => bar.parts.reduce((sum, part) => sum + part.value, 0);

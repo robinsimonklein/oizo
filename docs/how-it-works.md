@@ -45,9 +45,9 @@ site yet and, unless told otherwise, puts the new site where the first one is. A
 camera and no visit left. The site selector filters Today, Visits, Species and Statistics; it
 only appears from two sites. The "System" screen says whether every component works (Frigate, MQTT, model, storage).
 
-**Site position**: a site is placed on a map in the wizard, on the site's page in Settings, and from the reminder that
-Today and Statistics show while a site in view has none (an administrator places it right there, one site after the
-other). The map is MapLibre with [OpenFreeMap](https://openfreemap.org) tiles (free, keyless), loaded only on the
+**Site position**: a site is placed on a map in the wizard, on the site's page in Settings, from the
+reminder that Statistics shows while a site in view has none (an administrator places it right there, one site after
+the other), and from the invitation on Today. The map is MapLibre with [OpenFreeMap](https://openfreemap.org) tiles (free, keyless), loaded only on the
 screens that show it (`LazySiteMap`). A search finds a town or an address ([Photon](https://photon.komoot.io), asked by
 the server: `/api/places`); "Use my position" takes the device's (https or localhost only); "Same place as" copies
 another site's; the coordinates can still be typed, behind "Enter coordinates". The position is optional and never guessed: without one, the map
@@ -134,7 +134,7 @@ the page that goes on passing under it, and goes back to its place when the page
 moves are animated): the birds are corrected with their context in view. On a phone, too small for both, the video
 instead stays at the top of the page, as wide as it, and what passes under it fades out over a few pixels. Small, the player only keeps its progress bar,
 play and full screen. The page heads the video with when and where the visit took place, and ends with the weather and the sun's
-course when it began, drawn as on the today page; arrows in its bar go to the visit above or below in the list, as it
+course when it began; arrows in its bar go to the visit above or below in the list, as it
 is filtered. The visits list goes day by day, each with its visits per hour, and says the hour or more without any bird
 between two visits. It lists the latest 100 and goes on as its end is reached ("Older visits"), 100 at a time
 (`/api/visits?limit=…`, up to 1,000); the calendar button (`DayPicker`: Nuxt UI's calendar, in a sheet on a phone) goes back to a day (`?day=2026-12-08`, the browser's day),
@@ -301,10 +301,10 @@ start.
 - **Species list and page**: the share over the whole year. A species seen on several sites keeps the site where it is
   the least rare (the most visited one at equal level). The species page draws its presence there month by month, the
   current month marked, and names the site when the species came to several placed sites.
-- **Visit, and the species of a day on the today page**: the share at that date (not the reading's), blended with the
+- **Visit, and the species of a period in the statistics**: the share at that date (not the reading's), blended with the
   nearest month so that the 30th and the 1st do not differ. A species common over the year but uncommon or rare then is
-  **out of season**. The today page judges in the browser, from the counts the stats send (`StatsData.sectors`), at the
-  middle of the day and around each site the species came to, keeping the least rare one.
+  **out of season**. The statistics judge in the browser, from the counts the stats send (`StatsData.sectors`), at the
+  middle of the period and around each site the species came to, keeping the least rare one.
 - **Public link of a site**: the share over the year, as in the species list.
 - **"Rare here" notification**: rare in the sector at the visit's date, out of season included; without the monthly
   counts, fewer than 50 observations around the site over the years. Never for a species ticked by hand.
@@ -405,13 +405,13 @@ visit is no longer grouped automatically (`visit.locked_at`). Removed detections
 The page opens on the season, and also shows the last 7 days or 12 months. The season is the meteorological one (from
 1 December, March, June or September), named after the hemisphere of the site; the 12 months are calendar ones, the
 current one included, so that a winter is never cut in two on 1 January. A season or a year starts with the very first
-visit when that came later (`shownStart`). As on the today page, the period opens on what stands out (species seen for
+visit when that came later (`shownStart`). The period opens on what stands out (species seen for
 the first time, otherwise the largest group of one species, otherwise the most seen one), then its figures: visits,
 species and peak headcount. During the first week of a feeder every species is a first: none is told as new
 (`newSince`). The overall peak adds up the visits of a site that overlap in time: 3 blue tits and 2 great tits at the
 feeder together make 5.
 
-The charts are drawn in plain HTML like the today one (`StackedBars`), without axes and with their values on hover, so
+The charts are drawn in plain HTML (`StackedBars`), without axes and with their values on hover, so
 that a finger scrolling the page on a phone goes through them. Visits over time have a bar per day up to 31 days, per
 week up to 18 weeks (7 days counted back from today, so that the last bar is a whole one), then per month
 (`periodBars`). A bar leads to the visits list at its last day; the busiest day is written under them. Arrival hours go
@@ -419,7 +419,7 @@ from an hour before the first arrival (or sunrise) to an hour after the last one
 after the period's mean sunrise and sunset at the first placed site; under them, the busiest hour and the usual time of
 the first bird relative to sunrise. Both are stacked by the main species of each visit (the one with the most birds):
 six species have a color, the others are gray. There is no legend: the species' portraits, the most present first, carry
-the colors, with their visits, how much they changed, and the marks of the today page (new, uncommon or rare in the
+the colors, with their visits, how much they changed, and their marks (new, uncommon or rare in the
 sector). A phone shows the first six and the colored ones until asked for all.
 
 "By weather", closed at first, holds the visits per daylight hour depending on rain or snow, on temperature, and on how
@@ -450,26 +450,50 @@ sites). Once the notebook spans several years, its heading says how many species
 
 ## Today
 
-The home page has two parts. "Right now": the camera of the selected site (otherwise the most recently active one),
-with the visit in progress or the time since the last one written over it, the six latest visits right under it (on a
-phone, a row of cards to swipe through), and the site's conditions, next to the camera on a wide screen, in a tighter
-card under the visits otherwise: the sky as a colored icon (Meteocons), the current quarter hour's temperature, how the day compares with the seasonal
-normal (see "Seasonal normals"), wind and humidity, the rain since midnight, and the sun on its arc with where it is in its course (see below: since it rose, then until it sets). Around sunrise and sunset the sky lights up behind
-the arc, from the horizon and around the sun, with colors that follow its actual height (`suncalc`): an ember glow
-under a night blue in twilight, amber then gold under a day blue while it is low, with a touch of rose in between
-(more at dawn than at dusk), nothing at night or once it is 10° high. Every fade follows a smooth curve, since the eye sees a line where a linear one stops. The
-visit page draws its sun the same way, at the moment the visit began. Without a position there are no conditions.
+The home page tells the day as a thread. At its top, always, the camera of the selected site (otherwise the most
+recently active one), with the birds that are there written over it, or that nobody is. Under it, the weather in one
+line (`WeatherStrip`), which leads to the weather page: the sky as a colored icon (Meteocons), the temperature and the
+wind. At dawn and dusk (from civil dawn to half an hour after sunrise, and the reverse in the evening, `twilightAt`), the
+light of the sky shows in its corner, on the side of the sun, and the time of the sunrise or sunset replaces the wind.
+Without a position, an administrator finds an invitation to place the site there (`SitePositionInvite`), and the others
+nothing. It is about the site whose weather the page follows: another one gets it once selected.
 
-"The day" goes from dawn to dusk (civil twilight: it is light enough for birds a while before sunrise and after
-sunset), from midnight to midnight without a position; until dawn it is still the day before. All sites count together
-when none is selected, with the sun of the site whose camera is shown. Its title is what stands out, and says
-which of the three it is: a first visit (or how many new species), otherwise the largest group of one species,
-otherwise the most seen species. Under it, the visits
-compared with the day before over the same duration, and the species (what is left to review is not a figure of the
-day: it is counted next to "Visits" in the navigation). The chart has one bar
-per clock hour, stacked by the main species of each visit (the one with the most birds), with the twilight tinted and a
-line at the present time. It has no legend: right under it, the day's species are shown as portraits whose dot is their
-color in the chart (gray for those beyond the six colored ones).
+On a wide screen (the `detail` breakpoint, 1100 px), the day goes under the camera, and all of the weather stands next to
+them in a card (`SiteWeather`, the content of the weather page) instead of the line. It stays in view as the day is
+read, up to its end when it is taller than the window. Without a position, the invitation is a card in its place, or there is a single
+column for who cannot place the site.
+
+**The day** (`shared/utils/day.ts`, computed in the browser, whose time zone it follows) goes from midnight to midnight,
+as in the visits list, so both give the same count. Until civil dawn it is still the day before, unless a bird already
+came in the night. All sites count together when none is selected, each entry naming its site, with the sun of the site
+whose camera is shown. Its title counts the visits and the species; the line under it says how long ago the last bird
+left, then, from half an hour before sunset (18:00 without a position), how the day compares with the one before up to
+the same time.
+
+**The thread** (`dayThread`) goes from the latest visit to the first, a visit in progress on top, with the sunrise at its
+time. Passages of the same single species on a site less than 30 minutes apart are told together, with up to three
+photos.
+
+One visit at most is the highlight of the day (`dayHighlight`), shown in large with the reason under its photo. The first
+reason that applies wins, and the longest visit of those that share it:
+
+1. a species seen for the first time on the site (from 7 days after the site's very first visit on: before, every
+   species is a first);
+2. a species back on the site after 3 weeks or more (`LONG_ABSENCE`);
+3. a species rare in the site's sector at that date (`shared/utils/rarity.ts`);
+4. several species, together, then one after the other;
+5. the longest visit.
+
+The first three come from `/api/visits/standouts`, each visit being judged on its own site, and count from the first
+visit of the day; the other two need three visits. Only the visit that brought a new or returning species is told as
+such, not the next ones. A species that is still doubtful (neither confirmed by a person nor sure for the model) is no
+reason, a visit in progress or without an image cannot be the highlight.
+
+**Before the first visit**, the title says when the first bird usually comes: the median of the first visits of the last
+14 days, rounded to ten minutes, once at least 5 of them had one (`usualFirstVisit`). Ten minutes past that time, it
+says instead that no bird has come yet. Below comes the day before in a few lines (`DayRecap`): how many visits and from
+when to when, its highlight, and its species with their visits. When the day before had none either, the page says so
+and leads to the last visit known.
 
 ## Seed reserve
 
@@ -673,7 +697,7 @@ calendar day is the mean of the days within a week of it over those thirty years
 29 February has its own. They are stored in `climate_normal` (366 rows per site).
 
 A day's gap is its mean temperature minus the normal of its date, both from Open-Meteo: a station in a garden measures
-its own corner, warmer or cooler than the area, so its readings are left out of the comparison. Today compares the
+its own corner, warmer or cooler than the area, so its readings are left out of the comparison. The weather page compares the
 whole day, the forecast for the hours to come included (`/api/sites/:id/normal`, with the browser's day); the stats
 only count days that are over, with most of their hours known. Within 1 °C, a day is close to normal.
 
@@ -701,7 +725,29 @@ anemometer. Tokens are kept in the database; Netatmo rotates the refresh token o
 Sunrise and sunset are computed locally (`suncalc`): a visit is placed "25 min after sunrise", and the stats give the
 usual time of the first bird relative to sunrise. A moment is said relative to the nearer of the two around it: after
 sunrise until the middle of the day, then before sunset; after sunset until the middle of the night (halfway to the
-next sunrise, not midnight), then before sunrise. The home page says the same of the current moment.
+next sunrise, not midnight), then before sunrise.
+
+A visit's page draws the sun on its arc at the moment the visit began (`SunArc`). Around sunrise and sunset the sky
+lights up behind the arc, from the horizon and around the sun, with colors that follow its actual height (`suncalc`): an
+ember glow under a night blue in twilight, amber then gold under a day blue while it is low, with a touch of rose in
+between (more at dawn than at dusk), nothing at night or once it is 10° high. Every fade follows a smooth curve, since
+the eye sees a line where a linear one stops.
+
+### Weather page
+
+`/weather`, opened from the home page (on a wide screen it leads back there, where `SiteWeather` already shows all of
+it), is about the site whose camera the home page shows: the temperature and the sky
+in large with the gap with the seasonal normal, then the next hours. At dawn and dusk (`twilightAt`), the time of the
+sunrise or sunset replaces that gap, and a light glow colors the top corner on the side of the sun (`twilightGlow`,
+which the home page's line uses too): the left in the morning, the right in the evening.
+
+The birds of the day follow: how many visits and how warm it was when they came (`visitTemperatures`), then the day's
+temperature as a curve from dawn to dusk, solid until now and dashed for the forecast, with the birds along it at the
+time they came; those too close to stand side by side share one portrait and a count (`birdMarks`). The wind, the
+humidity, the rain since midnight and the sunrise and sunset end the page.
+
+All of it comes from the `weather` table (`/api/sites/:id/weather/hours`), stations included for the hours that are past:
+the `weather` task's request covers the next day too, so that the evening has hours to show.
 
 ## Sending to iNaturalist
 
@@ -1032,7 +1078,7 @@ visit's others, or of the camera's 20 latest measured (`visit.video_shift`). The
 copied before are measured by the same task, 10 a run, the latest first; without `ffmpeg`, or while a video is not
 copied, its birds are placed at their own times.
 
-**The scene** (`GET /api/detections/:id/scene.webp`) is what the cards of the latest visits show (home page and species
+**The scene** (`GET /api/detections/:id/scene.webp`) is what the photos of visits show (home page and cards of the species
 page): the bird with what it is on, where the crop, made for small squares, would fill the card with it. It is a 4:3
 frame of the full image, centered on the bird as far as the image allows and 65% of its height, so that the cards of a
 camera are all at the same scale; tighter on a distant bird, wider on one too close to fit (`sceneFrame`). It is cut on
@@ -1049,9 +1095,8 @@ the top of its page, its gallery) are those of its birds surely of the species f
 review" threshold), then the best scored, then the best recognized; an image pinned by hand comes first. The species
 page shows its portrait large and round at its top, its names under it, rather than stretched across the page. Under
 its figures come its latest visits (eight at most, `limit` on `/api/visits`), a row of cards to swipe through: each
-shows the species' own best image of that visit, not the visit's, which may be another species'. It is the same
-row as the latest visits of the home page (`CardRow`, on Nuxt UI's carousel): it only moves sideways, and a vertical
-swipe that starts on it scrolls the page.
+shows the species' own best image of that visit, not the visit's, which may be another species'. The row
+(`CardRow`, on Nuxt UI's carousel) only moves sideways, and a vertical swipe that starts on it scrolls the page.
 
 Folder: `media/` next to the database (so in `/data`), or `OIZO_MEDIA_DIR` for another volume (see "Data"). Settings >
 Retention and storage: video copying, retention of the videos (30 days by default, except confirmed visits and

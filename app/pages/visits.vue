@@ -201,7 +201,7 @@ const speciesName = computed(
 );
 
 // Where the detail view sits next to the list, the latest visit opens by itself rather than leaving that side empty.
-const wide = useMediaQuery('(min-width: 68.75rem)');
+const wide = useDetailScreen();
 watchEffect(() => {
   const latest = visits.value[0];
   if (!wide.value || inDetail.value || status.value !== 'success' || !latest) return;

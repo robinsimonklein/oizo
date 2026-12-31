@@ -41,6 +41,7 @@ const { formatNumber } = useFormat();
 const navItems = computed(() =>
   navItemsFor(isAdmin.value).map(({ key, icon, activeIcon, to, review }) => ({
     to,
+    active: isNavActive(to, route.path),
     icon: isNavActive(to, route.path) ? activeIcon : icon,
     label: t(`nav.${key}`),
     // What is left to review waits behind "Visits".

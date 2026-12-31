@@ -24,7 +24,7 @@ test.describe('on an iPhone, in the browser', () => {
     await banner.getByRole('button').last().click();
     await expect(page.getByText(text('install.description'))).toBeHidden();
     await page.reload();
-    await expect(page.getByRole('heading', { name: text('today.latest') })).toBeVisible();
+    await expect(page.getByRole('region', { name: text('today.now') })).toBeVisible();
     await expect(page.getByText(text('install.description'))).toBeHidden();
 
     await goto('/settings', { waitUntil: 'hydration' });
@@ -79,6 +79,6 @@ test.describe('on an iPhone, in the browser', () => {
 
 test('does not offer it on a computer', async ({ page, goto }) => {
   await goto('/', { waitUntil: 'hydration' });
-  await expect(page.getByRole('heading', { name: text('today.latest') })).toBeVisible();
+  await expect(page.getByRole('region', { name: text('today.now') })).toBeVisible();
   await expect(page.getByText(text('install.description'))).toBeHidden();
 });

@@ -58,7 +58,7 @@ const rowsOf = (series: Series, cloudCover?: (time: number) => number | null): W
   }));
 
 /**
- * The weather known around a position: `pastDays` past days, and today. Every 15 minutes when Open-Meteo has
+ * The weather known around a position: `pastDays` past days, today and tomorrow. Every 15 minutes when Open-Meteo has
  * `minutely_15` data for the area, otherwise every hour.
  */
 export const fetchWeather = async (latitude: number, longitude: number, pastDays: number): Promise<WeatherHour[]> => {
@@ -69,7 +69,8 @@ export const fetchWeather = async (latitude: number, longitude: number, pastDays
     hourly: VARIABLES.join(','),
     minutely_15: QUARTER_VARIABLES.join(','),
     past_days: String(Math.min(Math.max(pastDays, 1), MAX_PAST_DAYS)),
-    forecast_days: '1',
+    // Tomorrow too: in the evening, the hours to come are tomorrow's.
+    forecast_days: '2',
     timeformat: 'unixtime',
     timezone: 'GMT',
   }).toString();

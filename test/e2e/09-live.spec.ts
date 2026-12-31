@@ -8,17 +8,19 @@ test.afterEach(() => setFps(5));
 test('shows a bird, then its species, without reloading the page', async ({ page, goto, publishBird }) => {
   test.setTimeout(2 * 60_000);
   await goto('/', { waitUntil: 'hydration' });
-  const latest = page.locator('section').filter({ has: page.getByRole('heading', { name: text('today.latest') }) });
-  const visits = latest.getByRole('group');
-  // In the list itself: after dusk, the day's headline above also reads "No visits yet." (the day ends at dusk).
-  await expect(latest.getByText(text('visits.none')).or(visits.first())).toBeVisible();
-  const before = await visits.count();
+  const day = page.locator('[data-visits]');
+  const before = Number(await day.getAttribute('data-visits'));
 
   // An hour ago: closer to the birds of the other files, it would join their visit.
   await publishBird(CAMERAS[1], 3600, true);
-  await expect(visits).toHaveCount(before + 1, { timeout: 10_000 });
+  await expect(day).toHaveAttribute('data-visits', String(before + 1), { timeout: 10_000 });
   // The species comes about 15 s after the bird left; the task's next minute is the latest it can be.
-  await expect(visits.last()).toContainText(STUB_SPECIES, { timeout: 70_000 });
+  // It is the oldest of the day: the last entry of the thread, but for the sunrise.
+  const oldest = day
+    .locator('[data-thread] > li')
+    .filter({ has: page.getByRole('link') })
+    .last();
+  await expect(oldest).toContainText(STUB_SPECIES, { timeout: 70_000 });
 });
 
 test('says when a camera goes silent, and when it comes back', async ({ page, goto }) => {

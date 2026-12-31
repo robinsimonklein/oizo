@@ -337,7 +337,7 @@ const FIRST_SPECIES = 6;
 const allSpecies = ref(false);
 const species = computed(() => {
   if (!data.value) return [];
-  const window = { from: from.value, to: now.value, sun: false };
+  const window = { from: from.value, to: now.value };
   const marks = new Map(daySpecies(data.value, window, now.value).map(item => [item.id, item]));
   const covers = new Map(data.value.species.map(item => [item.id, item.coverId]));
   const firstSeen = new Map(data.value.species.map(item => [item.id, new Date(item.firstSeenAt)]));
