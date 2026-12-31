@@ -37,8 +37,8 @@
                     v-if="activity"
                     class="bg-default/90 text-highlighted flex max-w-full items-center gap-2 rounded-md px-2.5 py-1 text-sm backdrop-blur"
                   >
-                    <span v-if="activity.live" class="bg-primary size-2 shrink-0 animate-pulse rounded-full" />
-                    <span class="truncate">{{ activity.text }}</span>
+                    <span class="bg-primary size-2 shrink-0 animate-pulse rounded-full" />
+                    <span class="truncate">{{ activity }}</span>
                   </p>
                 </CameraSnapshot>
                 <template v-if="placed && !wide">
@@ -289,16 +289,13 @@ const dayLine = computed(() => {
   return t('today.lastAgo', { gap: formatGap(Math.max(1, Math.round((now.value.getTime() - left) / MINUTE))) });
 });
 
-// Over the camera's image: the birds there on its site, or nobody, unless the camera cannot tell.
+// Over the camera's image: the birds there on its site. Nothing without any: the image says it, and Frigate may have
+// missed one.
 const activity = computed(() => {
   const there = visits.value.find(visit => !visit.endedAt && visit.siteId === place.value?.id);
-  if (there) {
-    const names = there.species.flatMap(item => item.name ?? []);
-    return { live: true, text: names.length ? formatList(names) : t('visits.inProgress') };
-  }
-  const camera = cameras.value.find(item => item.siteId === place.value?.id);
-  if (!loaded.value || error.value || !camera || camera.online === false || camera.obstruction) return null;
-  return { live: false, text: t('today.nobody') };
+  if (!there) return null;
+  const names = there.species.flatMap(item => item.name ?? []);
+  return names.length ? formatList(names) : t('visits.inProgress');
 });
 
 // Durations ("3 min ago") follow the clock; the visits follow the events.

@@ -1074,7 +1074,6 @@
       "more": "{count} más que ayer",
       "fewer": "{count} menos que ayer"
     },
-    "nobody": "Nadie por ahora",
     "lastIsThere": "La última sigue en curso",
     "lastAgo": "La última, hace {gap}",
     "range": "De {from} a {to}",

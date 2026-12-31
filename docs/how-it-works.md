@@ -451,7 +451,7 @@ sites). Once the notebook spans several years, its heading says how many species
 ## Today
 
 The home page tells the day as a thread. At its top, always, the camera of the selected site (otherwise the most
-recently active one), with the birds that are there written over it, or that nobody is. Under it, the weather in one
+recently active one), with the birds that are there written over it. Under it, the weather in one
 line (`WeatherStrip`), which leads to the weather page: the sky as a colored icon (Meteocons), the temperature and the
 wind. At dawn and dusk (from civil dawn to half an hour after sunrise, and the reverse in the evening, `twilightAt`), the
 light of the sky shows in its corner, on the side of the sun, and the time of the sunrise or sunset replaces the wind.

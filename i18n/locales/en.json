@@ -1074,7 +1074,6 @@
       "more": "{count} more than yesterday",
       "fewer": "{count} fewer than yesterday"
     },
-    "nobody": "Nobody right now",
     "lastIsThere": "The last one is still here",
     "lastAgo": "The last one, {gap} ago",
     "range": "From {from} to {to}",
