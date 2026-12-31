@@ -261,6 +261,10 @@
         "label": "Seeds running out",
         "description": "The seed reserve is almost empty, or empty."
       },
+      "inaturalist": {
+        "label": "iNaturalist",
+        "description": "Another species proposed, an answer to your doubt or a comment on an observation sent (administrators)."
+      },
       "health": {
         "label": "System health",
         "description": "Silent or obstructed camera, stuck detection, Frigate or MQTT down (administrators)."
@@ -362,6 +366,12 @@
       "eveningSummary": {
         "body": "Today: {visits}, {species}.",
         "peak": "Busiest between {from} and {to}."
+      },
+      "inaturalist": {
+        "disagreement": "Rather {species}? ({login}, iNaturalist)",
+        "doubt": "Species disputed ({login}, iNaturalist)",
+        "answer": "Answer: {species} ({login}, iNaturalist)",
+        "comment": "“{text}” ({login}, iNaturalist)"
       }
     },
     "durations": {

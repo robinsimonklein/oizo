@@ -261,6 +261,10 @@
         "label": "Futter geht zur Neige",
         "description": "Der Futtervorrat ist fast oder ganz leer."
       },
+      "inaturalist": {
+        "label": "iNaturalist",
+        "description": "Eine andere Art vorgeschlagen, eine Antwort auf einen Zweifel oder ein Kommentar zu einer gesendeten Beobachtung (Administratoren)."
+      },
       "health": {
         "label": "Systemzustand",
         "description": "Stumme oder verdeckte Kamera, blockierte Erkennung, Frigate oder MQTT ausgefallen (Administratoren)."
@@ -362,6 +366,12 @@
       "eveningSummary": {
         "body": "Heute: {visits}, {species}.",
         "peak": "Am meisten los zwischen {from} und {to}."
+      },
+      "inaturalist": {
+        "disagreement": "Eher {species}? ({login}, iNaturalist)",
+        "doubt": "Art angezweifelt ({login}, iNaturalist)",
+        "answer": "Antwort: {species} ({login}, iNaturalist)",
+        "comment": "„{text}“ ({login}, iNaturalist)"
       }
     },
     "durations": {

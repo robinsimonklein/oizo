@@ -650,6 +650,9 @@ export const inaturalistObservationTable = snakeCase.table(
     // taxon's scientific name (empty for a species). `speciesId` is then what the bird was taken for here.
     taxonRank: text().$type<TaxonRank>().notNull().default('species'),
     taxonName: text(),
+    // When iNaturalist dates the latest reaction (identification, comment) already looked at: only later ones are
+    // notified. Empty while there was none.
+    reactionsSeenAt: integer({ mode: 'timestamp_ms' }),
   },
   t => [index('inaturalist_observation_detection_id_idx').on(t.detectionId)],
 );

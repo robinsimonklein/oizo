@@ -35,7 +35,7 @@ const askedObservations = defineCachedFunction(
 const SPECIES_RANK = 10;
 
 /** The scientific name of the species a taxon is, or belongs to; nothing for a genus, a family... */
-const speciesOf = ({ name, rank_level: rank }: { name: string; rank_level: number }) => {
+export const speciesOf = ({ name, rank_level: rank }: { name: string; rank_level: number }) => {
   if (rank > SPECIES_RANK) return null;
   return rank < SPECIES_RANK ? name.split(' ').slice(0, 2).join(' ') : name;
 };

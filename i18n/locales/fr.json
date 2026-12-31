@@ -261,6 +261,10 @@
         "label": "Graines bientôt épuisées",
         "description": "La réserve de graines est presque vide, ou vide."
       },
+      "inaturalist": {
+        "label": "iNaturalist",
+        "description": "Une autre espèce proposée, une réponse à un doute ou un commentaire sur une observation envoyée (administrateurs)."
+      },
       "health": {
         "label": "Santé du système",
         "description": "Caméra silencieuse ou obstruée, détection bloquée, Frigate ou MQTT coupé (administrateurs)."
@@ -362,6 +366,12 @@
       "eveningSummary": {
         "body": "Aujourd’hui : {visits}, {species}.",
         "peak": "Le plus de passage entre {from} et {to}."
+      },
+      "inaturalist": {
+        "disagreement": "Plutôt {species} ? ({login}, iNaturalist)",
+        "doubt": "Espèce contestée ({login}, iNaturalist)",
+        "answer": "Réponse : {species} ({login}, iNaturalist)",
+        "comment": "« {text} » ({login}, iNaturalist)"
       }
     },
     "durations": {
