@@ -193,10 +193,9 @@ import type { DropdownMenuItem } from '@nuxt/ui';
 
 definePageMeta({ auth: 'admin' });
 const t = useTranslate();
-const { locale } = useI18n();
 const route = useRoute();
 const toast = useToast();
-const { formatList, formatNumber } = useFormat();
+const { formatList, formatNumber, formatTime } = useFormat();
 
 const { data: sites, error, refresh, status } = useSites();
 const site = computed(() => sites.value.find(item => item.id === Number(route.params.id)));
@@ -282,8 +281,8 @@ const nightHint = computed(() => {
   const pause = nightPauseAt(new Date(), latitude, longitude);
   return pause
     ? t('settings.sites.nightPauseNext', {
-        from: formatTime(locale.value, pause.from),
-        until: formatTime(locale.value, pause.until),
+        from: formatTime(pause.from),
+        until: formatTime(pause.until),
       })
     : undefined;
 });

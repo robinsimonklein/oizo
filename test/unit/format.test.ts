@@ -2,10 +2,12 @@ import { describe, expect, it } from 'vitest';
 import { translator } from '../../server/utils/i18n';
 import {
   compareNames,
+  formatClock,
   describeDay,
   formatBytes,
   formatDate,
   formatDay,
+  formatDegrees,
   formatGap,
   formatHour,
   formatLength,
@@ -42,6 +44,16 @@ describe('nombres et unités', () => {
     expect([plain(formatTemperature('fr', 12.4)), formatTemperature('en', 12.4)]).toEqual(['12 °C', '12°C']);
     expect([plain(formatWind('fr', 35)), plain(formatWind('en', 35))]).toEqual(['35 km/h', '35 km/h']);
     expect([plain(formatRainfall('fr', 0.8)), plain(formatRainfall('en', 0.8))]).toEqual(['0,8 mm', '0.8 mm']);
+  });
+
+  it('écrit une température sans son unité, jamais « -0° »', () => {
+    expect([formatDegrees('fr', 6.6), formatDegrees('en', -0.4), formatDegrees('en', -3)]).toEqual(['7°', '0°', '-3°']);
+  });
+
+  it('dit une heure du jour dans une phrase', () => {
+    const clock = (locale: 'fr' | 'en', minutes: number) => plain(formatClock(translator(locale), minutes));
+    expect([clock('fr', 530), clock('en', 530)]).toEqual(['8 h 50', '8:50']);
+    expect([clock('fr', 540), clock('en', 545)]).toEqual(['9 h', '9:05']);
   });
 
   it('signe les écarts, sauf le zéro', () => {

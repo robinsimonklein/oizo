@@ -20,7 +20,7 @@ test('an observer looks without correcting, and follows its role at once', async
   await choosePassword(theirs, OBSERVER.password);
   await theirs.getByRole('button', { name: text('invite.submit') }).click();
   await theirs.getByRole('button', { name: text('welcome.continue') }).click();
-  await expect(theirs.getByRole('heading', { name: text('today.latest') })).toBeVisible();
+  await expect(theirs.getByRole('region', { name: text('today.now') })).toBeVisible();
 
   await page.reload();
   const role = page.getByRole('combobox', { name: text('settings.users.roleOf', { name: OBSERVER.username }) });

@@ -78,6 +78,12 @@ test('invites to place the sites until every one has a position', async ({ page,
   await expect(page.getByRole('link', { name: 'Terrace' })).toHaveCount(0);
 
   await goto('/', { waitUntil: 'hydration' });
-  await expect(page.getByRole('heading', { name: text('today.latest') })).toBeVisible();
+  await expect(page.getByRole('region', { name: text('today.now') })).toBeVisible();
   await expect(banner).toBeHidden();
+
+  // Placed, it has its weather, one line that leads to a page and back.
+  await page.locator('[data-weather-strip]').click();
+  await expect(page).toHaveURL(/\/weather$/);
+  await page.getByRole('link', { name: text('common.back') }).click();
+  await expect(page).toHaveURL(/\/$/);
 });

@@ -16,6 +16,7 @@ export const useFormat = () => {
     formatDayRange: (from: string | Date, to: string | Date) => formatDayRange(locale.value, from, to),
     formatMonth: (date: string | Date) => formatMonth(locale.value, date),
     monthNames: () => monthNames(locale.value),
+    formatTime: (date: string | Date) => formatTime(locale.value, date),
     formatDuration: (from: string | Date, to: string | Date) => formatDuration(locale.value, from, to),
     formatPresence: (milliseconds: number) => formatPresence(locale.value, milliseconds),
     formatGap: (minutes: number) => formatGap(locale.value, minutes),
@@ -31,12 +32,14 @@ export const useFormat = () => {
     formatMass: (grams: number) => formatMass(locale.value, grams),
     formatRainfall: (millimeters: number) => formatRainfall(locale.value, millimeters),
     formatHour: (hour: number) => formatHour(t, hour),
+    formatClock: (minutes: number) => formatClock(t, minutes),
+    formatDegrees: (temperature: number) => formatDegrees(locale.value, temperature),
     lowercase: (text: string) => lowercase(locale.value, text),
     formatList: (items: string[]) => formatList(locale.value, items),
     compareNames: (a: string, b: string) => compareNames(locale.value)(a, b),
     temperatureBandLabel: (index: number) => temperatureBandLabel(locale.value, index),
     sunMomentLabel: (moment: SunMoment) => sunMomentLabel(locale.value, t, moment),
     sunriseGapLabel: (minutes: number) => sunriseGapLabel(locale.value, t, minutes),
-    dayHeadline: (summary: Pick<DaySummary, 'visits' | 'highlight'>) => dayHeadline(summary, t),
+    dayHeadline: (summary: Parameters<typeof dayHeadline>[0]) => dayHeadline(summary, t),
   };
 };

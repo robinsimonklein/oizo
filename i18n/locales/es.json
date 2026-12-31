@@ -20,7 +20,8 @@
     "loading": "Cargando…"
   },
   "format": {
-    "hour": "{hour}:00"
+    "hour": "{hour}:00",
+    "clock": "{hour}:{minute}"
   },
   "errors": {
     "visitNotFound": "Visita no encontrada.",
@@ -133,6 +134,12 @@
     }
   },
   "weather": {
+    "title": "El tiempo de hoy",
+    "curve": "Los pájaros y el termómetro",
+    "curveLabel": "Temperatura del día, de {min} a {max}",
+    "nextHours": "Próximas horas",
+    "none": "Aún no hay datos del tiempo para este lugar.",
+    "unplaced": "Coloca el lugar en el mapa para ver su tiempo.",
     "sky": {
       "clear": "Cielo despejado",
       "partly": "Claros",
@@ -1033,10 +1040,8 @@
   "today": {
     "unconfigured": "Frigate aún no está enlazado con Oizo.",
     "configure": "Configurar",
-    "latest": "Últimas visitas",
     "now": "Ahora mismo",
     "conditions": {
-      "title": "Condiciones: {site}",
       "wind": "Viento",
       "humidity": "Humedad",
       "rain": "Lluvia de hoy",
@@ -1044,14 +1049,31 @@
       "sunset": "Atardecer"
     },
     "peak": "Pico entre {from} y {to} ({visits})",
-    "species": "Especies del día",
-    "allVisits": "Todas las visitas",
-    "lastVisit": "Última visita hace {gap}",
     "compared": {
-      "same": "las mismas que el día anterior",
-      "more": "{count} más que el día anterior",
-      "fewer": "{count} menos que el día anterior"
-    }
+      "same": "Las mismas que ayer",
+      "more": "{count} más que ayer",
+      "fewer": "{count} menos que ayer"
+    },
+    "nobody": "Nadie por ahora",
+    "lastIsThere": "La última sigue en curso",
+    "lastAgo": "La última, hace {gap}",
+    "range": "De {from} a {to}",
+    "visitsRange": "{visits}, de {from} a {to}",
+    "visitsAt": "{visits}, a las {at}",
+    "highlight": "Momento destacado",
+    "together": "Juntos",
+    "several": "Varias especies",
+    "longest": "La más larga",
+    "firstOfDay": "Primera visita del día",
+    "passages": "{count} visitas desde las {time}",
+    "expected": "¿Primer pájaro hacia las {time}?",
+    "expectedHint": "Es su hora habitual.",
+    "late": "Aún ningún pájaro hoy",
+    "lateHint": "El primero suele venir hacia las {time}.",
+    "noBird": "Ningún pájaro hoy",
+    "wholeDay": "Todo el día",
+    "noneYesterday": "Ninguna visita ayer",
+    "lastKnown": "La última: {species}, {day} a las {time}"
   },
   "stats": {
     "loadFailed": "No se han podido cargar las estadísticas.",

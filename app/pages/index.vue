@@ -18,96 +18,71 @@
         <PhoneSetupBanner class="mb-4" />
         <SitePositionBanner class="mb-4" />
 
-        <!-- The day, its hours and the sun follow the browser's clock and time zone: nothing of it is rendered by the server. -->
+        <!-- The day and the sun follow the browser's clock and time zone: nothing of it is rendered by the server. -->
         <ClientOnly>
-          <div class="flex flex-col gap-8 sm:gap-10">
-            <SeedReserveAlert />
-            <!-- Right now: the camera, who came last, and the conditions on the site (next to the camera on a wide screen). -->
-            <div
-              class="grid grid-cols-1 gap-x-4 gap-y-6 sm:gap-y-8"
-              :class="{ 'detail:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]': placed }"
-            >
-              <section :class="{ 'detail:max-w-3xl': !placed }" :aria-label="t('today.now')">
-                <CameraSnapshot>
-                  <p
-                    v-if="activity"
-                    class="bg-default/90 text-highlighted flex max-w-full items-center gap-2 rounded-md px-2.5 py-1 text-sm backdrop-blur"
-                  >
-                    <span v-if="activity.live" class="bg-primary size-2 shrink-0 animate-pulse rounded-full" />
-                    <span class="truncate">{{ activity.text }}</span>
-                  </p>
-                </CameraSnapshot>
-              </section>
-
-              <section class="space-y-3" :class="{ 'detail:col-span-2': placed }">
-                <header class="flex items-baseline justify-between gap-2">
-                  <h2 class="text-highlighted text-sm font-medium">{{ t('today.latest') }}</h2>
-                  <ULink v-if="latest.length" to="/visits" class="text-sm">{{ t('today.allVisits') }}</ULink>
-                </header>
-                <UAlert v-if="error" color="error" variant="subtle" :title="t('visits.loadFailed')" />
-                <LoadingSkeleton v-else-if="!latestLoaded" kind="cards" />
-                <UEmpty v-else-if="!latest.length" icon="i-ph-bird" :description="t('visits.none')" />
-                <CardRow v-else v-slot="{ item: visit }" :items="latest" :label="t('today.latest')" grid>
-                  <VisitCard :visit="visit" :site="!selected && sites.length > 1" />
-                </CardRow>
-              </section>
-
-              <SiteConditions
-                v-if="placed"
-                class="detail:col-start-2 detail:row-start-1"
-                :site="placed"
-                :weather="weather ?? null"
-                :rainfall="rainfall"
-                :normal="normal"
-                :now="now"
-              />
-            </div>
-
-            <!-- The day: what stands out, its figures, its hours and its species. -->
-            <section class="space-y-6">
-              <header>
-                <p class="text-muted text-sm">
-                  <template v-if="!isToday"><DayLabel :at="days.window.from" /> · </template>
-                  <NuxtTime
-                    :datetime="days.window.from"
-                    :locale="intlLocale"
-                    weekday="long"
-                    day="numeric"
-                    month="long"
-                    class="inline-block first-letter:uppercase"
-                  />
-                  <template v-if="selected"> · {{ selected.name }}</template>
+          <!-- On a wide screen, the camera stays in view next to the day as it is read. -->
+          <div
+            class="detail:max-w-none detail:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] detail:gap-x-8 mx-auto grid max-w-3xl grid-cols-1 gap-y-6"
+          >
+            <div class="detail:col-span-2 flex flex-col gap-4 empty:hidden"><SeedReserveAlert /></div>
+            <section class="detail:sticky detail:top-0 space-y-2.5 self-start" :aria-label="t('today.now')">
+              <CameraSnapshot>
+                <p
+                  v-if="activity"
+                  class="bg-default/90 text-highlighted flex max-w-full items-center gap-2 rounded-md px-2.5 py-1 text-sm backdrop-blur"
+                >
+                  <span v-if="activity.live" class="bg-primary size-2 shrink-0 animate-pulse rounded-full" />
+                  <span class="truncate">{{ activity.text }}</span>
                 </p>
-                <h2 class="text-highlighted mt-1 text-2xl font-semibold tracking-tight text-balance sm:text-3xl">
-                  <template v-if="summary">{{ dayHeadline(summary) }}</template>
-                  <USkeleton v-else class="h-8 w-64" />
-                </h2>
-                <KeyFigures v-if="summary?.visits" :figures="figures" class="mt-4" />
-                <LoadingSkeleton v-else-if="!summary" kind="figures" :count="2" class="mt-4" />
-              </header>
-
-              <template v-if="summary?.visits && stats">
-                <!-- No legend: the portraits below carry the colors of the bars. -->
-                <div>
-                  <DayHours :hours="hours" :window="days.window" :colors="colors" :now="now" />
-                  <p v-if="summary.peak" class="text-muted mt-2 text-sm">
-                    {{
-                      t('today.peak', {
-                        from: formatHour(summary.peak.hour),
-                        to: formatHour(summary.peak.hour + 1),
-                        visits: t('summary.visits', { count: summary.peak.visits }),
-                      })
-                    }}
-                  </p>
-                </div>
-
-                <div v-if="species.length" class="space-y-3">
-                  <h3 class="text-highlighted text-sm font-medium">{{ t('today.species') }}</h3>
-                  <DaySpeciesList :species="species" :colors="colors" />
-                </div>
+              </CameraSnapshot>
+              <template v-if="placed">
+                <WeatherStrip v-if="weatherLoaded" :site="placed" :weather="weather ?? null" :now="now" />
+                <USkeleton v-else class="h-13.5 rounded-xl" />
               </template>
-              <LoadingSkeleton v-else-if="!summary" kind="charts" :count="1" />
             </section>
+
+            <div class="min-w-0 space-y-6" :data-visits="ready ? current.length : undefined">
+              <UAlert v-if="error" color="error" variant="subtle" :title="t('visits.loadFailed')" />
+              <LoadingSkeleton v-else-if="!ready" kind="thread" :count="4" />
+              <template v-else>
+                <header class="space-y-1">
+                  <p class="text-muted text-sm">
+                    <template v-if="day.over"><DayLabel :at="day.from" /> · </template>
+                    <NuxtTime
+                      :datetime="day.from"
+                      :locale="intlLocale"
+                      weekday="long"
+                      day="numeric"
+                      month="long"
+                      class="inline-block first-letter:uppercase"
+                    />
+                    <template v-if="selected"> · {{ selected.name }}</template>
+                  </p>
+                  <template v-if="headline">
+                    <h2 class="text-highlighted text-2xl leading-tight font-semibold tracking-tight text-balance">
+                      {{ headline.title }}
+                    </h2>
+                    <p v-if="headline.line" class="text-[0.9375rem]">{{ headline.line }}</p>
+                  </template>
+                </header>
+
+                <DayThread v-if="current.length" :entries="entries" :site="manySites" />
+                <template v-else>
+                  <!-- Nobody yet: the day before in a few lines, or the last visit known when it had none. -->
+                  <DayRecap v-if="!day.over && before.length" :day="previous" :visits="before" :site="manySites" />
+                  <section v-else-if="lastVisit" class="space-y-1">
+                    <h2 v-if="!day.over" class="text-highlighted text-[1.0625rem] font-semibold">
+                      {{ t('today.noneYesterday') }}
+                    </h2>
+                    <ULink :to="`/visits/${lastVisit.id}`" class="text-toned inline-flex items-center gap-1 text-sm">
+                      <span>{{ lastKnown }}</span>
+                      <UIcon name="i-ph-caret-right" class="size-4 shrink-0" />
+                    </ULink>
+                  </section>
+                  <UEmpty v-else icon="i-ph-bird" :description="t('visits.none')" />
+                </template>
+              </template>
+            </div>
           </div>
         </ClientOnly>
       </div>
@@ -120,7 +95,7 @@
 definePageMeta({ keepalive: true });
 const t = useTranslate();
 useHead({ title: () => t('nav.today') });
-const { dayHeadline, formatGap, formatHour, formatList, intlLocale } = useFormat();
+const { formatClock, formatDate, formatGap, formatList, formatTime, intlLocale, lowercase } = useFormat();
 
 // For an administrator, a reminder until the wizard has been completed.
 const { isAdmin } = useUserSession();
@@ -133,132 +108,139 @@ const unconfigured = computed(
   () => isAdmin.value && settings.value && !(settings.value.mqttUrl && settings.value.frigateUrl),
 );
 
-// In the browser: the day and its hours depend on its clock and time zone.
+// In the browser: the day depends on its clock and time zone.
 const now = ref(new Date());
 
 const site = useSiteQuery();
 const { data: sites } = useSites();
 const cameras = useCameras();
 const selected = computed(() => sites.value.find(item => item.id === site.value));
-// The site whose sun and weather the page follows: the selected one, otherwise the one of the camera shown.
-const place = computed(
-  () => selected.value ?? sites.value.find(item => item.id === cameras.value[0]?.siteId) ?? sites.value[0],
-);
-const placed = computed(() => {
-  const { name, latitude, longitude, id } = place.value ?? {};
-  return id !== undefined && latitude != null && longitude != null ? { id, name: name!, latitude, longitude } : null;
-});
+// The site of each visit is named while several are shown together.
+const manySites = computed(() => !selected.value && sites.value.length > 1);
+const { place, placed, weather, loaded: weatherLoaded } = useSiteWeather();
 
-// The day shown: today, or the day before until dawn.
-const days = computed(() => summaryDays(now.value, placed.value));
-const isToday = computed(() => days.value.window.from.toDateString() === now.value.toDateString());
-// The visits since the day before, for comparison; all sites together when none is selected.
-const since = computed(() => {
-  const midnight = new Date(days.value.window.from);
-  midnight.setHours(0, 0, 0, 0);
-  midnight.setDate(midnight.getDate() - 1);
-  return midnight.toISOString();
-});
-const { data: stats, refresh: refreshStats } = useFetch<StatsData>('/api/stats', {
-  key: 'today-stats',
-  query: { since, site },
-  server: false,
-});
+// The day shown (today, or the day before until dawn) and the one before it.
+// The visits are asked for from the earliest day this can lead to.
+const since = computed(() => daysBefore(now.value, 2).toISOString());
 const {
   data: visits,
   error,
-  status: latestStatus,
-  refresh: refreshLatest,
+  status,
+  refresh,
 } = useFetch<Visit[]>('/api/visits', {
-  key: 'latest-visits',
-  query: { site },
+  key: 'today-visits',
+  query: { since, site },
   server: false,
   default: () => [],
 });
-const { data: weather, refresh: refreshWeather } = useAsyncData(
-  'today-weather',
-  async () => (placed.value ? await $fetch<Weather | null>(`/api/sites/${placed.value.id}/weather`) : null),
-  { server: false, watch: [() => placed.value?.id] },
-);
+const loaded = useLoaded(status);
 
-// Today on the site against its seasonal normal: the day of the browser, from midnight to midnight.
-const { data: normal, refresh: refreshNormal } = useAsyncData(
-  'today-normal',
+const started = computed(() => visitsBetween(visits.value, daysBefore(now.value, 0), now.value).length > 0);
+const day = computed(() => shownDay(now.value, placed.value, started.value));
+const previous = computed(() => daysBefore(day.value.from));
+const current = computed(() => visitsBetween(visits.value, day.value.from, day.value.to));
+const before = computed(() => visitsBetween(visits.value, previous.value, day.value.from));
+const entries = computed(() => dayThread(current.value, day.value.sunrise, now.value));
+
+// Without any visit yet, what the last days say: when the first bird usually comes, and the last visit known.
+const waiting = computed(() => loaded.value && !error.value && !current.value.length);
+const {
+  data: past,
+  status: pastStatus,
+  refresh: refreshPast,
+} = useAsyncData(
+  'today-past',
   async () => {
-    if (!placed.value) return null;
-    const from = new Date(now.value);
-    from.setHours(0, 0, 0, 0);
-    const to = new Date(from);
-    to.setDate(to.getDate() + 1);
-    return await $fetch<DayNormal | null>(`/api/sites/${placed.value.id}/normal`, {
-      query: { from: from.toISOString(), to: to.toISOString(), day: calendarDay(from) },
-    });
+    if (!waiting.value) return null;
+    const [stats, latest] = await Promise.all([
+      $fetch<StatsData>('/api/stats', {
+        query: {
+          since: daysBefore(day.value.from, USUAL_DAYS).toISOString(),
+          until: day.value.from.toISOString(),
+          site: site.value,
+        },
+      }),
+      $fetch<Visit[]>('/api/visits', { query: { site: site.value, before: day.value.from.toISOString(), limit: 1 } }),
+    ]);
+    return { usual: usualFirstVisit(stats.visits, day.value.from), last: latest[0] ?? null };
   },
-  { server: false, watch: [() => placed.value?.id, () => now.value.toDateString()] },
+  { server: false, watch: [waiting, site, () => day.value.from.getTime()] },
 );
+// Nothing is said of the wait before they have answered (or failed): the page would change under the eyes.
+const ready = computed(() => loaded.value && (!waiting.value || !!past.value || pastStatus.value === 'error'));
+const lastVisit = computed(() => past.value?.last ?? null);
 
-const summary = computed(() => (stats.value ? summarizeDay(stats.value, days.value, now.value) : null));
-const hours = computed(() => dayHours(stats.value?.visits ?? [], days.value.window, now.value));
-const species = computed(() => (stats.value ? daySpecies(stats.value, days.value.window, now.value) : []));
-// Six of the day's species are colored, in the bars as in the portraits: the usual ones their own color, then the
-// most seen.
-const colors = computed(() =>
-  speciesColors(
-    species.value.map(item => item.id),
-    colorSlots(stats.value?.species ?? []),
-  ),
-);
-
-const figures = computed(() => {
-  if (!summary.value) return [];
-  const { visits: count, previousVisits } = summary.value;
-  const note =
-    previousVisits === null
-      ? undefined
-      : count === previousVisits
-        ? t('today.compared.same')
-        : t(count > previousVisits ? 'today.compared.more' : 'today.compared.fewer', {
-            count: Math.abs(count - previousVisits),
-          });
-  return [
-    { label: t('nav.visits'), value: count, note },
-    { label: t('nav.species'), value: summary.value.species },
-  ];
+const lastKnown = computed(() => {
+  if (!lastVisit.value) return '';
+  return t('today.lastKnown', {
+    species: visitSpeciesLabel(t, formatList, lastVisit.value),
+    day: lowercase(formatDate(lastVisit.value.startedAt)),
+    time: formatTime(lastVisit.value.startedAt),
+  });
 });
 
-// Rain since midnight on the site, from its weather hours.
-const rainfall = computed(() => {
-  if (!stats.value || !placed.value) return null;
-  const midnight = new Date(now.value).setHours(0, 0, 0, 0);
-  const hoursOfDay = stats.value.weather.filter(
-    hour => hour.siteId === placed.value!.id && Date.parse(hour.time) >= midnight,
-  );
-  return hoursOfDay.length ? hoursOfDay.reduce((sum, hour) => sum + (hour.precipitation ?? 0), 0) : null;
+const headline = computed((): { title: string; line?: string } | null => {
+  if (!current.value.length) {
+    // Nothing ever: said once, under the date.
+    if (!lastVisit.value) return null;
+    if (day.value.over) return { title: t('today.noneYesterday') };
+    if (isEvening(now.value, day.value)) return { title: t('today.noBird') };
+    const usual = past.value?.usual ?? null;
+    const outlook = firstVisitOutlook(usual, now.value);
+    if (outlook === 'unknown') return { title: t('today.late') };
+    const time = formatClock(usual!);
+    return outlook === 'expected'
+      ? { title: t('today.expected', { time }), line: t('today.expectedHint') }
+      : { title: t('today.late'), line: t('today.lateHint', { time }) };
+  }
+
+  const species = speciesOfVisits(current.value).length;
+  const title = [
+    t('summary.visits', { count: current.value.length }),
+    ...(species ? [t('summary.species', { count: species })] : []),
+  ].join(', ');
+  return { title, line: dayLine.value };
 });
 
-const latest = computed(() => visits.value.slice(0, 6));
-const latestLoaded = useLoaded(latestStatus);
+// Under the count: the day against the one before once it draws to an end, otherwise how long ago the last bird left.
+const dayLine = computed(() => {
+  const list = current.value;
+  if (day.value.over) {
+    const starts = list.map(({ startedAt }) => startedAt).toSorted();
+    return starts.length > 1
+      ? t('today.range', { from: formatTime(starts[0]!), to: formatTime(starts.at(-1)!) })
+      : undefined;
+  }
+  if (list.some(visit => !visit.endedAt)) return t('today.lastIsThere');
+  if (isEvening(now.value, day.value) && before.value.length) {
+    // The day before up to the same time.
+    const sameTime = new Date(previous.value);
+    sameTime.setHours(now.value.getHours(), now.value.getMinutes());
+    const gap = list.length - visitsBetween(before.value, previous.value, sameTime).length;
+    if (!gap) return t('today.compared.same');
+    return t(gap > 0 ? 'today.compared.more' : 'today.compared.fewer', { count: Math.abs(gap) });
+  }
+  const left = Math.max(...list.map(visit => Date.parse(visit.endedAt!)));
+  return t('today.lastAgo', { gap: formatGap(Math.max(1, Math.round((now.value.getTime() - left) / MINUTE))) });
+});
 
-// Over the camera's image: the visit in progress on its site, or how long ago the last one ended.
+// Over the camera's image: the birds there on its site, or nobody, unless the camera cannot tell.
 const activity = computed(() => {
-  const last = visits.value.find(visit => !place.value || visit.siteId === place.value.id);
-  if (!last) return null;
-  if (!last.endedAt) {
-    const names = last.species.flatMap(item => item.name ?? []);
+  const there = visits.value.find(visit => !visit.endedAt && visit.siteId === place.value?.id);
+  if (there) {
+    const names = there.species.flatMap(item => item.name ?? []);
     return { live: true, text: names.length ? formatList(names) : t('visits.inProgress') };
   }
-  const minutes = Math.round((now.value.getTime() - Date.parse(last.endedAt)) / 60_000);
-  if (minutes >= 12 * 60) return null;
-  return { live: false, text: t('today.lastVisit', { gap: formatGap(Math.max(1, minutes)) }) };
+  const camera = cameras.value.find(item => item.siteId === place.value?.id);
+  if (!loaded.value || error.value || !camera || camera.online === false || camera.obstruction) return null;
+  return { live: false, text: t('today.nobody') };
 });
 
 // Durations ("3 min ago") follow the clock; the visits follow the events.
 useRefresh(() => (now.value = new Date()), 30_000);
 useVisitEvents(() => {
   now.value = new Date();
-  refreshStats();
-  refreshLatest();
+  refresh();
+  if (waiting.value) refreshPast();
 });
-useRefresh(refreshWeather, 5 * 60_000);
-useRefresh(refreshNormal, 60 * 60_000);
 </script>

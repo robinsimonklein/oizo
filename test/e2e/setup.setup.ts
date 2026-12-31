@@ -51,7 +51,7 @@ test('creates the administrator and goes through the wizard', async ({ page, got
     .or(page.getByRole('button', { name: text('welcome.continue') }))
     .click();
   await expect(page).toHaveURL(/\/$/);
-  await expect(page.getByRole('heading', { name: text('today.latest') })).toBeVisible();
+  await expect(page.getByRole('region', { name: text('today.now') })).toBeVisible();
 
   await page.context().storageState({ path: storageStatePath(target) });
 });

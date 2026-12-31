@@ -15,6 +15,7 @@
       v-for="item in items"
       :key="item.to"
       :to="item.to"
+      :active="isNavActive(item.to, route.path)"
       class="flex h-14 min-w-0 flex-auto flex-col items-center justify-center gap-1 text-[0.6875rem] font-medium"
       active-class="text-highlighted"
       inactive-class="text-toned"
