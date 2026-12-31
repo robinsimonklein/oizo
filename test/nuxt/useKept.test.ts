@@ -1,18 +1,22 @@
-import { beforeEach, describe, expect, it } from 'vitest';
-import type { AsyncDataRequestStatus } from '#app';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const signInAs = (id: string | null) => {
   useState('auth:session').value = id && { user: { id, name: id, role: 'user' }, session: {} };
 };
 
+let fetches = 0;
 /** A fetch as a page starts it: nothing yet, then what the server answers. */
-const open = (params: unknown[] | null = [1], options: { session?: boolean; maxAge?: number } = {}) => {
-  const data = ref<string[]>([]);
-  const status = ref<AsyncDataRequestStatus>('pending');
-  const known = useKept('birds', { data, status }, { params: () => params, ...options });
+const open = (by: unknown[] | null = [1], options: Omit<KeptOptions, 'by'> = {}) => {
+  let respond: (_value: string[]) => void;
+  const { data, known, status } = useKeptAsyncData<string[]>(
+    `birds-${++fetches}`,
+    () => new Promise(resolve => (respond = resolve)),
+    { default: () => [], kept: { as: 'birds', by: () => by, ...options } },
+  );
   const answer = async (value: string[]) => {
-    data.value = value;
-    status.value = 'success';
+    await vi.waitFor(() => expect(respond).toBeDefined());
+    respond(value);
+    await vi.waitFor(() => expect(status.value).toBe('success'));
     await nextTick();
   };
   return { data, known, answer };

@@ -215,27 +215,23 @@ const site = useSiteQuery();
 const {
   data: species,
   error,
-  status,
   refresh,
-} = useFetch<SpeciesDetail>(() => `/api/species/${id.value}`, {
+} = useKeptFetch<SpeciesDetail>(() => `/api/species/${id.value}`, {
   query: { site },
-  server: false,
+  kept: { as: `species:${id.value}`, session: true, by: () => [site.value] },
 });
-useKept(`species:${id.value}`, { data: species, status }, { session: true, params: () => [site.value] });
 // Opened from the notebook, which already has its portrait and names: only the rest is waited for.
 const { data: notebook } = useNuxtData<SeenSpecies[]>('species');
-const lastNotebook = useKeptAnswer<SeenSpecies[]>('species').read([site.value]);
+const lastNotebook = useKept<SeenSpecies[]>('species', { by: () => [site.value] });
 const shown = computed<SeenSpecies | undefined>(
   () =>
     species.value ??
-    [notebook.value, lastNotebook].flatMap(list => list ?? []).find(item => item.id === Number(id.value)),
+    [notebook.value, lastNotebook.value].flatMap(list => list ?? []).find(item => item.id === Number(id.value)),
 );
 // Loaded separately: the first open queries Wikidata and Wikipedia.
-const { data: extras, status: extrasStatus } = useFetch<SpeciesExtras>(() => `/api/species/${id.value}/info`, {
-  server: false,
+const { data: extras, known: extrasKnown } = useKeptFetch<SpeciesExtras>(() => `/api/species/${id.value}/info`, {
+  kept: { as: `species-info:${id.value}`, session: true },
 });
-
-const extrasKnown = useKept(`species-info:${id.value}`, { data: extras, status: extrasStatus }, { session: true });
 
 // Only an uncommon or rare species in its sector is marked.
 const rarity = computed(() => {

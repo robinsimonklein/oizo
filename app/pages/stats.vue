@@ -146,13 +146,12 @@ const since = computed(() => periodStart(period.value, now.value).toISOString())
 const site = useSiteQuery();
 const { data: sites } = useSites();
 const selected = computed(() => sites.value.find(item => item.id === site.value));
-const { data, error, status, refresh } = useFetch<StatsData>('/api/stats', {
+const { data, error, refresh } = useKeptFetch<StatsData>('/api/stats', {
   key: 'stats',
   query: { since, site },
-  server: false,
+  // The period the page opens on.
+  kept: { as: 'stats', by: () => (period.value === 'season' ? [since.value, site.value] : null) },
 });
-// The period the page opens on.
-useKept('stats', { data, status }, { params: () => (period.value === 'season' ? [since.value, site.value] : null) });
 
 const firstVisitAt = computed(() => data.value?.firstVisitAt ?? null);
 // The first day shown: not before the first visit ever.
@@ -172,7 +171,7 @@ const comparisonKey = computed(() =>
     ? [comparison.value.from.toISOString(), comparison.value.to.toISOString(), site.value ?? ''].join('/')
     : null,
 );
-const { data: compared, status: comparedStatus } = useAsyncData(
+const { data: compared, status: comparedStatus } = useKeptAsyncData(
   'stats-compared',
   async () => {
     const [window, key] = [comparison.value, comparisonKey.value];
@@ -182,13 +181,10 @@ const { data: compared, status: comparedStatus } = useAsyncData(
     });
     return { key, stats };
   },
-  { watch: [comparisonKey], server: false },
-);
-
-useKept(
-  'stats-compared',
-  { data: compared, status: comparedStatus },
-  { params: () => (period.value === 'season' ? [comparisonKey.value] : null) },
+  {
+    watch: [comparisonKey],
+    kept: { as: 'stats-compared', by: () => (period.value === 'season' ? [comparisonKey.value] : null) },
+  },
 );
 // Until it answers, the room of what it adds.
 const comparing = computed(

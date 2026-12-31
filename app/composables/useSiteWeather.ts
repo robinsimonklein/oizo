@@ -20,18 +20,16 @@ export const useSiteWeather = () => {
 
   const {
     data: weather,
-    status,
+    known: loaded,
     refresh,
-  } = useAsyncData(
+  } = useKeptAsyncData(
     'site-weather',
     async () => (placed.value ? await $fetch<Weather | null>(`/api/sites/${placed.value.id}/weather`) : null),
-    { server: false, watch: [() => placed.value?.id] },
-  );
-  // The weather of an hour ago says more than a gray block; an older one would be wrong.
-  const loaded = useKept(
-    'site-weather',
-    { data: weather, status },
-    { params: () => (placed.value ? [placed.value.id] : null), maxAge: 60 * 60_000 },
+    {
+      watch: [() => placed.value?.id],
+      // The weather of an hour ago says more than a gray block; an older one would be wrong.
+      kept: { as: 'site-weather', by: () => (placed.value ? [placed.value.id] : null), maxAge: 60 * 60_000 },
+    },
   );
   useRefresh(refresh, 5 * 60_000);
 

@@ -151,7 +151,7 @@
           <LoadingSkeleton
             kind="visit"
             :count="shown?.species.length || 1"
-            :sound="!!shown?.endedAt && soundExpected"
+            :sound="!!shown?.endedAt && (lastSound ?? true)"
           />
         </template>
       </div>
@@ -196,24 +196,20 @@ const route = useRoute();
 const {
   data: visit,
   error,
-  status,
   refresh,
-} = useFetch<VisitDetail>(`/api/visits/${route.params.id}`, { server: false });
-// Opened again, it is found as it was; not a visit in progress, which has moved on since.
-useKept(
-  `visit:${route.params.id}`,
-  { data: visit, status },
-  { session: true, params: () => (visit.value && !visit.value.endedAt ? null : []) },
-);
+} = useKeptFetch<VisitDetail>(`/api/visits/${route.params.id}`, {
+  // Opened again, it is found as it was; not a visit in progress, which has moved on since.
+  kept: { as: `visit:${route.params.id}`, session: true, when: (answer: VisitDetail) => !!answer.endedAt },
+});
 // Opened from a list, which already says when, who and what it looks like: only the rest is waited for.
 const site = useSiteQuery();
 const { data: listed } = useNuxtData<Visit[]>('visits');
 const { data: recent } = useNuxtData<Visit[]>('today-visits');
-const lastListed = useKeptAnswer<Visit[]>('visits').read([site.value]);
+const lastListed = useKept<Visit[]>('visits', { by: () => [site.value] });
 const shown = computed<Visit | undefined>(
   () =>
     visit.value ??
-    [recent.value, listed.value, lastListed]
+    [recent.value, listed.value, lastListed.value]
       .flatMap(list => list ?? [])
       .find(item => item.id === Number(route.params.id)),
 );
@@ -222,7 +218,8 @@ const poster = computed(() =>
     ? img(`/api/detections/${shown.value.coverId}/snapshot.jpg`, { width: 960, format: 'webp' })
     : undefined,
 );
-const { expected: soundExpected } = useSoundExpected();
+// Its sound's room is kept if the last visit had one (see `VisitSound`).
+const lastSound = useKept<boolean>('visit-sound');
 // The detail view updates itself when the visit changes: a new bird, a bird that left, a species found.
 useVisitEvents(event => (!event || concernsVisit(event, Number(route.params.id))) && refresh());
 

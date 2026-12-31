@@ -145,12 +145,12 @@ const { data: settings } = useFetch<PublicSettings>('/api/settings', {
   immediate: isAdmin.value,
 });
 // Kept as last known, so that the reminder does not push the page down once the settings are there.
-const lastUnconfigured = useKeptAnswer<boolean>('unconfigured');
+const lastUnconfigured = useKept<boolean>('unconfigured');
 const unconfigured = computed(() => {
   if (!isAdmin.value) return false;
-  return settings.value ? !(settings.value.mqttUrl && settings.value.frigateUrl) : lastUnconfigured.read([]);
+  return settings.value ? !(settings.value.mqttUrl && settings.value.frigateUrl) : lastUnconfigured.value;
 });
-watch(unconfigured, value => settings.value && lastUnconfigured.write([], !!value));
+watch(settings, value => value && (lastUnconfigured.value = unconfigured.value));
 
 // In the browser: the day depends on its clock and time zone.
 const now = ref(new Date());
@@ -182,27 +182,26 @@ const {
   data: visits,
   error,
   status,
+  known: visitsKnown,
   refresh,
-} = useFetch<Visit[]>('/api/visits', {
+} = useKeptFetch<Visit[]>('/api/visits', {
   key: 'today-visits',
   query: { since, site },
-  server: false,
   default: () => [],
+  kept: { as: 'today-visits', by: () => [since.value, site.value] },
 });
 // The species new, back or rare in these visits.
 const {
   data: standouts,
   status: standoutsStatus,
+  known: standoutsKnown,
   refresh: refreshStandouts,
-} = useFetch<Standout[]>('/api/visits/standouts', {
+} = useKeptFetch<Standout[]>('/api/visits/standouts', {
   key: 'today-standouts',
   query: { since, site },
-  server: false,
   default: () => [],
+  kept: { as: 'today-standouts', by: () => [since.value, site.value] },
 });
-const onDay = { params: () => [since.value, site.value] };
-const visitsKnown = useKept('today-visits', { data: visits, status }, onDay);
-const standoutsKnown = useKept('today-standouts', { data: standouts, status: standoutsStatus }, onDay);
 const known = computed(() => visitsKnown.value && standoutsKnown.value);
 // What the server itself has said since the page opened.
 const visitsLoaded = useLoaded(status);
@@ -218,9 +217,9 @@ const entries = computed(() => dayThread(current.value, day.value.sunrise, now.v
 
 // Without any visit yet, what the last days say: when the first bird usually comes, and the last visit known.
 const waiting = computed(() => loaded.value && !error.value && !current.value.length);
-const onPast = () => [day.value.from.getTime(), site.value];
-const pastAnswer = useKeptAnswer<{ usual: number | null; last: Visit | null }>('today-past');
-const keptPast = () => pastAnswer.read(onPast());
+const lastPast = useKept<{ usual: number | null; last: Visit | null }>('today-past', {
+  by: () => [day.value.from.getTime(), site.value],
+});
 const {
   data: past,
   status: pastStatus,
@@ -229,7 +228,7 @@ const {
   'today-past',
   async () => {
     // Before the visits have answered, what the device kept stays.
-    if (!loaded.value) return keptPast() ?? null;
+    if (!loaded.value) return lastPast.value ?? null;
     if (!waiting.value) return null;
     const [stats, latest] = await Promise.all([
       $fetch<StatsData>('/api/stats', {
@@ -242,7 +241,7 @@ const {
       $fetch<Visit[]>('/api/visits', { query: { site: site.value, before: day.value.from.toISOString(), limit: 1 } }),
     ]);
     const answer = { usual: usualFirstVisit(stats.visits, day.value.from), last: latest[0] ?? null };
-    pastAnswer.write(onPast(), answer);
+    lastPast.value = answer;
     return answer;
   },
   { server: false, watch: [waiting, site, () => day.value.from.getTime()] },

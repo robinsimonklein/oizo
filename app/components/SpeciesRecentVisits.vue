@@ -45,15 +45,10 @@ const RECENT = 8;
 const t = useTranslate();
 const { formatDuration } = useFormat();
 const site = useSiteQuery();
-const { data: visits, status } = useFetch<Visit[]>('/api/visits', {
+const { data: visits, known: loaded } = useKeptFetch<Visit[]>('/api/visits', {
   query: { species: computed(() => props.speciesId), site, limit: RECENT },
-  server: false,
+  kept: { as: `species-visits:${props.speciesId}`, session: true, by: () => [site.value] },
 });
-const loaded = useKept(
-  `species-visits:${props.speciesId}`,
-  { data: visits, status },
-  { session: true, params: () => [site.value] },
-);
 
 const own = (visit: Visit) => visit.species.find(item => item.id === props.speciesId);
 const details = (visit: Visit) => {

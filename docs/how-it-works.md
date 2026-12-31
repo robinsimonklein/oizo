@@ -1317,7 +1317,7 @@ and of the sites. The review's buttons are 44 px high, without the keyboard's hi
 
 Nothing jumps while data arrives:
 
-- a main tab opens on the last answer this device got, which the server's new one replaces (`useKept`). It is kept in
+- a main tab opens on the last answer this device got, which the server's new one replaces (`useKeptFetch`, Nuxt's `useFetch` with an addon). It is kept in
   `localStorage` (the list of visits as it opens, today, the species, the season's statistics, the sites and cameras, the
   weather for an hour), for the account, language, site and build it was given to: a new version never reads
   what an older one kept, and signing out, or a session found to have ended, erases all of it. What is said of the

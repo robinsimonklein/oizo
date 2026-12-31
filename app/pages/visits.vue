@@ -168,8 +168,9 @@ const {
   data: visits,
   error,
   status,
+  known: loaded,
   refresh,
-} = useFetch<Visit[]>('/api/visits', {
+} = useKeptFetch<Visit[]>('/api/visits', {
   key: 'visits',
   query: {
     species: speciesId,
@@ -179,20 +180,16 @@ const {
     review: computed(() => (filter.value === 'review' ? '1' : undefined)),
     favorite: computed(() => (filter.value === 'starred' ? '1' : undefined)),
   },
-  server: false,
   default: () => [],
+  // The list as it opens is kept on the device; not one narrowed down, nor what was scrolled to.
+  kept: {
+    as: 'visits',
+    by: () =>
+      filter.value === 'all' && !speciesId.value && !before.value && size.value === PAGE ? [site.value] : null,
+  },
 });
 
 useVisitEvents(() => refresh());
-// The list as it opens is kept on the device; not one narrowed down, nor what was scrolled to.
-const loaded = useKept(
-  'visits',
-  { data: visits, status },
-  {
-    params: () =>
-      filter.value === 'all' && !speciesId.value && !before.value && size.value === PAGE ? [site.value] : null,
-  },
-);
 
 watch([filter, speciesId, until, site], () => (size.value = PAGE));
 // A full answer may have older visits behind it.

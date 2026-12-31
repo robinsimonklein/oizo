@@ -123,16 +123,15 @@ const site = useSiteQuery();
 const {
   data: species,
   error,
-  status,
+  known: loaded,
   refresh,
-} = useFetch<SeenSpecies[]>('/api/species', {
+} = useKeptFetch<SeenSpecies[]>('/api/species', {
   key: 'species',
   query: { site },
-  server: false,
   default: () => [],
+  kept: { as: 'species', by: () => [site.value] },
 });
 useVisitEvents(() => refresh());
-const loaded = useKept('species', { data: species, status }, { params: () => [site.value] });
 
 const sort = ref('visits');
 const sorts = computed(() => [

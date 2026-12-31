@@ -15,7 +15,8 @@ type Camera = {
  */
 export const useCameras = () => {
   const known = useNuxtData<Camera[]>('cameras').data;
-  const kept = useKeptAnswer<Camera[]>('cameras');
+  // Kept in the server's order, for the next opening.
+  const kept = useKept<Camera[]>('cameras');
   const {
     data: cameras,
     status,
@@ -23,19 +24,16 @@ export const useCameras = () => {
   } = useFetch<Camera[]>('/api/cameras', {
     key: 'cameras',
     server: false,
-    default: () => [],
+    // Which cameras there are, as last known. Not whether they see anything right now: only the server can tell.
+    default: () => kept.value?.map(camera => ({ ...camera, online: null, obstruction: null })) ?? [],
     transform: cameras => {
-      kept.write([], cameras);
+      kept.value = cameras;
       const order = new Map(known.value?.map(({ id }, index) => [id, index]));
       const rank = ({ id }: Camera) => order.get(id) ?? order.size;
       return cameras.toSorted((a, b) => rank(a) - rank(b));
     },
   });
   const loaded = useLoaded(status);
-  // Which cameras there are, as last known. Not whether they see anything right now: only the server can tell.
-  const last = loaded.value || cameras.value.length ? undefined : kept.read([]);
-  if (last) cameras.value = last.map(camera => ({ ...camera, online: null, obstruction: null }));
-
   // Several components may follow them: one request is enough.
   useEvents(['cameras'], () => refresh({ dedupe: 'defer' }));
   return { cameras, loaded: computed(() => loaded.value || cameras.value.length > 0) };
